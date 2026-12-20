@@ -247,6 +247,13 @@ class Settings(BaseSettings):
     # request (llama.cpp answers 400 "failed to parse grammar").
     JSON_TOOL_OUTPUT_PROVIDERS: str = os.getenv("JSON_TOOL_OUTPUT_PROVIDERS", "")
 
+    # Azure AI Foundry's api-version query parameter. Fixed at the operator
+    # level rather than per-org: base_url is already threaded by hand through
+    # ~15 call sites down to create_model(), and api_version would need the
+    # same threading for a value almost no deployment will ever change.
+    # Defaults to agno's own AzureAIFoundry fallback.
+    AZURE_AI_FOUNDRY_API_VERSION: str = os.getenv("AZURE_AI_FOUNDRY_API_VERSION", "2024-05-01-preview")
+
     # agno's own run reporting to api.agno.com (see app.core.agno_telemetry).
     # Off unless an operator opts in.
     AGNO_TELEMETRY: bool = os.getenv("AGNO_TELEMETRY", "false").lower() == "true"

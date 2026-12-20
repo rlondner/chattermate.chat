@@ -246,6 +246,7 @@ def test_setup_ai_azure_ai_foundry_success(client, db, test_user):
     assert response.status_code == 200
     data = response.json()
     assert data["config"]["model_type"] == "AZURE_AI_FOUNDRY"
+    assert data["config"]["model_name"] == config_data["model_name"]
     assert data["config"]["settings"]["base_url"] == "https://my-resource.eastus.models.ai.azure.com/models"
 
 def test_setup_ai_invalid_key(client, db, test_user):

@@ -32,6 +32,7 @@ class AIModelType(str, Enum):
     OLLAMA = "OLLAMA"
     XAI = "XAI"
     OPENAI_COMPATIBLE = "OPENAI_COMPATIBLE"
+    AZURE_AI_FOUNDRY = "AZURE_AI_FOUNDRY"
     CHATTERMATE = "CHATTERMATE" # own model for enterprise customers
 
 DEFAULT_AI_SETTINGS = {

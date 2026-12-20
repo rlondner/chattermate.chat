@@ -603,22 +603,22 @@ const subtitle = computed(() =>
                 </div>
 
                 <div v-if="selectedProvider?.requires_base_url" class="form-group">
-                  <label for="baseUrl">Base URL</label>
+                  <label for="baseUrl">{{ selectedProvider?.base_url_label || 'Base URL' }}</label>
                   <input
                     id="baseUrl"
                     type="text"
                     v-model="setupConfig.baseUrl"
                     required
-                    placeholder="https://your-endpoint.example.com/v1"
+                    :placeholder="selectedProvider?.base_url_placeholder || 'https://your-endpoint.example.com/v1'"
                     class="form-control form-control-mono"
                   />
                   <p class="key-hint">
-                    The OpenAI-compatible base URL for your endpoint (e.g. a self-hosted server or third-party gateway).
+                    The endpoint for your provider (e.g. a self-hosted server, third-party gateway, or your own Azure resource).
                   </p>
                 </div>
 
                 <div class="form-group">
-                  <label for="model">Model Name</label>
+                  <label for="model">{{ selectedProvider?.model_name_label || 'Model Name' }}</label>
                   <select
                     id="model"
                     v-model="modelDropdown"

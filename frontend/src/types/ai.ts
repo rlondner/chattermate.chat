@@ -27,6 +27,9 @@ export interface AIProvider {
   api_key_url: string
   models: AIModel[]
   requires_base_url: boolean
+  base_url_label: string
+  base_url_placeholder: string
+  model_name_label: string
 }
 
 export interface AIConfig {

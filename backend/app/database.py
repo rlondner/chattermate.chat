@@ -64,7 +64,10 @@ def _fresh_pool_after_fork() -> None:
     _checkout_threads = _new_checkout_threads()
 
 
-os.register_at_fork(after_in_child=_fresh_pool_after_fork)
+if hasattr(os, "register_at_fork"):
+    # Windows has no fork(), so no equivalent hook exists there - nothing to
+    # guard against, since gunicorn --preload forking is a POSIX-only path.
+    os.register_at_fork(after_in_child=_fresh_pool_after_fork)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

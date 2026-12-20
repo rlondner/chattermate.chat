@@ -140,6 +140,13 @@ def create_model(model_type: str, api_key: str, model_name: str, max_tokens: int
             model_cls = PinnedOpenAIChat if public_only() else OpenAIChat
             return model_cls(api_key=api_key, id=model_name, base_url=base_url,
                              **openai_request_kwargs(model_type, model_name, max_tokens, response_format))
+        elif model_type == 'AZURE_AI_FOUNDRY':
+            from agno.models.azure import AzureAIFoundry
+            if not base_url:
+                raise ValueError("base_url (Azure endpoint) is required for AZURE_AI_FOUNDRY")
+            check_outbound_target(base_url, "Azure endpoint")
+            return AzureAIFoundry(api_key=api_key, id=model_name, azure_endpoint=base_url,
+                                  api_version=settings.AZURE_AI_FOUNDRY_API_VERSION, max_tokens=max_tokens)
         elif model_type == 'ANTHROPIC':
             from agno.models.anthropic import Claude
             return Claude(api_key=api_key, id=model_name, max_tokens=max_tokens,

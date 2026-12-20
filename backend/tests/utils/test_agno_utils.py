@@ -180,6 +180,38 @@ class TestCreateModel:
                 model_name="local-model"
             )
 
+    def test_create_model_azure_ai_foundry(self):
+        """Test creating an AZURE_AI_FOUNDRY model passes azure_endpoint and api_version through"""
+        with patch("agno.models.azure.AzureAIFoundry") as mock_azure:
+            mock_model = MagicMock()
+            mock_azure.return_value = mock_model
+
+            result = agno_utils.create_model(
+                model_type="AZURE_AI_FOUNDRY",
+                api_key="test-api-key",
+                model_name="Llama-3.3-70B-Instruct",
+                base_url="https://my-resource.eastus.models.ai.azure.com/models",
+                max_tokens=1500
+            )
+
+            mock_azure.assert_called_once_with(
+                api_key="test-api-key",
+                id="Llama-3.3-70B-Instruct",
+                azure_endpoint="https://my-resource.eastus.models.ai.azure.com/models",
+                api_version=agno_utils.settings.AZURE_AI_FOUNDRY_API_VERSION,
+                max_tokens=1500
+            )
+            assert result == mock_model
+
+    def test_create_model_azure_ai_foundry_requires_base_url(self):
+        """AZURE_AI_FOUNDRY without a base_url raises"""
+        with pytest.raises(HTTPException):
+            agno_utils.create_model(
+                model_type="AZURE_AI_FOUNDRY",
+                api_key="test-api-key",
+                model_name="gpt-4o"
+            )
+
     def test_create_model_chattermate(self):
         """Test creating CHATTERMATE model (should use OpenAI)"""
         with patch("app.utils.agno_utils.OpenAIChat") as mock_openai:

@@ -59,6 +59,12 @@ class CatalogProvider(TypedDict):
     # `json` tool call, and a small budget truncates its arguments. Absent: no
     # floor (a self-hosted server's context window may be too small for one).
     min_output_tokens: int
+    # Override copy for the base-URL field, read by list_providers() with a
+    # generic default when a provider doesn't set it (e.g. OPENAI_COMPATIBLE).
+    base_url_label: str
+    base_url_placeholder: str
+    # Override copy for the model-name field's label (default: "Model Name").
+    model_name_label: str
 
 
 def _m(value: str, label: str) -> CatalogModel:
@@ -252,6 +258,26 @@ MODEL_CATALOG: Dict[str, CatalogProvider] = {
         # user's server exposes, so the model name must always be typed in.
         "models": [],
     },
+    "AZURE_AI_FOUNDRY": {
+        "label": "Azure AI Foundry",
+        "requires_api_key": True,
+        "custom_allowed": True,
+        "requires_base_url": True,
+        "api_key_url": "https://portal.azure.com",
+        # Structured replies route through the `json` tool call: Foundry fronts
+        # many different model families, and several don't reliably support
+        # native structured output the way OpenAI/Anthropic do.
+        "structured_output_via_tool": True,
+        # No suggested models: Foundry's catalog varies per Azure resource and
+        # region, and includes non-OpenAI families (Llama, Mistral, DeepSeek...).
+        "models": [],
+        "base_url_label": "Azure AI Foundry endpoint",
+        # The URL shape differs by deployment type (Serverless API / Managed
+        # Compute vs. Azure OpenAI-via-Foundry vs. GitHub Models) — see agno's
+        # AzureAIFoundry docstring for the exact formats.
+        "base_url_placeholder": "https://your-resource.region.models.ai.azure.com/models",
+        "model_name_label": "Model/deployment name",
+    },
 }
 
 
@@ -315,6 +341,9 @@ def list_providers() -> List[dict]:
             "api_key_url": entry["api_key_url"],
             "models": entry["models"],
             "requires_base_url": entry.get("requires_base_url", False),
+            "base_url_label": entry.get("base_url_label", "Base URL"),
+            "base_url_placeholder": entry.get("base_url_placeholder", "https://your-endpoint.example.com/v1"),
+            "model_name_label": entry.get("model_name_label", "Model Name"),
         }
         for provider_value, entry in MODEL_CATALOG.items()
     ]

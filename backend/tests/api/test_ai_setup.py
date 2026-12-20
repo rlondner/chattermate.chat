@@ -431,7 +431,7 @@ def test_get_providers(client, db, test_user):
     data = response.json()
     providers = {p["value"]: p for p in data["providers"]}
     # Newly enabled providers are present alongside OpenAI/Groq
-    for expected in ("OPENAI", "GROQ", "ANTHROPIC", "GOOGLE", "MISTRAL", "XAI", "DEEPSEEK", "OPENAI_COMPATIBLE"):
+    for expected in ("OPENAI", "GROQ", "ANTHROPIC", "GOOGLE", "MISTRAL", "XAI", "DEEPSEEK", "OPENAI_COMPATIBLE", "AZURE_AI_FOUNDRY"):
         assert expected in providers, f"{expected} missing from /providers"
     # ChatterMate (managed) is not a user-selectable BYO-key provider
     assert "CHATTERMATE" not in providers
@@ -450,10 +450,28 @@ def test_get_providers(client, db, test_user):
     assert openai_compatible["models"] == []
     # Every other provider exposes a console URL for obtaining an API key
     for p in data["providers"]:
-        if p["value"] == "OPENAI_COMPATIBLE":
-            continue
-        assert p["api_key_url"].startswith("https://"), f"{p['value']} missing api_key_url"
-        assert p.get("requires_base_url", False) is False
+        if p["value"] != "OPENAI_COMPATIBLE":
+            assert p["api_key_url"].startswith("https://"), f"{p['value']} missing api_key_url"
+        if p["value"] not in ("OPENAI_COMPATIBLE", "AZURE_AI_FOUNDRY"):
+            assert p.get("requires_base_url", False) is False
+
+
+def test_azure_ai_foundry_in_providers(client, db, test_user):
+    """Azure AI Foundry is a known BYO-key provider with base-url-driven setup."""
+    response = client.get("/api/ai/providers")
+    assert response.status_code == 200
+    data = response.json()
+    providers = {p["value"]: p for p in data["providers"]}
+
+    assert "AZURE_AI_FOUNDRY" in providers
+    azure = providers["AZURE_AI_FOUNDRY"]
+    assert azure["requires_api_key"] is True
+    assert azure["custom_allowed"] is True
+    assert azure["requires_base_url"] is True
+    assert azure["models"] == []
+    assert azure["api_key_url"].startswith("https://")
+    assert azure["base_url_label"] == "Azure AI Foundry endpoint"
+    assert azure["model_name_label"] == "Model/deployment name"
 
 def test_get_ai_config_success(client, db, test_user, test_ai_config):
     """Test getting AI configuration"""

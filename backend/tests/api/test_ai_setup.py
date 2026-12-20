@@ -214,6 +214,40 @@ def test_setup_ai_openai_compatible_success(client, db, test_user):
     assert data["config"]["model_type"] == "OPENAI_COMPATIBLE"
     assert data["config"]["settings"]["base_url"] == "http://localhost:11434/v1"
 
+def test_setup_ai_azure_ai_foundry_requires_base_url(client, db, test_user):
+    """AZURE_AI_FOUNDRY without a base_url is rejected before the API key is tested"""
+    config_data = {
+        "model_type": "AZURE_AI_FOUNDRY",
+        "model_name": "Llama-3.3-70B-Instruct",
+        "api_key": "test_valid_key"
+    }
+
+    response = client.post(
+        "/api/ai/setup",
+        json=config_data
+    )
+    assert response.status_code == 400
+    data = response.json()
+    assert data["detail"]["type"] == "invalid_base_url"
+
+def test_setup_ai_azure_ai_foundry_success(client, db, test_user):
+    """AZURE_AI_FOUNDRY with a base_url is set up and the base_url is stored in settings"""
+    config_data = {
+        "model_type": "AZURE_AI_FOUNDRY",
+        "model_name": "Llama-3.3-70B-Instruct",
+        "api_key": "test_valid_key",
+        "base_url": "https://my-resource.eastus.models.ai.azure.com/models"
+    }
+
+    response = client.post(
+        "/api/ai/setup",
+        json=config_data
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["config"]["model_type"] == "AZURE_AI_FOUNDRY"
+    assert data["config"]["settings"]["base_url"] == "https://my-resource.eastus.models.ai.azure.com/models"
+
 def test_setup_ai_invalid_key(client, db, test_user):
     """Test AI setup with invalid API key"""
     config_data = {

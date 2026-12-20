@@ -29,6 +29,7 @@ export interface AIProvider {
   requires_base_url: boolean
   base_url_label: string
   base_url_placeholder: string
+  base_url_hint: string
   model_name_label: string
 }
 

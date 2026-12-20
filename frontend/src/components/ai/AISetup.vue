@@ -613,7 +613,7 @@ const subtitle = computed(() =>
                     class="form-control form-control-mono"
                   />
                   <p class="key-hint">
-                    The endpoint for your provider (e.g. a self-hosted server, third-party gateway, or your own Azure resource).
+                    {{ selectedProvider?.base_url_hint || 'The endpoint for your provider.' }}
                   </p>
                 </div>
 

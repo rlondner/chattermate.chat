@@ -507,6 +507,7 @@ def test_azure_ai_foundry_in_providers(client, db, test_user):
     assert azure["api_key_url"].startswith("https://")
     assert azure["base_url_label"] == "Azure AI Foundry endpoint"
     assert azure["model_name_label"] == "Model/deployment name"
+    assert "Foundry" in azure["base_url_hint"]
 
 def test_get_ai_config_success(client, db, test_user, test_ai_config):
     """Test getting AI configuration"""

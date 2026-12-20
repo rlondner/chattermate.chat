@@ -63,6 +63,9 @@ class CatalogProvider(TypedDict):
     # generic default when a provider doesn't set it (e.g. OPENAI_COMPATIBLE).
     base_url_label: str
     base_url_placeholder: str
+    # Hint text under the base-URL field, explaining what belongs there for
+    # this specific provider. Defaults to a generic sentence when absent.
+    base_url_hint: str
     # Override copy for the model-name field's label (default: "Model Name").
     model_name_label: str
 
@@ -257,6 +260,7 @@ MODEL_CATALOG: Dict[str, CatalogProvider] = {
         # No suggested models: the endpoint and model catalog are whatever the
         # user's server exposes, so the model name must always be typed in.
         "models": [],
+        "base_url_hint": "The OpenAI-compatible base URL for your endpoint (e.g. a self-hosted server or third-party gateway).",
     },
     "AZURE_AI_FOUNDRY": {
         "label": "Azure AI Foundry",
@@ -276,6 +280,7 @@ MODEL_CATALOG: Dict[str, CatalogProvider] = {
         # Compute vs. Azure OpenAI-via-Foundry vs. GitHub Models) — see agno's
         # AzureAIFoundry docstring for the exact formats.
         "base_url_placeholder": "https://your-resource.region.models.ai.azure.com/models",
+        "base_url_hint": "Your Azure AI Foundry deployment endpoint. The exact shape depends on how the model is deployed (Serverless API, Managed Compute, or Azure OpenAI via Foundry) — copy it from the Foundry resource's \"Target URI\".",
         "model_name_label": "Model/deployment name",
     },
 }
@@ -343,6 +348,7 @@ def list_providers() -> List[dict]:
             "requires_base_url": entry.get("requires_base_url", False),
             "base_url_label": entry.get("base_url_label", "Base URL"),
             "base_url_placeholder": entry.get("base_url_placeholder", "https://your-endpoint.example.com/v1"),
+            "base_url_hint": entry.get("base_url_hint", "The endpoint for your provider."),
             "model_name_label": entry.get("model_name_label", "Model Name"),
         }
         for provider_value, entry in MODEL_CATALOG.items()

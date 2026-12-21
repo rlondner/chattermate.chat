@@ -20,7 +20,10 @@ from uuid import uuid4
 from sqlalchemy.orm import Session
 
 from app.agents.chat_agent import ChatAgent
-from app.models.agent import BotLanguage
+# self.agent_data always comes from JiraRepository.get_agent_with_jira_config(), whose
+# customization is the Pydantic *schema* BotLanguage, not chat_agent.py's SQLAlchemy
+# BotLanguage import — use the schema one here to exercise the real cross-class case.
+from app.models.schemas.agent_customization import BotLanguage
 
 
 def build_agent(language=None) -> ChatAgent:

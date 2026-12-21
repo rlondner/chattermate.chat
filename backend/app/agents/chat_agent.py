@@ -160,8 +160,15 @@ _GROQ_JSON_INSTRUCTION = (
 # A soft default, not a hard override: the visitor's own language still wins if
 # they write in something else, so a French bot doesn't lecture an English
 # visitor back in French.
+#
+# Keyed by the plain string value (not the BotLanguage enum member): self.agent_data
+# comes from JiraRepository.get_agent_with_jira_config(), whose customization is the
+# Pydantic schema's BotLanguage (app.models.schemas.agent_customization), not this
+# module's SQLAlchemy BotLanguage import. Both happen to compare equal today (both are
+# `str` subclasses with the same values), but that's incidental, not guaranteed — a
+# string key sidesteps the cross-class lookup entirely.
 _LANGUAGE_INSTRUCTIONS = {
-    BotLanguage.FR: (
+    BotLanguage.FR.value: (
         "\n\nRespond in French by default. If the visitor writes in a different "
         "language, switch to match their language for that reply."
     ),
@@ -731,7 +738,8 @@ Keep your responses concise and focused. Provide clear, actionable information i
 - If you don't have a specific detail from those sources, say you don't have it and offer to connect the visitor with the team, rather than providing a plausible-looking guess."""
 
             bot_language = getattr(getattr(self.agent_data, "customization", None), "language", None)
-            system_message += _LANGUAGE_INSTRUCTIONS.get(bot_language, "")
+            bot_language_value = getattr(bot_language, "value", bot_language)
+            system_message += _LANGUAGE_INSTRUCTIONS.get(bot_language_value, "")
 
             # Add transfer instructions if enabled
             if self.transfer_to_human:

@@ -18,18 +18,18 @@ limitations under the License.
  * Every visitor-facing string the redesigned widget (ui 2) adds, in one place, so
  * translating it later means this file (plan G6). Strings the classic widget
  * already owns (new-chat.ts, secretGuard, aiDisclaimer) are imported from there.
+ *
+ * PANEL_COPY and PANEL_PRESENCE_TEXT are mutable: setPanelLanguage() overwrites
+ * their values in place (same object identity) so every one of their ~35
+ * importers sees the selected language without being changed itself. Call it
+ * once, before the widget first renders (see useWidgetCustomization.ts).
  */
 
 import { PRESENCE_TEXT, type PresenceWording } from '../utils/widgetPresence'
 
-/** The header's status line, by who answers. Human and away keep the classic, honest wording.
- * The AI is not named here or on answers: the footer's disclaimer says it once. */
-export const PANEL_PRESENCE_TEXT: PresenceWording = {
-    ...PRESENCE_TEXT,
-    ai: 'Replies instantly',
-}
+type PanelCopy = typeof COPY_EN
 
-export const PANEL_COPY = {
+const COPY_EN = {
     /** The header status while a reply is being worked on. */
     working: 'Working on it…',
     minimize: 'Minimize chat',
@@ -154,7 +154,137 @@ export const PANEL_COPY = {
     helpCenter: 'Browse the help center',
     imagePreview: 'Image preview',
     closePreview: 'Close preview',
-} as const
+}
+
+const COPY_FR: PanelCopy = {
+    working: 'Traitement en cours…',
+    minimize: 'Réduire le chat',
+    expand: 'Agrandir le chat',
+    collapse: 'Rendre le chat plus petit',
+    newMessages: 'Nouveaux messages',
+    messages: 'Messages',
+    replying: "L'agent répond",
+    message: 'Message',
+    send: 'Envoyer le message',
+    stop: 'Arrêter',
+    attach: 'Joindre un fichier',
+    uploading: 'Envoi des fichiers...',
+    poweredBy: 'Propulsé par',
+    brandName: 'ChatterMate',
+    removeFile: (name: string) => `Supprimer ${name}`,
+    answerLabel: (agent: string) => agent.trim() || 'Assistant',
+    sources: 'Sources',
+    welcomeTitle: 'Bonjour',
+    welcomeSubtitle: 'Comment pouvons-nous vous aider ?',
+    suggestions: 'Suggestions',
+    suggestedForPage: 'Suggéré pour cette page',
+    popularQuestions: 'Questions fréquentes',
+    suggestionsHeld: "Votre message en cours d'écriture attend votre e-mail. Envoyez-le d'abord ou effacez-le pour choisir une suggestion.",
+    emailTitle: 'Avant de commencer',
+    emailText: "Saisissez votre e-mail pour continuer la conversation.",
+    emailPlaceholder: 'vous@exemple.com',
+    emailLabel: 'E-mail',
+    emailContinue: 'Continuer la conversation',
+    emailWait: 'Veuillez patienter…',
+    emailHeld: "Votre message est prêt. Il sera envoyé dès que votre e-mail sera renseigné.",
+    initializing: 'Initialisation du chat...',
+    connecting: 'Connexion au service de chat...',
+    connectionFailed: 'Échec de la connexion.',
+    reconnect: 'Cliquez ici pour vous reconnecter',
+    unavailableTitle: 'Chat indisponible',
+    unavailableText: "Ce chat n'est pas configuré actuellement. Veuillez contacter l'administrateur du site pour activer le support par chat.",
+    authErrorTitle: "Erreur d'authentification",
+    refresh: 'Actualiser la page',
+    closeChat: 'Fermer le chat',
+    chatEnded: 'Cette conversation est terminée.',
+    startNewConversation: 'Cliquez ici pour démarrer une nouvelle conversation',
+    continueLabel: 'Continuer',
+    ratingTitle: "C'est noté. Comment était-ce ?",
+    ratingPrompt: (name: string) => `Évaluez la conversation que vous avez eue avec ${name || 'notre agent'}`,
+    ratingOption: (n: number) => `${n} sur 5`,
+    ratingLow: 'Pas satisfait',
+    ratingHigh: 'Excellent',
+    ratingFeedbackLabel: 'Votre avis (facultatif)',
+    ratingFeedbackPlaceholder: 'Partagez votre avis (facultatif)',
+    ratingSubmit: "Envoyer l'évaluation",
+    ratingSubmitting: 'Envoi en cours...',
+    ratingThanks: 'Merci pour votre évaluation !',
+    submit: 'Envoyer',
+    submitting: 'Envoi en cours...',
+    selectPlaceholder: 'Sélectionnez une option',
+    formErrors: (errors: string[]) =>
+        `${errors.length === 1 ? 'Veuillez corriger 1 champ' : `Veuillez corriger ${errors.length} champs`} : ${errors.join('. ')}`,
+    yourAnswer: 'Votre réponse',
+    answerPlaceholder: 'Écrivez votre message ici...',
+    history: 'Vos conversations',
+    historyCount: (n: number) => (n === 1 ? '1 conversation' : `${n} conversations`),
+    openHistory: 'Vos conversations',
+    back: 'Retour',
+    newChatFromHistory: 'Démarrer une nouvelle conversation',
+    searchConversations: 'Rechercher dans vos conversations',
+    searchCapped: 'Recherche effectuée sur vos 200 conversations les plus récentes.',
+    noConversations: 'Aucune conversation pour le moment.',
+    noMatches: (q: string) => `Aucun résultat pour « ${q} ».`,
+    askInNewChat: (q: string) => `Demander « ${q} » dans une nouvelle conversation`,
+    recent: 'Récentes',
+    allConversations: 'Toutes les conversations',
+    groupOpen: 'Ouverte',
+    groupToday: "Aujourd'hui",
+    groupWeek: 'Cette semaine',
+    groupMonth: 'Ce mois-ci',
+    youPrefix: 'Vous : ',
+    resolvedBy: (name: string) => `Avec ${name}`,
+    continueConversation: 'Continuer cette conversation',
+    backToChat: 'Retour au chat',
+    loadingConversation: 'Chargement…',
+    earlierMessages: 'Afficher les messages précédents',
+    continueFailed: "Impossible de continuer cette conversation. Veuillez réessayer.",
+    otherDevices: 'Avez-vous déjà discuté avec nous sur un autre appareil ?',
+    otherDevicesShown: (masked: string) => `Y compris les conversations confirmées avec ${masked}`,
+    stagedFiles: 'Fichiers à envoyer',
+    previewImage: (name: string) => `Aperçu de ${name}`,
+    opensInNewTab: "(s'ouvre dans un nouvel onglet)",
+    sourceNumber: (n: number) => `source ${n}`,
+    sourceChip: (n: number, label: string) => `Source ${n} : ${label}`,
+    answerActions: 'Actions sur la réponse',
+    copyAnswer: 'Copier la réponse',
+    copied: 'Copié',
+    helpful: 'Utile',
+    notHelpful: 'Pas utile',
+    followUps: 'Poser une autre question',
+    handoverConnecting: "Connexion à l'équipe en cours",
+    handoverOffline: 'Notre équipe vous répondra prochainement',
+    helpCenter: "Parcourir le centre d'aide",
+    imagePreview: "Aperçu de l'image",
+    closePreview: "Fermer l'aperçu",
+}
+
+/** The header's status line, by who answers. Human and away keep the classic, honest wording.
+ * The AI is not named here or on answers: the footer's disclaimer says it once. */
+const PRESENCE_EN: PresenceWording = {
+    ...PRESENCE_TEXT,
+    ai: 'Replies instantly',
+}
+
+const PRESENCE_FR: PresenceWording = {
+    ai: 'Répond instantanément',
+    human: 'En ligne · répond généralement en quelques minutes',
+    away: 'Absent · nous répondrons à notre retour',
+    offline: 'Hors ligne · nous répondrons à notre retour',
+}
+
+export const PANEL_COPY: PanelCopy = { ...COPY_EN }
+export const PANEL_PRESENCE_TEXT: PresenceWording = { ...PRESENCE_EN }
+
+/**
+ * Overwrites PANEL_COPY and PANEL_PRESENCE_TEXT in place (same object identity)
+ * so every importer sees the selected language. Call once, before the widget's
+ * first render — see useWidgetCustomization.ts's initializeFromData.
+ */
+export function setPanelLanguage(language: string | undefined): void {
+    Object.assign(PANEL_COPY, language === 'FR' ? COPY_FR : COPY_EN)
+    Object.assign(PANEL_PRESENCE_TEXT, language === 'FR' ? PRESENCE_FR : PRESENCE_EN)
+}
 
 /**
  * The dashboard preview's sample conversation (usePreviewController): a question,

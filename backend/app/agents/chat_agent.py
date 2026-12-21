@@ -174,6 +174,20 @@ _LANGUAGE_INSTRUCTIONS = {
     ),
 }
 
+# The rating-request line _handle_end_chat appends to the AI's own closing message
+# (not an LLM-generated phrase, so it needs its own per-language text rather than a
+# prompt instruction). Same string-value key convention as _LANGUAGE_INSTRUCTIONS.
+_DEFAULT_RATING_MESSAGE = (
+    "\n\nThank you for chatting with us! Would you please take a moment to rate "
+    "your experience? Your feedback helps us improve our service."
+)
+_RATING_MESSAGES = {
+    BotLanguage.FR.value: (
+        "\n\nMerci d'avoir discuté avec nous ! Pourriez-vous prendre un instant pour "
+        "évaluer votre expérience ? Vos retours nous aident à améliorer notre service."
+    ),
+}
+
 
 # Added to the tool schema only for agents offered choices (see ChannelChatResponse)
 _GROQ_QUICK_REPLIES_PROPERTY = {
@@ -1373,7 +1387,9 @@ Keep your responses concise and focused. Provide clear, actionable information i
 
         # Add rating request to the message if enabled
         if should_request_rating:
-            rating_message = "\n\nThank you for chatting with us! Would you please take a moment to rate your experience? Your feedback helps us improve our service."
+            bot_language = getattr(getattr(self.agent_data, "customization", None), "language", None)
+            bot_language_value = getattr(bot_language, "value", bot_language)
+            rating_message = _RATING_MESSAGES.get(bot_language_value, _DEFAULT_RATING_MESSAGE)
             response_content.message += rating_message
             
         return response_content

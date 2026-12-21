@@ -216,8 +216,31 @@ class TestChatAgentEndChat:
                 # Verify agent's default setting was used
                 assert result.request_rating is False
                 assert "Would you please take a moment to rate your experience?" not in result.message
-    
-   
+
+    @pytest.mark.asyncio
+    async def test_handle_end_chat_rating_message_in_french_for_a_french_bot(self, chat_agent, sample_response, mock_db):
+        """A French bot's rating request is appended in French, not English."""
+        from app.models.schemas.agent_customization import BotLanguage
+
+        mock_session_repo = Mock()
+
+        with patch('app.agents.chat_agent.SessionToAgentRepository', return_value=mock_session_repo):
+            mock_agent = Mock()
+            mock_agent.ask_for_rating = True
+            mock_agent.customization = Mock()
+            mock_agent.customization.language = BotLanguage.FR
+            with patch.object(chat_agent, 'agent_data', mock_agent):
+                result = await chat_agent._handle_end_chat(
+                    response_content=sample_response,
+                    session_id=chat_agent.agent.session_id,
+                    db=mock_db,
+                    force_rating=None
+                )
+
+                assert result.request_rating is True
+                assert "Would you please take a moment to rate your experience?" not in result.message
+                assert "Pourriez-vous prendre un instant pour évaluer votre expérience" in result.message
+
     @pytest.mark.asyncio
     async def test_handle_end_chat_backward_compatibility(self, chat_agent, sample_response, mock_db):
         """Test _handle_end_chat backward compatibility (no force_rating parameter)"""

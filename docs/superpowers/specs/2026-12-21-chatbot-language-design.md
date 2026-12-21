@@ -38,18 +38,11 @@ A migration adds the `language` column with `default='EN'`, so existing bots are
 
 ## 2. Default copy per language
 
-Currently `DEFAULT_CHAT_INITIATIONS` and `DEFAULT_QUICK_ACTIONS` in `agent_customization.py`, plus the welcome title/subtitle/message defaults, are hardcoded English lists/strings used when a merchant hasn't customized them.
+Correction from investigation: `DEFAULT_CHAT_INITIATIONS`/`DEFAULT_QUICK_ACTIONS` in `backend/app/models/schemas/agent_customization.py` are unused dead code — there is no backend-side runtime fallback. The actual default-filling mechanism is a "load defaults" button in the admin dashboard (`AgentCustomizationView.vue`'s `loadDefaultInitiations`/`loadDefaultQuickActions`, backed by its own English `DEFAULT_CHAT_INITIATIONS`/`DEFAULT_QUICK_ACTIONS` arrays), which writes a one-time copy into `chat_initiation_messages`/`quick_actions` for the merchant to keep editing. If a bot is uncustomized, the widget simply shows none of these (empty arrays).
 
-These become per-language dicts, e.g.:
+The one truly automatic fallback is the widget's own `welcomeTitle`/`welcomeSubtitle` ('Hi there' / 'How can we help?' in `copy.ts`), used when `welcome_title`/`welcome_subtitle` are unset — already covered by making `copy.ts` language-aware (section 3).
 
-```python
-DEFAULT_CHAT_INITIATIONS = {
-    BotLanguage.EN: [...],
-    BotLanguage.FR: [...],
-}
-```
-
-When serializing customization for a bot that hasn't set these fields, the backend selects the default set matching that bot's `language`. Fields the merchant *has* set (free-text welcome message, custom quick actions) are untouched — merchants can already type French text into these fields today regardless of this feature; this only changes what ships out-of-the-box for an uncustomized French bot.
+So "ship French default copy" means: add French counterparts to the admin dashboard's `DEFAULT_CHAT_INITIATIONS`/`DEFAULT_QUICK_ACTIONS` arrays, and have its "load defaults" buttons pick the set matching the bot's `language`. Fields the merchant *has* set are untouched — merchants can already type French text into these fields today regardless of this feature.
 
 ## 3. Widget frontend i18n mechanism
 
@@ -58,8 +51,8 @@ When serializing customization for a bot that hasn't set these fields, the backe
 On the frontend (`frontend/src/webclient/`, Vue 3 + TypeScript, no existing i18n library):
 
 - `copy.ts`'s `PANEL_COPY` and `new-chat.ts`'s strings become per-locale dictionaries: `COPY_EN` / `COPY_FR`, same keys, French strings translated.
-- A small `getCopy(language)` helper selects the right dictionary (default `EN` if unset/unrecognized), seeded once from bootstrap data and exposed to components via the same import pattern already in use (so most `panel/*.vue` components only need their import source to change from a static object to the resolved one, not their usage).
-- The two hardcoded-English gaps found in the current codebase — `chattermate.js:1800` ("Powered by ChatterMate") and `AskAiPanel.vue:410` — are folded into the same mechanism so no surface is left permanently English.
+- `PANEL_COPY`/`PANEL_PRESENCE_TEXT` stay mutable objects with the same identity; a `setPanelLanguage(language)` call overwrites their values in place from `COPY_EN`/`COPY_FR`, called once during widget bootstrap (before first render). This means none of `copy.ts`'s ~35 importing components need to change — they keep doing `PANEL_COPY.someKey`.
+- Correction from investigation: there are no other hardcoded-English gaps — `chattermate.js` and `AskAiPanel.vue` do not hardcode "Powered by ChatterMate" (that string only exists in `copy.ts`'s `PANEL_COPY.poweredBy`, already centralized); no extra fold-in is needed.
 - Adding a third language later means adding one more `COPY_XX` object with the same keys — no structural change.
 
 ## 4. AI response steering

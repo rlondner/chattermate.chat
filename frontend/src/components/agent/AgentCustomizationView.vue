@@ -74,7 +74,7 @@ const DEFAULT_CHAT_INITIATIONS_FR = [
     "💬 Une question ? Je suis là pour vous aider !",
     "🤝 Bienvenue ! Comment puis-je vous aider aujourd'hui ?",
     "✨ Des questions ? Discutons-en !",
-    "👨‍💼 Besoin d'assistance ? Cliquez pour nous contacter !"
+    "👨‍💼 Besoin d'assistance ? Cliquez pour discuter avec nous !"
 ]
 
 const DEFAULT_QUICK_ACTIONS_FR = [
@@ -1154,14 +1154,14 @@ const loadDefaultQuickActions = () => {
                     </label>
 
                     <label class="citations-toggle">
-                        <span class="citations-toggle-text">
-                            <span class="citations-toggle-title">Chatbot language</span>
-                            <span class="citations-toggle-desc">What language the widget and its AI replies use. The dashboard stays in English.</span>
-                        </span>
                         <select v-model="customization.language" class="language-select">
                             <option value="EN">English</option>
                             <option value="FR">French</option>
                         </select>
+                        <span class="citations-toggle-text">
+                            <span class="citations-toggle-title">Chatbot language</span>
+                            <span class="citations-toggle-desc">What language the widget and its AI replies use. The dashboard stays in English.</span>
+                        </span>
                     </label>
 
                     <label class="citations-toggle">
@@ -1496,8 +1496,10 @@ const loadDefaultQuickActions = () => {
 
 .language-select {
     padding: 6px 10px;
-    border-radius: 6px;
-    border: 1px solid var(--border-color, #DEE2E6);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    background: var(--background-soft);
+    color: var(--text);
     font-size: 14px;
 }
 

@@ -44,6 +44,7 @@ from app.services import widget_plan
 from app.services.widget_plan import MY_ORDERS_FEATURE, SHOP_IN_CHAT_FEATURE
 from app.services.widget_identity import trusts_identity_in_session
 from app.models.session_to_agent import SessionStatus
+from app.models.agent import BotLanguage
 from app.models.schemas.chat import ChannelChatResponse, ChatResponse, LeadExtraField, TransferReasonType, EndChatReasonType
 from app.core.config import settings
 from app.agents.structured_output import (
@@ -154,6 +155,17 @@ _GROQ_JSON_INSTRUCTION = (
     "ending. Set `request_lead_capture`=true and fill `lead_email` as soon as the visitor shares "
     "a valid email (and `lead_consent`=true once they agree to be contacted)."
 )
+
+# Appended to the system prompt for a bot configured to a non-English language.
+# A soft default, not a hard override: the visitor's own language still wins if
+# they write in something else, so a French bot doesn't lecture an English
+# visitor back in French.
+_LANGUAGE_INSTRUCTIONS = {
+    BotLanguage.FR: (
+        "\n\nRespond in French by default. If the visitor writes in a different "
+        "language, switch to match their language for that reply."
+    ),
+}
 
 
 # Added to the tool schema only for agents offered choices (see ChannelChatResponse)
@@ -718,8 +730,9 @@ Keep your responses concise and focused. Provide clear, actionable information i
 - Only state a URL, contact detail, price, or fact if it appears in the knowledge base, tool results, or your configuration. Reproduce it exactly as written — do not alter the spelling, domain (e.g. .com vs .club), or path.
 - If you don't have a specific detail from those sources, say you don't have it and offer to connect the visitor with the team, rather than providing a plausible-looking guess."""
 
+            bot_language = getattr(getattr(self.agent_data, "customization", None), "language", None)
+            system_message += _LANGUAGE_INSTRUCTIONS.get(bot_language, "")
 
-            
             # Add transfer instructions if enabled
             if self.transfer_to_human:
                 system_message += """

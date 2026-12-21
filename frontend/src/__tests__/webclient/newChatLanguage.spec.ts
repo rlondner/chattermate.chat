@@ -15,14 +15,31 @@ limitations under the License.
 */
 
 import { describe, expect, it } from 'vitest'
-import { NEW_CHAT_LABEL, setNewChatLanguage } from '../../webclient/new-chat'
+import {
+    NEW_CHAT_LABEL,
+    NEW_CHAT_CONFIRM_QUESTION,
+    NEW_CHAT_CONFIRM_ACTION,
+    NEW_CHAT_CANCEL_ACTION,
+    NEW_CHAT_FAILED_TEXT,
+    setNewChatLanguage,
+} from '../../webclient/new-chat'
 
 describe('new chat language', () => {
-    it('switches to French and back', () => {
+    it('switches all strings to French and back to English', () => {
         setNewChatLanguage('FR')
         expect(NEW_CHAT_LABEL).toBe('Démarrer une nouvelle conversation')
+        expect(NEW_CHAT_CONFIRM_QUESTION).toBe(
+            'Démarrer une nouvelle conversation ? Cela mettra fin à la conversation en cours.'
+        )
+        expect(NEW_CHAT_CONFIRM_ACTION).toBe('Démarrer une nouvelle conversation')
+        expect(NEW_CHAT_CANCEL_ACTION).toBe('Annuler')
+        expect(NEW_CHAT_FAILED_TEXT).toBe('Impossible de démarrer une nouvelle conversation. Veuillez réessayer.')
 
         setNewChatLanguage('EN')
         expect(NEW_CHAT_LABEL).toBe('Start a new chat')
+        expect(NEW_CHAT_CONFIRM_QUESTION).toBe('Start a new chat? This ends the current one.')
+        expect(NEW_CHAT_CONFIRM_ACTION).toBe('Start new chat')
+        expect(NEW_CHAT_CANCEL_ACTION).toBe('Cancel')
+        expect(NEW_CHAT_FAILED_TEXT).toBe("Couldn't start a new chat. Please try again.")
     })
 })

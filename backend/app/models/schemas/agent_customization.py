@@ -46,6 +46,11 @@ class WidgetPosition(str, enum.Enum):
     FIXED = "FIXED"
 
 
+class BotLanguage(str, enum.Enum):
+    EN = "EN"
+    FR = "FR"
+
+
 class WidgetDisplayMode(str, enum.Enum):
     FLOATING = "floating"
     SIDEBAR_LEFT = "sidebar-left"
@@ -174,6 +179,7 @@ class CustomizationBase(BaseModel):
     customization_metadata: Optional[Dict] = {}
     chat_style: Optional[ChatStyle] = ChatStyle.CHATBOT
     widget_position: Optional[WidgetPosition] = WidgetPosition.FLOATING
+    language: Optional[BotLanguage] = BotLanguage.EN
     # NOTE: length caps live on CustomizationCreate (input), NOT here — the response
     # model also inherits this base, and existing rows may exceed a newly-lowered cap;
     # enforcing on the response would 500 the whole agent list.

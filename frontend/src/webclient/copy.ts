@@ -23,13 +23,19 @@ limitations under the License.
  * their values in place (same object identity) so every one of their ~35
  * importers sees the selected language without being changed itself. Call it
  * once, before the widget first renders (see useWidgetCustomization.ts).
+ *
+ * COPY_EN is exported too, for admin-dashboard code (never the widget panel
+ * itself) that must stay pinned to English regardless of which language the
+ * widget preview last selected via setPanelLanguage() — e.g. placeholder
+ * defaults shown in the agent customization form. Admin code should import
+ * COPY_EN, not PANEL_COPY.
  */
 
 import { PRESENCE_TEXT, type PresenceWording } from '../utils/widgetPresence'
 
 type PanelCopy = typeof COPY_EN
 
-const COPY_EN = {
+export const COPY_EN = {
     /** The header status while a reply is being worked on. */
     working: 'Working on it…',
     minimize: 'Minimize chat',

@@ -34,7 +34,7 @@ import { followUpsOn, withFollowUpsSetting } from '@/webclient/widget-answers'
 import { actionLabel, actionMatch, toQuickAction } from '@/webclient/quick-actions'
 import { useFeatureLock } from '@/composables/useFeatureLock'
 import UpgradeCard from './UpgradeCard.vue'
-import { PANEL_COPY } from '@/webclient/copy'
+import { COPY_EN } from '@/webclient/copy'
 
 const props = withDefaults(defineProps<{
     agent: AgentWithCustomization
@@ -204,8 +204,8 @@ const isModeAvailable = (option: { askAiOnly?: boolean }) => !option.askAiOnly |
 // What the widget shows when the welcome title / subtitle are left empty, per design
 // (the Ask AI panel and the chat panel have their own defaults).
 const welcomeTitleDefault = computed(() =>
-    isAskAiTheme.value ? `Ask ${props.agent.display_name || props.agent.name}` : PANEL_COPY.welcomeTitle)
-const welcomeSubtitleDefault = computed(() => (isAskAiTheme.value ? '' : PANEL_COPY.welcomeSubtitle))
+    isAskAiTheme.value ? `Ask ${props.agent.display_name || props.agent.name}` : COPY_EN.welcomeTitle)
+const welcomeSubtitleDefault = computed(() => (isAskAiTheme.value ? '' : COPY_EN.welcomeSubtitle))
 
 // Numeric bounds per field — must mirror WidgetDisplayConfig (backend schema),
 // which rejects values outside these ranges.

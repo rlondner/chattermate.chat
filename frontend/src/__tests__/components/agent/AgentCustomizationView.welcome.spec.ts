@@ -31,6 +31,7 @@ vi.mock('@/composables/useEnterpriseFeatures', async () => {
 })
 
 import AgentCustomizationView from '@/components/agent/AgentCustomizationView.vue'
+import { setPanelLanguage } from '@/webclient/copy'
 
 const agentWith = (chat_style: string) => ({
   id: 'a1', name: 'Sales Guide', display_name: 'GlideAgent', description: null,
@@ -59,5 +60,21 @@ describe('AgentCustomizationView welcome title', () => {
   it("names the widget's real default for each design", async () => {
     expect((await open('CHATBOT')).find('#welcome-title').attributes('placeholder')).toBe('Hi there')
     expect((await open('ASK_ANYTHING')).find('#welcome-title').attributes('placeholder')).toBe('Ask GlideAgent')
+  })
+
+  it('stays English even after the widget preview has switched the panel language to French', async () => {
+    // Regression test: the admin dashboard must never reflect the widget's selected
+    // language (an explicit non-goal of the configurable-language feature). This used
+    // to leak because the placeholder defaults read the mutable PANEL_COPY, which a
+    // widget preview mounted elsewhere in the same admin SPA could switch to French
+    // via setPanelLanguage() before this component read it.
+    setPanelLanguage('FR')
+    try {
+      const wrapper = await open('CHATBOT')
+      expect(wrapper.find('#welcome-title').attributes('placeholder')).toBe('Hi there')
+      expect(wrapper.find('#welcome-subtitle').attributes('placeholder')).toBe('How can we help?')
+    } finally {
+      setPanelLanguage('EN') // reset for other specs sharing the module singleton
+    }
   })
 })

@@ -15,7 +15,7 @@ limitations under the License.
 */
 
 import { describe, expect, it } from 'vitest'
-import { PANEL_COPY, PANEL_PRESENCE_TEXT, setPanelLanguage } from '../../webclient/copy'
+import { COPY_EN, PANEL_COPY, PANEL_PRESENCE_TEXT, setPanelLanguage } from '../../webclient/copy'
 
 describe('panel copy language', () => {
     it('defaults to English', () => {
@@ -29,6 +29,20 @@ describe('panel copy language', () => {
         expect(PANEL_COPY.poweredBy).toBe('Propulsé par')
         expect(PANEL_COPY.removeFile('photo.png')).toBe('Supprimer photo.png')
         expect(PANEL_PRESENCE_TEXT.ai).toBe('Répond instantanément')
+        setPanelLanguage('EN') // reset for other specs sharing the module singleton
+    })
+
+    it('never mutates COPY_EN, so admin-dashboard code pinned to it stays English', () => {
+        // Regression test: PANEL_COPY used to be the only export, and admin-dashboard
+        // components (e.g. AgentCustomizationView.vue) imported it directly, so a
+        // widget-preview switching PANEL_COPY to French leaked into the admin UI.
+        // COPY_EN is a separate, never-mutated object that admin code pins to instead.
+        setPanelLanguage('FR')
+        expect(COPY_EN.welcomeTitle).toBe('Hi there')
+        expect(COPY_EN.welcomeSubtitle).toBe('How can we help?')
+        expect(COPY_EN.poweredBy).toBe('Powered by')
+        // PANEL_COPY, meanwhile, really did switch to French.
+        expect(PANEL_COPY.welcomeTitle).toBe('Bonjour')
         setPanelLanguage('EN') // reset for other specs sharing the module singleton
     })
 })

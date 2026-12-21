@@ -117,6 +117,7 @@ export interface ChatMessage {
 
 export type ChatStyle = 'CHATBOT' | 'ASK_ANYTHING' | 'GLASS' | 'TERMINAL' | 'PLAYFUL' | 'CALM_MINT' | 'AURORA' | 'SUNRISE'
 export type WidgetPosition = 'FLOATING' | 'FIXED'
+export type BotLanguage = 'EN' | 'FR'
 
 export interface AgentCustomization {
   id: number
@@ -134,6 +135,7 @@ export interface AgentCustomization {
   launcher_logo_url?: string | null
   chat_style?: ChatStyle
   widget_position?: WidgetPosition
+  language?: BotLanguage
   welcome_title?: string
   welcome_subtitle?: string
   welcome_message?: string

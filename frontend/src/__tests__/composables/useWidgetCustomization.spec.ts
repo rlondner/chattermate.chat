@@ -18,6 +18,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 
 
 import { panelFrameFor, useWidgetCustomization } from '@/composables/useWidgetCustomization'
+import { AI_DISCLAIMER_TEXT, setAiDisclaimerLanguage } from '@/utils/aiDisclaimer'
 import { PANEL_COPY, setPanelLanguage } from '@/webclient/copy'
 import { NEW_CHAT_LABEL, setNewChatLanguage } from '@/webclient/new-chat'
 
@@ -27,6 +28,7 @@ describe('useWidgetCustomization', () => {
         delete (window as any).__INITIAL_DATA__
         setPanelLanguage('EN')
         setNewChatLanguage('EN')
+        setAiDisclaimerLanguage('EN')
     })
 
     it('forwards widget_display to the parent in CUSTOMIZATION_UPDATE', () => {
@@ -126,6 +128,21 @@ describe('useWidgetCustomization', () => {
         initializeFromData()
 
         expect(NEW_CHAT_LABEL).toBe('Démarrer une nouvelle conversation')
+    })
+
+    it('also wires setAiDisclaimerLanguage from window.__INITIAL_DATA__', () => {
+        (window as any).__INITIAL_DATA__ = {
+            widgetId: 'w1',
+            agentName: 'Support',
+            customization: { language: 'FR' },
+            customerId: '',
+            customer: {},
+        }
+
+        const { initializeFromData } = useWidgetCustomization()
+        initializeFromData()
+
+        expect(AI_DISCLAIMER_TEXT).toBe("L'IA peut faire des erreurs. Vérifiez les informations importantes.")
     })
 
 })

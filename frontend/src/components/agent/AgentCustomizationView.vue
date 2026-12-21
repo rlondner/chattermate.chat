@@ -22,7 +22,7 @@ import WebFont from 'webfontloader'
 import { useSubscriptionStorage } from '@/utils/storage'
 import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
 import { getGoogleFontsApiKey } from '@/config/api'
-import { AI_DISCLAIMER_TEXT } from '@/utils/aiDisclaimer'
+import { AI_DISCLAIMER_TEXT_EN } from '@/utils/aiDisclaimer'
 import { LAUNCHER_SWATCHES, launcherPreview, launcherSummary, useLauncherSettings, type LauncherPreview } from '@/composables/useLauncherSettings'
 import { DEFAULT_LAUNCHER_COLOR } from '@/webclient/launcher-style'
 import { THEME_PRESETS, themePreset } from '@/utils/chatThemes'
@@ -1178,7 +1178,7 @@ const loadDefaultQuickActions = () => {
                         <span class="citations-toggle-track"><span class="citations-toggle-thumb"></span></span>
                         <span class="citations-toggle-text">
                             <span class="citations-toggle-title">Show AI disclaimer</span>
-                            <span class="citations-toggle-desc">Shows “{{ AI_DISCLAIMER_TEXT }}” under the chat while the AI answers.</span>
+                            <span class="citations-toggle-desc">Shows “{{ AI_DISCLAIMER_TEXT_EN }}” under the chat while the AI answers.</span>
                         </span>
                     </label>
                 </div>

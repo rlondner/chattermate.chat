@@ -17,6 +17,7 @@ limitations under the License.
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { nextTick, ref } from 'vue'
 import { useComposer, type StagedAttachment } from '@/composables/useComposer'
+import { setPanelLanguage } from '@/webclient/copy'
 
 interface SetupOptions {
     hasStartedChat?: boolean
@@ -123,6 +124,18 @@ describe('useComposer', () => {
         composer.socket.connectionStatus.value = 'connecting'
         expect(composer.placeholderText.value).toBe('Connecting...')
         expect(composer.isMessageInputEnabled.value).toBe(false)
+    })
+
+    it('follows the bot language for the placeholder and the connecting text', () => {
+        setPanelLanguage('FR')
+        try {
+            const composer = setup()
+            expect(composer.placeholderText.value).toBe('Écrivez un message...')
+            composer.socket.connectionStatus.value = 'connecting'
+            expect(composer.placeholderText.value).toBe('Connexion...')
+        } finally {
+            setPanelLanguage('EN')
+        }
     })
 
     it('authorizes with the typed email before the first message goes out', async () => {

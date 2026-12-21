@@ -14,8 +14,8 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import { describe, expect, it } from 'vitest'
-import { AI_DISCLAIMER_TEXT, shouldShowAiDisclaimer } from '@/utils/aiDisclaimer'
+import { afterEach, describe, expect, it } from 'vitest'
+import { AI_DISCLAIMER_TEXT, AI_DISCLAIMER_TEXT_EN, setAiDisclaimerLanguage, shouldShowAiDisclaimer } from '@/utils/aiDisclaimer'
 
 describe('shouldShowAiDisclaimer', () => {
   it('shows the disclosure while the AI is answering', () => {
@@ -46,5 +46,24 @@ describe('shouldShowAiDisclaimer', () => {
 describe('AI_DISCLAIMER_TEXT', () => {
   it('names AI explicitly, so the disclosure is readable as one', () => {
     expect(AI_DISCLAIMER_TEXT).toContain('AI')
+  })
+})
+
+describe('setAiDisclaimerLanguage', () => {
+  afterEach(() => {
+    setAiDisclaimerLanguage('EN')
+  })
+
+  it('switches to French and back', () => {
+    setAiDisclaimerLanguage('FR')
+    expect(AI_DISCLAIMER_TEXT).toBe("L'IA peut faire des erreurs. Vérifiez les informations importantes.")
+
+    setAiDisclaimerLanguage('EN')
+    expect(AI_DISCLAIMER_TEXT).toBe('AI can make mistakes. Check important info.')
+  })
+
+  it('never mutates the English-pinned constant the admin dashboard reads', () => {
+    setAiDisclaimerLanguage('FR')
+    expect(AI_DISCLAIMER_TEXT_EN).toBe('AI can make mistakes. Check important info.')
   })
 })

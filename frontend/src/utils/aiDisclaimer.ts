@@ -19,8 +19,26 @@ limitations under the License.
  *
  * Copy and visibility rule live here, not in each template, so the live widget,
  * the dashboard preview and the settings description cannot drift apart.
+ *
+ * AI_DISCLAIMER_TEXT is `let`, not `const`: setAiDisclaimerLanguage() reassigns
+ * it, and ES module imports are live bindings, so every importer sees the change
+ * without being changed itself (same mechanism as new-chat.ts). Call it once,
+ * before the widget's first render (see useWidgetCustomization.ts).
+ *
+ * The admin dashboard (AgentCustomizationView.vue's settings description) must
+ * import AI_DISCLAIMER_TEXT_EN instead, not this mutable export — it shares the
+ * same module graph as the live widget/preview and must stay pinned to English
+ * regardless of any bot's configured language (see copy.ts's COPY_EN for the
+ * same pattern, fixed for the same reason).
  */
-export const AI_DISCLAIMER_TEXT = 'AI can make mistakes. Check important info.'
+export const AI_DISCLAIMER_TEXT_EN = 'AI can make mistakes. Check important info.'
+const AI_DISCLAIMER_TEXT_FR = "L'IA peut faire des erreurs. Vérifiez les informations importantes."
+
+export let AI_DISCLAIMER_TEXT = AI_DISCLAIMER_TEXT_EN
+
+export function setAiDisclaimerLanguage(language: string | undefined): void {
+    AI_DISCLAIMER_TEXT = language === 'FR' ? AI_DISCLAIMER_TEXT_FR : AI_DISCLAIMER_TEXT_EN
+}
 
 /**
  * Whether the disclosure should be rendered.

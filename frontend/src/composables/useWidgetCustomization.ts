@@ -16,6 +16,7 @@ limitations under the License.
 
 import { ref } from 'vue'
 import type { AgentCustomization } from '../types/agent'
+import { setAiDisclaimerLanguage } from '../utils/aiDisclaimer'
 import { setPanelLanguage } from '../webclient/copy'
 import { postToHost } from '../webclient/host-bridge'
 import { DEFAULT_LAUNCHER_COLOR } from '../webclient/launcher-style'
@@ -93,6 +94,7 @@ export function useWidgetCustomization() {
             const language = (initialData.customization as { language?: string } | undefined)?.language
             setPanelLanguage(language)
             setNewChatLanguage(language)
+            setAiDisclaimerLanguage(language)
             applyCustomization(initialData.customization || {})
             agentName.value = initialData.agentName || ''
         }

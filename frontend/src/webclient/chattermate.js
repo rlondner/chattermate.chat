@@ -1778,34 +1778,38 @@ import {
       messageEl.className = 'chattermate-error-message';
       messageEl.textContent = message;
 
-      // Footer
-      const footer = document.createElement('div');
-      footer.className = 'chattermate-error-footer';
-      const logoSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      logoSvg.setAttribute('width', '14');
-      logoSvg.setAttribute('height', '14');
-      logoSvg.setAttribute('viewBox', '0 0 60 60');
-      logoSvg.setAttribute('fill', 'none');
-      const logoPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      logoPath.setAttribute('d', 'M21 12 H39 A9 9 0 0 1 48 21 V39 A9 9 0 0 1 39 48 H21 A9 9 0 0 1 12 39 V21 A9 9 0 0 1 21 12 Z M20.4 30 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 Z M30.6 30 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 Z');
-      logoPath.setAttribute('fill-rule', 'evenodd');
-      logoPath.setAttribute('fill', 'currentColor');
-      logoPath.setAttribute('opacity', '0.6');
-      logoSvg.appendChild(logoPath);
-      const footerText = document.createElement('a');
-      footerText.href = 'https://chattermate.chat';
-      footerText.target = '_blank';
-      footerText.rel = 'noopener noreferrer';
-      footerText.className = 'chattermate-error-footer-link';
-      footerText.textContent = 'Powered by ChatterMate';
-      footer.appendChild(logoSvg);
-      footer.appendChild(footerText);
-
       // Assemble card
       card.appendChild(iconWrapper);
       card.appendChild(title);
       card.appendChild(messageEl);
-      card.appendChild(footer);
+
+      // Footer — "Powered by ChatterMate". Baked off by __CHATTERMATE_SHOW_BRANDING__
+      // (see scripts/loader-build.ts); undefined (e.g. in tests) defaults to shown.
+      if (typeof __CHATTERMATE_SHOW_BRANDING__ === 'undefined' || __CHATTERMATE_SHOW_BRANDING__) {
+        const footer = document.createElement('div');
+        footer.className = 'chattermate-error-footer';
+        const logoSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        logoSvg.setAttribute('width', '14');
+        logoSvg.setAttribute('height', '14');
+        logoSvg.setAttribute('viewBox', '0 0 60 60');
+        logoSvg.setAttribute('fill', 'none');
+        const logoPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        logoPath.setAttribute('d', 'M21 12 H39 A9 9 0 0 1 48 21 V39 A9 9 0 0 1 39 48 H21 A9 9 0 0 1 12 39 V21 A9 9 0 0 1 21 12 Z M20.4 30 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 Z M30.6 30 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 Z');
+        logoPath.setAttribute('fill-rule', 'evenodd');
+        logoPath.setAttribute('fill', 'currentColor');
+        logoPath.setAttribute('opacity', '0.6');
+        logoSvg.appendChild(logoPath);
+        const footerText = document.createElement('a');
+        footerText.href = 'https://chattermate.chat';
+        footerText.target = '_blank';
+        footerText.rel = 'noopener noreferrer';
+        footerText.className = 'chattermate-error-footer-link';
+        footerText.textContent = 'Powered by ChatterMate';
+        footer.appendChild(logoSvg);
+        footer.appendChild(footerText);
+        card.appendChild(footer);
+      }
+
       errorDiv.appendChild(card);
 
       return errorDiv;

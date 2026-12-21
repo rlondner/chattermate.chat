@@ -834,7 +834,7 @@ export class ChatWidget {
     return this.frame.locator('.cm-welcome-block .message-bubble')
   }
 
-  /** The "Powered by ChatterMate" link, shown on every plan. */
+  /** The "Powered by ChatterMate" link, shown on every plan (unless the build was made with VITE_SHOW_BRANDING=false). */
   get poweredBy(): Locator {
     return this.frame.getByRole('link', { name: 'Powered by ChatterMate' })
   }

@@ -34,9 +34,11 @@ export type LoaderBuild = {
   nodeEnv: 'production' | 'development'
   minify: boolean
   sourcemap?: boolean
+  /** Whether the loader's "Powered by ChatterMate" error-card footer is built in. Defaults to shown. */
+  showBranding?: boolean
 }
 
-export function loaderBuildOptions({ outfile, apiUrl, frameUrl = '', nodeEnv, minify, sourcemap = false }: LoaderBuild): BuildOptions {
+export function loaderBuildOptions({ outfile, apiUrl, frameUrl = '', nodeEnv, minify, sourcemap = false, showBranding = true }: LoaderBuild): BuildOptions {
   return {
     entryPoints: [resolve(frontendDir, 'src/webclient/chattermate.js')],
     bundle: true,
@@ -50,6 +52,7 @@ export function loaderBuildOptions({ outfile, apiUrl, frameUrl = '', nodeEnv, mi
       'process.env.NODE_ENV': JSON.stringify(nodeEnv),
       '__CHATTERMATE_API_URL__': JSON.stringify(apiUrl),
       '__CHATTERMATE_FRAME_URL__': JSON.stringify(frameUrl),
+      '__CHATTERMATE_SHOW_BRANDING__': JSON.stringify(showBranding),
     },
     plugins: [compactLoaderCssPlugin, loaderExtensionPlugin],
     logLevel: 'warning',

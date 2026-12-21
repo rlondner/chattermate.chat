@@ -29,6 +29,11 @@ async function buildWebClientDev() {
     const apiUrl = process.env.VITE_API_URL || 'http://localhost:8000/api/v1'
     console.log('Using API URL:', apiUrl)
 
+    // Self-hosted deployments can bake out the "Powered by ChatterMate" branding by
+    // setting VITE_SHOW_BRANDING=false; unset/anything else keeps it shown.
+    const showBranding = process.env.VITE_SHOW_BRANDING !== 'false'
+    if (!showBranding) console.log('Branding disabled (VITE_SHOW_BRANDING=false)')
+
     // Shared by the prod and dev builds and the e2e stack (loader-build.ts): esbuild, plus
     // the step that compacts the loader's template-literal CSS.
     withoutLayerUnlessImageBuild()
@@ -38,6 +43,7 @@ async function buildWebClientDev() {
       nodeEnv: 'development',
       minify: false,
       sourcemap: true, // Add sourcemap for development
+      showBranding,
     })
 
     // Copy output to dist/webclient directory

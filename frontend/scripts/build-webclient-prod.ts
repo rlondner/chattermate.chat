@@ -32,6 +32,11 @@ async function buildWebClientProd() {
     const frameUrl = process.env.VITE_WIDGET_FRAME_URL || ''
     if (frameUrl) console.log('Using widget frame URL:', frameUrl)
 
+    // Self-hosted deployments can bake out the "Powered by ChatterMate" branding by
+    // setting VITE_SHOW_BRANDING=false; unset/anything else keeps it shown.
+    const showBranding = process.env.VITE_SHOW_BRANDING !== 'false'
+    if (!showBranding) console.log('Branding disabled (VITE_SHOW_BRANDING=false)')
+
     // Shared by the prod and dev builds and the e2e stack (loader-build.ts): esbuild, plus
     // the step that compacts the loader's template-literal CSS.
     withoutLayerUnlessImageBuild()
@@ -41,6 +46,7 @@ async function buildWebClientProd() {
       frameUrl,
       nodeEnv: 'production',
       minify: true,
+      showBranding,
     })
 
     // Copy output to dist/webclient directory

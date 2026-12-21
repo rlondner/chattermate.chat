@@ -29,12 +29,14 @@ const props = defineProps<{ brandingOnly?: boolean }>()
 
 const ctrl = inject(WIDGET_CTX)!
 const showDisclaimer = computed(() => !props.brandingOnly && ctrl.showAiDisclaimer.value)
+// Self-hosted deployments can bake this out with VITE_SHOW_BRANDING=false; unset/anything else keeps it shown.
+const showBranding = import.meta.env.VITE_SHOW_BRANDING !== 'false'
 </script>
 
 <template>
     <p class="cm-footer">
         <span v-if="showDisclaimer" class="ai-disclaimer">{{ AI_DISCLAIMER_TEXT }}</span>
-        <a class="cm-footer__brand" href="https://chattermate.chat" target="_blank" rel="noopener">
+        <a v-if="showBranding" class="cm-footer__brand" href="https://chattermate.chat" target="_blank" rel="noopener">
             <BrandMark :size="13" />
             <span>{{ PANEL_COPY.poweredBy }} <strong>{{ PANEL_COPY.brandName }}</strong></span>
         </a>

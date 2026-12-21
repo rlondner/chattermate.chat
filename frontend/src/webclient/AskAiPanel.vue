@@ -224,6 +224,9 @@ const revealedLength = computed(() =>
     turns.value.reduce((n, { message, index }) => n + props.displayText(index, message.message || '').length, 0)
 )
 
+// Self-hosted deployments can bake this out with VITE_SHOW_BRANDING=false; unset/anything else keeps it shown.
+const showBranding = import.meta.env.VITE_SHOW_BRANDING !== 'false'
+
 watch(
     () => [turns.value.length, revealedLength.value, props.loading, props.pageMessage, props.pageReplies?.length] as const,
     () => nextTick(() => {
@@ -407,7 +410,7 @@ onBeforeUnmount(() => {
 
         <div class="askai__foot">
             <span v-if="disclaimer">{{ disclaimer }}</span>
-            <a class="askai__brand" href="https://chattermate.chat" target="_blank" rel="noopener noreferrer">Powered by ChatterMate</a>
+            <a v-if="showBranding" class="askai__brand" href="https://chattermate.chat" target="_blank" rel="noopener noreferrer">Powered by ChatterMate</a>
         </div>
     </div>
 </template>

@@ -194,6 +194,7 @@ async def _customization(db: Session, agent: Agent) -> dict:
         "photo_url": photo_url,
         "chat_style": _chat_style(customization),
         "widget_position": customization.widget_position.value if customization.widget_position else "FLOATING",
+        "language": customization.language.value if customization.language else "EN",
         "welcome_title": customization.welcome_title,
         "welcome_subtitle": customization.welcome_subtitle,
         "welcome_message": customization.welcome_message,

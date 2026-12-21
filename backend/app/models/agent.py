@@ -52,6 +52,11 @@ class WidgetPosition(str, enum.Enum):
     FIXED = "FIXED"
 
 
+class BotLanguage(str, enum.Enum):
+    EN = "EN"
+    FR = "FR"
+
+
 class AgentCustomization(Base):
     __tablename__ = "agent_customizations"
 
@@ -69,6 +74,7 @@ class AgentCustomization(Base):
     customization_metadata = Column(JSON, default={})
     chat_style = Column(SQLEnum(ChatStyle), default=ChatStyle.CHATBOT, nullable=False)
     widget_position = Column(SQLEnum(WidgetPosition), default=WidgetPosition.FLOATING, nullable=False)
+    language = Column(SQLEnum(BotLanguage), default=BotLanguage.EN, nullable=False)
     welcome_title = Column(String, nullable=True)
     welcome_subtitle = Column(String, nullable=True)
     # First in-conversation agent bubble shown on open (distinct from welcome_title/subtitle)

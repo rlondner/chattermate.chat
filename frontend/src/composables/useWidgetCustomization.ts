@@ -84,6 +84,12 @@ export function useWidgetCustomization() {
     const initializeFromData = () => {
         const initialData = window.__INITIAL_DATA__
         if (initialData) {
+            // PANEL_COPY/NEW_CHAT_LABEL are shared module singletons also read by the
+            // admin dashboard's live preview (AgentPanelPreview.vue mounts the real
+            // PanelWidget tree) — setting a non-English language here can transiently
+            // leak into that preview within the same browser session. Known, deferred
+            // follow-up: see "Not covered by this plan" in
+            // docs/superpowers/plans/2026-12-21-chatbot-language.md.
             const language = (initialData.customization as { language?: string } | undefined)?.language
             setPanelLanguage(language)
             setNewChatLanguage(language)

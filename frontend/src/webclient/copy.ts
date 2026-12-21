@@ -109,6 +109,8 @@ export const COPY_EN = {
     ratingSubmit: 'Submit Rating',
     ratingSubmitting: 'Submitting...',
     ratingThanks: 'Thank you for your rating!',
+    /** The system note dropped into the transcript once a rating submits (useWidgetSocket). */
+    feedbackThanks: 'Thank you for your feedback!',
     /** Workflow forms and questions. Same text as classic. */
     submit: 'Submit',
     submitting: 'Submitting...',
@@ -222,6 +224,7 @@ const COPY_FR: PanelCopy = {
     ratingSubmit: "Envoyer l'évaluation",
     ratingSubmitting: 'Envoi en cours...',
     ratingThanks: 'Merci pour votre évaluation !',
+    feedbackThanks: 'Merci pour votre avis !',
     submit: 'Envoyer',
     submitting: 'Envoi en cours...',
     selectPlaceholder: 'Sélectionnez une option',

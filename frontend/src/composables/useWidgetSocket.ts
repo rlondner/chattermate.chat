@@ -23,6 +23,7 @@ import { widgetEnv } from '../webclient/widget-env'
 import { livePresence, type WidgetPresence } from '../utils/widgetPresence'
 import { localTokenStore, readTokenClaims } from './useConversationToken'
 import { currentHostPage, isFramed } from '../webclient/frame-session'
+import { PANEL_COPY } from '../webclient/copy'
 import type { Message } from '@/types/chat'
 
 export type ConnectionStatus = 'connected' | 'connecting' | 'failed'
@@ -610,7 +611,7 @@ export function useWidgetSocket({ panel = false, sendsPage = true }: { panel?: b
     const handleRatingSubmitted = (data: { success: boolean, message: string }) => {
         if (data.success) {
             messages.value.push({
-                message: 'Thank you for your feedback!',
+                message: PANEL_COPY.feedbackThanks,
                 message_type: 'system',
                 created_at: new Date().toISOString(),
                 session_id: ''

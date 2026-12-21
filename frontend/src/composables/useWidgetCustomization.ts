@@ -16,8 +16,10 @@ limitations under the License.
 
 import { ref } from 'vue'
 import type { AgentCustomization } from '../types/agent'
+import { setPanelLanguage } from '../webclient/copy'
 import { postToHost } from '../webclient/host-bridge'
 import { DEFAULT_LAUNCHER_COLOR } from '../webclient/launcher-style'
+import { setNewChatLanguage } from '../webclient/new-chat'
 import { chatFontStack, loadWidgetFonts } from '../webclient/widget-fonts'
 import { panelLookFor } from '../webclient/widget-theme'
 
@@ -82,6 +84,9 @@ export function useWidgetCustomization() {
     const initializeFromData = () => {
         const initialData = window.__INITIAL_DATA__
         if (initialData) {
+            const language = (initialData.customization as { language?: string } | undefined)?.language
+            setPanelLanguage(language)
+            setNewChatLanguage(language)
             applyCustomization(initialData.customization || {})
             agentName.value = initialData.agentName || ''
         }

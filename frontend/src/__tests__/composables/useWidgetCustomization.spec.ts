@@ -18,10 +18,15 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 
 
 import { panelFrameFor, useWidgetCustomization } from '@/composables/useWidgetCustomization'
+import { PANEL_COPY, setPanelLanguage } from '@/webclient/copy'
+import { NEW_CHAT_LABEL, setNewChatLanguage } from '@/webclient/new-chat'
 
 describe('useWidgetCustomization', () => {
     afterEach(() => {
         vi.restoreAllMocks()
+        delete (window as any).__INITIAL_DATA__
+        setPanelLanguage('EN')
+        setNewChatLanguage('EN')
     })
 
     it('forwards widget_display to the parent in CUSTOMIZATION_UPDATE', () => {
@@ -76,6 +81,51 @@ describe('useWidgetCustomization', () => {
         const sunrise = (postMessage.mock.calls.at(-1)![0] as any).data.panel
         expect(sunrise).toMatchObject({ ui: 2, radius: 24, elevation: 'light', glass: false })
         expect(panelFrameFor({})).toMatchObject({ ui: 2 })
+    })
+
+    it('sets the panel copy language from window.__INITIAL_DATA__', () => {
+        (window as any).__INITIAL_DATA__ = {
+            widgetId: 'w1',
+            agentName: 'Support',
+            customization: { language: 'FR' },
+            customerId: '',
+            customer: {},
+        }
+
+        const { initializeFromData } = useWidgetCustomization()
+        initializeFromData()
+
+        expect(PANEL_COPY.poweredBy).toBe('Propulsé par')
+    })
+
+    it('leaves PANEL_COPY in English when no language is set', () => {
+        (window as any).__INITIAL_DATA__ = {
+            widgetId: 'w1',
+            agentName: 'Support',
+            customization: {},
+            customerId: '',
+            customer: {},
+        }
+
+        const { initializeFromData } = useWidgetCustomization()
+        initializeFromData()
+
+        expect(PANEL_COPY.poweredBy).toBe('Powered by')
+    })
+
+    it('also wires setNewChatLanguage from window.__INITIAL_DATA__', () => {
+        (window as any).__INITIAL_DATA__ = {
+            widgetId: 'w1',
+            agentName: 'Support',
+            customization: { language: 'FR' },
+            customerId: '',
+            customer: {},
+        }
+
+        const { initializeFromData } = useWidgetCustomization()
+        initializeFromData()
+
+        expect(NEW_CHAT_LABEL).toBe('Démarrer une nouvelle conversation')
     })
 
 })

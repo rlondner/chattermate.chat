@@ -67,6 +67,22 @@ const DEFAULT_QUICK_ACTIONS = [
     "Talk to a human"
 ]
 
+// French equivalents, picked by loadDefaultInitiations/loadDefaultQuickActions
+// when the agent's chatbot language is FR.
+const DEFAULT_CHAT_INITIATIONS_FR = [
+    "👋 Bonjour ! Besoin d'aide ? Posez-moi vos questions !",
+    "💬 Une question ? Je suis là pour vous aider !",
+    "🤝 Bienvenue ! Comment puis-je vous aider aujourd'hui ?",
+    "✨ Des questions ? Discutons-en !",
+    "👨‍💼 Besoin d'assistance ? Cliquez pour nous contacter !"
+]
+
+const DEFAULT_QUICK_ACTIONS_FR = [
+    "Suivre ma commande",
+    "Faire un retour",
+    "Parler à un humain"
+]
+
 // Subscription and feature checking
 const subscriptionStorage = useSubscriptionStorage()
 const { hasEnterpriseModule } = useEnterpriseFeatures()
@@ -105,6 +121,7 @@ const customization = ref<AgentCustomization>({
     custom_css: props.agent.customization?.custom_css,
     customization_metadata: props.agent.customization?.customization_metadata ?? {},
     chat_style: props.agent.customization?.chat_style ?? 'CHATBOT',
+    language: props.agent.customization?.language ?? 'EN',
     welcome_title: props.agent.customization?.welcome_title ?? '',
     welcome_subtitle: props.agent.customization?.welcome_subtitle ?? '',
     welcome_message: props.agent.customization?.welcome_message ?? '',
@@ -427,6 +444,7 @@ watch(() => props.agent.customization, (newCustomization) => {
             custom_css: newCustomization.custom_css,
             customization_metadata: newCustomization.customization_metadata ?? {},
             chat_style: newCustomization.chat_style ?? 'CHATBOT',
+            language: newCustomization.language ?? 'EN',
             welcome_title: newCustomization.welcome_title ?? '',
             welcome_subtitle: newCustomization.welcome_subtitle ?? '',
             welcome_message: newCustomization.welcome_message ?? '',
@@ -583,7 +601,8 @@ const cancelEditInitiationMessage = () => {
 }
 
 const loadDefaultInitiations = () => {
-    customization.value.chat_initiation_messages = [...DEFAULT_CHAT_INITIATIONS]
+    customization.value.chat_initiation_messages =
+        customization.value.language === 'FR' ? [...DEFAULT_CHAT_INITIATIONS_FR] : [...DEFAULT_CHAT_INITIATIONS]
 }
 
 // Quick actions management (mirrors chat initiation messages)
@@ -633,7 +652,8 @@ const cancelEditQuickAction = () => {
 }
 
 const loadDefaultQuickActions = () => {
-    customization.value.quick_actions = [...DEFAULT_QUICK_ACTIONS]
+    customization.value.quick_actions =
+        customization.value.language === 'FR' ? [...DEFAULT_QUICK_ACTIONS_FR] : [...DEFAULT_QUICK_ACTIONS]
 }
 
 </script>
@@ -1134,6 +1154,17 @@ const loadDefaultQuickActions = () => {
                     </label>
 
                     <label class="citations-toggle">
+                        <span class="citations-toggle-text">
+                            <span class="citations-toggle-title">Chatbot language</span>
+                            <span class="citations-toggle-desc">What language the widget and its AI replies use. The dashboard stays in English.</span>
+                        </span>
+                        <select v-model="customization.language" class="language-select">
+                            <option value="EN">English</option>
+                            <option value="FR">French</option>
+                        </select>
+                    </label>
+
+                    <label class="citations-toggle">
                         <input type="checkbox" v-model="customization.collect_email">
                         <span class="citations-toggle-track"><span class="citations-toggle-thumb"></span></span>
                         <span class="citations-toggle-text">
@@ -1462,6 +1493,13 @@ const loadDefaultQuickActions = () => {
 .citations-toggle-text { display: flex; flex-direction: column; gap: 2px; }
 .citations-toggle-title { font-size: 13.5px; font-weight: 600; color: var(--text); }
 .citations-toggle-desc { font-size: 12px; color: var(--muted2); line-height: 1.4; }
+
+.language-select {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color, #DEE2E6);
+    font-size: 14px;
+}
 
 .chat-style-title {
     display: flex;

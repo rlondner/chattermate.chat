@@ -33,11 +33,6 @@ export const finishStep = (steps: string[]): number => steps.length - 1
 /** Where Meta's window runs: a phone's tab, Meta's SDK window, or our own window on a computer. */
 export type SignupWindow = 'phone' | 'sdk' | 'computer'
 
-/** The button on Meta's last WhatsApp page that hands our own window's login back
- *  (Meta's own English name; the steps show it in the active language, as Facebook
- *  shows it to someone using that language). */
-export const WHATSAPP_LAST_BUTTON = 'Continue to feature setup'
-
 /** The step's words for Meta's window, worded for where it runs. */
 const last = (channel: SignupChannel, where: SignupWindow): string => {
   if (channel === 'whatsapp') {

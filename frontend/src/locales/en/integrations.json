@@ -39,8 +39,7 @@
   },
   "noAgent": {
     "text": "No agent: messages wait in your inbox.",
-    "assignBelow": "Assign one below.",
-    "notice": "No agent: messages wait in your inbox. Assign one below."
+    "assignBelow": "Assign one below."
   },
   "copy": {
     "button": "Copy",

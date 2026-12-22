@@ -16,6 +16,7 @@ limitations under the License.
 
 import type { Ref } from 'vue'
 import { subscriptionStorage } from '@/utils/storage'
+import { i18n } from '@/i18n'
 
 /**
  * Keeps a staged batch of knowledge sources within the plan's source cap.
@@ -39,8 +40,8 @@ export function useStagedSourceCap(
   // Read on every call: the subscription can land in storage after mount.
   const cap = () => subscriptionStorage.getPlanLimits().maxKnowledgeSources
   const room = () => cap() - inUseCount.value
-  const capMessage = (detail: string) =>
-    `Your plan includes ${cap()} knowledge source${cap() === 1 ? '' : 's'}${detail}`
+  const capRoom = () => i18n.global.t('aiSetup.onboarding.teach.cap.room', { count: cap(), room: room() }, cap())
+  const capFull = () => i18n.global.t('aiSetup.onboarding.teach.cap.full', { count: cap() }, cap())
 
   /**
    * Call right after staging `added` sources onto the end of `newest`. Older
@@ -55,7 +56,7 @@ export function useStagedSourceCap(
     const other: Ref<unknown[]> = newest === 'urls' ? files : urls
     if (added > room()) {
       latest.value = latest.value.slice(0, -added)
-      return room() > 0 ? capMessage(`. Pick up to ${room()}.`) : capMessage(", and it's already in use.")
+      return room() > 0 ? capRoom() : capFull()
     }
     let overflow = latest.value.length + other.value.length - room()
     const fromOther = Math.min(Math.max(overflow, 0), other.value.length)

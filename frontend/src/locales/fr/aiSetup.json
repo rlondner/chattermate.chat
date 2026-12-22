@@ -130,7 +130,11 @@
       "adding": "Ajout…",
       "continueWithout": "Continuer sans",
       "continue": "Continuer",
-      "pdfDuplicate": "Ce PDF figure déjà dans la liste."
+      "pdfDuplicate": "Ce PDF figure déjà dans la liste.",
+      "cap": {
+        "room": "Votre offre inclut {count} source de connaissances. Vous pouvez en choisir {room} au maximum. | Votre offre inclut {count} sources de connaissances. Vous pouvez en choisir {room} au maximum.",
+        "full": "Votre offre inclut {count} source de connaissances, déjà utilisée. | Votre offre inclut {count} sources de connaissances, déjà utilisées."
+      }
     },
     "reading": {
       "pages": "{count} page apprise | {count} pages apprises",
@@ -145,7 +149,8 @@
       "question": "Retirer ?",
       "remove": "Retirer",
       "keep": "Garder",
-      "removeAria": "Retirer {name}"
+      "removeAria": "Retirer {name}",
+      "failed": "Impossible de supprimer cette source. Réessayez dans un instant."
     },
     "fallback": {
       "aria": "Texte sur votre activité",

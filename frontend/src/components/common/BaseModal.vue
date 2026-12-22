@@ -30,6 +30,9 @@ limitations under the License.
  * click or Escape — for a dialog whose content is lost once closed.
  */
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const props = withDefaults(defineProps<{
   title: string
@@ -117,7 +120,7 @@ onBeforeUnmount(() => {
     <div class="bm-panel" :style="{ '--bm-width': props.width }">
       <div class="bm-header">
         <h3 class="bm-title">{{ title }}</h3>
-        <button v-if="dismissible" class="bm-close" aria-label="Close" @click="emit('close')">×</button>
+        <button v-if="dismissible" class="bm-close" :aria-label="t('common.close')" @click="emit('close')">×</button>
       </div>
 
       <div class="bm-body">

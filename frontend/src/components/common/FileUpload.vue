@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { resolveWidgetUploadUrl } from '../../webclient/widget-env'
 
 // Security: Allowed file types (matching backend)
@@ -36,28 +37,34 @@ const EXTENSION_TO_MIME: Record<string, string> = {
   '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 }
 
+// A failed check names its reason as a message key plus params, so the text is
+// translated only when it is shown (at emit time, in the admin's language).
+interface Reason { key: string; params?: Record<string, string> }
+
+const allowedExtensions = () => Object.keys(EXTENSION_TO_MIME).map(e => e.replace('.', '').toUpperCase()).join(', ')
+
 // Validate extension matches MIME type
-function validateExtension(filename: string, mimeType: string): { valid: boolean; error?: string } {
+function validateExtension(filename: string, mimeType: string): { valid: boolean; error?: Reason } {
   const ext = filename.toLowerCase().substring(filename.lastIndexOf('.'))
-  if (!ext || ext === '.') return { valid: false, error: 'File must have an extension' }
+  if (!ext || ext === '.') return { valid: false, error: { key: 'common.fileUpload.reason.noExtension' } }
   if (!(ext in EXTENSION_TO_MIME)) {
-    return { valid: false, error: `File type not allowed. Allowed: ${Object.keys(EXTENSION_TO_MIME).map(e => e.replace('.', '').toUpperCase()).join(', ')}` }
+    return { valid: false, error: { key: 'common.fileUpload.reason.extensionNotAllowed', params: { allowed: allowedExtensions() } } }
   }
   const expectedMime = EXTENSION_TO_MIME[ext]
   if ((mimeType === 'image/jpeg' || mimeType === 'image/jpg') && (expectedMime === 'image/jpeg' || expectedMime === 'image/jpg')) return { valid: true }
-  if (expectedMime !== mimeType) return { valid: false, error: `File extension ${ext} does not match content type` }
+  if (expectedMime !== mimeType) return { valid: false, error: { key: 'common.fileUpload.reason.extensionMismatch', params: { ext } } }
   return { valid: true }
 }
 
 // Validate magic bytes
-async function validateMagicBytes(file: File): Promise<{ valid: boolean; error?: string }> {
+async function validateMagicBytes(file: File): Promise<{ valid: boolean; error?: Reason }> {
   const mimeType = file.type
   if (mimeType === 'text/plain' || mimeType === 'text/csv') return { valid: true }
   if (mimeType.includes('openxmlformats') || mimeType === 'application/msword') {
     const buffer = await file.slice(0, 4).arrayBuffer()
     const bytes = new Uint8Array(buffer)
     if ((bytes[0] === 0x50 && bytes[1] === 0x4b) || (bytes[0] === 0xd0 && bytes[1] === 0xcf)) return { valid: true }
-    return { valid: false, error: 'File content does not match Office document format' }
+    return { valid: false, error: { key: 'common.fileUpload.reason.notOffice' } }
   }
   const MAGIC_BYTES: Record<string, number[][]> = {
     'image/jpeg': [[0xff, 0xd8, 0xff, 0xe0], [0xff, 0xd8, 0xff, 0xe1], [0xff, 0xd8, 0xff, 0xdb]],
@@ -72,15 +79,17 @@ async function validateMagicBytes(file: File): Promise<{ valid: boolean; error?:
   if (mimeType === 'image/webp') {
     if (fileBytes[0] === 0x52 && fileBytes[1] === 0x49 && fileBytes[2] === 0x46 && fileBytes[3] === 0x46 &&
         fileBytes[8] === 0x57 && fileBytes[9] === 0x45 && fileBytes[10] === 0x42 && fileBytes[11] === 0x50) return { valid: true }
-    return { valid: false, error: 'File content does not match WebP format' }
+    return { valid: false, error: { key: 'common.fileUpload.reason.notWebp' } }
   }
   for (const sig of signatures) {
     let match = true
     for (let i = 0; i < sig.length; i++) { if (fileBytes[i] !== sig[i]) { match = false; break } }
     if (match) return { valid: true }
   }
-  return { valid: false, error: `File content does not match ${mimeType} format` }
+  return { valid: false, error: { key: 'common.fileUpload.reason.contentMismatch', params: { type: mimeType } } }
 }
+
+const { t } = useI18n()
 
 const props = defineProps<{
   token?: string
@@ -224,7 +233,7 @@ const compressImage = async (file: File, maxSizeKB: number = 500): Promise<{blob
 
 const uploadFiles = async (files: File[]) => {
   if (!canUploadMore.value) {
-    emit('error', `Maximum ${maxFiles.value} files allowed`)
+    emit('error', t('common.fileUpload.error.maxFiles', { count: maxFiles.value }, maxFiles.value))
     return
   }
   
@@ -232,7 +241,7 @@ const uploadFiles = async (files: File[]) => {
   const filesToUpload = files.slice(0, remainingSlots)
   
   if (files.length > remainingSlots) {
-    emit('error', `Only ${remainingSlots} more file(s) can be uploaded`)
+    emit('error', t('common.fileUpload.error.onlyMore', { count: remainingSlots }, remainingSlots))
   }
   
   const TARGET_SIZE_KB = 500 // Target 500KB after compression
@@ -244,28 +253,27 @@ const uploadFiles = async (files: File[]) => {
       const isDuplicate = uploadedFiles.value.some(f => f.filename === file.name)
       if (isDuplicate) {
         console.warn(`File ${file.name} is already selected`)
-        emit('error', `File "${file.name}" is already selected`)
+        emit('error', t('common.fileUpload.error.duplicate', { name: file.name }))
         continue
       }
       
       // SECURITY: Validate file type is allowed
       if (!ALLOWED_FILE_TYPES.has(file.type)) {
-        const allowed = Object.keys(EXTENSION_TO_MIME).map(e => e.toUpperCase().replace('.', '')).join(', ')
-        emit('error', `File type "${file.type}" is not allowed. Allowed: ${allowed}`)
+        emit('error', t('common.fileUpload.error.typeNotAllowed', { type: file.type, allowed: allowedExtensions() }))
         continue
       }
       
       // SECURITY: Validate extension matches MIME type
       const extValidation = validateExtension(file.name, file.type)
       if (!extValidation.valid) {
-        emit('error', `Security check failed: ${extValidation.error}`)
+        emit('error', t('common.fileUpload.error.securityFailed', { reason: t(extValidation.error!.key, extValidation.error!.params ?? {}) }))
         continue
       }
       
       // SECURITY: Validate magic bytes
       const magicValidation = await validateMagicBytes(file)
       if (!magicValidation.valid) {
-        emit('error', `Security check failed: ${magicValidation.error}`)
+        emit('error', t('common.fileUpload.error.securityFailed', { reason: t(magicValidation.error!.key, magicValidation.error!.params ?? {}) }))
         continue
       }
       
@@ -351,7 +359,7 @@ const uploadFiles = async (files: File[]) => {
       }
     } catch (error) {
       console.error('File read error:', error)
-      emit('error', `Failed to read ${file.name}`)
+      emit('error', t('common.fileUpload.error.readFailed', { name: file.name }))
     }
   }
 }
@@ -431,7 +439,7 @@ defineExpose({
       class="upload-button"
       :disabled="uploading"
       @click="openFilePicker"
-      :title="'Attach files (or paste screenshots)'"
+      :title="t('common.fileUpload.attach')"
     >
       <svg
         width="20"
@@ -469,7 +477,7 @@ defineExpose({
           <polyline points="17 8 12 3 7 8"></polyline>
           <line x1="12" y1="3" x2="12" y2="15"></line>
         </svg>
-        <p>Drop files here</p>
+        <p>{{ t('common.fileUpload.dropHere') }}</p>
       </div>
     </div>
     
@@ -509,7 +517,7 @@ defineExpose({
           type="button"
           class="file-preview-remove"
           @click="removeFile(index)"
-          :title="'Remove file'"
+          :title="t('common.fileUpload.remove')"
         >
           ×
         </button>
@@ -519,7 +527,7 @@ defineExpose({
     <!-- Upload progress -->
     <div v-if="uploading" class="upload-progress">
       <div class="upload-spinner"></div>
-      <span>Uploading...</span>
+      <span>{{ t('common.fileUpload.uploading') }}</span>
     </div>
   </div>
 </template>

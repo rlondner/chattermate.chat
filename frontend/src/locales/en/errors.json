@@ -182,7 +182,11 @@
     "knowledgeAddUrls": "Failed to add URLs",
     "knowledgeAddSubpage": "Failed to add sub-page",
     "knowledgeAddSitemap": "Failed to add sitemap",
-    "knowledgeAddText": "Failed to add text source"
+    "knowledgeAddText": "Failed to add text source",
+    "statusChange": "Could not change your status. Try again.",
+    "logout": "Failed to logout",
+    "loadNotificationSettings": "Failed to load notification settings",
+    "saveNotificationSettings": "Failed to save notification settings"
   },
   "ticket": {
     "failedToLoadTickets": "Failed to load tickets",

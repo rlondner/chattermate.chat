@@ -20,8 +20,7 @@ import { updateUserStatus } from '@/services/users'
 import { userService } from '@/services/user'
 import type { User } from '@/types/user'
 import { choseOffline, rememberChoice } from '@/utils/offlineChoice'
-
-export const STATUS_CHANGE_FAILED = 'Could not change your status. Try again.'
+import { i18n } from '@/i18n'
 
 // Coming back is checked once per page load, not on every page's layout mount.
 let returnHandled = false
@@ -55,7 +54,7 @@ export function useAgentStatus(currentUser: Ref<User | null>) {
       userService.setCurrentUser(updated)
     } catch (error) {
       console.error('Failed to update status:', error)
-      if (!quiet) toast.error(STATUS_CHANGE_FAILED)
+      if (!quiet) toast.error(i18n.global.t('errors.fallback.statusChange'))
     } finally {
       statusUpdating.value = false
     }

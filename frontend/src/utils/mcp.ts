@@ -68,18 +68,6 @@ export function linesToRecord(lines: string): Record<string, string> {
 export const MAX_GUIDANCE_CHARS = 2000
 
 /**
- * Copy for the connector guidance field. Lives here because the field appears
- * in two structurally unrelated forms — the investigation connector list and
- * the agent MCP tools modal — and the wording must not drift between them.
- */
-export const CONNECTOR_GUIDANCE_LABEL = 'How to query this source'
-
-export const CONNECTOR_GUIDANCE_HINT =
-  'Given to the AI whenever it uses this connector. Name the indices, projects or ' +
-  'tables it should reach for, and the fields that identify a customer or an order. ' +
-  'Optional — leave it blank and the AI explores blind.'
-
-/**
  * Deliberately written as instructions, not as a description. Tested against a
  * real MCP server and a real model: naming the field ("Order id is
  * fields.order_ref") got the right index but a bare keyword query and a false

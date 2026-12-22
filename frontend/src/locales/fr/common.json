@@ -15,5 +15,27 @@
   "language": "Langue",
   "english": "English",
   "french": "Français",
-  "copyFailed": "Échec de la copie dans le presse-papiers"
+  "copyFailed": "Échec de la copie dans le presse-papiers",
+  "fileUpload": {
+    "attach": "Joindre des fichiers (ou coller des captures d'écran)",
+    "dropHere": "Déposez les fichiers ici",
+    "remove": "Retirer le fichier",
+    "uploading": "Envoi en cours…",
+    "error": {
+      "maxFiles": "{count} fichier maximum autorisé | {count} fichiers maximum autorisés",
+      "onlyMore": "Vous ne pouvez ajouter que {count} fichier de plus | Vous ne pouvez ajouter que {count} fichiers de plus",
+      "duplicate": "Le fichier « {name} » est déjà sélectionné",
+      "typeNotAllowed": "Le type de fichier « {type} » n'est pas autorisé. Types autorisés : {allowed}",
+      "securityFailed": "Échec du contrôle de sécurité : {reason}",
+      "readFailed": "Impossible de lire {name}"
+    },
+    "reason": {
+      "noExtension": "Le fichier doit avoir une extension",
+      "extensionNotAllowed": "Type de fichier non autorisé. Types autorisés : {allowed}",
+      "extensionMismatch": "L'extension {ext} ne correspond pas au type de contenu",
+      "notOffice": "Le contenu du fichier ne correspond pas au format d'un document Office",
+      "notWebp": "Le contenu du fichier ne correspond pas au format WebP",
+      "contentMismatch": "Le contenu du fichier ne correspond pas au format {type}"
+    }
+  }
 }

@@ -15,8 +15,11 @@ limitations under the License.
 */
 
 import { describe, it, expect } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount, config } from '@vue/test-utils'
+import { i18n } from '@/i18n'
 import BaseModal from '../../components/common/BaseModal.vue'
+
+config.global.plugins = [...(config.global.plugins ?? []), i18n]
 
 /**
  * jsdom reports offsetParent as null for everything, which the trap uses to

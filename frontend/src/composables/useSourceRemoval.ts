@@ -14,8 +14,9 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { knowledgeService } from '@/services/knowledge'
+import { i18n } from '@/i18n'
 
 /** A source as a list shows it: indexed (knowledge), or still in the queue. */
 export interface RemovableSource {
@@ -33,12 +34,16 @@ export interface RemovableSource {
 export function useSourceRemoval(agentId: string, onRemoved: () => Promise<unknown>) {
   const removing = ref(false)
   const removedQueueIds = new Set<number>()
-  const removalError = ref<string | null>(null)
+  // Stored as a flag and translated on read, so it follows a language switch
+  const removalFailed = ref(false)
+  const removalError = computed(() =>
+    removalFailed.value ? i18n.global.t('aiSetup.onboarding.sourceRemove.failed') : null,
+  )
 
   const remove = async ({ knowledgeId, queueId, shared }: RemovableSource) => {
     if (removing.value) return
     removing.value = true
-    removalError.value = null
+    removalFailed.value = false
     if (queueId) removedQueueIds.add(queueId)
     try {
       if (knowledgeId && shared) await knowledgeService.unlinkFromAgent(knowledgeId, agentId)
@@ -46,7 +51,7 @@ export function useSourceRemoval(agentId: string, onRemoved: () => Promise<unkno
       else if (queueId) await knowledgeService.deleteQueueItem(queueId)
     } catch (err) {
       console.error('Failed to remove the source:', err)
-      removalError.value = "We couldn't remove that source. Try again in a moment."
+      removalFailed.value = true
       if (queueId) removedQueueIds.delete(queueId)
     }
     // Either way: a failure may mean the list is out of date

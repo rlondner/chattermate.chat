@@ -20,6 +20,7 @@ import { userService } from '@/services/user'
 import { dropFCMSubscription, thisDeviceFCMToken } from '@/services/firebase'
 import { authService } from '@/services/auth'
 import { syncLocaleFromUser } from '@/composables/useLocale'
+import { i18n } from '@/i18n'
 
 // Page-load reconciliation runs once per signed-in user, not per component
 let syncedUserId: string | null = null
@@ -45,7 +46,7 @@ export function useAuth() {
       dropFCMSubscription()
       router.push('/login')
     } catch (err) {
-      error.value = err instanceof Error ? err.message : 'Failed to logout'
+      error.value = err instanceof Error ? err.message : i18n.global.t('errors.fallback.logout')
       console.error('Logout failed:', err)
     } finally {
       isLoggingOut.value = false

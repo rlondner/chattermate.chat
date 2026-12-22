@@ -130,7 +130,11 @@
       "adding": "Adding…",
       "continueWithout": "Continue without it",
       "continue": "Continue",
-      "pdfDuplicate": "That PDF is already in the list."
+      "pdfDuplicate": "That PDF is already in the list.",
+      "cap": {
+        "room": "Your plan includes {count} knowledge source. Pick up to {room}. | Your plan includes {count} knowledge sources. Pick up to {room}.",
+        "full": "Your plan includes {count} knowledge source, and it's already in use. | Your plan includes {count} knowledge sources, and it's already in use."
+      }
     },
     "reading": {
       "pages": "{count} page learned | {count} pages learned",
@@ -145,7 +149,8 @@
       "question": "Remove?",
       "remove": "Remove",
       "keep": "Keep",
-      "removeAria": "Remove {name}"
+      "removeAria": "Remove {name}",
+      "failed": "We couldn't remove that source. Try again in a moment."
     },
     "fallback": {
       "aria": "Text about your business",

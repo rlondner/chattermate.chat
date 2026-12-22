@@ -16,6 +16,9 @@ limitations under the License.
 
 <script setup lang="ts">
 import { useId } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const titleId = useId()
 const props = withDefaults(defineProps<{
@@ -41,7 +44,7 @@ const onOverlayClick = () => {
         <h3 :id="titleId" class="modal-title">
           <slot name="title"></slot>
         </h3>
-        <button class="close-button" aria-label="Close" @click="$emit('close')">&times;</button>
+        <button class="close-button" :aria-label="t('common.close')" @click="$emit('close')">&times;</button>
       </div>
       <div class="modal-body">
         <slot name="content"></slot>

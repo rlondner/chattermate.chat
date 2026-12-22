@@ -37,34 +37,34 @@ import {
   type LauncherStyle,
 } from '@/webclient/launcher-style'
 
-// Labels for the Launcher card's options and the closed section's summary.
-export const LAUNCHER_SIZES: { value: LauncherSize; label: string }[] = [
-  { value: 'sm', label: 'Small' },
-  { value: 'md', label: 'Medium' },
-  { value: 'lg', label: 'Large' },
+// The Launcher card's option values, in display order (labels: launcherLabel below).
+export const LAUNCHER_SIZES: { value: LauncherSize }[] = [
+  { value: 'sm' },
+  { value: 'md' },
+  { value: 'lg' },
 ]
-export const LAUNCHER_SHAPES: { value: LauncherShape; label: string }[] = [
-  { value: 'bubble', label: 'Bubble' },
-  { value: 'circle', label: 'Circle' },
+export const LAUNCHER_SHAPES: { value: LauncherShape }[] = [
+  { value: 'bubble' },
+  { value: 'circle' },
 ]
-export const LAUNCHER_ICONS: { value: Exclude<LauncherIcon, 'logo'>; label: string }[] = [
-  { value: 'dots', label: 'Dots' },
-  { value: 'chat', label: 'Chat' },
-  { value: 'headset', label: 'Headset' },
-  { value: 'help', label: 'Help' },
-  { value: 'sparkle', label: 'Sparkle' },
+export const LAUNCHER_ICONS: { value: Exclude<LauncherIcon, 'logo'> }[] = [
+  { value: 'dots' },
+  { value: 'chat' },
+  { value: 'headset' },
+  { value: 'help' },
+  { value: 'sparkle' },
 ]
-export const LAUNCHER_ANIMATIONS: { value: LauncherAnimation; label: string }[] = [
-  { value: 'none', label: 'None' },
-  { value: 'classic', label: 'Classic' },
-  { value: 'bounce', label: 'Bounce' },
-  { value: 'swoosh', label: 'Swoosh' },
-  { value: 'glow', label: 'Glow' },
+export const LAUNCHER_ANIMATIONS: { value: LauncherAnimation }[] = [
+  { value: 'none' },
+  { value: 'classic' },
+  { value: 'bounce' },
+  { value: 'swoosh' },
+  { value: 'glow' },
 ]
-export const LAUNCHER_BACKGROUNDS: { value: LauncherBackground; label: string }[] = [
-  { value: 'white', label: 'White' },
-  { value: 'brand', label: 'Brand color' },
-  { value: 'none', label: 'None' },
+export const LAUNCHER_BACKGROUNDS: { value: LauncherBackground }[] = [
+  { value: 'white' },
+  { value: 'brand' },
+  { value: 'none' },
 ]
 
 

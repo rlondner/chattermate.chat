@@ -15,5 +15,27 @@
   "language": "Language",
   "english": "English",
   "french": "Français",
-  "copyFailed": "Failed to copy to clipboard"
+  "copyFailed": "Failed to copy to clipboard",
+  "fileUpload": {
+    "attach": "Attach files (or paste screenshots)",
+    "dropHere": "Drop files here",
+    "remove": "Remove file",
+    "uploading": "Uploading...",
+    "error": {
+      "maxFiles": "Maximum {count} file allowed | Maximum {count} files allowed",
+      "onlyMore": "Only {count} more file can be uploaded | Only {count} more files can be uploaded",
+      "duplicate": "File \"{name}\" is already selected",
+      "typeNotAllowed": "File type \"{type}\" is not allowed. Allowed: {allowed}",
+      "securityFailed": "Security check failed: {reason}",
+      "readFailed": "Failed to read {name}"
+    },
+    "reason": {
+      "noExtension": "File must have an extension",
+      "extensionNotAllowed": "File type not allowed. Allowed: {allowed}",
+      "extensionMismatch": "File extension {ext} does not match content type",
+      "notOffice": "File content does not match Office document format",
+      "notWebp": "File content does not match WebP format",
+      "contentMismatch": "File content does not match {type} format"
+    }
+  }
 }

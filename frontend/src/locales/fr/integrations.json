@@ -39,8 +39,7 @@
   },
   "noAgent": {
     "text": "Aucun agent : les messages attendent dans votre boîte de réception.",
-    "assignBelow": "Assignez-en un ci-dessous.",
-    "notice": "Aucun agent : les messages attendent dans votre boîte de réception. Assignez-en un ci-dessous."
+    "assignBelow": "Assignez-en un ci-dessous."
   },
   "copy": {
     "button": "Copier",

@@ -182,7 +182,11 @@
     "knowledgeAddUrls": "Impossible d’ajouter les URL",
     "knowledgeAddSubpage": "Impossible d’ajouter la sous-page",
     "knowledgeAddSitemap": "Impossible d’ajouter le sitemap",
-    "knowledgeAddText": "Impossible d’ajouter la source de texte"
+    "knowledgeAddText": "Impossible d’ajouter la source de texte",
+    "statusChange": "Impossible de modifier votre statut. Réessayez.",
+    "logout": "Échec de la déconnexion",
+    "loadNotificationSettings": "Impossible de charger les paramètres de notification",
+    "saveNotificationSettings": "Impossible d'enregistrer les paramètres de notification"
   },
   "ticket": {
     "failedToLoadTickets": "Impossible de charger les tickets",

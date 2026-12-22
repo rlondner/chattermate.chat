@@ -17,6 +17,7 @@ limitations under the License.
 import { onMounted, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { notificationService, type NotificationSettings } from '@/services/notification'
+import { i18n } from '@/i18n'
 
 export function useNotificationSettings() {
   const settings = ref<NotificationSettings | null>(null)
@@ -30,7 +31,7 @@ export function useNotificationSettings() {
       settings.value = await notificationService.getSettings()
       error.value = null
     } catch (e: any) {
-      error.value = e?.message || 'Failed to load notification settings'
+      error.value = e?.message || i18n.global.t('errors.fallback.loadNotificationSettings')
     } finally {
       isLoading.value = false
     }
@@ -47,7 +48,7 @@ export function useNotificationSettings() {
       settings.value = await notificationService.updateSettings(patch)
     } catch (e: any) {
       settings.value = previous
-      toast.error(e?.message || 'Failed to save notification settings')
+      toast.error(e?.message || i18n.global.t('errors.fallback.saveNotificationSettings'))
     } finally {
       isSaving.value = false
     }

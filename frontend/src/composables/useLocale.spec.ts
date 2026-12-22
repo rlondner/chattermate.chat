@@ -1,0 +1,118 @@
+/*
+Copyright 2024-2026 ChatterMate
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+
+const mocks = vi.hoisted(() => ({
+  patch: vi.fn(),
+  authed: { value: true },
+}))
+
+vi.mock('@/services/api', () => ({ default: { patch: mocks.patch } }))
+vi.mock('@/services/sessionClock', () => ({ forgetAccessToken: vi.fn() }))
+vi.mock('@/utils/sessionEvents', () => ({ notifySignedOut: vi.fn() }))
+
+import { userService } from '@/services/user'
+import { applyLocale, i18n } from '@/i18n'
+import { useLocale, syncLocaleFromUser, LOCALE_PENDING_KEY } from '@/composables/useLocale'
+import type { User } from '@/types/user'
+
+const user = (language: 'EN' | 'FR' | null) => ({ id: 'u1', language }) as unknown as User
+
+describe('locale persistence', () => {
+  beforeEach(async () => {
+    vi.clearAllMocks()
+    localStorage.clear()
+    userService.clearCurrentUser()
+    mocks.patch.mockResolvedValue({ data: {} })
+    await applyLocale('en')
+  })
+  afterEach(() => vi.restoreAllMocks())
+
+  describe('choose', () => {
+    it('signed in: applies, remembers and PATCHes the language once', async () => {
+      userService.setCurrentUser(user(null))
+      await useLocale().choose('fr')
+
+      expect(i18n.global.locale.value).toBe('fr')
+      expect(localStorage.getItem('cm-locale')).toBe('fr')
+      expect(mocks.patch).toHaveBeenCalledTimes(1)
+      expect(mocks.patch).toHaveBeenCalledWith('/users/me', { language: 'FR' })
+      expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBeNull()
+    })
+
+    it('signed out: no request, sets the pending flag', async () => {
+      await useLocale().choose('fr')
+
+      expect(mocks.patch).not.toHaveBeenCalled()
+      expect(localStorage.getItem('cm-locale')).toBe('fr')
+      expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBe('1')
+    })
+
+    it('a rejected PATCH neither throws nor reverts the language', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      userService.setCurrentUser(user(null))
+      mocks.patch.mockRejectedValue(new Error('boom'))
+
+      await expect(useLocale().choose('fr')).resolves.toBeUndefined()
+      expect(i18n.global.locale.value).toBe('fr')
+    })
+  })
+
+  describe('syncLocaleFromUser', () => {
+    it('the saved language overrides a cached one and clears the pending flag', async () => {
+      localStorage.setItem('cm-locale', 'fr')
+      localStorage.setItem(LOCALE_PENDING_KEY, '1')
+      await applyLocale('fr')
+
+      await syncLocaleFromUser(user('EN'))
+
+      expect(i18n.global.locale.value).toBe('en')
+      expect(localStorage.getItem('cm-locale')).toBe('en')
+      expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBeNull()
+      expect(mocks.patch).not.toHaveBeenCalled()
+    })
+
+    it('no saved language and a pending flag: saves the cached locale, then clears the flag', async () => {
+      localStorage.setItem('cm-locale', 'fr')
+      localStorage.setItem(LOCALE_PENDING_KEY, '1')
+      userService.setCurrentUser(user(null))
+
+      await syncLocaleFromUser(user(null))
+
+      expect(mocks.patch).toHaveBeenCalledWith('/users/me', { language: 'FR' })
+      expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBeNull()
+    })
+
+    it('keeps the pending flag when the save fails, without throwing', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      localStorage.setItem('cm-locale', 'fr')
+      localStorage.setItem(LOCALE_PENDING_KEY, '1')
+      mocks.patch.mockRejectedValue(new Error('boom'))
+
+      await expect(syncLocaleFromUser(user(null))).resolves.toBeUndefined()
+      expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBe('1')
+    })
+
+    it('no saved language and no flag: writes nothing (another user may have cached it)', async () => {
+      localStorage.setItem('cm-locale', 'fr')
+
+      await syncLocaleFromUser(user(null))
+
+      expect(mocks.patch).not.toHaveBeenCalled()
+    })
+  })
+})

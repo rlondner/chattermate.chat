@@ -19,12 +19,21 @@ import { useRouter } from 'vue-router'
 import { userService } from '@/services/user'
 import { dropFCMSubscription, thisDeviceFCMToken } from '@/services/firebase'
 import { authService } from '@/services/auth'
+import { syncLocaleFromUser } from '@/composables/useLocale'
+
+// Page-load reconciliation runs once per signed-in user, not per component
+let syncedUserId: string | null = null
 
 export function useAuth() {
   const router = useRouter()
   const user = ref(userService.getCurrentUser())
   const isLoggingOut = ref(false)
   const error = ref('')
+
+  if (user.value && user.value.id !== syncedUserId) {
+    syncedUserId = user.value.id
+    void syncLocaleFromUser(user.value)
+  }
 
   const logout = async () => {
     try {

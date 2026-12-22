@@ -21,6 +21,8 @@ import { useMyAvatar } from '@/composables/useMyAvatar'
 import userAvatar from '@/assets/user.svg'
 import type { User } from '@/types/user'
 import { useMenu } from '@/composables/useMenu'
+import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
     user: User | null
@@ -38,6 +40,7 @@ const emit = defineEmits<{
     (e: 'navigate'): void
 }>()
 
+const { t } = useI18n()
 const root = ref<HTMLElement | null>(null)
 const trigger = ref<HTMLButtonElement | null>(null)
 const menu = ref<HTMLElement | null>(null)
@@ -113,6 +116,11 @@ const pick = (action: 'toggle-status' | 'logout' | 'navigate') => {
                 <span class="row-label">{{ item.label }}</span>
             </router-link>
             <div v-if="items.length" class="menu-divider" role="separator"></div>
+            <div class="menu-locale" role="none">
+                <span class="row-label">{{ t('common.language') }}</span>
+                <LocaleSwitcher />
+            </div>
+            <div class="menu-divider" role="separator"></div>
             <button type="button" class="menu-row" role="menuitem" tabindex="-1" @click="pick('logout')">
                 <span class="row-icon" aria-hidden="true" v-html="navIconSvg('logout', 16)"></span>
                 <span class="row-label">Log out</span>
@@ -300,6 +308,17 @@ const pick = (action: 'toggle-status' | 'logout' | 'navigate') => {
     flex-shrink: 0;
     font-size: 12px;
     color: var(--faint);
+}
+
+.menu-locale {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 10px;
+    color: var(--text2);
+    font-size: 13px;
+    font-weight: var(--font-weight-medium);
 }
 
 .menu-divider {

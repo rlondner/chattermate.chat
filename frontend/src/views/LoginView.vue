@@ -28,6 +28,7 @@ import { SSO_NO_ACCOUNT_SIGNUP_MESSAGE } from '@/services/sso'
 import InstallPrompt from '@/components/pwa/InstallPrompt.vue'
 import SsoButtons from '@/components/auth/SsoButtons.vue'
 import BrandMark from '@/components/common/BrandMark.vue'
+import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
 import { apiPath } from '@/config/api'
 import type { AxiosError } from 'axios'
 interface ErrorResponse {
@@ -299,6 +300,7 @@ const handleVerifyAndResetPassword = async () => {
                     <BrandMark :size="32" />
                     <span class="logo-word brand-wordmark">ChatterMate</span>
                 </div>
+                <div class="auth-locale"><LocaleSwitcher /></div>
 
                 <header class="auth-head">
                     <h1 class="auth-title">Welcome back</h1>
@@ -582,6 +584,12 @@ const handleVerifyAndResetPassword = async () => {
     .install-hint-slot {
         display: block;
     }
+}
+
+.auth-locale {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: var(--space-md);
 }
 
 .auth-logo {

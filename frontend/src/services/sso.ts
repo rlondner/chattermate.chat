@@ -27,6 +27,7 @@ import type { LocationQuery } from 'vue-router'
 import api from './api'
 import { getApiUrl } from '@/config/api'
 import { userService } from './user'
+import { syncLocaleFromUser } from '@/composables/useLocale'
 import { forgetAccessToken } from './sessionClock'
 import type { User } from '../types/user'
 
@@ -94,6 +95,7 @@ export const ssoService = {
     forgetAccessToken()
     const response = await api.get<User>('/users/me')
     userService.setCurrentUser(response.data)
+    await syncLocaleFromUser(response.data)
     return response.data
   },
 

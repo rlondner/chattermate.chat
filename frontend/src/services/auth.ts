@@ -18,6 +18,7 @@ import type { AxiosError } from 'axios'
 import api from './api'
 import { subscriptionStorage } from '@/utils/storage'
 import { userService } from './user'
+import { syncLocaleFromUser } from '@/composables/useLocale'
 import { forgetOfflineChoice } from '@/utils/offlineChoice'
 import type { User } from '../types/user'
 interface ErrorResponse {
@@ -55,6 +56,7 @@ export const authService = {
       })
 
       userService.setCurrentUser(response.data.user)
+      await syncLocaleFromUser(response.data.user)
       return response.data.user
     } catch (err) {
       const axiosError = err as AxiosError<ErrorResponse>

@@ -96,6 +96,13 @@ export const userService = {
     }
   },
 
+  /** Persists an explicit language choice (never a browser-guessed one). */
+  async updateLanguage(language: 'EN' | 'FR'): Promise<void> {
+    await api.patch('/users/me', { language })
+    const current = this.getCurrentUser()
+    if (current) this.setCurrentUser({ ...current, language })
+  },
+
   async uploadProfilePic(formData: FormData): Promise<void> {
     const user = await uploadProfilePic(formData)
     this.setCurrentUser(user)

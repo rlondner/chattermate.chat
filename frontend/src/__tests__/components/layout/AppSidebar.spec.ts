@@ -20,6 +20,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import AppSidebar from '@/components/layout/AppSidebar.vue'
 import { SETTINGS_GROUP_STORAGE_KEY } from '@/components/layout/useSettingsGroup'
 import { PAGE_TITLES } from '@/router/pageTitles'
+import { i18n } from '@/i18n'
 
 const ADMIN = [
   'manage_agents', 'manage_users', 'view_all_chats', 'manage_all_chats', 'view_people',
@@ -62,7 +63,7 @@ const mountSidebar = async (path = '/analytics', props: Record<string, unknown> 
       statusUpdating: false,
       ...props,
     },
-    global: { plugins: [router] },
+    global: { plugins: [router, i18n] },
     attachTo: document.body,
   })
   return { wrapper, router }

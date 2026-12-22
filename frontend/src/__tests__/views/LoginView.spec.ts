@@ -20,9 +20,11 @@ import { nextTick, ref } from 'vue'
 import { createRouter, createWebHistory, Router } from 'vue-router'
 import LoginView from '../../views/LoginView.vue'
 import { createPinia, setActivePinia } from 'pinia'
+import { i18n } from '@/i18n'
 
 // Font Awesome is registered globally in main.ts, not in these mounts.
 config.global.stubs = { ...config.global.stubs, 'font-awesome-icon': true }
+config.global.plugins = [...(config.global.plugins ?? []), i18n]
 
 // Mock the services
 vi.mock('@/services/auth', () => ({

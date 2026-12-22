@@ -39,6 +39,7 @@ import TeachReading from '@/components/aiagent/onboarding/steps/TeachReading.vue
 import TeachSourceRemove from '@/components/aiagent/onboarding/steps/TeachSourceRemove.vue'
 import ChatMessage from '@/components/aiagent/ChatMessage.vue'
 import { aiSetupSubtitle } from '@/components/ai/aiSetupSubtitle'
+import { agentService } from '@/services/agent'
 
 const TRICKY = 'Docs {site} | 100% {0}'
 
@@ -122,5 +123,37 @@ describe('AI setup subtitle and chat message', () => {
     const wrapper = mount(ChatMessage, { props: { role: 'user', content: TRICKY } })
     expect(wrapper.find('.bubble').text()).toBe(TRICKY)
     expect(wrapper.find('img').attributes('alt')).toBe('Utilisateur')
+  })
+})
+
+describe('onboarding create step: the payload never depends on the UI language', () => {
+  const submit = async (locale: 'en' | 'fr', clearInstructions: boolean) => {
+    await applyLocale(locale)
+    vi.mocked(agentService.createAgent).mockReset()
+    vi.mocked(agentService.createAgent).mockResolvedValue({ id: 'ag-1', name: 'Ava' } as never)
+    const wrapper = mount(StepCreate, { props: {} })
+    await flushPromises()
+    await wrapper.find('#onb-agent-name').setValue('Ava')
+    if (clearInstructions) await wrapper.find('#onb-instructions').setValue('')
+    await wrapper.find('.btn-accent').trigger('click')
+    await flushPromises()
+    expect(agentService.createAgent).toHaveBeenCalledTimes(1)
+    return vi.mocked(agentService.createAgent).mock.calls[0][0]
+  }
+
+  it('sends the English fallback instructions and the raw agent_type in fr and en alike', async () => {
+    const inEn = await submit('en', true)
+    const inFr = await submit('fr', true)
+    expect(inFr).toEqual(inEn)
+    expect(inFr.instructions).toEqual(['I am an AI assistant here to help with questions.'])
+    expect(inFr.agent_type).toBe('customer_support')
+    expect(inFr).toMatchObject({ name: 'Ava', display_name: 'Ava', is_active: true, use_workflow: false })
+  })
+
+  it('sends identical prefilled default instructions in fr and en', async () => {
+    const inEn = await submit('en', false)
+    const inFr = await submit('fr', false)
+    expect(inFr).toEqual(inEn)
+    expect(inFr.agent_type).toBe('customer_support')
   })
 })

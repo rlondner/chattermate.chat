@@ -86,7 +86,7 @@ describe('agent actions tab', () => {
     await applyLocale('fr')
     await nextTick()
     expect(wrapper.text()).toContain(TRICKY)
-    // and the delete confirmation names it literally too
+    // the delete confirmation names the action by its technical name (not the label)
     const del = wrapper.find('button[aria-label^="Supprimer"]')
     await del.trigger('click')
     expect(wrapper.text()).toContain('open_page')

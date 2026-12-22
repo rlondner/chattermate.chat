@@ -276,11 +276,13 @@ MODEL_CATALOG: Dict[str, CatalogProvider] = {
         # region, and includes non-OpenAI families (Llama, Mistral, DeepSeek...).
         "models": [],
         "base_url_label": "Azure AI Foundry endpoint",
-        # The URL shape differs by deployment type (Serverless API / Managed
-        # Compute vs. Azure OpenAI-via-Foundry vs. GitHub Models) — see agno's
-        # AzureAIFoundry docstring for the exact formats.
-        "base_url_placeholder": "https://your-resource.region.models.ai.azure.com/models",
-        "base_url_hint": "Your Azure AI Foundry deployment endpoint. The exact shape depends on how the model is deployed (Serverless API, Managed Compute, or Azure OpenAI via Foundry) — copy it from the Foundry resource's \"Target URI\".",
+        # Azure OpenAI-via-Foundry is the common case: just the bare resource
+        # host - create_model() appends /openai/deployments/<model_name>
+        # itself. Serverless API / Managed Compute / GitHub Models use a
+        # different shape (.../models or github endpoint) - see agno's
+        # AzureAIFoundry docstring for those formats.
+        "base_url_placeholder": "https://your-resource.openai.azure.com",
+        "base_url_hint": "Your Azure AI Foundry resource endpoint. For Azure OpenAI via Foundry, just the resource host (e.g. https://your-resource.openai.azure.com) - the deployment path is added automatically. Serverless API, Managed Compute, and GitHub Models use a different shape; copy it from the Foundry resource's \"Target URI\".",
         "model_name_label": "Model/deployment name",
     },
 }

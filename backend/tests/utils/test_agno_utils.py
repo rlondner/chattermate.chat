@@ -203,6 +203,57 @@ class TestCreateModel:
             )
             assert result == mock_model
 
+    def test_create_model_azure_ai_foundry_openai_appends_deployment_path(self):
+        """A bare *.openai.azure.com base_url (no deployment path) gets
+        /openai/deployments/<model_name> appended automatically, and sends
+        max_completion_tokens through model_extras instead of max_tokens -
+        Azure OpenAI rejects max_tokens for reasoning models, and the
+        azure-ai-inference SDK only accepts unknown body fields via
+        model_extras (request_params leaks into the HTTP transport kwargs)."""
+        with patch("agno.models.azure.AzureAIFoundry") as mock_azure:
+            mock_model = MagicMock()
+            mock_azure.return_value = mock_model
+
+            result = agno_utils.create_model(
+                model_type="AZURE_AI_FOUNDRY",
+                api_key="test-api-key",
+                model_name="gpt-5.1-chat",
+                base_url="https://my-resource.openai.azure.com",
+                max_tokens=1500
+            )
+
+            mock_azure.assert_called_once_with(
+                api_key="test-api-key",
+                id="gpt-5.1-chat",
+                azure_endpoint="https://my-resource.openai.azure.com/openai/deployments/gpt-5.1-chat",
+                api_version=agno_utils.settings.AZURE_AI_FOUNDRY_API_VERSION,
+                model_extras={"max_completion_tokens": 1500}
+            )
+            assert result == mock_model
+
+    def test_create_model_azure_ai_foundry_openai_keeps_existing_deployment_path(self):
+        """A base_url that already includes /openai/deployments/<name> isn't
+        doubled up."""
+        with patch("agno.models.azure.AzureAIFoundry") as mock_azure:
+            mock_model = MagicMock()
+            mock_azure.return_value = mock_model
+
+            agno_utils.create_model(
+                model_type="AZURE_AI_FOUNDRY",
+                api_key="test-api-key",
+                model_name="gpt-5.1-chat",
+                base_url="https://my-resource.openai.azure.com/openai/deployments/gpt-5.1-chat",
+                max_tokens=1500
+            )
+
+            mock_azure.assert_called_once_with(
+                api_key="test-api-key",
+                id="gpt-5.1-chat",
+                azure_endpoint="https://my-resource.openai.azure.com/openai/deployments/gpt-5.1-chat",
+                api_version=agno_utils.settings.AZURE_AI_FOUNDRY_API_VERSION,
+                model_extras={"max_completion_tokens": 1500}
+            )
+
     def test_create_model_azure_ai_foundry_requires_base_url(self):
         """AZURE_AI_FOUNDRY without a base_url raises"""
         with pytest.raises(HTTPException):

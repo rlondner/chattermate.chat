@@ -16,6 +16,7 @@ limitations under the License.
 
 import copy
 import re
+from urllib.parse import urlparse
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
 from openai import AsyncOpenAI, OpenAI
@@ -145,7 +146,28 @@ def create_model(model_type: str, api_key: str, model_name: str, max_tokens: int
             if not base_url:
                 raise ValueError("base_url (Azure endpoint) is required for AZURE_AI_FOUNDRY")
             check_outbound_target(base_url, "Azure endpoint")
-            return AzureAIFoundry(api_key=api_key, id=model_name, azure_endpoint=base_url,
+            azure_endpoint = base_url.strip().rstrip('/')
+            # An *.openai.azure.com resource is Azure OpenAI fronted by Foundry:
+            # it's addressed at .../openai/deployments/<deployment-name>, which
+            # the user's base_url doesn't include (it's just the bare resource
+            # host) - appended here so the deployment name is only entered once.
+            # That API also rejects max_tokens for newer (reasoning-capable)
+            # models in favor of max_completion_tokens, unlike Foundry's native
+            # inference endpoint (.../models), which only understands max_tokens
+            # and is left untouched below. AzureAIFoundry has no max_completion_
+            # tokens field, and the azure-ai-inference SDK's complete() doesn't
+            # recognize that name either — passed via request_params it falls
+            # into **kwargs and crashes the HTTP transport instead of landing in
+            # the request body. model_extras is the SDK's documented escape hatch
+            # for provider-specific body fields, so it goes there instead, with
+            # the dataclass's own max_tokens left unset to avoid sending both.
+            if urlparse(azure_endpoint).hostname and urlparse(azure_endpoint).hostname.lower().endswith('.openai.azure.com'):
+                if '/openai/deployments/' not in azure_endpoint.lower():
+                    azure_endpoint = f"{azure_endpoint}/openai/deployments/{model_name}"
+                return AzureAIFoundry(api_key=api_key, id=model_name, azure_endpoint=azure_endpoint,
+                                      api_version=settings.AZURE_AI_FOUNDRY_API_VERSION,
+                                      model_extras={"max_completion_tokens": max_tokens})
+            return AzureAIFoundry(api_key=api_key, id=model_name, azure_endpoint=azure_endpoint,
                                   api_version=settings.AZURE_AI_FOUNDRY_API_VERSION, max_tokens=max_tokens)
         elif model_type == 'ANTHROPIC':
             from agno.models.anthropic import Claude
@@ -267,5 +289,11 @@ async def test_model_api_key(api_key: str, model_type: str, model_name: str, bas
         await test_agent.arun(message="This is a test message.")
         return True
     except Exception as e:
-        logger.error(f"API key test failed: {str(e)}")
-        return False 
+        status_code = getattr(e, "status_code", None)
+        logger.error(
+            f"API key test failed for {model_type}/{model_name}"
+            f"{f' at {base_url}' if base_url else ''}: "
+            f"{type(e).__name__}{f' ({status_code})' if status_code else ''}: {e}",
+            exc_info=True,
+        )
+        return False

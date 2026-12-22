@@ -67,6 +67,12 @@ afterEach(async () => {
   await applyLocale('en')
 })
 
+const mountOverview = async () => {
+  const w = mount(HumanAgentView)
+  await flushPromises()
+  return w
+}
+
 describe('HumanAgentView i18n', () => {
   it('shows English by default', async () => {
     const w = mount(HumanAgentView)
@@ -147,5 +153,33 @@ describe('HumanAgentView i18n', () => {
     expect(w.text()).toContain('Créer un utilisateur')
     expect(w.text()).toContain('Nom complet')
     expect(w.text()).toContain('Choisir un rôle')
+  })
+
+  it('pluralises the team-size line in French (0 and 1 singular) from the overview', async () => {
+    await applyLocale('fr')
+    h.overview = {
+      kpis: { team_size: 3, admins: 1, agents: 2, online_now: 0, active_chats: 1, total_capacity: 4, waiting_handoff: 0, oldest_wait_minutes: 7 },
+      agents: [],
+    }
+    const w = await mountOverview()
+    expect(w.text()).toContain('1 admin · 2 agents')
+    expect(w.text()).toContain('25 % de la capacité utilisée')
+    expect(w.text()).toContain('plus ancien en attente depuis 7 min')
+  })
+
+  it('keeps a stored form error translated live: mismatch in fr, then en', async () => {
+    await applyLocale('fr')
+    const w = mount(HumanAgentView)
+    await flushPromises()
+    await w.find('.invite-btn').trigger('click')
+    await flushPromises()
+    await w.find('#password').setValue('Abcdef1!x')
+    await w.find('#confirmPassword').setValue('different')
+    await flushPromises()
+    expect(w.text()).toContain('Les mots de passe ne correspondent pas')
+    await applyLocale('en')
+    await nextTick()
+    expect(w.text()).toContain('Passwords do not match')
+    expect(w.text()).not.toContain('Les mots de passe ne correspondent pas')
   })
 })

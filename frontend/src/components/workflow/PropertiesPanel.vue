@@ -34,6 +34,15 @@ import { ExitCondition } from '@/types/workflow'
 import { listGroups } from '@/services/groups'
 import type { UserGroup } from '@/types/user'
 import { toast } from 'vue-sonner'
+import { useI18n } from 'vue-i18n'
+import { nodeTypeName } from '@/composables/useWorkflowLabels'
+
+const { t } = useI18n()
+
+// A validation message is kept as a key plus parameters and turned into text on read,
+// so a message already on screen follows a live language switch.
+interface ErrorSpec { key: string; params?: Record<string, unknown> }
+const err = (key: string, params?: Record<string, unknown>): ErrorSpec => ({ key, params })
 
 // Collapsible sections state
 const collapsedSections = ref({
@@ -137,7 +146,18 @@ const nodeForm = ref({
 const saving = ref(false)
 
 // Validation errors state
-const validationErrors = ref<Record<string, string>>({})
+const validationErrorSpecs = ref<Record<string, ErrorSpec>>({})
+const validationErrors = computed<Record<string, string>>(() =>
+  Object.fromEntries(
+    Object.entries(validationErrorSpecs.value).map(([field, spec]) => {
+      const params: Record<string, unknown> = { ...spec.params }
+      // missing parts of a rule are named in the active language
+      if (Array.isArray(params.missing)) params.fields = params.missing.map((m: string) => t(`workflow.fields.${m}`)).join(', ')
+      if (params.pathKey) params.path = t(params.pathKey === 'true' ? 'workflow.validation.pathTrue' : 'workflow.validation.pathFalse')
+      return [field, t(`workflow.errors.${spec.key}`, params)]
+    }),
+  ),
+)
 
 // User groups state
 const userGroups = ref<UserGroup[]>([])
@@ -184,13 +204,13 @@ const copyVariableToClipboard = async (variable: any) => {
     await navigator.clipboard.writeText(variableSyntax)
     
     // Show success toast
-    toast.success(`Copied ${variableSyntax} to clipboard`, {
+    toast.success(t('workflow.toast.copied', { syntax: variableSyntax }), {
       position: 'top-center',
       duration: 2000
     })
   } catch (error) {
     console.error('Failed to copy to clipboard:', error)
-    toast.error('Failed to copy to clipboard', {
+    toast.error(t('workflow.toast.copyFailed'), {
       position: 'top-center'
     })
   }
@@ -287,8 +307,15 @@ const isNodeNameUnique = (nodeName: string): boolean => {
   )
 }
 
+// Whether this condition node has an outgoing edge labelled `label` ('true' / 'false' are stored edge labels)
+const pathStatus = (label: 'true' | 'false'): string => {
+  const edgesVal: any[] = Array.isArray(props.currentEdges) ? props.currentEdges : (props.currentEdges as any).value
+  const connected = edgesVal.some((edge: any) => edge.source === props.selectedNode.id && edge.label === label)
+  return connected ? t('workflow.panel.connected') : t('workflow.panel.notConnected')
+}
+
 // Helper function to validate condition node connections
-const validateConditionConnections = (): string | null => {
+const validateConditionConnections = (): ErrorSpec | null => {
   if (props.selectedNode.data.nodeType !== 'condition') return null
   
   const edges = Array.isArray(props.currentEdges)
@@ -297,13 +324,13 @@ const validateConditionConnections = (): string | null => {
   const outgoingConnections = edges.filter((edge: any) => edge.source === props.selectedNode.id)
   
   if (outgoingConnections.length === 0) {
-    return 'Condition node must have both true and false connections'
+    return err('conditionBoth')
   }
   
   if (outgoingConnections.length === 1) {
     const existingLabel = outgoingConnections[0].label
     const missingLabel = existingLabel === 'true' ? 'false' : 'true'
-    return `Condition node is missing ${missingLabel} connection`
+    return err('conditionMissing', { pathKey: missingLabel })
   }
   
   if (outgoingConnections.length === 2) {
@@ -312,11 +339,11 @@ const validateConditionConnections = (): string | null => {
     const hasFalse = labels.includes('false')
     
     if (!hasTrue && !hasFalse) {
-      return 'Condition connections must be labeled as true and false'
+      return err('conditionLabels')
     } else if (!hasTrue) {
-      return 'Condition node is missing true connection'
+      return err('conditionMissing', { pathKey: 'true' })
     } else if (!hasFalse) {
-      return 'Condition node is missing false connection'
+      return err('conditionMissing', { pathKey: 'false' })
     }
   }
   
@@ -324,55 +351,55 @@ const validateConditionConnections = (): string | null => {
 }
 
 // Validation functions
-const validateField = (field: string, value: any, nodeType: string): string | null => {
+const validateField = (field: string, value: any, nodeType: string): ErrorSpec | null => {
   switch (field) {
     case 'name':
       if (!value || value.trim() === '') {
-        return 'Node name is required'
+        return err('nameRequired')
       }
       if (value.length > 100) {
-        return 'Node name must be less than 100 characters'
+        return err('nameTooLong')
       }
       // Check for unique node name
       if (!isNodeNameUnique(value.trim())) {
-        return 'Node name must be unique within the workflow'
+        return err('nameUnique')
       }
       break
     
     case 'message_text':
       if (nodeType === 'message' && (!value || value.trim() === '')) {
-        return 'Message text is required'
+        return err('messageRequired')
       }
       break
     
     case 'system_prompt':
       if (nodeType === 'llm' && (!value || value.trim() === '')) {
-        return 'System prompt is required'
+        return err('promptRequired')
       }
       break
     
     case 'temperature':
       if (nodeType === 'llm' && (value < 0 || value > 2)) {
-        return 'Temperature must be between 0 and 2'
+        return err('temperatureRange')
       }
       break
     
     case 'exit_condition':
       if (nodeType === 'llm' && (!value || value.trim() === '')) {
-        return 'Exit condition is required'
+        return err('exitRequired')
       }
       break
     
     case 'condition_expression':
       if (nodeType === 'condition' && (!value || value.trim() === '')) {
-        return 'Condition expression is required'
+        return err('expressionRequired')
       }
       break
     
     case 'condition_groups':
       if (nodeType === 'condition') {
         if (!value || !Array.isArray(value) || value.length === 0) {
-          return 'At least one condition rule is required'
+          return err('oneRule')
         }
         
         let hasValidRule = false
@@ -393,7 +420,7 @@ const validateField = (field: string, value: any, nodeType: string): string | nu
                   if (!rule.operator) missingFields.push('operator')
                   if (!rule.value) missingFields.push('value')
                   
-                  return `Group ${groupIndex + 1}, rule ${ruleIndex + 1}: Missing ${missingFields.join(', ')}`
+                  return err('ruleMissing', { group: groupIndex + 1, rule: ruleIndex + 1, missing: missingFields })
                 }
               }
             }
@@ -401,7 +428,7 @@ const validateField = (field: string, value: any, nodeType: string): string | nu
         }
         
         if (!hasValidRule) {
-          return 'At least one complete condition rule is required (variable, operator, and value)'
+          return err('oneCompleteRule')
         }
       }
       break
@@ -415,46 +442,46 @@ const validateField = (field: string, value: any, nodeType: string): string | nu
     
     case 'action_type':
       if (nodeType === 'action' && (!value || value.trim() === '')) {
-        return 'Action type is required'
+        return err('actionTypeRequired')
       }
       break
     
     case 'action_url':
       if (nodeType === 'action' && (!value || value.trim() === '')) {
-        return 'Action URL is required'
+        return err('actionUrlRequired')
       }
       if (nodeType === 'action' && value && !isValidUrl(value)) {
-        return 'Please enter a valid URL'
+        return err('urlInvalid')
       }
       break
     
     case 'wait_duration':
       if (nodeType === 'wait' && (!value || value < 1)) {
-        return 'Wait duration must be at least 1'
+        return err('waitMin')
       }
       break
     
     case 'wait_unit':
       if (nodeType === 'wait' && (!value || value.trim() === '')) {
-        return 'Time unit is required'
+        return err('timeUnitRequired')
       }
       break
     
     case 'form_fields':
       if (nodeType === 'form' && (!value || value.length === 0)) {
-        return 'At least one form field is required'
+        return err('oneFormField')
       }
       if (nodeType === 'form' && value && value.length > 0) {
         for (let i = 0; i < value.length; i++) {
           const field = value[i]
           if (!field.name || field.name.trim() === '') {
-            return `Form field ${i + 1}: Field name is required`
+            return err('formFieldName', { index: i + 1 })
           }
           if (!field.label || field.label.trim() === '') {
-            return `Form field ${i + 1}: Display label is required`
+            return err('formFieldLabel', { index: i + 1 })
           }
           if (field.name && !/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(field.name)) {
-            return `Form field ${i + 1}: Field name must start with a letter or underscore and contain only letters, numbers, and underscores`
+            return err('formFieldPattern', { index: i + 1 })
           }
         }
       }
@@ -462,13 +489,13 @@ const validateField = (field: string, value: any, nodeType: string): string | nu
     
     case 'landing_page_heading':
       if (nodeType === 'landingPage' && (!value || value.trim() === '')) {
-        return 'Heading is required'
+        return err('headingRequired')
       }
       break
     
     case 'landing_page_content':
       if (nodeType === 'landingPage' && (!value || value.trim() === '')) {
-        return 'Content is required'
+        return err('contentRequired')
       }
       break
     
@@ -489,7 +516,7 @@ const isValidUrl = (url: string): boolean => {
 
 // Validate all fields
 const validateForm = (): boolean => {
-  const errors: Record<string, string> = {}
+  const errors: Record<string, ErrorSpec> = {}
   const nodeType = props.selectedNode.data.nodeType
   
   // Validate each field
@@ -508,7 +535,7 @@ const validateForm = (): boolean => {
     }
   })
   
-  validationErrors.value = errors
+  validationErrorSpecs.value = errors
   return Object.keys(errors).length === 0
 }
 
@@ -518,9 +545,9 @@ const validateFieldOnChange = (field: string) => {
   const error = validateField(field, value, props.selectedNode.data.nodeType)
   
   if (error) {
-    validationErrors.value[field] = error
+    validationErrorSpecs.value[field] = error
   } else {
-    delete validationErrors.value[field]
+    delete validationErrorSpecs.value[field]
   }
   
   // Trigger auto-save after validation
@@ -586,9 +613,9 @@ watch(() => props.currentEdges, () => {
     // Validate condition connections when edges change
     const error = validateConditionConnections()
     if (error) {
-      validationErrors.value.condition_connections = error
+      validationErrorSpecs.value.condition_connections = error
     } else {
-      delete validationErrors.value.condition_connections
+      delete validationErrorSpecs.value.condition_connections
     }
   }
 }, { deep: true })
@@ -731,27 +758,8 @@ watch(() => props.selectedNode, (newNode) => {
   }
 }, { immediate: true })
 
-// Get node type display name
-const getNodeTypeName = (type: string) => {
-  const names = {
-    landingPage: 'Landing Page',
-    message: 'Message',
-    llm: 'LLM',
-    condition: 'Condition',
-    form: 'Form',
-    action: 'Action',
-    humanTransfer: 'Human Transfer',
-    wait: 'Wait',
-    end: 'End',
-    userInput: 'User Input',
-    guardrails: 'Guardrails'
-  }
-  return names[type as keyof typeof names] || type
-}
-
-
-
-
+// Get node type display name (unknown ids show as stored)
+const getNodeTypeName = (type: string) => nodeTypeName(type)
 
 // Filter out blank/empty values from config
 const filterBlankValues = (obj: any): any => {
@@ -954,7 +962,7 @@ const handleClose = () => {
 
 // Handle delete
 const handleDelete = () => {
-  if (confirm('Are you sure you want to delete this node?')) {
+  if (confirm(t('workflow.panel.confirmDelete'))) {
     emit('delete')
   }
 }
@@ -976,13 +984,13 @@ const handleDelete = () => {
   <div class="properties-panel">
     <div class="properties-header">
       <div class="header-left">
-        <h3>Node Properties</h3>
+        <h3>{{ t('workflow.panel.title') }}</h3>
         <span class="node-type-badge" :style="{ backgroundColor: selectedNode.data.color }">
           {{ selectedNode.data.icon }} {{ getNodeTypeName(selectedNode.data.nodeType) }}
         </span>
       </div>
       <div class="header-actions">
-        <button class="header-icon-btn delete-btn" @click="handleDelete" title="Delete Node">
+        <button class="header-icon-btn delete-btn" @click="handleDelete" :title="t('workflow.panel.deleteNode')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="3,6 5,6 21,6"></polyline>
             <path d="M19,6v14a2,2 0 0,1 -2,2H7a2,2 0 0,1 -2,-2V6m3,0V4a2,2 0 0,1 2,-2h4a2,2 0 0,1 2,2v2"></path>
@@ -990,7 +998,7 @@ const handleDelete = () => {
             <line x1="14" y1="11" x2="14" y2="17"></line>
           </svg>
         </button>
-        <button class="header-icon-btn close-btn" @click="handleClose" title="Close">
+        <button class="header-icon-btn close-btn" @click="handleClose" :title="t('workflow.panel.close')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1008,20 +1016,20 @@ const handleDelete = () => {
               <svg class="section-icon" :class="{ 'rotated': collapsedSections.basic }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="6,9 12,15 18,9"></polyline>
               </svg>
-              <span>Basic Information</span>
+              <span>{{ t('workflow.panel.basicInfo') }}</span>
             </div>
           </div>
           
           <div class="section-content" :class="{ 'collapsed': collapsedSections.basic }">
             <div class="form-group">
-              <label for="node-name">Node Name *</label>
+              <label for="node-name">{{ t('workflow.panel.nodeName') }}</label>
               <input
                 id="node-name"
                 v-model="nodeForm.name"
                 type="text"
                 class="form-input"
                 :class="{ 'error': validationErrors.name }"
-                placeholder="Enter node name"
+                :placeholder="t('workflow.panel.nodeNamePlaceholder')"
                 required
                 @blur="validateFieldOnChange('name')"
                 @input="validateFieldOnChange('name')"
@@ -1032,12 +1040,12 @@ const handleDelete = () => {
             </div>
 
             <div class="form-group">
-              <label for="node-description">Description</label>
+              <label for="node-description">{{ t('workflow.panel.description') }}</label>
               <textarea
                 id="node-description"
                 v-model="nodeForm.description"
                 class="form-textarea"
-                placeholder="Enter node description (optional)"
+                :placeholder="t('workflow.panel.descriptionPlaceholder')"
                 rows="3"
                 @blur="autoSaveToCache"
                 @input="autoSaveToCache"
@@ -1053,7 +1061,7 @@ const handleDelete = () => {
               <svg class="section-icon" :class="{ 'rotated': collapsedSections.nodeSettings }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="6,9 12,15 18,9"></polyline>
               </svg>
-              <span>{{ getNodeTypeName(selectedNode.data.nodeType) }} Settings</span>
+              <span>{{ t('workflow.panel.settings', { type: getNodeTypeName(selectedNode.data.nodeType) }) }}</span>
             </div>
           </div>
           
@@ -1099,27 +1107,19 @@ const handleDelete = () => {
           <template v-if="selectedNode.data.nodeType === 'condition'">
             <!-- Connection Status -->
             <div class="form-group">
-              <label>Connection Status</label>
+              <label>{{ t('workflow.panel.connectionStatus') }}</label>
               <div class="connection-status">
                 <div class="connection-info" :class="{ 'error': validationErrors.condition_connections }">
                   <div class="connection-item">
-                    <span class="connection-label true">True Path:</span>
+                    <span class="connection-label true">{{ t('workflow.panel.truePath') }}</span>
                     <span class="connection-value">
-                      {{ (() => {
-                        const edgesVal = Array.isArray(currentEdges) ? currentEdges : (currentEdges as any).value
-                        const trueConnection = edgesVal.find((edge: any) => edge.source === selectedNode.id && edge.label === 'true')
-                        return trueConnection ? '✓ Connected' : '✗ Not connected'
-                      })() }}
+                      {{ pathStatus('true') }}
                     </span>
                   </div>
                   <div class="connection-item">
-                    <span class="connection-label false">False Path:</span>
+                    <span class="connection-label false">{{ t('workflow.panel.falsePath') }}</span>
                     <span class="connection-value">
-                      {{ (() => {
-                        const edgesVal = Array.isArray(currentEdges) ? currentEdges : (currentEdges as any).value
-                        const falseConnection = edgesVal.find((edge: any) => edge.source === selectedNode.id && edge.label === 'false')
-                        return falseConnection ? '✓ Connected' : '✗ Not connected'
-                      })() }}
+                      {{ pathStatus('false') }}
                     </span>
                   </div>
                 </div>
@@ -1127,7 +1127,7 @@ const handleDelete = () => {
                   {{ validationErrors.condition_connections }}
                 </div>
                 <div class="help-text">
-                  Drag connections from this node to other nodes. The first connection will be labeled "true" and the second "false".
+                  {{ t('workflow.panel.connectionHelp') }}
                 </div>
               </div>
             </div>
@@ -1266,15 +1266,15 @@ const handleDelete = () => {
               <svg class="section-icon" :class="{ 'rotated': collapsedSections.variables }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="6,9 12,15 18,9"></polyline>
               </svg>
-              <span>Available Variables</span>
+              <span>{{ t('workflow.panel.variablesTitle') }}</span>
               <span v-if="availableVariables.length > 0" class="variables-count">{{ availableVariables.length }}</span>
             </div>
           </div>
           
           <div class="section-content" :class="{ 'collapsed': collapsedSections.variables }">
             <div v-if="availableVariables.length === 0" class="no-variables">
-              <p>No variables available</p>
-              <small>Add form or user input nodes to create variables</small>
+              <p>{{ t('workflow.panel.noVariables') }}</p>
+              <small>{{ t('workflow.panel.noVariablesHint') }}</small>
             </div>
             
             <div v-else class="variables-list">
@@ -1283,11 +1283,11 @@ const handleDelete = () => {
                 :key="`${variable.nodeId}-${variable.fieldName}`"
                 class="variable-item"
                 @click="copyVariableToClipboard(variable)"
-                :title="`Click to copy {{${variable.fieldName}}} to clipboard`"
+                :title="t('workflow.panel.clickToCopy', { syntax: getVariableSyntax(variable.fieldName) })"
               >
                 <div class="variable-info">
                   <div class="variable-name">{{ variable.fieldName }}</div>
-                  <div class="variable-source">from {{ variable.nodeName }}</div>
+                  <div class="variable-source">{{ t('workflow.panel.from', { name: variable.nodeName }) }}</div>
                   <div class="variable-type">{{ variable.fieldType }}</div>
                 </div>
                 <div class="variable-syntax">
@@ -1298,9 +1298,9 @@ const handleDelete = () => {
             
             <div v-if="availableVariables.length > 0" class="variables-help">
               <small>
-                <strong>Usage:</strong><br>
-                • <code>{{ getVariableSyntax('field_name') }}</code> - Latest value<br>
-                • <code>{{ getVariableSyntax('node_id.field_name') }}</code> - Specific node
+                <strong>{{ t('workflow.panel.usage') }}</strong><br>
+                • <i18n-t keypath="workflow.panel.usageLatest" scope="global"><template #syntax><code>{{ getVariableSyntax('field_name') }}</code></template></i18n-t><br>
+                • <i18n-t keypath="workflow.panel.usageSpecific" scope="global"><template #syntax><code>{{ getVariableSyntax('node_id.field_name') }}</code></template></i18n-t>
               </small>
             </div>
           </div>
@@ -1317,7 +1317,7 @@ const handleDelete = () => {
             <polyline points="17,21 17,13 7,13 7,21"></polyline>
             <polyline points="7,3 7,8 15,8"></polyline>
           </svg>
-          Auto-saves changes
+          {{ t('workflow.panel.autoSaves') }}
         </span>
       </div>
     </div>

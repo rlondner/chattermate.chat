@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 import type { UserGroup } from '@/types/user'
 
@@ -22,6 +23,8 @@ interface HumanTransferNodeData {
   transfer_group_id: string
   transfer_message: string
 }
+
+const { t } = useI18n()
 
 const props = defineProps<{
   modelValue: HumanTransferNodeData
@@ -46,7 +49,7 @@ const formData = computed({
 const savedTeamLabel = computed(() => {
   const saved = formData.value.transfer_group_id
   if (props.loadingGroups || !saved || props.userGroups.some(group => group.id === saved)) return null
-  return props.groupsLoadFailed ? 'Saved team' : 'Deleted team'
+  return props.groupsLoadFailed ? t('workflow.humanTransfer.savedTeam') : t('workflow.humanTransfer.deletedTeam')
 })
 
 const updateFormData = (field: keyof HumanTransferNodeData, value: string) => {
@@ -62,8 +65,8 @@ const updateFormData = (field: keyof HumanTransferNodeData, value: string) => {
 <template>
   <div class="human-transfer-node-config">
     <div class="form-group">
-      <label for="transfer-group">Team</label>
-      <div v-if="loadingGroups" class="help-text">Loading teams...</div>
+      <label for="transfer-group">{{ t('workflow.humanTransfer.team') }}</label>
+      <div v-if="loadingGroups" class="help-text">{{ t('workflow.humanTransfer.loadingTeams') }}</div>
       <template v-else>
         <select
           id="transfer-group"
@@ -71,28 +74,28 @@ const updateFormData = (field: keyof HumanTransferNodeData, value: string) => {
           @change="updateFormData('transfer_group_id', ($event.target as HTMLSelectElement).value)"
           class="form-select"
         >
-          <option value="">The agent's default team</option>
+          <option value="">{{ t('workflow.humanTransfer.defaultTeam') }}</option>
           <option v-if="savedTeamLabel" :value="formData.transfer_group_id">{{ savedTeamLabel }}</option>
           <option v-for="group in userGroups" :key="group.id" :value="group.id">
             {{ group.name }}
           </option>
         </select>
-        <p v-if="groupsLoadFailed" class="help-text">Couldn't load your teams. Reopen the builder to try again.</p>
+        <p v-if="groupsLoadFailed" class="help-text">{{ t('workflow.humanTransfer.loadFailed') }}</p>
         <p v-else-if="userGroups.length === 0" class="help-text">
-          No teams yet.
-          <router-link to="/human-agents" class="create-group-link">Create a team</router-link>
+          {{ t('workflow.humanTransfer.noTeams') }}
+          <router-link to="/human-agents" class="create-group-link">{{ t('workflow.humanTransfer.createTeam') }}</router-link>
         </p>
       </template>
     </div>
 
     <div class="form-group">
-      <label for="transfer-message">Transfer Message</label>
+      <label for="transfer-message">{{ t('workflow.humanTransfer.message') }}</label>
       <textarea
         id="transfer-message"
         :value="formData.transfer_message"
         @input="updateFormData('transfer_message', ($event.target as HTMLTextAreaElement).value)"
         class="form-textarea"
-        placeholder="Message to show when transferring to human agent"
+        :placeholder="t('workflow.humanTransfer.messagePlaceholder')"
         rows="3"
       ></textarea>
     </div>

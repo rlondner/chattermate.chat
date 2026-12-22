@@ -16,7 +16,11 @@ limitations under the License.
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { nodeTypeName } from '@/composables/useWorkflowLabels'
 import type { Node } from '@vue-flow/core'
+
+const { t, te } = useI18n()
 
 const props = defineProps<{
   node: Node
@@ -117,6 +121,10 @@ const nodeConfigs: Record<string, { fields: FieldConfig[] }> = {
   }
 }
 
+// Label of a config field; the field key is unchanged and an unknown key shows its stored label
+const fieldLabel = (field: { key: string; label: string }) =>
+  te(`workflow.legacy.field.${field.key}`) ? t(`workflow.legacy.field.${field.key}`) : field.label
+
 // Get configuration for current node type
 const currentConfig = computed(() => {
   return nodeConfigs[props.node.type as keyof typeof nodeConfigs] || { fields: [] }
@@ -134,7 +142,7 @@ const handleCancel = () => {
 
 // Handle delete
 const handleDelete = () => {
-  if (confirm('Are you sure you want to delete this node?')) {
+  if (confirm(t('workflow.legacy.confirmDelete'))) {
     emit('delete', props.node.id)
   }
 }
@@ -153,21 +161,8 @@ const removeArrayItem = (fieldKey: string, index: number) => {
   }
 }
 
-// Get node type display name
-const getNodeTypeName = (type: string | undefined) => {
-  if (!type) return 'Unknown'
-  const names = {
-    message: 'Message',
-    llm: 'LLM',
-    condition: 'Condition',
-    form: 'Form',
-    action: 'Action',
-    humanTransfer: 'Human Transfer',
-    wait: 'Wait',
-    end: 'End'
-  }
-  return names[type as keyof typeof names] || type
-}
+// Get node type display name (unknown ids show as stored)
+const getNodeTypeName = (type: string | undefined) => (type ? nodeTypeName(type) : t('workflow.typeName.unknown'))
 
 // Handle object field changes
 const handleObjectChange = (fieldKey: string, value: string) => {
@@ -185,8 +180,8 @@ const handleObjectChange = (fieldKey: string, value: string) => {
     <div class="node-config-panel" @click.stop>
       <div class="panel-header">
         <div class="header-left">
-          <h3>Configure {{ getNodeTypeName(node.type) }} Node</h3>
-          <span class="node-id">ID: {{ node.id }}</span>
+          <h3>{{ t('workflow.legacy.configure', { type: getNodeTypeName(node.type) }) }}</h3>
+          <span class="node-id">{{ t('workflow.legacy.idLabel', { id: node.id }) }}</span>
         </div>
         <button class="close-button" @click="handleCancel">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -200,27 +195,27 @@ const handleObjectChange = (fieldKey: string, value: string) => {
         <form @submit.prevent="handleSave">
           <!-- Basic Information -->
           <div class="form-section">
-            <h4>Basic Information</h4>
+            <h4>{{ t('workflow.legacy.basicInfo') }}</h4>
             
             <div class="form-group">
-              <label for="node-label">Node Label *</label>
+              <label for="node-label">{{ t('workflow.legacy.nodeLabel') }}</label>
               <input
                 id="node-label"
                 v-model="formData.label"
                 type="text"
                 class="form-input"
-                placeholder="Enter node label"
+                :placeholder="t('workflow.legacy.nodeLabelPlaceholder')"
                 required
               />
             </div>
 
             <div class="form-group">
-              <label for="node-description">Description</label>
+              <label for="node-description">{{ t('workflow.legacy.description') }}</label>
               <textarea
                 id="node-description"
                 v-model="formData.description"
                 class="form-textarea"
-                placeholder="Enter node description (optional)"
+                :placeholder="t('workflow.legacy.descriptionPlaceholder')"
                 rows="3"
               ></textarea>
             </div>
@@ -228,7 +223,7 @@ const handleObjectChange = (fieldKey: string, value: string) => {
 
           <!-- Node-specific Configuration -->
           <div v-if="currentConfig.fields.length > 0" class="form-section">
-            <h4>{{ getNodeTypeName(node.type) }} Configuration</h4>
+            <h4>{{ t('workflow.legacy.configuration', { type: getNodeTypeName(node.type) }) }}</h4>
             
             <div
               v-for="field in currentConfig.fields"
@@ -236,7 +231,7 @@ const handleObjectChange = (fieldKey: string, value: string) => {
               class="form-group"
             >
               <label :for="`config-${field.key}`">
-                {{ field.label }}
+                {{ fieldLabel(field) }}
                 <span v-if="field.required" class="required">*</span>
               </label>
 
@@ -247,7 +242,7 @@ const handleObjectChange = (fieldKey: string, value: string) => {
                  v-model="formData.config[field.key]"
                  type="text"
                  class="form-input"
-                 :placeholder="field.placeholder || `Enter ${field.label?.toLowerCase() || 'value'}`"
+                 :placeholder="field.placeholder || t('workflow.legacy.enter', { field: fieldLabel(field).toLowerCase() })"
                  :required="field.required"
                />
 
@@ -271,7 +266,7 @@ const handleObjectChange = (fieldKey: string, value: string) => {
                  :id="`config-${field.key}`"
                  v-model="formData.config[field.key]"
                  class="form-textarea"
-                 :placeholder="field.placeholder || `Enter ${field.label?.toLowerCase() || 'value'}`"
+                 :placeholder="field.placeholder || t('workflow.legacy.enter', { field: fieldLabel(field).toLowerCase() })"
                  rows="4"
                  :required="field.required"
                ></textarea>
@@ -284,7 +279,7 @@ const handleObjectChange = (fieldKey: string, value: string) => {
                 class="form-select"
                 :required="field.required"
               >
-                <option value="">Select {{ field.label.toLowerCase() }}</option>
+                <option value="">{{ t('workflow.legacy.select', { field: fieldLabel(field).toLowerCase() }) }}</option>
                 <option
                   v-for="option in field.options"
                   :key="option"
@@ -305,7 +300,7 @@ const handleObjectChange = (fieldKey: string, value: string) => {
                   type="checkbox"
                   class="form-checkbox"
                 />
-                <span class="checkbox-text">{{ field.label }}</span>
+                <span class="checkbox-text">{{ fieldLabel(field) }}</span>
               </label>
 
               <!-- Object (JSON) -->
@@ -315,7 +310,7 @@ const handleObjectChange = (fieldKey: string, value: string) => {
                 :value="JSON.stringify(formData.config[field.key] || {}, null, 2)"
                 @input="handleObjectChange(field.key, ($event.target as HTMLTextAreaElement).value)"
                 class="form-textarea"
-                placeholder="Enter JSON object"
+                :placeholder="t('workflow.legacy.jsonPlaceholder')"
                 rows="4"
               ></textarea>
 
@@ -331,24 +326,24 @@ const handleObjectChange = (fieldKey: string, value: string) => {
                     v-model="formData.config[field.key][index]"
                     type="text"
                     class="form-input"
-                    :placeholder="`${field.label} ${index + 1}`"
+                    :placeholder="`${fieldLabel(field)} ${index + 1}`"
                   />
                   <div v-else-if="field.arrayType === 'object'" class="object-item">
                     <input
                       v-model="formData.config[field.key][index].name"
                       type="text"
                       class="form-input"
-                      placeholder="Field name"
+                      :placeholder="t('workflow.legacy.fieldNamePlaceholder')"
                     />
                     <select
                       v-model="formData.config[field.key][index].type"
                       class="form-select"
                     >
-                      <option value="text">Text</option>
-                      <option value="email">Email</option>
-                      <option value="number">Number</option>
-                      <option value="select">Select</option>
-                      <option value="checkbox">Checkbox</option>
+                      <option value="text">{{ t('workflow.form.types.text') }}</option>
+                      <option value="email">{{ t('workflow.form.types.email') }}</option>
+                      <option value="number">{{ t('workflow.form.types.number') }}</option>
+                      <option value="select">{{ t('workflow.form.types.select') }}</option>
+                      <option value="checkbox">{{ t('workflow.form.types.checkbox') }}</option>
                     </select>
                   </div>
                   <button
@@ -364,7 +359,7 @@ const handleObjectChange = (fieldKey: string, value: string) => {
                   class="add-item-btn"
                   @click="addArrayItem(field.key)"
                 >
-                  Add {{ field.label }}
+                  {{ t('workflow.legacy.add', { field: fieldLabel(field) }) }}
                 </button>
               </div>
             </div>
@@ -374,14 +369,14 @@ const handleObjectChange = (fieldKey: string, value: string) => {
 
       <div class="panel-footer">
         <button type="button" class="btn btn-danger" @click="handleDelete">
-          Delete Node
+          {{ t('workflow.legacy.deleteNode') }}
         </button>
         <div class="footer-actions">
           <button type="button" class="btn btn-secondary" @click="handleCancel">
-            Cancel
+            {{ t('workflow.legacy.cancel') }}
           </button>
           <button type="submit" class="btn btn-primary" @click="handleSave">
-            Save Changes
+            {{ t('workflow.legacy.saveChanges') }}
           </button>
         </div>
       </div>

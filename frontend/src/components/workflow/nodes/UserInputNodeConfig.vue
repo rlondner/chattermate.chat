@@ -15,12 +15,15 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 
 interface UserInputNodeData {
   prompt_message: string
   confirmation_message: string
 }
+
+const { t } = useI18n()
 
 const props = defineProps<{
   modelValue: UserInputNodeData
@@ -53,13 +56,13 @@ const confirmationMessage = computed({
 <template>
   <div class="user-input-config">
     <div class="form-group">
-      <label for="prompt-message">Prompt Message</label>
+      <label for="prompt-message">{{ t('workflow.userInput.promptMessage') }}</label>
       <textarea
         id="prompt-message"
         v-model="promptMessage"
         class="form-textarea"
         :class="{ 'error': validationErrors.prompt_message }"
-        placeholder="Enter message to prompt user for input (optional)"
+        :placeholder="t('workflow.userInput.promptPlaceholder')"
         rows="3"
         @blur="$emit('validateField', 'prompt_message')"
         @input="$emit('validateField', 'prompt_message')"
@@ -68,21 +71,21 @@ const confirmationMessage = computed({
         {{ validationErrors.prompt_message }}
       </div>
       <div class="help-text">
-        Optional message shown to the user to prompt for input. If left empty, no message will be displayed.
+        {{ t('workflow.userInput.promptHelp') }}
       </div>
     </div>
 
     <div class="form-group">
-      <label for="confirmation-message">Confirmation Message</label>
+      <label for="confirmation-message">{{ t('workflow.userInput.confirmationMessage') }}</label>
       <textarea
         id="confirmation-message"
         v-model="confirmationMessage"
         class="form-textarea"
-        placeholder="Optional message to show after user provides input (e.g., 'Thank you for your input!')"
+        :placeholder="t('workflow.userInput.confirmationPlaceholder')"
         rows="2"
       ></textarea>
       <div class="help-text">
-        Optional message displayed after the user submits their input. Leave empty to proceed silently to the next node.
+        {{ t('workflow.userInput.confirmationHelp') }}
       </div>
     </div>
 
@@ -93,14 +96,14 @@ const confirmationMessage = computed({
           <path d="M9,9h0a3,3,0,0,1,6,0c0,2-3,3-3,3"></path>
           <path d="M12,17h0"></path>
         </svg>
-        <span>User Input Node Behavior</span>
+        <span>{{ t('workflow.userInput.behaviorTitle') }}</span>
       </div>
       <div class="info-content">
         <ul>
-          <li>The workflow will pause at this node and wait for user input</li>
-          <li>The prompt message will be displayed to the user</li>
-          <li>After the user provides input, the workflow continues to the next node</li>
-          <li>User input can be referenced in subsequent nodes using variables</li>
+          <li>{{ t('workflow.userInput.behavior1') }}</li>
+          <li>{{ t('workflow.userInput.behavior2') }}</li>
+          <li>{{ t('workflow.userInput.behavior3') }}</li>
+          <li>{{ t('workflow.userInput.behavior4') }}</li>
         </ul>
       </div>
     </div>

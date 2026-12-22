@@ -15,8 +15,12 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import { nodeTypeName } from '@/composables/useWorkflowLabels'
 import { Handle, Position } from '@vue-flow/core'
 import type { Node } from '@vue-flow/core'
+
+const { t } = useI18n()
 
 defineProps<{
   data: Node['data']
@@ -35,7 +39,7 @@ defineProps<{
     <div class="node-content">
       <div class="node-header">
         <div class="node-icon">📝</div>
-        <div class="node-title">{{ data.label || 'Form' }}</div>
+        <div class="node-title">{{ data.label || nodeTypeName('form') }}</div>
       </div>
       
       <div v-if="data.description" class="node-description">
@@ -43,7 +47,7 @@ defineProps<{
       </div>
       
       <div v-if="data.config?.fields?.length" class="node-preview">
-        <div class="preview-label">Fields ({{ data.config.fields.length }}):</div>
+        <div class="preview-label">{{ t('workflow.legacy.fields', { count: data.config.fields.length }) }}</div>
         <div class="field-list">
           <div
             v-for="field in data.config.fields.slice(0, 3)"
@@ -53,7 +57,7 @@ defineProps<{
             {{ field.name }} ({{ field.type }})
           </div>
           <div v-if="data.config.fields.length > 3" class="field-more">
-            +{{ data.config.fields.length - 3 }} more
+            {{ t('workflow.legacy.more', { count: data.config.fields.length - 3 }) }}
           </div>
         </div>
       </div>

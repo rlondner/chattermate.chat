@@ -15,8 +15,12 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import { nodeTypeName } from '@/composables/useWorkflowLabels'
 import { Handle, Position } from '@vue-flow/core'
 import type { Node } from '@vue-flow/core'
+
+const { t } = useI18n()
 
 defineProps<{
   data: Node['data']
@@ -35,7 +39,7 @@ defineProps<{
     <div class="node-content">
       <div class="node-header">
         <div class="node-icon">⚡</div>
-        <div class="node-title">{{ data.label || 'Action' }}</div>
+        <div class="node-title">{{ data.label || nodeTypeName('action') }}</div>
       </div>
       
       <div v-if="data.description" class="node-description">
@@ -43,12 +47,12 @@ defineProps<{
       </div>
       
       <div v-if="data.config?.actionType" class="node-preview">
-        <div class="preview-label">Action Type:</div>
+        <div class="preview-label">{{ t('workflow.legacy.actionType') }}</div>
         <div class="preview-content">{{ data.config.actionType }}</div>
       </div>
       
       <div v-if="data.config?.url" class="node-preview">
-        <div class="preview-label">URL:</div>
+        <div class="preview-label">{{ t('workflow.legacy.url') }}</div>
         <div class="preview-content">
           {{ data.config.url.substring(0, 80) }}{{ data.config.url.length > 80 ? '...' : '' }}
         </div>

@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 
 interface GuardrailsNodeData {
@@ -32,6 +33,8 @@ interface Variable {
   fieldType: string
   fieldLabel: string
 }
+
+const { t } = useI18n()
 
 const props = defineProps<{
   modelValue: GuardrailsNodeData
@@ -100,11 +103,11 @@ const copyVariableToClipboard = async (variable: Variable) => {
 <template>
   <div class="guardrails-node-config">
     <div class="info-box">
-      <p>Configure content guardrails to detect and block inappropriate content.</p>
+      <p>{{ t('workflow.guardrails.intro') }}</p>
     </div>
 
     <div class="form-group">
-      <label>Enabled Guardrails *</label>
+      <label>{{ t('workflow.guardrails.enabled') }}</label>
       <div class="guardrail-options">
         <label class="guardrail-option">
           <input
@@ -116,8 +119,8 @@ const copyVariableToClipboard = async (variable: Variable) => {
           <div class="guardrail-info">
             <span class="guardrail-icon">🔒</span>
             <div>
-              <strong>PII Detection</strong>
-              <p>Detects personally identifiable information (emails, phone numbers, SSNs, etc.)</p>
+              <strong>{{ t('workflow.guardrails.pii') }}</strong>
+              <p>{{ t('workflow.guardrails.piiDesc') }}</p>
             </div>
           </div>
         </label>
@@ -132,8 +135,8 @@ const copyVariableToClipboard = async (variable: Variable) => {
           <div class="guardrail-info">
             <span class="guardrail-icon">⚠️</span>
             <div>
-              <strong>Jailbreak Detection</strong>
-              <p>Detects attempts to bypass AI safety guidelines or manipulate system prompts</p>
+              <strong>{{ t('workflow.guardrails.jailbreak') }}</strong>
+              <p>{{ t('workflow.guardrails.jailbreakDesc') }}</p>
             </div>
           </div>
         </label>
@@ -145,24 +148,24 @@ const copyVariableToClipboard = async (variable: Variable) => {
 
     <!-- PII Action -->
     <div v-if="isGuardrailEnabled('pii')" class="form-group">
-      <label for="pii-action">PII Action</label>
+      <label for="pii-action">{{ t('workflow.guardrails.piiAction') }}</label>
       <select
         id="pii-action"
         :value="formData.pii_action"
         @change="updateFormData('pii_action', ($event.target as HTMLSelectElement).value)"
         class="form-select"
       >
-        <option value="block">Block - Stop processing if PII detected</option>
-        <option value="redact">Redact - Replace PII with placeholders</option>
-        <option value="warning">Warning - Log but allow processing</option>
-        <option value="log">Log - Only log detection</option>
+        <option value="block">{{ t('workflow.guardrails.actionBlock') }}</option>
+        <option value="redact">{{ t('workflow.guardrails.actionRedact') }}</option>
+        <option value="warning">{{ t('workflow.guardrails.actionWarning') }}</option>
+        <option value="log">{{ t('workflow.guardrails.actionLog') }}</option>
       </select>
     </div>
 
     <!-- Jailbreak Sensitivity -->
     <div v-if="isGuardrailEnabled('jailbreak')" class="form-group">
       <label for="jailbreak-sensitivity">
-        Jailbreak Sensitivity: {{ formData.jailbreak_sensitivity?.toFixed(1) || '0.7' }}
+        {{ t('workflow.guardrails.sensitivity', { value: formData.jailbreak_sensitivity?.toFixed(1) || '0.7' }) }}
       </label>
       <input
         id="jailbreak-sensitivity"
@@ -175,33 +178,33 @@ const copyVariableToClipboard = async (variable: Variable) => {
         class="form-range"
       />
       <div class="range-labels">
-        <span>Less Sensitive (0.1)</span>
-        <span>More Sensitive (1.0)</span>
+        <span>{{ t('workflow.guardrails.lessSensitive') }}</span>
+        <span>{{ t('workflow.guardrails.moreSensitive') }}</span>
       </div>
       <small class="help-text">
-        Higher sensitivity = more likely to detect potential jailbreak attempts
+        {{ t('workflow.guardrails.sensitivityHelp') }}
       </small>
     </div>
 
     <div class="form-group">
-      <label for="text-source">Text Source</label>
+      <label for="text-source">{{ t('workflow.guardrails.textSource') }}</label>
       <input
         id="text-source"
         type="text"
         :value="formData.text_source"
         @input="updateFormData('text_source', ($event.target as HTMLInputElement).value)"
         class="form-input"
-        placeholder="user_message or user_input_input"
+        :placeholder="t('workflow.guardrails.textSourcePlaceholder', { a: 'user_message', b: 'user_input_input' })"
       />
       <small class="help-text">
-        Specify what text to check. Use "user_message" for the latest user input, or reference a variable like "user_input_input" or use double curly braces syntax
+        {{ t('workflow.guardrails.textSourceHelp') }}
       </small>
     </div>
 
     <!-- Available Variables Section -->
     <div v-if="availableVariables && availableVariables.length > 0" class="variables-section">
       <div class="variables-header">
-        <span class="variables-title">Available Variables</span>
+        <span class="variables-title">{{ t('workflow.guardrails.variables') }}</span>
         <span class="variables-count">{{ availableVariables.length }}</span>
       </div>
       
@@ -211,11 +214,11 @@ const copyVariableToClipboard = async (variable: Variable) => {
           :key="`${variable.nodeId}-${variable.fieldName}`"
           class="variable-item"
           @click="copyVariableToClipboard(variable)"
-          :title="`Click to copy ${getVariableSyntax(variable.fieldName)} to clipboard`"
+          :title="t('workflow.guardrails.clickToCopy', { syntax: getVariableSyntax(variable.fieldName) })"
         >
           <div class="variable-info">
             <div class="variable-name">{{ variable.fieldName }}</div>
-            <div class="variable-source">from {{ variable.nodeName }}</div>
+            <div class="variable-source">{{ t('workflow.guardrails.from', { name: variable.nodeName }) }}</div>
           </div>
           <div class="variable-syntax">
             <code>{{ getVariableSyntax(variable.fieldName) }}</code>
@@ -224,22 +227,22 @@ const copyVariableToClipboard = async (variable: Variable) => {
       </div>
       
       <div class="variables-help">
-        <small>Click on any variable to copy it to clipboard</small>
+        <small>{{ t('workflow.guardrails.clickHelp') }}</small>
       </div>
     </div>
 
     <div class="form-group">
-      <label for="block-message">Custom Block Message</label>
+      <label for="block-message">{{ t('workflow.guardrails.blockMessage') }}</label>
       <textarea
         id="block-message"
         :value="formData.block_message"
         @input="updateFormData('block_message', ($event.target as HTMLTextAreaElement).value)"
         class="form-textarea"
-        placeholder="Optional: Custom message to show when content is blocked"
+        :placeholder="t('workflow.guardrails.blockMessagePlaceholder')"
         rows="3"
       ></textarea>
       <small class="help-text">
-        Leave empty to use default block messages
+        {{ t('workflow.guardrails.blockMessageHelp') }}
       </small>
     </div>
 

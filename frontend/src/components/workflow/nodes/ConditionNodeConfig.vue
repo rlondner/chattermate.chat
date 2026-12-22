@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 
@@ -44,6 +45,8 @@ interface Variable {
   fieldLabel: string
 }
 
+const { t } = useI18n()
+
 const props = defineProps<{
   modelValue: ConditionNodeData
   validationErrors: Record<string, string>
@@ -55,18 +58,19 @@ const emit = defineEmits<{
   (e: 'validate-field', field: string): void
 }>()
 
-// Available operators
-const operators = [
-  { value: '===', label: 'equals' },
-  { value: '!==', label: 'not equals' },
-  { value: '>', label: 'greater than' },
-  { value: '<', label: 'less than' },
-  { value: '>=', label: 'greater than or equal' },
-  { value: '<=', label: 'less than or equal' },
-  { value: 'includes', label: 'contains' },
-  { value: 'startsWith', label: 'starts with' },
-  { value: 'endsWith', label: 'ends with' }
-]
+// Available operators. `value` is what the expression and the saved rule use and never changes;
+// only the label shown in the list is translated.
+const operators = computed(() => [
+  { value: '===', label: t('workflow.condition.op.eq') },
+  { value: '!==', label: t('workflow.condition.op.ne') },
+  { value: '>', label: t('workflow.condition.op.gt') },
+  { value: '<', label: t('workflow.condition.op.lt') },
+  { value: '>=', label: t('workflow.condition.op.gte') },
+  { value: '<=', label: t('workflow.condition.op.lte') },
+  { value: 'includes', label: t('workflow.condition.op.includes') },
+  { value: 'startsWith', label: t('workflow.condition.op.startsWith') },
+  { value: 'endsWith', label: t('workflow.condition.op.endsWith') }
+])
 
 // Initialize condition groups from existing data or create default
 const conditionGroups = ref<ConditionGroup[]>(
@@ -242,10 +246,10 @@ const updateGroupOperator = (groupId: string, operator: 'AND' | 'OR') => {
   <div class="condition-node-config">
     <!-- Condition Builder -->
     <div class="form-group">
-      <label>Condition Rules *</label>
+      <label>{{ t('workflow.condition.rules') }}</label>
       
       <div v-if="!availableVariables || availableVariables.length === 0" class="no-variables">
-        <p>No variables available. Add form or user input nodes before this condition node to use their values in conditions.</p>
+        <p>{{ t('workflow.condition.noVariables') }}</p>
       </div>
       
       <div v-else class="condition-builder">
@@ -256,7 +260,7 @@ const updateGroupOperator = (groupId: string, operator: 'AND' | 'OR') => {
         >
           <!-- Group Header -->
           <div v-if="groupIndex > 0" class="group-separator">
-            <span class="separator-text">OR</span>
+            <span class="separator-text">{{ t('workflow.condition.or') }}</span>
           </div>
           
           <div class="group-content">
@@ -273,8 +277,8 @@ const updateGroupOperator = (groupId: string, operator: 'AND' | 'OR') => {
                   @change="updateGroupOperator(group.id, ($event.target as HTMLSelectElement).value as 'AND' | 'OR')"
                   class="operator-select"
                 >
-                  <option value="AND">AND</option>
-                  <option value="OR">OR</option>
+                  <option value="AND">{{ t('workflow.condition.and') }}</option>
+                  <option value="OR">{{ t('workflow.condition.or') }}</option>
                 </select>
               </div>
               
@@ -286,7 +290,7 @@ const updateGroupOperator = (groupId: string, operator: 'AND' | 'OR') => {
                   @change="updateRule(group.id, rule.id, 'variable', ($event.target as HTMLSelectElement).value)"
                   class="variable-select"
                 >
-                  <option value="">Select variable</option>
+                  <option value="">{{ t('workflow.condition.selectVariable') }}</option>
                   <option 
                     v-for="variable in availableVariables" 
                     :key="variable.fieldName"
@@ -316,7 +320,7 @@ const updateGroupOperator = (groupId: string, operator: 'AND' | 'OR') => {
                   type="text"
                   :value="rule.value"
                   @input="updateRule(group.id, rule.id, 'value', ($event.target as HTMLInputElement).value)"
-                  placeholder="Enter value"
+                  :placeholder="t('workflow.condition.valuePlaceholder')"
                   class="value-input"
                 />
                 
@@ -326,7 +330,7 @@ const updateGroupOperator = (groupId: string, operator: 'AND' | 'OR') => {
                   type="button"
                   @click="removeRule(group.id, rule.id)"
                   class="remove-btn rule-remove"
-                  title="Remove rule"
+                  :title="t('workflow.condition.removeRule')"
                 >
                   ×
                 </button>
@@ -339,7 +343,7 @@ const updateGroupOperator = (groupId: string, operator: 'AND' | 'OR') => {
               @click="addRule(group.id)"
               class="add-btn add-rule"
             >
-              + Add Rule
+              {{ t('workflow.condition.addRule') }}
             </button>
           </div>
           
@@ -349,7 +353,7 @@ const updateGroupOperator = (groupId: string, operator: 'AND' | 'OR') => {
             type="button"
             @click="removeGroup(group.id)"
             class="remove-btn group-remove"
-            title="Remove group"
+            :title="t('workflow.condition.removeGroup')"
           >
             ×
           </button>
@@ -361,13 +365,13 @@ const updateGroupOperator = (groupId: string, operator: 'AND' | 'OR') => {
           @click="addGroup"
           class="add-btn add-group"
         >
-          + Add Group (OR)
+          {{ t('workflow.condition.addGroup') }}
         </button>
       </div>
       
       <!-- Generated expression preview -->
       <div v-if="generateConditionExpression()" class="expression-preview">
-        <label>Generated Expression:</label>
+        <label>{{ t('workflow.condition.generated') }}</label>
         <code class="expression-code">{{ generateConditionExpression() }}</code>
       </div>
       

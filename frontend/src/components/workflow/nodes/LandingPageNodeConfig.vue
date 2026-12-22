@@ -15,12 +15,15 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 
 interface LandingPageNodeData {
   landing_page_heading: string
   landing_page_content: string
 }
+
+const { t } = useI18n()
 
 const props = defineProps<{
   modelValue: LandingPageNodeData
@@ -51,7 +54,7 @@ const updateFormData = (field: keyof LandingPageNodeData, value: any) => {
 <template>
   <div class="landing-page-node-config">
     <div class="form-group">
-      <label for="landing-page-heading">Heading *</label>
+      <label for="landing-page-heading">{{ t('workflow.landing.heading') }}</label>
       <input
         id="landing-page-heading"
         :value="formData.landing_page_heading"
@@ -59,7 +62,7 @@ const updateFormData = (field: keyof LandingPageNodeData, value: any) => {
         @blur="$emit('validate-field', 'landing_page_heading')"
         class="form-input"
         :class="{ 'error': validationErrors.landing_page_heading }"
-        placeholder="Enter a welcoming heading for your landing page"
+        :placeholder="t('workflow.landing.headingPlaceholder')"
         required
       />
       <div v-if="validationErrors.landing_page_heading" class="error-message">
@@ -68,7 +71,7 @@ const updateFormData = (field: keyof LandingPageNodeData, value: any) => {
     </div>
     
     <div class="form-group">
-      <label for="landing-page-content">Content *</label>
+      <label for="landing-page-content">{{ t('workflow.landing.content') }}</label>
       <textarea
         id="landing-page-content"
         :value="formData.landing_page_content"
@@ -76,7 +79,7 @@ const updateFormData = (field: keyof LandingPageNodeData, value: any) => {
         @blur="$emit('validate-field', 'landing_page_content')"
         class="form-textarea"
         :class="{ 'error': validationErrors.landing_page_content }"
-        placeholder="Enter the content text for your landing page. This will be displayed below the heading."
+        :placeholder="t('workflow.landing.contentPlaceholder')"
         rows="4"
         required
       ></textarea>

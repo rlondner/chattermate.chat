@@ -16,6 +16,7 @@ limitations under the License.
 
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { i18n } from '@/i18n'
 import HumanTransferNodeConfig from '@/components/workflow/nodes/HumanTransferNodeConfig.vue'
 
 const groups = [
@@ -32,7 +33,7 @@ const mountConfig = (props: Record<string, unknown> = {}) =>
       loadingGroups: false,
       ...props,
     },
-    global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+    global: { plugins: [i18n], stubs: { RouterLink: { template: '<a><slot /></a>' } } },
   })
 
 const optionLabels = (wrapper: ReturnType<typeof mountConfig>) =>

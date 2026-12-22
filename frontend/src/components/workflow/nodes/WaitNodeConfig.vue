@@ -15,12 +15,15 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 
 interface WaitNodeData {
   wait_duration: number
   wait_unit: string
 }
+
+const { t } = useI18n()
 
 const props = defineProps<{
   modelValue: WaitNodeData
@@ -51,7 +54,7 @@ const updateFormData = (field: keyof WaitNodeData, value: any) => {
 <template>
   <div class="wait-node-config">
     <div class="form-group">
-      <label for="wait-duration">Duration *</label>
+      <label for="wait-duration">{{ t('workflow.wait.duration') }}</label>
       <input
         id="wait-duration"
         :value="formData.wait_duration"
@@ -70,7 +73,7 @@ const updateFormData = (field: keyof WaitNodeData, value: any) => {
     </div>
     
     <div class="form-group">
-      <label for="wait-unit">Time Unit *</label>
+      <label for="wait-unit">{{ t('workflow.wait.unit') }}</label>
       <select
         id="wait-unit"
         :value="formData.wait_unit"
@@ -80,9 +83,9 @@ const updateFormData = (field: keyof WaitNodeData, value: any) => {
         :class="{ 'error': validationErrors.wait_unit }"
         required
       >
-        <option value="seconds">Seconds</option>
-        <option value="minutes">Minutes</option>
-        <option value="hours">Hours</option>
+        <option value="seconds">{{ t('workflow.wait.seconds') }}</option>
+        <option value="minutes">{{ t('workflow.wait.minutes') }}</option>
+        <option value="hours">{{ t('workflow.wait.hours') }}</option>
       </select>
       <div v-if="validationErrors.wait_unit" class="error-message">
         {{ validationErrors.wait_unit }}

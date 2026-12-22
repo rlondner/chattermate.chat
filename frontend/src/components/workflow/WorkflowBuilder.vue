@@ -21,6 +21,9 @@ import { Background } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
 import { MiniMap } from '@vue-flow/minimap'
 import { toast } from 'vue-sonner'
+import { useI18n } from 'vue-i18n'
+import { i18n } from '@/i18n'
+import { nodeTypeLabel, nodeTypeDescription } from '@/composables/useWorkflowLabels'
 import { workflowNodeService } from '../../services/workflowNode'
 import { workflowService } from '../../services/workflow'
 import type { WorkflowResponse } from '@/types/workflow'
@@ -36,6 +39,8 @@ import { useBreakpoint } from '@/composables/useBreakpoint'
 import '@vue-flow/core/dist/style.css'
 import '@vue-flow/core/dist/theme-default.css'
 import '@vue-flow/controls/dist/style.css'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   workflow: WorkflowResponse
@@ -97,7 +102,11 @@ const getLLMNodeExitCondition = (nodeId: string): string => {
 
 
 
-// Available node types for sidebar
+// Available node types for sidebar.
+// `label` is the stored English name: it seeds the name of every node created from it
+// ("Message", "Message_001"), and node names are workflow data sent to the backend, so
+// they must not follow the admin's UI language. The palette shows the translated
+// label/description through nodeTypeLabel() / nodeTypeDescription().
 const availableNodeTypes: NodeTypeInfo[] = [
   {
     type: 'landingPage',
@@ -210,6 +219,8 @@ const availableVariables = ref<Array<{
 watch(() => getNodes.value, (newNodes) => {
   updateAvailableVariables(newNodes)
 }, { deep: true })
+// The variable labels carry translated text, so rebuild them when the language changes
+watch(() => i18n.global.locale.value, () => updateAvailableVariables(getNodes.value))
 
 // Initialize workflow management composable
 const {
@@ -298,7 +309,7 @@ const deleteSelectedNode = () => {
     selectedNode.value = null
     document.body.classList.remove('workflow-properties-panel-open')
     
-    toast.success('Node deleted', {
+    toast.success(t('workflow.toast.nodeDeleted'), {
       position: 'top-center'
     })
   }
@@ -501,7 +512,7 @@ const autoConnectToLastNode = (newNode: Node) => {
     
     // Check if the last node is an LLM with continuous execution
     if (isLLMNodeWithContinuousExecution(lastNode)) {
-      toast.error('Cannot connect nodes after an LLM node with continuous execution. Continuous execution LLM nodes must be terminal nodes.', {
+      toast.error(t('workflow.toast.continuousTerminal'), {
         position: 'top-center',
         duration: 5000,
         closeButton: true
@@ -582,7 +593,7 @@ onConnect((params) => {
   // Check if target node already has an incoming connection
   const existingIncomingConnection = edges.find(edge => edge.target === params.target)
   if (existingIncomingConnection) {
-    toast.error('Each node can only accept one incoming connection. Please remove the existing connection first.', {
+    toast.error(t('workflow.toast.oneIncoming'), {
       position: 'top-center',
       duration: 5000,
       closeButton: true
@@ -592,7 +603,7 @@ onConnect((params) => {
   
   // Check if source is an LLM node with continuous execution
   if (isLLMNodeWithContinuousExecution(sourceNode)) {
-    toast.error('Cannot connect nodes after an LLM node with continuous execution. Continuous execution LLM nodes must be terminal nodes.', {
+    toast.error(t('workflow.toast.continuousTerminal'), {
       position: 'top-center',
       duration: 5000,
       closeButton: true
@@ -604,7 +615,7 @@ onConnect((params) => {
   if (sourceNode.data.nodeType !== 'condition') {
     const existingOutgoingConnection = edges.find(edge => edge.source === params.source)
     if (existingOutgoingConnection) {
-      toast.error('Each node can only have one outgoing connection, except condition nodes which can branch to multiple paths.', {
+      toast.error(t('workflow.toast.oneOutgoing'), {
         position: 'top-center',
         duration: 5000,
         closeButton: true
@@ -615,7 +626,7 @@ onConnect((params) => {
     // For condition nodes, limit to maximum 2 outgoing connections (true/false branches)
     const existingOutgoingConnections = edges.filter(edge => edge.source === params.source)
     if (existingOutgoingConnections.length >= 2) {
-      toast.error('Condition nodes can have maximum 2 outgoing connections (true and false branches).', {
+      toast.error(t('workflow.toast.conditionMax'), {
         position: 'top-center',
         duration: 5000,
         closeButton: true
@@ -716,7 +727,7 @@ const updateAvailableVariables = (nodes: Node[]) => {
         nodeName: nodeName,
         fieldName: `${nodeName.toLowerCase().replace(/[^a-z0-9]/g, '_')}_input`,
         fieldType: 'text',
-        fieldLabel: `${nodeName}: User Input`
+        fieldLabel: i18n.global.t('workflow.builder.userInputLabel', { name: nodeName })
       })
     }
   })
@@ -754,7 +765,7 @@ onUnmounted(() => {
           'status-published': isPublished, 
           'status-draft': isDraft 
         }">
-          {{ isPublished ? 'Published' : 'Draft' }}
+          {{ isPublished ? t('workflow.builder.published') : t('workflow.builder.draft') }}
         </span>
       </div>
       <div class="header-actions">
@@ -763,28 +774,28 @@ onUnmounted(() => {
           class="action-btn secondary nodes-toggle"
           :aria-expanded="showNodeDrawer"
           aria-controls="workflow-node-types"
-          aria-label="Node types"
+          :aria-label="t('workflow.builder.nodeTypesAria')"
           @click="showNodeDrawer = !showNodeDrawer"
         >
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
-          <span class="btn-label">Nodes</span>
+          <span class="btn-label">{{ t('workflow.builder.nodes') }}</span>
         </button>
-        <button class="action-btn secondary" aria-label="Close" @click="closeBuilder">
+        <button class="action-btn secondary" :aria-label="t('workflow.builder.close')" @click="closeBuilder">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
-          <span class="btn-label">Close</span>
+          <span class="btn-label">{{ t('workflow.builder.close') }}</span>
         </button>
         
         <!-- Publish/Unpublish button -->
         <button 
           v-if="isPublished" 
           class="action-btn warning" 
-          aria-label="Unpublish"
+          :aria-label="t('workflow.builder.unpublish')"
           @click="unpublishWorkflow" 
           :disabled="publishLoading"
         >
@@ -794,34 +805,34 @@ onUnmounted(() => {
             <line x1="15" y1="9" x2="9" y2="15"></line>
             <line x1="9" y1="9" x2="15" y2="15"></line>
           </svg>
-          <span class="btn-label">Unpublish</span>
+          <span class="btn-label">{{ t('workflow.builder.unpublish') }}</span>
         </button>
         
         <button 
           v-else 
           class="action-btn success" 
-          aria-label="Publish"
+          :aria-label="t('workflow.builder.publish')"
           @click="publishWorkflow" 
           :disabled="!canPublish || publishLoading"
-          :title="!hasNodes ? 'Add nodes to the workflow before publishing' : 
-                  !hasValidConnections ? 'Connect all nodes and ensure condition nodes have both true and false paths before publishing' : 
-                  'Publish workflow to make it live'"
+          :title="!hasNodes ? t('workflow.builder.publishTitleNoNodes') :
+                  !hasValidConnections ? t('workflow.builder.publishTitleInvalid') :
+                  t('workflow.builder.publishTitleReady')"
         >
           <div v-if="publishLoading" class="btn-spinner"></div>
           <svg v-else class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
           </svg>
-          <span class="btn-label">Publish</span>
+          <span class="btn-label">{{ t('workflow.builder.publish') }}</span>
         </button>
         
-        <button class="action-btn primary" aria-label="Save" @click="saveWorkflow" :disabled="loading">
+        <button class="action-btn primary" :aria-label="t('workflow.builder.save')" @click="saveWorkflow" :disabled="loading">
           <div v-if="loading" class="btn-spinner"></div>
           <svg v-else class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
             <polyline points="17,21 17,13 7,13 7,21"></polyline>
             <polyline points="7,3 7,8 15,8"></polyline>
           </svg>
-          <span class="btn-label">Save</span>
+          <span class="btn-label">{{ t('workflow.builder.save') }}</span>
         </button>
       </div>
     </div>
@@ -831,8 +842,8 @@ onUnmounted(() => {
       <div v-if="showNodeDrawer" class="sidebar-backdrop" @click="showNodeDrawer = false"></div>
       <div id="workflow-node-types" class="sidebar" :class="{ open: showNodeDrawer }">
         <div class="sidebar-header">
-          <h3>Node Types</h3>
-          <p>{{ isCompactLayout ? 'Tap a node to add it' : 'Drag nodes to canvas' }}</p>
+          <h3>{{ t('workflow.builder.sidebarTitle') }}</h3>
+          <p>{{ isCompactLayout ? t('workflow.builder.tapHint') : t('workflow.builder.dragHint') }}</p>
         </div>
         
         <div class="node-types">
@@ -848,8 +859,8 @@ onUnmounted(() => {
               <NodeTypeIcon :type="nodeType.type" />
             </div>
             <div class="node-type-content">
-              <h4>{{ nodeType.label }}</h4>
-              <p>{{ nodeType.description }}</p>
+              <h4>{{ nodeTypeLabel(nodeType.type, nodeType.label) }}</h4>
+              <p>{{ nodeTypeDescription(nodeType.type, nodeType.description) }}</p>
             </div>
           </div>
         </div>
@@ -861,7 +872,7 @@ onUnmounted(() => {
       <div class="canvas-container">
         <div v-if="loading" class="canvas-loading">
           <div class="loading-spinner"></div>
-          <p>Loading workflow...</p>
+          <p>{{ t('workflow.builder.loading') }}</p>
         </div>
         
         <VueFlow
@@ -902,15 +913,15 @@ onUnmounted(() => {
           <!-- Empty state -->
           <div v-if="!hasNodes" class="empty-state">
             <div class="empty-icon">🎯</div>
-            <h3>Start Building Your Workflow</h3>
-            <p>{{ isCompactLayout ? 'Tap Nodes to add the first step of your conversation flow' : 'Drag nodes from the sidebar to create your conversation flow' }}</p>
+            <h3>{{ t('workflow.builder.emptyTitle') }}</h3>
+            <p>{{ isCompactLayout ? t('workflow.builder.emptyTap') : t('workflow.builder.emptyDrag') }}</p>
             <div v-if="isPublished" class="empty-state-warning">
               <svg class="warning-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
                 <line x1="12" y1="9" x2="12" y2="13"></line>
                 <line x1="12" y1="17" x2="12.01" y2="17"></line>
               </svg>
-              <p>This workflow is published but has no nodes. Add nodes to make it functional.</p>
+              <p>{{ t('workflow.builder.emptyPublished') }}</p>
             </div>
           </div>
         </VueFlow>

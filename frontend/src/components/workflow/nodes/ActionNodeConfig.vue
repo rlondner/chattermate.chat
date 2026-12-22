@@ -15,12 +15,15 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 
 interface ActionNodeData {
   action_type: string
   action_url: string
 }
+
+const { t } = useI18n()
 
 const props = defineProps<{
   modelValue: ActionNodeData
@@ -51,7 +54,7 @@ const updateFormData = (field: keyof ActionNodeData, value: any) => {
 <template>
   <div class="action-node-config">
     <div class="form-group">
-      <label for="action-type">Action Type *</label>
+      <label for="action-type">{{ t('workflow.action.type') }}</label>
       <select
         id="action-type"
         :value="formData.action_type"
@@ -61,10 +64,10 @@ const updateFormData = (field: keyof ActionNodeData, value: any) => {
         :class="{ 'error': validationErrors.action_type }"
         required
       >
-        <option value="">Select action type</option>
-        <option value="webhook">Webhook</option>
-        <option value="email">Send Email</option>
-        <option value="api">API Call</option>
+        <option value="">{{ t('workflow.action.selectType') }}</option>
+        <option value="webhook">{{ t('workflow.action.webhook') }}</option>
+        <option value="email">{{ t('workflow.action.email') }}</option>
+        <option value="api">{{ t('workflow.action.api') }}</option>
       </select>
       <div v-if="validationErrors.action_type" class="error-message">
         {{ validationErrors.action_type }}
@@ -72,7 +75,7 @@ const updateFormData = (field: keyof ActionNodeData, value: any) => {
     </div>
     
     <div class="form-group">
-      <label for="action-url">URL *</label>
+      <label for="action-url">{{ t('workflow.action.url') }}</label>
       <input
         id="action-url"
         :value="formData.action_url"

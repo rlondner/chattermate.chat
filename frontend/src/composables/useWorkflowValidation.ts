@@ -17,6 +17,13 @@ limitations under the License.
 import type { Node } from '@vue-flow/core'
 import { workflowCacheStorage } from '@/utils/storage'
 import { ExitCondition } from '@/types/workflow'
+import { i18n } from '@/i18n'
+import { nodeTypeName } from '@/composables/useWorkflowLabels'
+
+type Params = Record<string, unknown>
+// Messages are built when validation runs (a toast), in the language active at that moment.
+// Node names come from the admin and are passed as parameters, never compiled as messages.
+const tv = (key: string, params?: Params) => i18n.global.t(`workflow.validation.${key}`, params ?? {})
 
 export interface ValidationResult {
   isValid: boolean
@@ -59,6 +66,8 @@ export function useWorkflowValidation() {
     return nodeData
   }
 
+  const displayName = (nodeData: any): string => nodeData.cleanName || tv('unnamed')
+
   // Validate a single node based on its type
   const validateNode = (nodeType: string, nodeData: any): string[] => {
     const errors: string[] = []
@@ -66,33 +75,33 @@ export function useWorkflowValidation() {
     switch (nodeType) {
       case 'message':
         if (!nodeData.cleanName || nodeData.cleanName.trim() === '') {
-          errors.push(`${nodeType} node: Name is required`)
+          errors.push(tv('nameRequired', { type: nodeTypeName(nodeType) }))
         }
         const messageText = nodeData.message_text || nodeData.config?.message_text
         if (!messageText || messageText.trim() === '') {
-          errors.push(`${nodeType} node "${nodeData.cleanName || 'Unnamed'}": Message text is required`)
+          errors.push(tv('messageRequired', { type: nodeTypeName(nodeType), name: displayName(nodeData) }))
         }
         break
       
       case 'llm':
         if (!nodeData.cleanName || nodeData.cleanName.trim() === '') {
-          errors.push(`${nodeType} node: Name is required`)
+          errors.push(tv('nameRequired', { type: nodeTypeName(nodeType) }))
         }
         const systemPrompt = nodeData.system_prompt || nodeData.config?.system_prompt
         if (!systemPrompt || systemPrompt.trim() === '') {
-          errors.push(`${nodeType} node "${nodeData.cleanName || 'Unnamed'}": System prompt is required`)
+          errors.push(tv('promptRequired', { type: nodeTypeName(nodeType), name: displayName(nodeData) }))
         }
         break
       
       case 'condition':
         if (!nodeData.cleanName || nodeData.cleanName.trim() === '') {
-          errors.push(`${nodeType} node: Name is required`)
+          errors.push(tv('nameRequired', { type: nodeTypeName(nodeType) }))
         }
         
         // Check for condition expression
         const conditionExpression = nodeData.condition_expression || nodeData.config?.condition_expression
         if (!conditionExpression || conditionExpression.trim() === '') {
-          errors.push(`${nodeType} node "${nodeData.cleanName || 'Unnamed'}": Condition expression is required`)
+          errors.push(tv('expressionRequired', { type: nodeTypeName(nodeType), name: displayName(nodeData) }))
         }
         
         // Check for valid condition groups and rules
@@ -112,12 +121,12 @@ export function useWorkflowValidation() {
                 } else {
                   // Only show error for incomplete rules if they have any field filled
                   if (rule.variable || rule.operator || rule.value) {
-                    const missingFields = []
-                    if (!rule.variable) missingFields.push('variable')
-                    if (!rule.operator) missingFields.push('operator')
-                    if (!rule.value) missingFields.push('value')
+                    const missingFields: string[] = []
+                    if (!rule.variable) missingFields.push(i18n.global.t('workflow.fields.variable'))
+                    if (!rule.operator) missingFields.push(i18n.global.t('workflow.fields.operator'))
+                    if (!rule.value) missingFields.push(i18n.global.t('workflow.fields.value'))
                     
-                    errors.push(`${nodeType} node "${nodeData.cleanName || 'Unnamed'}" group ${groupIndex + 1}, rule ${ruleIndex + 1}: Missing ${missingFields.join(', ')}`)
+                    errors.push(tv('ruleMissing', { type: nodeTypeName(nodeType), name: displayName(nodeData), group: groupIndex + 1, rule: ruleIndex + 1, fields: missingFields.join(', ') }))
                   }
                 }
               }
@@ -126,29 +135,29 @@ export function useWorkflowValidation() {
           
           // If no valid rules found, add error
           if (!hasValidRule) {
-            errors.push(`${nodeType} node "${nodeData.cleanName || 'Unnamed'}": At least one complete condition rule is required (variable, operator, and value)`)
+            errors.push(tv('oneCompleteRule', { type: nodeTypeName(nodeType), name: displayName(nodeData) }))
           }
         } else {
           // No condition groups found, this is an error for the new structured format
-          errors.push(`${nodeType} node "${nodeData.cleanName || 'Unnamed'}": At least one condition rule is required`)
+          errors.push(tv('oneRule', { type: nodeTypeName(nodeType), name: displayName(nodeData) }))
         }
         break
       
       case 'form':
         if (!nodeData.cleanName || nodeData.cleanName.trim() === '') {
-          errors.push(`${nodeType} node: Name is required`)
+          errors.push(tv('nameRequired', { type: nodeTypeName(nodeType) }))
         }
         const formFields = nodeData.form_fields || nodeData.config?.form_fields || []
         if (!formFields || formFields.length === 0) {
-          errors.push(`${nodeType} node "${nodeData.cleanName || 'Unnamed'}": At least one form field is required`)
+          errors.push(tv('oneFormField', { type: nodeTypeName(nodeType), name: displayName(nodeData) }))
         } else {
           for (let i = 0; i < formFields.length; i++) {
             const field = formFields[i]
             if (!field.name || field.name.trim() === '') {
-              errors.push(`${nodeType} node "${nodeData.cleanName || 'Unnamed'}" field ${i + 1}: Field name is required`)
+              errors.push(tv('fieldNameRequired', { type: nodeTypeName(nodeType), name: displayName(nodeData), index: i + 1 }))
             }
             if (!field.label || field.label.trim() === '') {
-              errors.push(`${nodeType} node "${nodeData.cleanName || 'Unnamed'}" field ${i + 1}: Display label is required`)
+              errors.push(tv('fieldLabelRequired', { type: nodeTypeName(nodeType), name: displayName(nodeData), index: i + 1 }))
             }
           }
         }
@@ -156,72 +165,72 @@ export function useWorkflowValidation() {
       
       case 'action':
         if (!nodeData.cleanName || nodeData.cleanName.trim() === '') {
-          errors.push(`${nodeType} node: Name is required`)
+          errors.push(tv('nameRequired', { type: nodeTypeName(nodeType) }))
         }
         const actionType = nodeData.action_type || nodeData.config?.action_type
         if (!actionType || actionType.trim() === '') {
-          errors.push(`${nodeType} node "${nodeData.cleanName || 'Unnamed'}": Action type is required`)
+          errors.push(tv('actionTypeRequired', { type: nodeTypeName(nodeType), name: displayName(nodeData) }))
         }
         const actionUrl = nodeData.action_url || nodeData.config?.action_url
         if (!actionUrl || actionUrl.trim() === '') {
-          errors.push(`${nodeType} node "${nodeData.cleanName || 'Unnamed'}": Action URL is required`)
+          errors.push(tv('actionUrlRequired', { type: nodeTypeName(nodeType), name: displayName(nodeData) }))
         }
         break
       
       case 'humanTransfer':
         if (!nodeData.cleanName || nodeData.cleanName.trim() === '') {
-          errors.push(`${nodeType} node: Name is required`)
+          errors.push(tv('nameRequired', { type: nodeTypeName(nodeType) }))
         }
         break
       
       case 'wait':
         if (!nodeData.cleanName || nodeData.cleanName.trim() === '') {
-          errors.push(`${nodeType} node: Name is required`)
+          errors.push(tv('nameRequired', { type: nodeTypeName(nodeType) }))
         }
         const waitDuration = nodeData.wait_duration || nodeData.config?.wait_duration
         if (!waitDuration || waitDuration < 1) {
-          errors.push(`${nodeType} node "${nodeData.cleanName || 'Unnamed'}": Wait duration must be at least 1`)
+          errors.push(tv('waitMin', { type: nodeTypeName(nodeType), name: displayName(nodeData) }))
         }
         const waitUnit = nodeData.wait_unit || nodeData.config?.wait_unit
         if (!waitUnit || waitUnit.trim() === '') {
-          errors.push(`${nodeType} node "${nodeData.cleanName || 'Unnamed'}": Time unit is required`)
+          errors.push(tv('timeUnitRequired', { type: nodeTypeName(nodeType), name: displayName(nodeData) }))
         }
         break
       
       case 'landingPage':
         if (!nodeData.cleanName || nodeData.cleanName.trim() === '') {
-          errors.push(`${nodeType} node: Name is required`)
+          errors.push(tv('nameRequired', { type: nodeTypeName(nodeType) }))
         }
         const landingPageHeading = nodeData.landing_page_heading || nodeData.config?.landing_page_heading
         if (!landingPageHeading || landingPageHeading.trim() === '') {
-          errors.push(`${nodeType} node "${nodeData.cleanName || 'Unnamed'}": Heading is required`)
+          errors.push(tv('headingRequired', { type: nodeTypeName(nodeType), name: displayName(nodeData) }))
         }
         const landingPageContent = nodeData.landing_page_content || nodeData.config?.landing_page_content
         if (!landingPageContent || landingPageContent.trim() === '') {
-          errors.push(`${nodeType} node "${nodeData.cleanName || 'Unnamed'}": Content is required`)
+          errors.push(tv('contentRequired', { type: nodeTypeName(nodeType), name: displayName(nodeData) }))
         }
         break
       
       case 'userInput':
         if (!nodeData.cleanName || nodeData.cleanName.trim() === '') {
-          errors.push(`${nodeType} node: Name is required`)
+          errors.push(tv('nameRequired', { type: nodeTypeName(nodeType) }))
         }
         // Removed prompt_message validation - it's now optional
         break
       
       case 'guardrails':
         if (!nodeData.cleanName || nodeData.cleanName.trim() === '') {
-          errors.push(`${nodeType} node: Name is required`)
+          errors.push(tv('nameRequired', { type: nodeTypeName(nodeType) }))
         }
         const enabledGuardrails = nodeData.enabled_guardrails || nodeData.config?.enabled_guardrails || []
         if (!enabledGuardrails || enabledGuardrails.length === 0) {
-          errors.push(`${nodeType} node "${nodeData.cleanName || 'Unnamed'}": At least one guardrail must be enabled`)
+          errors.push(tv('oneGuardrail', { type: nodeTypeName(nodeType), name: displayName(nodeData) }))
         }
         break
       
       default:
         if (!nodeData.cleanName || nodeData.cleanName.trim() === '') {
-          errors.push(`${nodeType} node: Name is required`)
+          errors.push(tv('nameRequired', { type: nodeTypeName(nodeType) }))
         }
         break
     }
@@ -257,8 +266,8 @@ export function useWorkflowValidation() {
             const hasOutgoingConnections = edges.some(edge => edge.source === node.id)
             
             if (hasOutgoingConnections) {
-              const nodeName = nodeData.cleanName || nodeData.label || 'Unnamed LLM node'
-              errors.push(`LLM node "${nodeName}" has continuous execution enabled but has outgoing connections. Continuous execution LLM nodes must be terminal nodes.`)
+              const nodeName = nodeData.cleanName || nodeData.label || tv('unnamedLlm')
+              errors.push(tv('llmContinuousOutgoing', { name: nodeName }))
             }
           }
         }
@@ -266,18 +275,18 @@ export function useWorkflowValidation() {
         // Validate condition node connections
         if (node.data.nodeType === 'condition') {
           const nodeData = getNodeDataWithCache(node, workflowId)
-          const nodeName = nodeData.cleanName || nodeData.label || 'Unnamed condition node'
+          const nodeName = nodeData.cleanName || nodeData.label || tv('unnamedCondition')
           const outgoingConnections = edges.filter(edge => edge.source === node.id)
           
           // Condition nodes must have exactly 2 outgoing connections
           if (outgoingConnections.length === 0) {
-            errors.push(`Condition node "${nodeName}" has no outgoing connections. It must have both true and false paths.`)
+            errors.push(tv('conditionNoOutgoing', { name: nodeName }))
           } else if (outgoingConnections.length === 1) {
             const existingLabel = outgoingConnections[0].label
             const missingLabel = existingLabel === 'true' ? 'false' : 'true'
-            errors.push(`Condition node "${nodeName}" is missing the ${missingLabel} path. Both true and false paths are required.`)
+            errors.push(tv('conditionMissingPath', { name: nodeName, path: tv(missingLabel === 'true' ? 'pathTrue' : 'pathFalse') }))
           } else if (outgoingConnections.length > 2) {
-            errors.push(`Condition node "${nodeName}" has too many outgoing connections (${outgoingConnections.length}). It can only have true and false paths.`)
+            errors.push(tv('conditionTooMany', { name: nodeName, count: outgoingConnections.length }))
           } else {
             // Check that we have both true and false labels
             const labels = outgoingConnections.map(edge => edge.label).filter(Boolean)
@@ -285,11 +294,11 @@ export function useWorkflowValidation() {
             const hasFalse = labels.includes('false')
             
             if (!hasTrue && !hasFalse) {
-              errors.push(`Condition node "${nodeName}" connections are missing both true and false labels. Both true and false paths are required.`)
+              errors.push(tv('conditionNoLabels', { name: nodeName }))
             } else if (!hasTrue) {
-              errors.push(`Condition node "${nodeName}" is missing the true path. Both true and false paths are required.`)
+              errors.push(tv('conditionMissingPath', { name: nodeName, path: tv('pathTrue') }))
             } else if (!hasFalse) {
-              errors.push(`Condition node "${nodeName}" is missing the false path. Both true and false paths are required.`)
+              errors.push(tv('conditionMissingPath', { name: nodeName, path: tv('pathFalse') }))
             }
           }
         }

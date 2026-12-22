@@ -15,11 +15,14 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 
 interface EndNodeData {
   final_message: string
 }
+
+const { t } = useI18n()
 
 const props = defineProps<{
   modelValue: EndNodeData
@@ -48,13 +51,13 @@ const updateFormData = (field: keyof EndNodeData, value: any) => {
 <template>
   <div class="end-node-config">
     <div class="form-group">
-      <label for="end-message">Final Message</label>
+      <label for="end-message">{{ t('workflow.end.finalMessage') }}</label>
       <textarea
         id="end-message"
         :value="formData.final_message"
         @input="updateFormData('final_message', ($event.target as HTMLTextAreaElement).value)"
         class="form-textarea"
-        placeholder="Final message to show when ending conversation"
+        :placeholder="t('workflow.end.finalMessagePlaceholder')"
         rows="3"
       ></textarea>
     </div>

@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 
 // Define form field interface
@@ -37,6 +38,8 @@ interface FormNodeData {
   form_fields: FormField[]
 }
 
+const { t, te } = useI18n()
+
 const props = defineProps<{
   modelValue: FormNodeData
   validationErrors: Record<string, string>
@@ -51,6 +54,12 @@ const formData = computed({
   get: () => props.modelValue,
   set: (value: FormNodeData) => emit('update:model-value', value)
 })
+
+// Display name of a field type; the stored type id is unchanged and an unknown id shows as stored
+const fieldTypeLabel = (type: string) => (te(`workflow.form.types.${type}`) ? t(`workflow.form.types.${type}`) : type)
+
+// The text a customer sees on the submit button when none is set: bot-facing, so it stays English
+const SUBMIT_DEFAULT = 'Submit'
 
 // Get field type icon
 const getFieldTypeIcon = (type: string) => {
@@ -134,38 +143,38 @@ const updateFormData = (field: keyof FormNodeData, value: any) => {
 <template>
   <div class="form-node-config">
     <div class="form-group">
-      <label for="form-title">Form Title</label>
+      <label for="form-title">{{ t('workflow.form.title') }}</label>
       <input
         id="form-title"
         :value="formData.form_title"
         @input="updateFormData('form_title', ($event.target as HTMLInputElement).value)"
         type="text"
         class="form-input"
-        placeholder="Enter form title"
+        :placeholder="t('workflow.form.titlePlaceholder')"
       />
     </div>
     
     <div class="form-group">
-      <label for="form-description">Form Description</label>
+      <label for="form-description">{{ t('workflow.form.description') }}</label>
       <textarea
         id="form-description"
         :value="formData.form_description"
         @input="updateFormData('form_description', ($event.target as HTMLTextAreaElement).value)"
         class="form-textarea"
-        placeholder="Enter form description (optional)"
+        :placeholder="t('workflow.form.descriptionPlaceholder')"
         rows="3"
       ></textarea>
     </div>
     
     <div class="form-group">
-      <label for="submit-button-text">Submit Button Text</label>
+      <label for="submit-button-text">{{ t('workflow.form.submitText') }}</label>
       <input
         id="submit-button-text"
         :value="formData.submit_button_text"
         @input="updateFormData('submit_button_text', ($event.target as HTMLInputElement).value)"
         type="text"
         class="form-input"
-        placeholder="Submit"
+        :placeholder="SUBMIT_DEFAULT"
       />
     </div>
     
@@ -177,13 +186,13 @@ const updateFormData = (field: keyof FormNodeData, value: any) => {
           type="checkbox"
           class="form-checkbox"
         />
-        <span class="checkbox-label">Display form in full screen mode</span>
+        <span class="checkbox-label">{{ t('workflow.form.fullScreen') }}</span>
       </label>
-      <p class="help-text">When enabled, the form will be displayed as a full screen overlay instead of within the chat interface</p>
+      <p class="help-text">{{ t('workflow.form.fullScreenHelp') }}</p>
     </div>
     
     <div class="form-group">
-      <label>Form Fields</label>
+      <label>{{ t('workflow.form.fields') }}</label>
       <div class="form-fields-container" :class="{ 'error': validationErrors.form_fields }">
         <div
           v-for="(field, index) in formData.form_fields"
@@ -192,13 +201,13 @@ const updateFormData = (field: keyof FormNodeData, value: any) => {
         >
           <div class="form-field-header">
             <span class="field-type-badge" :class="`field-type-${field.type}`">
-              {{ getFieldTypeIcon(field.type) }} {{ field.type }}
+              {{ getFieldTypeIcon(field.type) }} {{ fieldTypeLabel(field.type) }}
             </span>
             <button
               type="button"
               class="remove-field-btn"
               @click="removeFormField(index)"
-              title="Remove field"
+              :title="t('workflow.form.removeField')"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -210,7 +219,7 @@ const updateFormData = (field: keyof FormNodeData, value: any) => {
           <div class="form-field-config">
             <div class="field-row">
               <div class="field-col">
-                <label class="field-label">Field Name *</label>
+                <label class="field-label">{{ t('workflow.form.fieldName') }}</label>
                 <input
                   :value="field.name"
                   @input="updateField(index, 'name', ($event.target as HTMLInputElement).value)"
@@ -222,14 +231,14 @@ const updateFormData = (field: keyof FormNodeData, value: any) => {
                 />
               </div>
               <div class="field-col">
-                <label class="field-label">Display Label *</label>
+                <label class="field-label">{{ t('workflow.form.displayLabel') }}</label>
                 <input
                   :value="field.label"
                   @input="updateField(index, 'label', ($event.target as HTMLInputElement).value)"
                   @blur="$emit('validate-field', 'form_fields')"
                   type="text"
                   class="field-input"
-                  placeholder="Field Label"
+                  :placeholder="t('workflow.form.displayLabelPlaceholder')"
                   required
                 />
               </div>
@@ -237,24 +246,24 @@ const updateFormData = (field: keyof FormNodeData, value: any) => {
             
             <div class="field-row">
               <div class="field-col">
-                <label class="field-label">Field Type</label>
+                <label class="field-label">{{ t('workflow.form.fieldType') }}</label>
                 <select 
                   :value="field.type" 
                   @change="updateField(index, 'type', ($event.target as HTMLSelectElement).value)"
                   class="field-select"
                 >
-                  <option value="text">Text</option>
-                  <option value="email">Email</option>
-                  <option value="number">Number</option>
-                  <option value="tel">Phone</option>
-                  <option value="textarea">Textarea</option>
-                  <option value="select">Select</option>
-                  <option value="checkbox">Checkbox</option>
-                  <option value="radio">Radio</option>
+                  <option value="text">{{ t('workflow.form.types.text') }}</option>
+                  <option value="email">{{ t('workflow.form.types.email') }}</option>
+                  <option value="number">{{ t('workflow.form.types.number') }}</option>
+                  <option value="tel">{{ t('workflow.form.types.tel') }}</option>
+                  <option value="textarea">{{ t('workflow.form.types.textarea') }}</option>
+                  <option value="select">{{ t('workflow.form.types.select') }}</option>
+                  <option value="checkbox">{{ t('workflow.form.types.checkbox') }}</option>
+                  <option value="radio">{{ t('workflow.form.types.radio') }}</option>
                 </select>
               </div>
               <div class="field-col">
-                <label class="field-label">Required</label>
+                <label class="field-label">{{ t('workflow.form.required') }}</label>
                 <label class="checkbox-label">
                   <input
                     :checked="field.required"
@@ -262,21 +271,21 @@ const updateFormData = (field: keyof FormNodeData, value: any) => {
                     type="checkbox"
                     class="form-checkbox"
                   />
-                  <span>Required field</span>
+                  <span>{{ t('workflow.form.requiredField') }}</span>
                 </label>
               </div>
             </div>
             
             <div class="field-row">
               <div class="field-col-full">
-                <label class="field-label">Placeholder</label>
+                <label class="field-label">{{ t('workflow.form.placeholder') }}</label>
                 <input
                   :value="field.placeholder"
                   @input="updateField(index, 'placeholder', ($event.target as HTMLInputElement).value)"
                   @blur="$emit('validate-field', 'form_fields')"
                   type="text"
                   class="field-input"
-                  placeholder="Enter placeholder text"
+                  :placeholder="t('workflow.form.placeholderPlaceholder')"
                 />
               </div>
             </div>
@@ -284,13 +293,13 @@ const updateFormData = (field: keyof FormNodeData, value: any) => {
             <!-- Options for select/radio fields -->
             <div v-if="field.type === 'select' || field.type === 'radio'" class="field-row">
               <div class="field-col-full">
-                <label class="field-label">Options (one per line)</label>
+                <label class="field-label">{{ t('workflow.form.options') }}</label>
                 <textarea
                   :value="Array.isArray(field.options) ? field.options.join('\n') : field.options"
                   @input="updateField(index, 'options', ($event.target as HTMLTextAreaElement).value)"
                   @blur="$emit('validate-field', 'form_fields')"
                   class="field-textarea"
-                  placeholder="Option 1&#10;Option 2&#10;Option 3"
+                  :placeholder="t('workflow.form.optionsPlaceholder')"
                   rows="3"
                 ></textarea>
               </div>
@@ -299,7 +308,7 @@ const updateFormData = (field: keyof FormNodeData, value: any) => {
             <!-- Validation for text fields -->
             <div v-if="field.type === 'text' || field.type === 'textarea'" class="field-row">
               <div class="field-col">
-                <label class="field-label">Min Length</label>
+                <label class="field-label">{{ t('workflow.form.minLength') }}</label>
                 <input
                   :value="field.minLength"
                   @input="updateField(index, 'minLength', parseInt(($event.target as HTMLInputElement).value) || 0)"
@@ -311,7 +320,7 @@ const updateFormData = (field: keyof FormNodeData, value: any) => {
                 />
               </div>
               <div class="field-col">
-                <label class="field-label">Max Length</label>
+                <label class="field-label">{{ t('workflow.form.maxLength') }}</label>
                 <input
                   :value="field.maxLength"
                   @input="updateField(index, 'maxLength', parseInt(($event.target as HTMLInputElement).value) || 255)"
@@ -335,7 +344,7 @@ const updateFormData = (field: keyof FormNodeData, value: any) => {
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
-          Add Form Field
+          {{ t('workflow.form.addField') }}
         </button>
       </div>
       <div v-if="validationErrors.form_fields" class="error-message">

@@ -15,8 +15,15 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import { nodeTypeName } from '@/composables/useWorkflowLabels'
 import { Handle, Position } from '@vue-flow/core'
 import type { Node } from '@vue-flow/core'
+
+const { t, te } = useI18n()
+
+// Stored unit ids stay as saved; only the name shown is translated (unknown units show as stored)
+const unitLabel = (unit: string) => (te(`workflow.wait.${unit}`) ? t(`workflow.wait.${unit}`) : unit)
 
 defineProps<{
   data: Node['data']
@@ -35,7 +42,7 @@ defineProps<{
     <div class="node-content">
       <div class="node-header">
         <div class="node-icon">⏱️</div>
-        <div class="node-title">{{ data.label || 'Wait' }}</div>
+        <div class="node-title">{{ data.label || nodeTypeName('wait') }}</div>
       </div>
       
       <div v-if="data.description" class="node-description">
@@ -43,12 +50,12 @@ defineProps<{
       </div>
       
       <div v-if="data.config?.duration" class="node-preview">
-        <div class="preview-label">Duration:</div>
-        <div class="preview-content">{{ data.config.duration }} {{ data.config.unit || 'seconds' }}</div>
+        <div class="preview-label">{{ t('workflow.legacy.duration') }}</div>
+        <div class="preview-content">{{ data.config.duration }} {{ unitLabel(data.config.unit || 'seconds') }}</div>
       </div>
       
       <div v-if="data.config?.waitType" class="node-preview">
-        <div class="preview-label">Wait Type:</div>
+        <div class="preview-label">{{ t('workflow.legacy.waitType') }}</div>
         <div class="preview-content">{{ data.config.waitType }}</div>
       </div>
     </div>

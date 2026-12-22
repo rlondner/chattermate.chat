@@ -22,6 +22,13 @@ import { workflowService } from '@/services/workflow'
 import { workflowCacheStorage } from '@/utils/storage'
 import { WorkflowStatus } from '@/types/workflow'
 import type { NodeTypeInfo, ValidationResult } from './useWorkflowValidation'
+import { i18n } from '@/i18n'
+import { nodeTypeName } from './useWorkflowLabels'
+
+// Resolved when a toast is raised, so it uses the language active at that moment.
+// Node names are passed as parameters and never compiled as messages.
+const t = (key: string, params?: Record<string, unknown>) => i18n.global.t(`workflow.toast.${key}`, params ?? {})
+const unnamedNode = () => i18n.global.t('workflow.validation.unnamedNode')
 
 export interface WorkflowManagementOptions {
   workflowId: string
@@ -186,7 +193,7 @@ export function useWorkflowManagement(options: WorkflowManagementOptions) {
       
       // Don't show error toast for 404 - it means workflow exists but has no nodes yet
       if (error.response?.status !== 404) {
-        toast.error('Failed to load workflow data', {
+        toast.error(t('loadFailed'), {
           position: 'top-center'
         })
       }
@@ -228,7 +235,7 @@ export function useWorkflowManagement(options: WorkflowManagementOptions) {
     
     // Check if there are no nodes to save
     if (nodes.length === 0) {
-      toast.error('Cannot save empty workflow. Please add at least one node.', {
+      toast.error(t('saveEmpty'), {
         duration: 4000,
         closeButton: true,
         position: 'top-center'
@@ -238,7 +245,7 @@ export function useWorkflowManagement(options: WorkflowManagementOptions) {
     
     // Check for at least one connection if multiple nodes exist
     if (nodes.length > 1 && edges.length === 0) {
-      toast.error('Cannot save workflow without connections. Please connect your nodes before saving.', {
+      toast.error(t('saveNoConnections'), {
         duration: 5000,
         closeButton: true,
         position: 'top-center'
@@ -251,7 +258,7 @@ export function useWorkflowManagement(options: WorkflowManagementOptions) {
       const singleNode = nodes[0]
       const validStartingNodeTypes = ['landingPage', 'message', 'llm', 'form']
       if (!validStartingNodeTypes.includes(singleNode.data.nodeType)) {
-        toast.error(`Cannot save workflow with only a ${singleNode.data.nodeType} node. A workflow must start with a Landing Page, Message, LLM, or Form node.`, {
+        toast.error(t('saveSingle', { type: nodeTypeName(singleNode.data.nodeType) }), {
           duration: 6000,
           closeButton: true,
           position: 'top-center'
@@ -273,10 +280,10 @@ export function useWorkflowManagement(options: WorkflowManagementOptions) {
       
       if (isolatedNodes.length > 0) {
         const isolatedNodeNames = isolatedNodes.map(node => 
-          node.data.cleanName || node.data.label || 'Unnamed node'
+          node.data.cleanName || node.data.label || unnamedNode()
         ).join(', ')
         
-        toast.error(`Cannot save workflow with isolated nodes: ${isolatedNodeNames}. Please connect all nodes before saving.`, {
+        toast.error(t('saveIsolated', { names: isolatedNodeNames }), {
           duration: 6000,
           closeButton: true,
           position: 'top-center'
@@ -289,7 +296,7 @@ export function useWorkflowManagement(options: WorkflowManagementOptions) {
     const validation = validateAllNodes(nodes, workflowId, edges)
     if (!validation.isValid) {
       highlightNodesWithErrors(nodes, workflowId, availableNodeTypes, edges)
-      toast.error('Cannot save workflow with validation errors:\n' + validation.errors.join('\n'), {
+      toast.error(t('saveInvalid', { errors: validation.errors.join('\n') }), {
         duration: 8000,
         closeButton: true,
         position: 'top-center'
@@ -316,12 +323,12 @@ export function useWorkflowManagement(options: WorkflowManagementOptions) {
       // Reload workflow data with new UUIDs from backend
       await loadWorkflowData()
       
-      toast.success('Workflow saved successfully', {
+      toast.success(t('saved'), {
         position: 'top-center'
       })
     } catch (error) {
       console.error('Error saving workflow:', error)
-      toast.error('Failed to save workflow', {
+      toast.error(t('saveFailed'), {
         position: 'top-center'
       })
     } finally {
@@ -339,7 +346,7 @@ export function useWorkflowManagement(options: WorkflowManagementOptions) {
       
       // Validate connections before publishing
       if (nodes.length > 1 && edges.length === 0) {
-        toast.error('Cannot publish workflow without connections between nodes. Please connect your nodes before publishing.', {
+        toast.error(t('publishNoConnections'), {
           duration: 5000,
           closeButton: true,
           position: 'top-center'
@@ -352,7 +359,7 @@ export function useWorkflowManagement(options: WorkflowManagementOptions) {
         const singleNode = nodes[0]
         const validStartingNodeTypes = ['landingPage', 'message', 'llm', 'form']
         if (!validStartingNodeTypes.includes(singleNode.data.nodeType)) {
-          toast.error(`Cannot publish workflow with only a ${singleNode.data.nodeType} node. A workflow must start with a Landing Page, Message, LLM, or Form node.`, {
+          toast.error(t('publishSingle', { type: nodeTypeName(singleNode.data.nodeType) }), {
             duration: 6000,
             closeButton: true,
             position: 'top-center'
@@ -374,10 +381,10 @@ export function useWorkflowManagement(options: WorkflowManagementOptions) {
         
         if (isolatedNodes.length > 0) {
           const isolatedNodeNames = isolatedNodes.map(node => 
-            node.data.cleanName || node.data.label || 'Unnamed node'
+            node.data.cleanName || node.data.label || unnamedNode()
           ).join(', ')
           
-          toast.error(`Cannot publish workflow with isolated nodes: ${isolatedNodeNames}. Please connect all nodes before publishing.`, {
+          toast.error(t('publishIsolated', { names: isolatedNodeNames }), {
             duration: 6000,
             closeButton: true,
             position: 'top-center'
@@ -390,7 +397,7 @@ export function useWorkflowManagement(options: WorkflowManagementOptions) {
       const validation = validateAllNodes(nodes, workflowId, edges)
       if (!validation.isValid) {
         highlightNodesWithErrors(nodes, workflowId, availableNodeTypes, edges)
-        toast.error('Please fix validation errors before publishing:\n' + validation.errors.join('\n'), {
+        toast.error(t('publishInvalid', { errors: validation.errors.join('\n') }), {
           duration: 8000,
           closeButton: true,
           position: 'top-center'
@@ -405,12 +412,12 @@ export function useWorkflowManagement(options: WorkflowManagementOptions) {
       const updatedWorkflow = await workflowService.publishWorkflow(workflowId)
       workflowStatus.value = updatedWorkflow.status
       
-      toast.success('Workflow published successfully! It\'s now live and ready to handle conversations.', {
+      toast.success(t('published'), {
         position: 'top-center'
       })
     } catch (error) {
       console.error('Error publishing workflow:', error)
-      toast.error('Failed to publish workflow', {
+      toast.error(t('publishFailed'), {
         position: 'top-center'
       })
     } finally {
@@ -426,12 +433,12 @@ export function useWorkflowManagement(options: WorkflowManagementOptions) {
       const updatedWorkflow = await workflowService.unpublishWorkflow(workflowId)
       workflowStatus.value = updatedWorkflow.status
       
-      toast.success('Workflow unpublished successfully! It\'s now in draft mode.', {
+      toast.success(t('unpublished'), {
         position: 'top-center'
       })
     } catch (error) {
       console.error('Error unpublishing workflow:', error)
-      toast.error('Failed to unpublish workflow', {
+      toast.error(t('unpublishFailed'), {
         position: 'top-center'
       })
     } finally {
@@ -453,7 +460,7 @@ export function useWorkflowManagement(options: WorkflowManagementOptions) {
     if (selectedNode.value && deletedNodes.some(node => node.id === selectedNode.value?.id)) {
       console.log('Selected node was deleted, closing properties panel')
       closePropertiesPanel()
-      toast.success('Node deleted', {
+      toast.success(t('nodeDeleted'), {
         position: 'top-center'
       })
     }
@@ -472,7 +479,7 @@ export function useWorkflowManagement(options: WorkflowManagementOptions) {
           if (selectedNode.value && selectedNode.value.id === change.id) {
             console.log('Selected node was deleted, closing properties panel')
             closePropertiesPanel()
-            toast.success('Node deleted', {
+            toast.success(t('nodeDeleted'), {
               position: 'top-center'
             })
           }
@@ -510,7 +517,7 @@ export function useWorkflowManagement(options: WorkflowManagementOptions) {
       
       if (selectedNode.value && selectedNode.value.id === nodeId) {
         closePropertiesPanel()
-        toast.success('Node deleted', {
+        toast.success(t('nodeDeleted'), {
           position: 'top-center'
         })
       }
@@ -536,7 +543,7 @@ export function useWorkflowManagement(options: WorkflowManagementOptions) {
           console.log('Edge removal detected:', change)
           workflowNodeService.removeConnectionFromCache(workflowId, change.id)
           
-          toast.success('Connection deleted', {
+          toast.success(t('connectionDeleted'), {
             position: 'top-center'
           })
           break

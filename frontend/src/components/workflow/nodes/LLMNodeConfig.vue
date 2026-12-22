@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { ref, computed } from 'vue'
 import { useAgentEdit } from '@/composables/useAgentEdit'
 import KnowledgeGrid from '@/components/agent/KnowledgeGrid.vue'
@@ -29,6 +30,8 @@ interface FormData {
   transfer_group_id: string
   ask_for_rating: boolean
 }
+
+const { t } = useI18n()
 
 const props = defineProps<{
   modelValue: FormData
@@ -118,7 +121,7 @@ const toggleSection = (section: string) => {
   <div class="llm-node-config">
     <div class="form-group">
       <div class="instructions-header">
-        <label for="system-prompt">Instructions *</label>
+        <label for="system-prompt">{{ t('workflow.llm.instructions') }}</label>
         <button 
           class="ai-generate-button" 
           @click="showAIPrompt = true"
@@ -126,7 +129,7 @@ const toggleSection = (section: string) => {
           type="button"
         >
           <span class="ai-icon">✨</span>
-          Generate with AI
+          {{ t('workflow.llm.generate') }}
         </button>
       </div>
       <textarea
@@ -135,7 +138,7 @@ const toggleSection = (section: string) => {
         @input="updateField('system_prompt', ($event.target as HTMLInputElement).value)"
         class="form-textarea"
         :class="{ 'error': validationErrors.system_prompt }"
-        placeholder="Enter system prompt for the AI"
+        :placeholder="t('workflow.llm.promptPlaceholder')"
         rows="4"
         required
         @blur="validateFieldOnChange('system_prompt')"
@@ -146,7 +149,7 @@ const toggleSection = (section: string) => {
     </div>
     
     <div class="form-group">
-      <label for="temperature">Temperature</label>
+      <label for="temperature">{{ t('workflow.llm.temperature') }}</label>
       <input
         id="temperature"
         :value="localFormData.temperature"
@@ -164,12 +167,12 @@ const toggleSection = (section: string) => {
         {{ validationErrors.temperature }}
       </div>
       <p class="help-text">
-        Controls randomness in responses. Lower values (0.1) are more focused, higher values (1.5) are more creative.
+        {{ t('workflow.llm.temperatureHelp') }}
       </p>
     </div>
 
     <div class="form-group">
-      <label for="exit-condition">Exit Condition *</label>
+      <label for="exit-condition">{{ t('workflow.llm.exit') }}</label>
       <select
         id="exit-condition"
         :value="localFormData.exit_condition"
@@ -179,18 +182,18 @@ const toggleSection = (section: string) => {
         required
         @blur="validateFieldOnChange('exit_condition')"
       >
-        <option :value="ExitCondition.SINGLE_EXECUTION">Single Execution</option>
-        <option :value="ExitCondition.CONTINUOUS_EXECUTION">Continuous Execution</option>
+        <option :value="ExitCondition.SINGLE_EXECUTION">{{ t('workflow.llm.single') }}</option>
+        <option :value="ExitCondition.CONTINUOUS_EXECUTION">{{ t('workflow.llm.continuous') }}</option>
       </select>
       <div v-if="validationErrors.exit_condition" class="error-message">
         {{ validationErrors.exit_condition }}
       </div>
       <p class="help-text">
         <template v-if="localFormData.exit_condition === ExitCondition.SINGLE_EXECUTION">
-          Always moves to the next node after one AI response (default).
+          {{ t('workflow.llm.singleHelp') }}
         </template>
         <template v-else-if="localFormData.exit_condition === ExitCondition.CONTINUOUS_EXECUTION">
-          Stays on current node for ongoing conversation, until the end chat is requested.
+          {{ t('workflow.llm.continuousHelp') }}
         </template>
       </p>
     </div>
@@ -204,15 +207,15 @@ const toggleSection = (section: string) => {
           type="checkbox"
           class="form-checkbox"
         />
-        <span class="checkbox-label">Enable automatic transfer to human</span>
+        <span class="checkbox-label">{{ t('workflow.llm.autoTransfer') }}</span>
       </label>
       <p class="help-text">
-        When enabled, the AI can automatically transfer the conversation to a human agent when it determines human assistance is needed, without ending the chat.
+        {{ t('workflow.llm.autoTransferHelp') }}
       </p>
 
       <!-- Group selection - Only when transfer is enabled -->
       <div v-if="localFormData.auto_transfer_enabled" class="transfer-groups">
-        <label for="transfer-group">Transfer Group</label>
+        <label for="transfer-group">{{ t('workflow.llm.transferGroup') }}</label>
         <div v-if="!loadingGroups">
           <select
             id="transfer-group"
@@ -220,23 +223,23 @@ const toggleSection = (section: string) => {
             @change="updateField('transfer_group_id', ($event.target as HTMLSelectElement).value)"
             class="form-select"
           >
-            <option value="">Select a group</option>
+            <option value="">{{ t('workflow.llm.selectGroup') }}</option>
             <option v-for="group in userGroups" :key="group.id" :value="group.id">
               {{ group.name }}
             </option>
           </select>
           <p v-if="userGroups.length === 0" class="help-text no-groups-message">
-            No groups available. 
+            {{ t('workflow.llm.noGroups') }}
             <router-link to="/human-agents" class="create-group-link">
-              Create Group
+              {{ t('workflow.llm.createGroup') }}
             </router-link>
           </p>
           <p v-else class="help-text">
-            Select the group that should handle transferred conversations.
+            {{ t('workflow.llm.groupHelp') }}
           </p>
         </div>
         <div v-else class="loading-groups">
-          Loading groups...
+          {{ t('workflow.llm.loadingGroups') }}
         </div>
       </div>
     </div>
@@ -250,10 +253,10 @@ const toggleSection = (section: string) => {
           type="checkbox"
           class="form-checkbox"
         />
-        <span class="checkbox-label">Ask for rating once chat is ended</span>
+        <span class="checkbox-label">{{ t('workflow.llm.askRating') }}</span>
       </label>
       <p class="help-text">
-        When enabled, customers will be asked to rate their experience when the conversation ends.
+        {{ t('workflow.llm.askRatingHelp') }}
       </p>
     </div>
 
@@ -265,7 +268,7 @@ const toggleSection = (section: string) => {
             <svg class="section-icon" :class="{ 'rotated': collapsedSections.knowledge }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="6,9 12,15 18,9"></polyline>
             </svg>
-            <span>Knowledge Sources</span>
+            <span>{{ t('workflow.llm.knowledge') }}</span>
           </div>
         </div>
         
@@ -284,10 +287,10 @@ const toggleSection = (section: string) => {
     <!-- AI Prompt Modal -->
     <div v-if="showAIPrompt" class="ai-prompt-modal">
       <div class="ai-prompt-content">
-        <h5>Generate Instructions with AI</h5>
+        <h5>{{ t('workflow.llm.aiTitle') }}</h5>
         <textarea 
           v-model="aiPrompt"
-          placeholder="Describe what you want this AI node to do. For example: 'Create instructions for a customer support assistant that helps with order tracking'"
+          :placeholder="t('workflow.llm.aiPlaceholder')"
           rows="4"
           class="ai-prompt-textarea"
         ></textarea>
@@ -299,7 +302,7 @@ const toggleSection = (section: string) => {
             :disabled="aiLoading"
             type="button"
           >
-            Cancel
+            {{ t('workflow.llm.cancel') }}
           </button>
           <button 
             class="generate-ai-button" 
@@ -307,7 +310,7 @@ const toggleSection = (section: string) => {
             :disabled="aiLoading || !aiPrompt.trim()"
             type="button"
           >
-            {{ aiLoading ? 'Generating...' : 'Generate' }}
+            {{ aiLoading ? t('workflow.llm.generating') : t('workflow.llm.generate2') }}
           </button>
         </div>
       </div>

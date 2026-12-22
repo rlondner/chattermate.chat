@@ -15,8 +15,12 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import { nodeTypeName } from '@/composables/useWorkflowLabels'
 import { Handle, Position } from '@vue-flow/core'
 import type { Node } from '@vue-flow/core'
+
+const { t } = useI18n()
 
 defineProps<{
   data: Node['data']
@@ -35,7 +39,7 @@ defineProps<{
     <div class="node-content">
       <div class="node-header">
         <div class="node-icon">🔀</div>
-        <div class="node-title">{{ data.label || 'Condition' }}</div>
+        <div class="node-title">{{ data.label || nodeTypeName('condition') }}</div>
       </div>
       
       <div v-if="data.description" class="node-description">
@@ -43,7 +47,7 @@ defineProps<{
       </div>
       
       <div v-if="data.config?.condition" class="node-preview">
-        <div class="preview-label">Condition:</div>
+        <div class="preview-label">{{ t('workflow.legacy.condition') }}</div>
         <div class="preview-content">
           {{ data.config.condition.substring(0, 80) }}{{ data.config.condition.length > 80 ? '...' : '' }}
         </div>
@@ -57,7 +61,7 @@ defineProps<{
       :style="{ top: '30%' }"
       class="node-handle true-handle"
     />
-    <div class="handle-label true-label">True</div>
+    <div class="handle-label true-label">{{ t('workflow.legacy.true') }}</div>
     
     <Handle
       id="false"
@@ -66,7 +70,7 @@ defineProps<{
       :style="{ top: '70%' }"
       class="node-handle false-handle"
     />
-    <div class="handle-label false-label">False</div>
+    <div class="handle-label false-label">{{ t('workflow.legacy.false') }}</div>
   </div>
 </template>
 

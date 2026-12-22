@@ -299,6 +299,9 @@ const loadPips = (active: number, capacity: number) => {
   }))
 }
 
+const loadLabel = (row: AgentRow) =>
+  row.active_chats >= row.capacity ? t('humanAgents.users.full') : `${row.active_chats}/${row.capacity}`
+
 // Row menu actions wire into the existing user CRUD modals.
 const findUser = (id: string) => users.value.find((u) => u.id === id) ?? null
 
@@ -451,7 +454,7 @@ onMounted(async () => {
                 class="load-label"
                 :style="{ color: row.active_chats >= row.capacity ? 'var(--c-warn)' : 'var(--muted)' }"
               >
-                {{ row.active_chats >= row.capacity ? t('humanAgents.users.full') : `${row.active_chats}/${row.capacity}` }}
+                {{ loadLabel(row) }}
               </span>
             </div>
           </div>

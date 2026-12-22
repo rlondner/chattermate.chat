@@ -15,12 +15,15 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 
 interface MessageNodeData {
   message_text: string
   show_typing: boolean
 }
+
+const { t } = useI18n()
 
 const props = defineProps<{
   modelValue: MessageNodeData
@@ -51,7 +54,7 @@ const updateFormData = (field: keyof MessageNodeData, value: any) => {
 <template>
   <div class="message-node-config">
     <div class="form-group">
-      <label for="message-text">Message Text *</label>
+      <label for="message-text">{{ t('workflow.message.text') }}</label>
       <textarea
         id="message-text"
         :value="formData.message_text"
@@ -59,7 +62,7 @@ const updateFormData = (field: keyof MessageNodeData, value: any) => {
         @blur="$emit('validate-field', 'message_text')"
         class="form-textarea"
         :class="{ 'error': validationErrors.message_text }"
-        placeholder="Enter the message to send to users"
+        :placeholder="t('workflow.message.textPlaceholder')"
         rows="4"
         required
       ></textarea>
@@ -77,7 +80,7 @@ const updateFormData = (field: keyof MessageNodeData, value: any) => {
             @change="updateFormData('show_typing', ($event.target as HTMLInputElement).checked)"
             class="form-checkbox"
           />
-          <span>Show typing indicator</span>
+          <span>{{ t('workflow.message.showTyping') }}</span>
         </label>
       </div>
     </div>

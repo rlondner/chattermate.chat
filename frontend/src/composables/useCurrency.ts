@@ -14,8 +14,6 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import { formatNumber } from '@/i18n/format'
-
 /**
  * Composable for currency formatting utilities
  */
@@ -77,7 +75,7 @@ export function useCurrency() {
     // that arrives as "600.0" or 600 doesn't render as "$600.0" or "$600".
     const amount = typeof price === 'number' ? price : Number(price)
     const priceValue = Number.isFinite(amount)
-      ? formatNumber(amount, {
+      ? amount.toLocaleString('en-US', {
           minimumFractionDigits: fractionDigits(currencyCode),
           maximumFractionDigits: fractionDigits(currencyCode)
         })

@@ -14,7 +14,7 @@ function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name)
     if (statSync(p).isDirectory()) walk(p, out)
-    else if (/\.(ts|vue)$/.test(name) && !/\.spec\.ts$/.test(name)) out.push(p)
+    else if (/\.(ts|vue|js)$/.test(name) && !/\.spec\.ts$/.test(name)) out.push(p)
   }
   return out
 }

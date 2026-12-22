@@ -105,9 +105,17 @@ function loadFrench(): Promise<void> {
   return frLoaded
 }
 
-/** Applies a locale. French load failures reject (callers decide); storage failures never throw. */
+let applySeq = 0
+const isLatestApply = (seq: number) => seq === applySeq
+
+/**
+ * Applies a locale. French load failures reject (callers decide); storage failures never throw.
+ * Last call wins: if a newer call starts while the French chunk loads, this one applies nothing.
+ */
 export async function applyLocale(locale: Locale, opts: { remember?: boolean } = {}): Promise<void> {
+  const seq = ++applySeq
   if (locale === 'fr') await loadFrench()
+  if (!isLatestApply(seq)) return
   i18n.global.locale.value = locale
   document.documentElement.lang = locale
   Object.assign(primevueLocale, locale === 'fr' ? primevueFr : primevueEn)

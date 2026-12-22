@@ -142,6 +142,7 @@ These screens live in the private submodule `frontend/src/modules/enterprise`, w
 ### `backend/app/api/crm.py`
 - CRM is not connected
 - Unknown CRM provider
+- CRM sync is not available in your current plan. (`UPGRADE_MESSAGE`, plan-gate detail)
 
 ### `backend/app/api/file_upload.py`
 - Authentication required

@@ -54,6 +54,19 @@ describe('locale persistence', () => {
       expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBeNull()
     })
 
+    it('rapid switches: the last pick wins in the UI and in the single PATCH', async () => {
+      userService.setCurrentUser(user(null))
+      const { choose } = useLocale()
+      const first = choose('fr')
+      const second = choose('en')
+      await Promise.all([first, second])
+
+      expect(i18n.global.locale.value).toBe('en')
+      expect(localStorage.getItem('cm-locale')).toBe('en')
+      expect(mocks.patch).toHaveBeenCalledTimes(1)
+      expect(mocks.patch).toHaveBeenCalledWith('/users/me', { language: 'EN' })
+    })
+
     it('signed out: no request, sets the pending flag', async () => {
       await useLocale().choose('fr')
 

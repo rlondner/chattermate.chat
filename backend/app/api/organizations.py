@@ -182,6 +182,7 @@ async def create_organization(
                 "organization_id": organization.id,
                 "role": admin_role.to_dict(),
                 "is_online": bool(admin.is_online),
+                "language": admin.language.value if admin.language else None,
             }
         }
 

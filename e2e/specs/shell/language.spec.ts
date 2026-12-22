@@ -3,7 +3,7 @@ import { test, expect, Dashboard, LoginPage, Sidebar } from '@e2e'
 test.describe('dashboard language', () => {
   // A teammate made for the test, not the shared admin: the language is saved on
   // the user, so switching the admin would turn every parallel spec French.
-  test('a signed-in teammate switches the dashboard to French, keeps it after a reload, and switches back @shell', async ({ makeMember, anonymousPage }) => {
+  test('a signed-in teammate switches the dashboard to French, keeps it after a reload, and switches back @shell', async ({ makeMember, anonymousPage, browser }) => {
     const member = await makeMember()
     const login = new LoginPage(anonymousPage)
     const dashboard = new Dashboard(anonymousPage)
@@ -30,6 +30,20 @@ test.describe('dashboard language', () => {
       await expect(sidebar.link('Boîte de réception')).toBeVisible()
       await expect(dashboard.documentRoot).toHaveAttribute('lang', 'fr')
       await expect(anonymousPage).toHaveTitle('Analyses · ChatterMate')
+
+      // The saved language comes back at sign-in: a fresh browser signs in straight to French
+      const fresh = await browser.newContext()
+      try {
+        const freshPage = await fresh.newPage()
+        const freshLogin = new LoginPage(freshPage)
+        await freshLogin.goto()
+        await freshLogin.signIn(member.email, member.password)
+        await expect(freshPage).not.toHaveURL(/\/login/)
+        await expect(new Sidebar(freshPage).link('Boîte de réception')).toBeVisible()
+        await expect(new Dashboard(freshPage).documentRoot).toHaveAttribute('lang', 'fr')
+      } finally {
+        await fresh.close()
+      }
 
       // And back to English. The reload closed the account menu, so open it again;
       // its trigger is labelled "Menu du compte : ..." while the UI is French.

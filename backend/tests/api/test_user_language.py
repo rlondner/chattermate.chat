@@ -146,3 +146,16 @@ def test_put_user_ignores_language(db, admin, agent):
     assert response.json()["language"] is None
     db.refresh(agent)
     assert agent.language is None
+
+
+def test_saved_language_comes_back_from_me_and_login(db, admin):
+    c = client_as(db, admin)
+    assert c.patch(f"{settings.API_V1_STR}/users/me", json={"language": "FR"}).status_code == 200
+    me = c.get(f"{settings.API_V1_STR}/users/me")
+    assert me.json()["language"] == "FR"
+    login = c.post(
+        f"{settings.API_V1_STR}/users/login",
+        data={"username": admin.email, "password": "x"},
+    )
+    assert login.status_code == 200, login.text
+    assert login.json()["user"]["language"] == "FR"

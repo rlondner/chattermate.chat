@@ -182,5 +182,6 @@ def session_user_payload(user, role) -> dict:
         "is_online": user.is_online,
         "last_seen": user.last_seen,
         "is_active": user.is_active,
+        "language": user.language.value if user.language else None,
         "role": role.to_dict() if role else None,
     }

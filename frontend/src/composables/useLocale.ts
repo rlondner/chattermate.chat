@@ -106,8 +106,12 @@ export async function syncLocaleFromUser(user: User): Promise<void> {
   }
 }
 
+let chooseSeq = 0
+
 export function useLocale(): { locale: Ref<Locale>; choose: (locale: Locale) => Promise<void> } {
   const choose = async (locale: Locale) => {
+    // Last call wins: a pick superseded while its locale loaded neither applies nor saves.
+    const seq = ++chooseSeq
     try {
       await applyLocale(locale, { remember: true })
     } catch (err) {
@@ -117,6 +121,7 @@ export function useLocale(): { locale: Ref<Locale>; choose: (locale: Locale) => 
       console.error('[i18n] failed to load locale, staying on the current language', err)
       return
     }
+    if (seq !== chooseSeq) return
     if (userService.isAuthenticated()) {
       // A failed save is remembered for this user so the next sync retries it
       // instead of reverting to the stale stored language.

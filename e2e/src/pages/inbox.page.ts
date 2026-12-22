@@ -518,7 +518,7 @@ export class InboxPage {
     return this.page.locator('.message.user').filter({ hasText: text })
   }
 
-  /** The bubble also shows a relative time ("less than a minute ago"), so assert with toContainText. */
+  /** The bubble also shows a relative time ("now" or "1 minute ago", from formatRelative), so assert with toContainText. */
   lastCustomerMessage(): Locator {
     return this.page.locator('.message.user .message-bubble').last()
   }

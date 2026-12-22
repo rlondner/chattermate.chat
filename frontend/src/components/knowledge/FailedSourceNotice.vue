@@ -16,10 +16,12 @@ limitations under the License.
 
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useFailedSource } from '@/composables/useFailedSource'
 import { permissionChecks } from '@/utils/permissions'
 
+const { t } = useI18n()
 const router = useRouter()
 const { failure, refresh, dismiss } = useFailedSource()
 // Every page mounts its own layout, so each one looks afresh: a crawl may have failed since.
@@ -34,13 +36,13 @@ const addSource = () => router.push({ name: 'knowledge' })
   <div v-if="failure" class="failed-source" role="status">
     <font-awesome-icon icon="fa-solid fa-triangle-exclamation" class="failed-icon" aria-hidden="true" />
     <p class="failed-text">
-      <strong>We couldn't read {{ failure.source }}.</strong>
+      <strong>{{ t('knowledge.failed.couldNotRead', { source: failure.source }) }}</strong>
       {{ failure.reason }}
-      Your agent hasn't learned anything about your business yet, so its answers will be generic.
+      {{ t('knowledge.failed.generic') }}
     </p>
     <div class="failed-actions">
-      <button type="button" class="failed-dismiss" @click="dismiss">Dismiss</button>
-      <button type="button" class="failed-cta" @click="addSource">Paste text or upload a PDF</button>
+      <button type="button" class="failed-dismiss" @click="dismiss">{{ t('knowledge.failed.dismiss') }}</button>
+      <button type="button" class="failed-cta" @click="addSource">{{ t('knowledge.failed.addSource') }}</button>
     </div>
   </div>
 </template>

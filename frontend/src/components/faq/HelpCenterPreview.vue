@@ -19,6 +19,8 @@ import { computed } from 'vue'
 import type { HelpCenterSettings } from '@/types/faq'
 import { contrastInk } from '@/utils/color'
 
+// A picture of the customers' public help center, which is served in English whatever language the
+// dashboard is in: its sample copy ("How can we help?", "Search"...) is deliberately not translated.
 const props = defineProps<{ settings: HelpCenterSettings }>()
 
 const brand = computed(() => props.settings.brand_color || '#4338CA')

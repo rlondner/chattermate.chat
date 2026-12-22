@@ -16,9 +16,15 @@ limitations under the License.
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { formatNumber } from '@/i18n/format'
+import { useKnowledgeTypeLabel } from '@/composables/useKnowledgeTypeLabel'
 import Modal from '@/components/common/Modal.vue'
 import { sourceLabel } from '@/utils/knowledgeSourceLabel'
 import type { GenerateEstimate, GenerationSource } from '@/types/faq'
+
+const { t } = useI18n()
+const typeLabel = useKnowledgeTypeLabel()
 
 const props = defineProps<{
   open: boolean
@@ -79,8 +85,7 @@ const overBudget = computed(
 const canGenerate = computed(() => selected.value.size > 0 && !props.submitting && !overBudget.value)
 
 function labelFor(s: GenerationSource): string {
-  const pages = s.pages ? `${s.pages} page${s.pages === 1 ? '' : 's'}` : ''
-  return pages
+  return s.pages ? t('faq.pagesCount', { count: formatNumber(s.pages) }, s.pages) : ""
 }
 
 function submit() {
@@ -91,15 +96,15 @@ function submit() {
 
 <template>
   <Modal v-if="open" @close="$emit('close')">
-    <template #title>Generate FAQs</template>
+    <template #title>{{ t('faq.picker.title') }}</template>
     <template #content>
-      <p class="picker-sub">Choose which knowledge sources to generate FAQs from.</p>
+      <p class="picker-sub">{{ t('faq.picker.subtitle') }}</p>
 
       <div class="picker-toolbar">
         <button class="link-btn" type="button" @click="toggleAll">
-          {{ allSelected ? 'Clear all' : 'Select all' }}
+          {{ allSelected ? t('faq.picker.clearAll') : t('faq.picker.selectAll') }}
         </button>
-        <span class="picker-count">{{ selected.size }} of {{ sources.length }} selected</span>
+        <span class="picker-count">{{ t('faq.picker.selectedOf', { selected: formatNumber(selected.size), total: formatNumber(sources.length) }, selected.size) }}</span>
       </div>
 
       <div class="picker-list">
@@ -113,23 +118,23 @@ function submit() {
           <span class="src__body">
             <span class="src__name" :title="sourceLabel(s.name)">{{ sourceLabel(s.name) }}</span>
             <span class="src__meta">
-              <span class="src__type">{{ s.source_type }}</span>
+              <span class="src__type">{{ typeLabel(s.source_type) }}</span>
               <template v-if="labelFor(s)"> · {{ labelFor(s) }}</template>
-              <span v-if="s.has_faqs" class="src__badge">already generated</span>
+              <span v-if="s.has_faqs" class="src__badge">{{ t('faq.picker.alreadyGenerated') }}</span>
             </span>
           </span>
         </label>
       </div>
 
       <p v-if="metered" class="picker-credits" :class="{ 'picker-credits--over': overBudget }">
-        Uses about {{ selectedCredits }} credit{{ selectedCredits === 1 ? '' : 's' }}<template v-if="remaining !== null"> · {{ remaining }} remaining</template>
-        <template v-if="overBudget"> — not enough credits; upgrade or switch to your own AI model.</template>
+        {{ t('faq.picker.uses', { count: formatNumber(selectedCredits) }, selectedCredits) }}<template v-if="remaining !== null"> · {{ t('faq.picker.remaining', { count: formatNumber(remaining) }) }}</template>
+        <template v-if="overBudget"> — {{ t('faq.picker.notEnough') }}</template>
       </p>
 
       <div class="picker-actions">
-        <button class="btn-cancel" type="button" @click="$emit('close')">Cancel</button>
+        <button class="btn-cancel" type="button" @click="$emit('close')">{{ t('common.cancel') }}</button>
         <button class="btn-generate" type="button" :disabled="!canGenerate" @click="submit">
-          {{ submitting ? 'Starting…' : `Generate from ${selected.size} source${selected.size === 1 ? '' : 's'}` }}
+          {{ submitting ? t('faq.picker.starting') : t('faq.picker.generateFrom', { count: formatNumber(selected.size) }, selected.size) }}
         </button>
       </div>
     </template>

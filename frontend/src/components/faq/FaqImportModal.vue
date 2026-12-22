@@ -17,9 +17,13 @@ limitations under the License.
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
+import { useI18n } from 'vue-i18n'
+import { formatNumber } from '@/i18n/format'
 import Modal from '@/components/common/Modal.vue'
 import FaqOrb from './FaqOrb.vue'
 import type { FaqImportMode } from '@/types/faq'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   open: boolean
@@ -38,23 +42,11 @@ const pdfFile = ref<File | null>(null)
 // Article mode only: keep every imported article at the URL it already has.
 const preserveUrls = ref(true)
 
-const MODES: { value: FaqImportMode; title: string; description: string }[] = [
-  {
-    value: 'qa',
-    title: 'Q&A page',
-    description: 'AI reads one page and extracts each question & answer. Uses AI credits.',
-  },
-  {
-    value: 'articles',
-    title: 'Article pages',
-    description: 'Imports every article linked from the page as-is — text, images and links. No AI.',
-  },
-  {
-    value: 'pdf',
-    title: 'PDF document',
-    description: 'AI extracts questions & answers from an uploaded PDF. Uses AI credits.',
-  },
-]
+const MODES = computed<{ value: FaqImportMode; title: string; description: string }[]>(() => [
+  { value: 'qa', title: t('faq.import.modes.qa.title'), description: t('faq.import.modes.qa.description') },
+  { value: 'articles', title: t('faq.import.modes.articles.title'), description: t('faq.import.modes.articles.description') },
+  { value: 'pdf', title: t('faq.import.modes.pdf.title'), description: t('faq.import.modes.pdf.description') },
+])
 
 watch(
   () => props.open,
@@ -81,25 +73,24 @@ const canSubmit = computed(() => {
 })
 
 const hint = computed(() => {
-  if (mode.value === 'articles')
-    return 'ChatterMate follows the article links on that page and imports each article verbatim as a draft — formatting and images included.'
-  if (mode.value === 'pdf')
-    return 'ChatterMate reads the PDF, extracts each question and answer, and adds them here as drafts for you to review before publishing.'
-  return 'ChatterMate crawls the page, extracts each question and answer, and adds them here as drafts for you to review before publishing.'
+  if (mode.value === 'articles') return t('faq.import.hint.articles')
+  if (mode.value === 'pdf') return t('faq.import.hint.pdf')
+  return t('faq.import.hint.qa')
 })
 
 const fileSize = computed(() => {
   const bytes = pdfFile.value?.size ?? 0
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+  if (bytes < 1024) return t('faq.import.units.b', { n: formatNumber(bytes) })
+  if (bytes < 1024 * 1024) return t('faq.import.units.kb', { n: formatNumber(Math.round(bytes / 1024)) })
+  const mb = formatNumber(bytes / (1024 * 1024), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  return t('faq.import.units.mb', { n: mb })
 })
 
 const dragOver = ref(false)
 
 function setPdf(file: File | null | undefined) {
   if (file && file.type === 'application/pdf') pdfFile.value = file
-  else if (file) toast.error('Please choose a PDF file')
+  else if (file) toast.error(t('faq.import.notPdf'))
 }
 
 function onPdfChange(event: Event) {
@@ -124,11 +115,11 @@ function submit() {
 
 <template>
   <Modal v-if="open" @close="$emit('close')">
-    <template #title>Migrate an existing help center</template>
+    <template #title>{{ t('faq.import.title') }}</template>
     <template #content>
-      <p class="import-sub">Paste a help-center or FAQ URL and choose how to bring the content in.</p>
+      <p class="import-sub">{{ t('faq.import.subtitle') }}</p>
 
-      <div class="mode-cards" role="radiogroup" aria-label="Import mode">
+      <div class="mode-cards" role="radiogroup" :aria-label="t('faq.import.modeLabel')">
         <label
           v-for="option in MODES"
           :key="option.value"
@@ -142,7 +133,7 @@ function submit() {
       </div>
 
       <template v-if="mode !== 'pdf'">
-        <label class="import-label" for="faq-import-url">{{ mode === 'articles' ? 'HELP CENTER INDEX URL' : 'FAQ PAGE URL' }}</label>
+        <label class="import-label" for="faq-import-url">{{ mode === 'articles' ? t('faq.import.indexUrl') : t('faq.import.pageUrl') }}</label>
         <div class="import-input">
           <span class="import-input__prefix">https://</span>
           <input
@@ -155,7 +146,7 @@ function submit() {
         </div>
       </template>
       <template v-else>
-        <label class="import-label" for="faq-import-pdf">PDF FILE (MAX 25MB)</label>
+        <label class="import-label" for="faq-import-pdf">{{ t('faq.import.pdfFile') }}</label>
         <label
           class="pdf-drop"
           :class="{ 'pdf-drop--filled': pdfFile, 'pdf-drop--drag': dragOver }"
@@ -170,11 +161,11 @@ function submit() {
           <span class="pdf-drop__text">
             <template v-if="pdfFile">
               <span class="pdf-drop__name">{{ pdfFile.name }}</span>
-              <span class="pdf-drop__meta">{{ fileSize }} · Choose a different file</span>
+              <span class="pdf-drop__meta">{{ fileSize }} · {{ t('faq.import.chooseDifferent') }}</span>
             </template>
             <template v-else>
-              <span class="pdf-drop__name">Choose a PDF or drop it here</span>
-              <span class="pdf-drop__meta">PDF only, up to 25 MB</span>
+              <span class="pdf-drop__name">{{ t('faq.import.choosePdf') }}</span>
+              <span class="pdf-drop__meta">{{ t('faq.import.pdfOnly') }}</span>
             </template>
           </span>
         </label>
@@ -182,12 +173,8 @@ function submit() {
       <label v-if="mode === 'articles'" class="preserve">
         <input v-model="preserveUrls" class="preserve__box" type="checkbox" />
         <span class="preserve__text">
-          <span class="preserve__title">Keep the original article URLs</span>
-          <span class="preserve__desc">
-            Each article stays at the URL path it has today, so search rankings and
-            existing links survive the move. Point your old domain here and nothing
-            changes for visitors.
-          </span>
+          <span class="preserve__title">{{ t('faq.import.preserveTitle') }}</span>
+          <span class="preserve__desc">{{ t('faq.import.preserveDesc') }}</span>
         </span>
       </label>
 
@@ -196,10 +183,10 @@ function submit() {
         <div>{{ hint }}</div>
       </div>
       <div class="import-actions">
-        <button class="btn-cancel" type="button" @click="$emit('close')">Cancel</button>
+        <button class="btn-cancel" type="button" @click="$emit('close')">{{ t('common.cancel') }}</button>
         <button class="btn-import" type="button" :disabled="!canSubmit" @click="submit">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12" /><path d="M8 11l4 4 4-4" /><path d="M5 21h14" /></svg>
-          {{ submitting ? 'Importing…' : mode === 'articles' ? 'Import articles' : mode === 'pdf' ? 'Import PDF' : 'Import FAQs' }}
+          {{ submitting ? t('faq.import.importing') : mode === 'articles' ? t('faq.import.importArticles') : mode === 'pdf' ? t('faq.import.importPdf') : t('faq.import.importFaqs') }}
         </button>
       </div>
     </template>

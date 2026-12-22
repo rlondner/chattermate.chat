@@ -15,8 +15,13 @@ limitations under the License.
 -->
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { KnowledgeItem } from '@/types/knowledge'
 import { sourceLabel } from '@/utils/knowledgeSourceLabel'
+import { useKnowledgeTypeLabel } from '@/composables/useKnowledgeTypeLabel'
+
+const { t } = useI18n()
+const typeLabel = useKnowledgeTypeLabel()
 
 const props = defineProps<{
   sources: KnowledgeItem[]
@@ -45,33 +50,33 @@ const filteredSources = computed(() => {
 
 <template>
   <div class="scrim" @click.self="emit('close')">
-    <div class="modal" role="dialog" aria-modal="true" aria-label="Link existing knowledge">
+    <div class="modal" role="dialog" aria-modal="true" :aria-label="t('knowledge.link.title')">
       <div class="modal__head">
         <div>
-          <h3 class="modal__title">Link existing knowledge</h3>
-          <p class="modal__sub">Attach knowledge from your organization to this agent so it can use it.</p>
+          <h3 class="modal__title">{{ t('knowledge.link.title') }}</h3>
+          <p class="modal__sub">{{ t('knowledge.link.subtitle') }}</p>
         </div>
-        <button class="icon-btn" type="button" aria-label="Close" @click="emit('close')">
+        <button class="icon-btn" type="button" :aria-label="t('common.close')" @click="emit('close')">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
 
       <div class="search">
-        <input v-model="query" class="text-input" type="text" placeholder="Search knowledge sources…" />
+        <input v-model="query" class="text-input" type="text" :placeholder="t('knowledge.link.search')" />
       </div>
 
       <div class="body">
-        <div v-if="loading" class="state">Loading knowledge sources…</div>
+        <div v-if="loading" class="state">{{ t('knowledge.link.loading') }}</div>
         <div v-else-if="error" class="state state--error">{{ error }}</div>
         <div v-else-if="!filteredSources.length" class="state">
-          {{ query ? 'No sources match your search.' : 'No organization knowledge to link yet.' }}
+          {{ query ? t('knowledge.link.noMatch') : t('knowledge.link.none') }}
         </div>
         <ul v-else class="list">
           <li v-for="item in filteredSources" :key="item.id" class="row">
             <div class="row__main">
               <span class="row__name">{{ sourceLabel(item.name) }}</span>
-              <span class="row__type">{{ item.type }}</span>
+              <span class="row__type">{{ typeLabel(item.type) }}</span>
             </div>
             <button
               v-if="linkedIds.has(item.id)"
@@ -80,7 +85,7 @@ const filteredSources = computed(() => {
               :disabled="busyIds.has(item.id)"
               @click="emit('unlink', item.id)"
             >
-              {{ busyIds.has(item.id) ? 'Removing…' : 'Unlink' }}
+              {{ busyIds.has(item.id) ? t('knowledge.link.removing') : t('knowledge.link.unlink') }}
             </button>
             <button
               v-else
@@ -89,14 +94,14 @@ const filteredSources = computed(() => {
               :disabled="busyIds.has(item.id)"
               @click="emit('link', item.id)"
             >
-              {{ busyIds.has(item.id) ? 'Linking…' : 'Link' }}
+              {{ busyIds.has(item.id) ? t('knowledge.link.linking') : t('knowledge.link.link') }}
             </button>
           </li>
         </ul>
       </div>
 
       <div class="foot">
-        <button class="btn btn--ghost" type="button" @click="emit('close')">Done</button>
+        <button class="btn btn--ghost" type="button" @click="emit('close')">{{ t('knowledge.link.done') }}</button>
       </div>
     </div>
   </div>

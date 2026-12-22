@@ -21,6 +21,9 @@ public page derives from the question and answer.
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const props = withDefaults(
   defineProps<{
@@ -86,31 +89,29 @@ function onInput(event: Event): string {
       >
         <path d="M9 6l6 6-6 6" />
       </svg>
-      SEO &amp; URL
-      <span v-if="hasValues" class="seo__badge">customised</span>
+      {{ t('faq.seo.title') }}
+      <span v-if="hasValues" class="seo__badge">{{ t('faq.seo.customised') }}</span>
     </button>
 
     <div v-if="expanded" class="seo__fields">
       <label class="seo__field">
-        <span class="seo__label">URL slug</span>
+        <span class="seo__label">{{ t('faq.seo.slug') }}</span>
         <span class="seo__slug">
           <span class="seo__prefix">/a/</span>
           <input
             type="text"
             class="seo__input seo__input--slug"
             :maxlength="MAX_SLUG"
-            placeholder="auto-generated from the question"
+            :placeholder="t('faq.seo.slugPlaceholder')"
             :value="slug"
             @input="emit('update:slug', onInput($event))"
           />
         </span>
-        <span class="seo__hint">
-          Changing this breaks existing links to the article. Spaces and symbols become hyphens.
-        </span>
+        <span class="seo__hint">{{ t('faq.seo.slugHint') }}</span>
       </label>
 
       <label class="seo__field">
-        <span class="seo__label">Custom URL path</span>
+        <span class="seo__label">{{ t('faq.seo.urlPath') }}</span>
         <input
           type="text"
           class="seo__input seo__input--path"
@@ -119,16 +120,12 @@ function onInput(event: Event): string {
           :value="urlPath"
           @input="emit('update:urlPath', onInput($event))"
         />
-        <span class="seo__hint">
-          Serve this article at a URL it already has on another help center, so its
-          search ranking and inbound links survive the move. Paste the old URL or path.
-          Leave empty to use the slug above.
-        </span>
+        <span class="seo__hint">{{ t('faq.seo.urlPathHint') }}</span>
       </label>
 
       <label class="seo__field">
         <span class="seo__label">
-          Meta title
+          {{ t('faq.seo.metaTitle') }}
           <span class="seo__count" :class="{ 'seo__count--over': titleCount > RECOMMENDED_TITLE }">
             {{ titleCount }}/{{ RECOMMENDED_TITLE }}
           </span>
@@ -137,7 +134,7 @@ function onInput(event: Event): string {
           type="text"
           class="seo__input"
           :maxlength="MAX_TITLE"
-          :placeholder="question || 'Defaults to the question'"
+          :placeholder="question || t('faq.seo.metaTitlePlaceholder')"
           :value="metaTitle"
           @input="emit('update:metaTitle', onInput($event))"
         />
@@ -145,7 +142,7 @@ function onInput(event: Event): string {
 
       <label class="seo__field">
         <span class="seo__label">
-          Meta description
+          {{ t('faq.seo.metaDescription') }}
           <span
             class="seo__count"
             :class="{ 'seo__count--over': descriptionCount > RECOMMENDED_DESCRIPTION }"
@@ -157,7 +154,7 @@ function onInput(event: Event): string {
           class="seo__input seo__textarea"
           rows="2"
           :maxlength="MAX_DESCRIPTION"
-          placeholder="Defaults to the start of the answer"
+          :placeholder="t('faq.seo.metaDescriptionPlaceholder')"
           :value="metaDescription"
           @input="emit('update:metaDescription', onInput($event))"
         ></textarea>

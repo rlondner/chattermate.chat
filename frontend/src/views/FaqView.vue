@@ -15,12 +15,14 @@ limitations under the License.
 -->
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import FaqProLockOverlay from '@/components/faq/FaqProLockOverlay.vue'
 import FaqWorkspace from '@/components/faq/FaqWorkspace.vue'
 import { openHelpCenter } from '@/components/faq/openHelpCenter'
 import { userService } from '@/services/user'
 
+const { t } = useI18n()
 const organizationId = computed(() => userService.getCurrentUser()?.organization_id ?? '')
 
 const planAllowed = ref<boolean | null>(null)
@@ -48,20 +50,17 @@ async function publishSite() {
     <div class="faq-view">
       <div class="page-header">
         <div>
-          <h1 class="page-header__title">Help center</h1>
-          <p class="page-header__subtitle">
-            Turn your knowledge base into a public help center. Generate FAQs automatically, review
-            them, then publish.
-          </p>
+          <h1 class="page-header__title">{{ t('faq.view.title') }}</h1>
+          <p class="page-header__subtitle">{{ t('faq.view.subtitle') }}</p>
         </div>
         <a v-if="liveUrl" class="page-header__link" :href="liveUrl" target="_blank" rel="noopener" @click="openHelpCenter($event, settings)" @auxclick="openHelpCenter($event, settings)">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><path d="M15 3h6v6" /><path d="M10 14 21 3" /></svg>
-          View public help center
+          {{ t('faq.view.viewPublic') }}
         </a>
         <div v-else-if="isDraft" class="page-header__draft">
-          <span class="page-header__draft-note">Not public yet</span>
+          <span class="page-header__draft-note">{{ t('faq.view.notPublic') }}</span>
           <button class="page-header__link page-header__link--primary" type="button" :disabled="publishing" @click="publishSite">
-            {{ publishing ? 'Publishing…' : 'Publish help center' }}
+            {{ publishing ? t('faq.view.publishing') : t('faq.view.publish') }}
           </button>
         </div>
       </div>

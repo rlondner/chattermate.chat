@@ -15,11 +15,14 @@ limitations under the License.
 -->
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { AddSourcePayload, CrawlScope } from '@/composables/useKnowledgeExplorer'
 import type { KnowledgeLinkedAgent, ReplaceableSource } from '@/types/knowledge'
 import KnowledgeSourceLimitPanel from './KnowledgeSourceLimitPanel.vue'
 
 type SourceKind = 'website' | 'sitemap' | 'pdf' | 'text'
+
+const { t } = useI18n()
 
 const props = withDefaults(
   defineProps<{
@@ -54,15 +57,15 @@ const content = ref('')
 const dragOver = ref(false)
 const fileInput = ref<HTMLInputElement | null>(null)
 
-const types: { key: SourceKind; title: string; sub: string }[] = [
-  { key: 'website', title: 'Website', sub: 'Crawl a page or whole site' },
-  { key: 'sitemap', title: 'Sitemap', sub: 'Index every listed page' },
-  { key: 'pdf', title: 'Document', sub: 'PDF file, up to 25 MB' },
-  { key: 'text', title: 'Text', sub: 'Paste content directly' },
-]
+const types = computed<{ key: SourceKind; title: string; sub: string }[]>(() => [
+  { key: 'website', title: t('knowledge.add.kinds.website.title'), sub: t('knowledge.add.kinds.website.sub') },
+  { key: 'sitemap', title: t('knowledge.add.kinds.sitemap.title'), sub: t('knowledge.add.kinds.sitemap.sub') },
+  { key: 'pdf', title: t('knowledge.add.kinds.pdf.title'), sub: t('knowledge.add.kinds.pdf.sub') },
+  { key: 'text', title: t('knowledge.add.kinds.text.title'), sub: t('knowledge.add.kinds.text.sub') },
+])
 
 const willQueue = computed(() => kind.value !== 'text')
-const submitLabel = computed(() => (kind.value === 'text' ? 'Add page' : 'Add to crawl queue'))
+const submitLabel = computed(() => (kind.value === 'text' ? t('knowledge.add.addPage') : t('knowledge.add.addToQueue')))
 
 const canSubmit = computed(() => {
   if (props.submitting) return false
@@ -98,28 +101,28 @@ const scopes = computed<{ key: CrawlScope; title: string; sub: string }[]>(() =>
   const host = seedHost.value
   const section = seedSection.value
   return [
-    { key: 'page', title: 'This page only', sub: 'Index just the URL above.' },
+    { key: 'page', title: t('knowledge.add.scopes.page.title'), sub: t('knowledge.add.scopes.page.sub') },
     ...(section
       ? [
           {
             key: 'path' as CrawlScope,
-            title: 'This section',
-            sub: `Only pages under ${section}/ on ${host}.`,
+            title: t('knowledge.add.scopes.path.title'),
+            sub: t('knowledge.add.scopes.path.sub', { section, host }),
           },
         ]
       : []),
     {
       key: 'host',
-      title: 'This site',
-      sub: host ? `Every page on ${host}.` : 'Every page on the same host.',
+      title: t('knowledge.add.scopes.host.title'),
+      sub: host ? t('knowledge.add.scopes.host.sub', { host }) : t('knowledge.add.scopes.host.subNoHost'),
     },
     {
       key: 'domain',
       // No domain name in the copy on purpose: working out that
       // paywithatoa.co.uk is one registrable domain (not 'co.uk') needs the
       // ccTLD list the backend keeps, and a second copy of it would drift.
-      title: 'Whole domain',
-      sub: 'Also other subdomains — blog, docs, app.',
+      title: t('knowledge.add.scopes.domain.title'),
+      sub: t('knowledge.add.scopes.domain.sub'),
     },
   ]
 })
@@ -172,13 +175,13 @@ function replace(replacedId: number) {
 
 <template>
   <div class="scrim" @click.self="emit('close')">
-    <div class="modal" role="dialog" aria-modal="true" aria-label="Add knowledge source">
+    <div class="modal" role="dialog" aria-modal="true" :aria-label="t('knowledge.add.title')">
       <div class="modal__head">
         <div>
-          <h3 class="modal__title">Add knowledge source</h3>
-          <p class="modal__sub">Pick a source type — we crawl and index it in the background.</p>
+          <h3 class="modal__title">{{ t('knowledge.add.title') }}</h3>
+          <p class="modal__sub">{{ t('knowledge.add.subtitle') }}</p>
         </div>
-        <button class="icon-btn" type="button" aria-label="Close" @click="emit('close')">
+        <button class="icon-btn" type="button" :aria-label="t('common.close')" @click="emit('close')">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
@@ -186,25 +189,25 @@ function replace(replacedId: number) {
 
       <div class="types">
         <button
-          v-for="t in types"
-          :key="t.key"
+          v-for="opt in types"
+          :key="opt.key"
           type="button"
           class="type"
-          :class="{ 'type--active': kind === t.key }"
-          @click="kind = t.key"
+          :class="{ 'type--active': kind === opt.key }"
+          @click="kind = opt.key"
         >
-          <span class="type__title">{{ t.title }}</span>
-          <span class="type__sub">{{ t.sub }}</span>
+          <span class="type__title">{{ opt.title }}</span>
+          <span class="type__sub">{{ opt.sub }}</span>
         </button>
       </div>
 
       <div class="body">
         <!-- website -->
         <template v-if="kind === 'website'">
-          <label class="field-label" for="kb-add-url">PAGE URL</label>
+          <label class="field-label" for="kb-add-url">{{ t('knowledge.add.pageUrl') }}</label>
           <input id="kb-add-url" v-model="url" class="text-input" type="text"
             placeholder="https://docs.yourcompany.com/help" @keyup.enter="submit" />
-          <label class="field-label">CRAWL SCOPE</label>
+          <label class="field-label">{{ t('knowledge.add.crawlScope') }}</label>
           <div class="scope">
             <button v-for="opt in scopes" :key="opt.key" type="button" class="scope__opt"
               :class="{ 'scope__opt--active': scope === opt.key }" @click="scope = opt.key">
@@ -216,17 +219,17 @@ function replace(replacedId: number) {
             </button>
           </div>
           <p v-if="scope !== 'page'" class="scope__hint">
-            Linked pages are discovered and queued, up to your plan limit.
+            {{ t('knowledge.add.scopeHint') }}
           </p>
         </template>
 
         <!-- sitemap -->
         <template v-else-if="kind === 'sitemap'">
-          <label class="field-label" for="kb-add-sitemap">SITEMAP URL</label>
+          <label class="field-label" for="kb-add-sitemap">{{ t('knowledge.add.sitemapUrl') }}</label>
           <input id="kb-add-sitemap" v-model="url" class="text-input" type="text"
             placeholder="https://yourcompany.com/sitemap.xml" @keyup.enter="submit" />
           <div class="note note--teal">
-            We read the sitemap, then queue every listed page for crawling. Large sitemaps process in batches.
+            {{ t('knowledge.add.sitemapNote') }}
           </div>
         </template>
 
@@ -243,37 +246,37 @@ function replace(replacedId: number) {
             <input ref="fileInput" type="file" accept="application/pdf" multiple class="hidden-file"
               @change="onFilesSelected" />
             <span v-if="files.length" class="drop__name">{{ files.map((f) => f.name).join(', ') }}</span>
-            <span v-else class="drop__name">Drop a PDF or click to browse</span>
-            <span class="drop__hint">PDF files · up to 25 MB each</span>
+            <span v-else class="drop__name">{{ t('knowledge.add.dropPdf') }}</span>
+            <span class="drop__hint">{{ t('knowledge.add.pdfHint') }}</span>
           </div>
           <div class="note note--coral">
-            We extract the text, split it into sections, and index each one. Scanned PDFs are run through OCR.
+            {{ t('knowledge.add.pdfNote') }}
           </div>
         </template>
 
         <!-- text -->
         <template v-else>
-          <label class="field-label" for="kb-add-title">TITLE</label>
-          <input id="kb-add-title" v-model="title" class="text-input" type="text" placeholder="e.g. Refund policy" />
-          <label class="field-label" for="kb-add-content">CONTENT</label>
+          <label class="field-label" for="kb-add-title">{{ t('knowledge.add.titleLabel') }}</label>
+          <input id="kb-add-title" v-model="title" class="text-input" type="text" :placeholder="t('knowledge.add.titlePlaceholder')" />
+          <label class="field-label" for="kb-add-content">{{ t('knowledge.add.contentLabel') }}</label>
           <textarea id="kb-add-content" v-model="content" class="textarea"
-            placeholder="Paste or type the content your agents should learn…"></textarea>
+            :placeholder="t('knowledge.add.contentPlaceholder')"></textarea>
         </template>
 
         <!-- Agents answer only from sources linked to them -->
         <template v-if="mustPickAgent">
-          <label class="field-label" for="kb-add-agent">WHICH AGENT ANSWERS FROM IT</label>
+          <label class="field-label" for="kb-add-agent">{{ t('knowledge.add.whichAgent') }}</label>
           <select id="kb-add-agent" v-model="agentChoice" class="text-input">
-            <option value="" disabled>Choose an agent</option>
+            <option value="" disabled>{{ t('knowledge.add.chooseAgent') }}</option>
             <option v-for="agent in agents" :key="agent.id" :value="agent.id">{{ agent.name }}</option>
-            <option :value="NO_AGENT">None for now</option>
+            <option :value="NO_AGENT">{{ t('knowledge.add.noneForNow') }}</option>
           </select>
           <p v-if="agentChoice === NO_AGENT" class="scope__hint">
-            No agent will use it until you link it from an agent’s Knowledge tab.
+            {{ t('knowledge.add.noAgentHint') }}
           </p>
         </template>
         <p v-else-if="agents.length === 1" class="scope__hint agent-note">
-          {{ agents[0].name }} will answer from this source.
+          {{ t('knowledge.add.willAnswer', { name: agents[0].name }) }}
         </p>
 
         <KnowledgeSourceLimitPanel
@@ -289,13 +292,13 @@ function replace(replacedId: number) {
       <div class="foot">
         <span class="foot__note">
           <span class="foot__dot" :class="willQueue ? 'foot__dot--queue' : 'foot__dot--instant'"></span>
-          <template v-if="willQueue">Queued for crawling — you’ll be notified when it’s indexed.</template>
-          <template v-else>Added instantly — no crawling needed.</template>
+          <template v-if="willQueue">{{ t('knowledge.add.footQueued') }}</template>
+          <template v-else>{{ t('knowledge.add.footInstant') }}</template>
         </span>
         <div class="foot__actions">
-          <button class="btn btn--ghost" type="button" :disabled="submitting" @click="emit('close')">Cancel</button>
+          <button class="btn btn--ghost" type="button" :disabled="submitting" @click="emit('close')">{{ t('common.cancel') }}</button>
           <button class="btn btn--primary" type="button" :disabled="!canSubmit" @click="submit">
-            {{ submitting ? 'Adding…' : submitLabel }}
+            {{ submitting ? t('knowledge.add.adding') : submitLabel }}
           </button>
         </div>
       </div>

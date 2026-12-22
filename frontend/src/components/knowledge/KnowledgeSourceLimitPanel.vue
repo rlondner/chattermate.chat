@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import type { ReplaceableSource } from '@/types/knowledge'
 import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
@@ -23,6 +24,8 @@ import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
 // Shown in the add-source dialog when the plan's source cap refused the add.
 // Removing a source from an agent keeps it in the organization, where it still
 // counts, so the way forward is to replace one (or upgrade), not to retry.
+const { t } = useI18n()
+
 const props = defineProps<{
   message: string
   sources: ReplaceableSource[]
@@ -52,10 +55,8 @@ const ContactUsLink = enterpriseComponent(moduleImports.contactUsLink)
 const limit = computed(() => Number(/\((\d+)\)/.exec(props.message)?.[1]) || null)
 
 const headline = computed(() => {
-  if (!limit.value) return 'Your plan’s knowledge sources are all in use.'
-  return limit.value === 1
-    ? 'Your plan includes 1 knowledge source, and it’s in use.'
-    : `Your plan includes ${limit.value} knowledge sources, and they’re all in use.`
+  if (!limit.value) return t('knowledge.limit.headlineUnknown')
+  return t('knowledge.limit.headline', { count: limit.value }, limit.value)
 })
 </script>
 
@@ -63,12 +64,12 @@ const headline = computed(() => {
   <div ref="root" class="limit" role="alert">
     <p class="limit__title">{{ headline }}</p>
     <template v-if="sources.length">
-      <p class="limit__sub">Replace one with this source. Its pages are deleted.</p>
+      <p class="limit__sub">{{ t('knowledge.limit.replaceHint') }}</p>
       <ul class="limit__list">
         <li v-for="source in sources" :key="source.id" class="limit__row">
           <span class="limit__meta">
             <span class="limit__name" :title="source.name">{{ source.name }}</span>
-            <span v-if="source.usedBy.length" class="limit__used">Used by {{ source.usedBy.join(', ') }}</span>
+            <span v-if="source.usedBy.length" class="limit__used">{{ t('knowledge.limit.usedBy', { names: source.usedBy.join(', ') }) }}</span>
           </span>
           <button
             type="button"
@@ -76,15 +77,15 @@ const headline = computed(() => {
             :disabled="busy || !canReplace"
             @click="emit('replace', source.id)"
           >
-            Replace
+            {{ t('knowledge.limit.replace') }}
           </button>
         </li>
       </ul>
     </template>
-    <p v-else class="limit__sub">A crawl still in progress counts too. Wait for it to finish, or cancel it.</p>
+    <p v-else class="limit__sub">{{ t('knowledge.limit.inProgress') }}</p>
     <div v-if="hasPlansPage || hasEnterpriseModule" class="limit__links">
-      <router-link v-if="hasPlansPage" class="limit__plans" :to="{ name: PLANS_ROUTE }">See plans with more sources</router-link>
-      <ContactUsLink v-if="hasEnterpriseModule" class="limit__plans" label="Need more? Contact us" subject="More knowledge sources" />
+      <router-link v-if="hasPlansPage" class="limit__plans" :to="{ name: PLANS_ROUTE }">{{ t('knowledge.limit.seePlans') }}</router-link>
+      <ContactUsLink v-if="hasEnterpriseModule" class="limit__plans" :label="t('knowledge.limit.contact')" subject="More knowledge sources" />
     </div>
   </div>
 </template>

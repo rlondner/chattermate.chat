@@ -16,26 +16,23 @@ limitations under the License.
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { FaqGenerationJob, FaqJobStage } from '@/types/faq'
 import FaqOrb from './FaqOrb.vue'
 
+const { t } = useI18n()
 const props = defineProps<{ job: FaqGenerationJob }>()
 
 const STAGE_ORDER: FaqJobStage[] = ['analyzing_sources', 'extracting', 'drafting', 'grouping']
-const STAGE_LABELS = [
-  'Analyzing your sources',
-  'Extracting questions from your content',
-  'Drafting grounded answers',
-  'Grouping by topic',
-]
+const STAGE_KEYS = ['analyzing', 'extracting', 'drafting', 'grouping']
 
 const steps = computed(() => {
   const stage = props.job.stage
   // Before the first stage report, the first step is active; when the job
   // finishes, everything is done.
   const activeIndex = stage === 'completed' ? STAGE_ORDER.length : Math.max(0, STAGE_ORDER.indexOf(stage))
-  return STAGE_LABELS.map((label, index) => ({
-    label,
+  return STAGE_KEYS.map((key, index) => ({
+    label: t(`faq.progress.stages.${key}`),
     state: index < activeIndex ? 'done' : index === activeIndex ? 'active' : 'todo',
   }))
 })
@@ -46,10 +43,8 @@ const steps = computed(() => {
     <div class="progress-card__head">
       <FaqOrb :size="48" />
       <div>
-        <div class="progress-card__title">Reading your knowledge base…</div>
-        <div class="progress-card__note">
-          This usually takes under a minute. You can leave this page — we'll keep working.
-        </div>
+        <div class="progress-card__title">{{ t('faq.progress.title') }}</div>
+        <div class="progress-card__note">{{ t('faq.progress.note') }}</div>
       </div>
     </div>
     <div class="progress-track">

@@ -15,14 +15,18 @@ limitations under the License.
 -->
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { KnowledgeLinkedAgent } from '@/types/knowledge'
 import { joinNames } from '@/utils/knowledgeCoverage'
+import { formatNumber } from '@/i18n/format'
 
 /**
  * The organization Knowledge page's warning while a source reaches no agent or
  * an agent has nothing to answer from. It stays until that is fixed: it has no
  * dismiss, because an agent without knowledge keeps answering customers.
  */
+const { t } = useI18n()
+
 const props = defineProps<{
   // Sources linked to no agent
   unlinked: Array<{ id: number; label: string }>
@@ -47,27 +51,25 @@ const onlyAgent = computed(() => (props.agents.length === 1 ? props.agents[0] : 
 const sourceText = computed(() => {
   const n = props.unlinked.length
   if (!props.agents.length) {
-    return n === 1
-      ? 'No agent answers from this source yet, because you have no agent. Your first agent will.'
-      : 'No agent answers from these sources yet, because you have no agent. Your first agent will answer from all of them.'
+    return n === 1 ? t('knowledge.coverage.noAgent.one') : t('knowledge.coverage.noAgent.many')
   }
   if (!onlyAgent.value) {
     return n === 1
-      ? 'This source isn’t linked to an agent, so no agent answers from it. Choose who should:'
-      : `${n} sources aren’t linked to an agent, so no agent answers from them. Choose who answers from each:`
+      ? t('knowledge.coverage.severalAgents.one')
+      : t('knowledge.coverage.severalAgents.many', { count: formatNumber(n) }, n)
   }
-  const names = props.unlinked.slice(0, MAX_NAMED).map((s) => `“${s.label}”`)
-  if (n > MAX_NAMED) names.push(`${n - MAX_NAMED} more`)
+  const names = props.unlinked.slice(0, MAX_NAMED).map((s) => t('knowledge.quoted', { text: s.label }))
+  if (n > MAX_NAMED) names.push(t('knowledge.coverage.moreNames', { count: formatNumber(n - MAX_NAMED) }))
   return n === 1
-    ? `${names[0]} isn’t linked to an agent, so no agent answers from it.`
-    : `${joinNames(names)} aren’t linked to an agent, so no agent answers from them.`
+    ? t('knowledge.coverage.oneAgent.one', { name: names[0] })
+    : t('knowledge.coverage.oneAgent.many', { names: joinNames(names) })
 })
 
 const agentText = computed(() => {
   const names = props.bareAgents.map((a) => a.name)
   return names.length === 1
-    ? `${names[0]} has no knowledge, so it can only give general answers.`
-    : `${joinNames(names)} have no knowledge, so they can only give general answers.`
+    ? t('knowledge.coverage.bareAgent.one', { name: names[0] })
+    : t('knowledge.coverage.bareAgent.many', { names: joinNames(names) })
 })
 
 const rows = computed(() => props.unlinked.slice(0, MAX_ROWS))
@@ -123,34 +125,34 @@ const agentKnowledgeTab = (id: string) => ({ path: '/ai-agents', query: { agent:
 
     <div v-if="unlinked.length && onlyAgent" class="coverage__actions">
       <button class="coverage__btn" type="button" :disabled="linking" @click="linkAll">
-        {{ linking ? 'Linking…' : `Link to ${onlyAgent.name}` }}
+        {{ linking ? t('knowledge.coverage.linking') : t('knowledge.coverage.linkTo', { name: onlyAgent.name }) }}
       </button>
     </div>
     <div v-else-if="unlinked.length && !agents.length" class="coverage__actions">
-      <router-link class="coverage__btn" to="/ai-agents">Create an agent</router-link>
+      <router-link class="coverage__btn" to="/ai-agents">{{ t('knowledge.coverage.createAgent') }}</router-link>
     </div>
     <ul v-else-if="unlinked.length" class="coverage__rows">
       <li v-for="source in rows" :key="source.id" class="coverage__row">
         <span class="coverage__source" :title="source.label">{{ source.label }}</span>
-        <label class="sr-only" :for="`kb-coverage-agent-${source.id}`">Agent to answer from {{ source.label }}</label>
+        <label class="sr-only" :for="`kb-coverage-agent-${source.id}`">{{ t('knowledge.coverage.agentFor', { source: source.label }) }}</label>
         <select :id="`kb-coverage-agent-${source.id}`" v-model="choices[source.id]" class="coverage__select"
           :disabled="linking">
-          <option value="" disabled>Choose an agent</option>
+          <option value="" disabled>{{ t('knowledge.coverage.chooseAgent') }}</option>
           <option v-for="agent in agents" :key="agent.id" :value="agent.id">{{ agent.name }}</option>
         </select>
         <button class="coverage__btn" type="button" :disabled="linking || !choices[source.id]"
           @click="linkOne(source.id)">
-          {{ linking && pendingId === source.id ? 'Linking…' : 'Link' }}
+          {{ linking && pendingId === source.id ? t('knowledge.coverage.linking') : t('knowledge.coverage.link') }}
         </button>
       </li>
       <li v-if="hiddenRows" class="coverage__more">
-        {{ hiddenRows }} more after these.
+        {{ t('knowledge.coverage.moreAfter', { count: formatNumber(hiddenRows) }) }}
       </li>
     </ul>
     <div v-else class="coverage__actions">
       <router-link v-for="agent in bareAgents.slice(0, MAX_NAMED)" :key="agent.id" class="coverage__btn"
         :to="agentKnowledgeTab(agent.id)">
-        Add knowledge to {{ agent.name }}
+        {{ t('knowledge.coverage.addKnowledgeTo', { name: agent.name }) }}
       </router-link>
     </div>
   </div>

@@ -14,10 +14,15 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 <script setup lang="ts">
-import { formatDate as formatLocaleDate } from '@/i18n/format'
+import { formatDate as formatLocaleDate, formatNumber } from '@/i18n/format'
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useKnowledgeTypeLabel } from '@/composables/useKnowledgeTypeLabel'
 import type { KnowledgeLinkedAgent, KnowledgeSubPage } from '@/types/knowledge'
 import type { SourceStatus } from '@/composables/useKnowledgeExplorer'
+
+const { t } = useI18n()
+const typeLabel = useKnowledgeTypeLabel()
 
 const props = defineProps<{
   page: KnowledgeSubPage
@@ -36,12 +41,12 @@ defineEmits<{
   (e: 'delete'): void
 }>()
 
-const statusText: Record<SourceStatus, string> = {
-  queued: 'Pending',
-  crawling: 'Crawling',
-  synced: 'Synced',
-  error: 'Needs sync',
-}
+const statusText = computed<Record<SourceStatus, string>>(() => ({
+  queued: t('knowledge.status.queued'),
+  crawling: t('knowledge.status.crawling'),
+  synced: t('knowledge.status.synced'),
+  error: t('knowledge.status.error'),
+}))
 
 const paragraphs = computed(() =>
   (props.page.content || '')
@@ -56,9 +61,9 @@ const href = computed(() => {
 })
 
 const updatedLabel = computed(() => {
-  if (!props.page.updated_at) return 'unknown'
+  if (!props.page.updated_at) return t('knowledge.detail.unknown')
   const d = new Date(props.page.updated_at)
-  return Number.isNaN(d.getTime()) ? 'unknown' : formatLocaleDate(d, { year: 'numeric', month: 'numeric', day: 'numeric' })
+  return Number.isNaN(d.getTime()) ? t('knowledge.detail.unknown') : formatLocaleDate(d, { year: 'numeric', month: 'numeric', day: 'numeric' })
 })
 </script>
 
@@ -68,7 +73,7 @@ const updatedLabel = computed(() => {
       <div class="crumbs">
         <span class="crumbs__src" :title="sourceName">{{ sourceName }}</span>
         <span class="crumbs__sep">/</span>
-        <span class="crumbs__type">{{ sourceType }}</span>
+        <span class="crumbs__type">{{ typeLabel(sourceType) }}</span>
       </div>
 
       <div class="detail__title-row">
@@ -89,9 +94,9 @@ const updatedLabel = computed(() => {
               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
             </svg>
-            Edit
+            {{ t('common.edit') }}
           </button>
-          <button class="btn btn--danger" type="button" :disabled="deleting" title="Delete page"
+          <button class="btn btn--danger" type="button" :disabled="deleting" :title="t('knowledge.detail.deletePage')"
             @click="$emit('delete')">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"
               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -103,9 +108,9 @@ const updatedLabel = computed(() => {
       </div>
 
       <div class="meta">
-        <span class="meta__item">{{ page.word_count }} words</span>
+        <span class="meta__item">{{ t('knowledge.detail.words', { count: formatNumber(page.word_count) }, page.word_count) }}</span>
         <span class="meta__sep"></span>
-        <span class="meta__item">Updated {{ updatedLabel }}</span>
+        <span class="meta__item">{{ t('knowledge.detail.updated', { date: updatedLabel }) }}</span>
         <span class="meta__sep"></span>
         <span class="pill" :class="`pill--${status}`">
           <span class="pill__dot"></span>{{ statusText[status] }}
@@ -113,7 +118,7 @@ const updatedLabel = computed(() => {
       </div>
 
       <div v-if="agents && agents.length" class="usedby">
-        <span class="usedby__label">Used by</span>
+        <span class="usedby__label">{{ t('knowledge.detail.usedBy') }}</span>
         <span v-for="agent in agents" :key="agent.id" class="agent-chip" :title="agent.name">
           <span class="agent-chip__avatar">{{ initial(agent.name) }}</span>
           <span class="agent-chip__name">{{ agent.name }}</span>
@@ -124,7 +129,9 @@ const updatedLabel = computed(() => {
     <div class="doc">
       <p v-for="(para, i) in paragraphs" :key="i">{{ para }}</p>
       <div v-if="paragraphs.length === 0" class="doc__empty">
-        This page has no content yet. Click <strong>Edit</strong> to add some.
+        <i18n-t keypath="knowledge.detail.empty" scope="global">
+          <template #edit><strong>{{ t('common.edit') }}</strong></template>
+        </i18n-t>
       </div>
     </div>
   </div>

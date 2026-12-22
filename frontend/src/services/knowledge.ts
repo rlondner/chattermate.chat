@@ -15,8 +15,23 @@ limitations under the License.
 */
 
 import api from './api'
-import { apiErrorMessage } from '@/utils/apiError'
+import { apiErrorMessage as legacyApiErrorMessage } from '@/utils/apiError'
+import { apiErrorMessage as localizedApiErrorMessage } from '@/i18n/apiErrors'
+import { i18n } from '@/i18n'
 import type { KnowledgeUploadResponse, PaginatedKnowledgeResponse } from '@/types/knowledge'
+
+/**
+ * The sentence to throw for a failed call, resolved when it fails so it follows the
+ * active language. A server `detail` string goes through the shared translation table
+ * (unknown ones are shown as sent); validation lists and `message` bodies keep the
+ * reading they always had, with a translated fallback.
+ */
+function failure(error: any, fallbackKey: string): string {
+  if (typeof error?.response?.data?.detail === 'string' && error.response.data.detail) {
+    return localizedApiErrorMessage(error, fallbackKey)
+  }
+  return legacyApiErrorMessage(error, i18n.global.t(fallbackKey))
+}
 
 export const knowledgeService = {
   async uploadPdfFiles(
@@ -48,7 +63,7 @@ export const knowledgeService = {
       return response.data
     } catch (error: any) {
       // Extract error message from response if available
-      const errorMessage = apiErrorMessage(error, 'Failed to upload PDFs')
+      const errorMessage = failure(error, 'errors.fallback.knowledgeUploadPdfs')
       throw new Error(errorMessage)
     }
   },
@@ -84,7 +99,7 @@ export const knowledgeService = {
       return response.data
     } catch (error: any) {
       // Extract error message from response if available
-      const errorMessage = apiErrorMessage(error, 'Failed to add URLs')
+      const errorMessage = failure(error, 'errors.fallback.knowledgeAddUrls')
       throw new Error(errorMessage)
     }
   },
@@ -185,7 +200,7 @@ export const knowledgeService = {
       // Surface the backend's specific reason (wrong domain, subpage limit
       // reached, duplicate name…) instead of a generic axios message.
       throw new Error(
-        apiErrorMessage(error, 'Failed to add sub-page'),
+        failure(error, 'errors.fallback.knowledgeAddSubpage'),
       )
     }
   },
@@ -220,7 +235,7 @@ export const knowledgeService = {
       return response.data
     } catch (error: any) {
       const errorMessage =
-        apiErrorMessage(error, 'Failed to add sitemap')
+        failure(error, 'errors.fallback.knowledgeAddSitemap')
       throw new Error(errorMessage)
     }
   },
@@ -237,7 +252,7 @@ export const knowledgeService = {
       return response.data
     } catch (error: any) {
       const errorMessage =
-        apiErrorMessage(error, 'Failed to add text source')
+        failure(error, 'errors.fallback.knowledgeAddText')
       throw new Error(errorMessage)
     }
   },

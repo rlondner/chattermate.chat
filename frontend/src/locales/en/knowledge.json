@@ -1,0 +1,273 @@
+{
+  "view": {
+    "title": "Knowledge base",
+    "description": "Every page your AI agents learn from. Review and edit the extracted content, add pages of your own, and choose what stays in your knowledge base."
+  },
+  "types": {
+    "database": "database",
+    "file": "file",
+    "api": "api",
+    "website": "website",
+    "custom": "custom",
+    "pdf": "pdf",
+    "sitemap": "sitemap",
+    "text": "text",
+    "web": "web"
+  },
+  "joinAnd": "{head} and {last}",
+  "quoted": "“{text}”",
+  "status": {
+    "queued": "Pending",
+    "crawling": "Crawling",
+    "synced": "Synced",
+    "error": "Needs sync",
+    "failed": "Failed"
+  },
+  "failed": {
+    "couldNotRead": "We couldn't read {source}.",
+    "generic": "Your agent hasn't learned anything about your business yet, so its answers will be generic.",
+    "dismiss": "Dismiss",
+    "addSource": "Paste text or upload a PDF"
+  },
+  "coverage": {
+    "noAgent": {
+      "one": "No agent answers from this source yet, because you have no agent. Your first agent will.",
+      "many": "No agent answers from these sources yet, because you have no agent. Your first agent will answer from all of them."
+    },
+    "severalAgents": {
+      "one": "This source isn’t linked to an agent, so no agent answers from it. Choose who should:",
+      "many": "{count} sources aren’t linked to an agent, so no agent answers from them. Choose who answers from each:"
+    },
+    "oneAgent": {
+      "one": "{name} isn’t linked to an agent, so no agent answers from it.",
+      "many": "{names} aren’t linked to an agent, so no agent answers from them."
+    },
+    "moreNames": "{count} more",
+    "bareAgent": {
+      "one": "{name} has no knowledge, so it can only give general answers.",
+      "many": "{names} have no knowledge, so they can only give general answers."
+    },
+    "linking": "Linking…",
+    "linkTo": "Link to {name}",
+    "createAgent": "Create an agent",
+    "agentFor": "Agent to answer from {source}",
+    "chooseAgent": "Choose an agent",
+    "link": "Link",
+    "moreAfter": "{count} more after these.",
+    "addKnowledgeTo": "Add knowledge to {name}"
+  },
+  "meters": {
+    "sources": "Knowledge sources",
+    "over": "You’ve exceeded your plan’s source limit. Upgrade to connect more.",
+    "full": "All your plan’s sources are in use.",
+    "contactMore": "Contact us for more.",
+    "connectedOf": "{count} of {max} source connected. | {count} of {max} sources connected.",
+    "connected": "{count} source connected. | {count} sources connected.",
+    "subpagesPerSource": "Sub-pages per source",
+    "upTo": "up to {max}",
+    "largestOf": "Largest source: {name} — {count} / {max} sub-pages",
+    "largest": "Largest source: {name} — {count} sub-page | Largest source: {name} — {count} sub-pages",
+    "none": "No sources yet."
+  },
+  "limit": {
+    "headlineUnknown": "Your plan’s knowledge sources are all in use.",
+    "headline": "Your plan includes {count} knowledge source, and it’s in use. | Your plan includes {count} knowledge sources, and they’re all in use.",
+    "replaceHint": "Replace one with this source. Its pages are deleted.",
+    "usedBy": "Used by {names}",
+    "replace": "Replace",
+    "inProgress": "A crawl still in progress counts too. Wait for it to finish, or cancel it.",
+    "seePlans": "See plans with more sources",
+    "contact": "Need more? Contact us"
+  },
+  "link": {
+    "title": "Link existing knowledge",
+    "subtitle": "Attach knowledge from your organization to this agent so it can use it.",
+    "search": "Search knowledge sources…",
+    "loading": "Loading knowledge sources…",
+    "noMatch": "No sources match your search.",
+    "none": "No organization knowledge to link yet.",
+    "removing": "Removing…",
+    "unlink": "Unlink",
+    "linking": "Linking…",
+    "link": "Link",
+    "done": "Done"
+  },
+  "editor": {
+    "addSubpage": "Add sub-page",
+    "savePage": "Save page",
+    "pageTitle": "PAGE TITLE",
+    "pageTitlePlaceholder": "Page title",
+    "sourceUrl": "SOURCE URL (OPTIONAL)",
+    "pageContent": "PAGE CONTENT",
+    "contentPlaceholder": "Type the page content here. Leave a blank line between paragraphs.",
+    "status": "Editing — re-embeds on save",
+    "saving": "Saving…"
+  },
+  "detail": {
+    "unknown": "unknown",
+    "deletePage": "Delete page",
+    "words": "{count} word | {count} words",
+    "updated": "Updated {date}",
+    "usedBy": "Used by",
+    "empty": "This page has no content yet. Click {edit} to add some."
+  },
+  "tree": {
+    "crawlingPages": "Crawling · {count} page | Crawling · {count} pages",
+    "subpages": "{count} sub-page | {count} sub-pages",
+    "search": "Search pages…",
+    "usedBy": "Used by {names}",
+    "unlinkedTitle": "No agent answers from this source. Link it from an agent’s Knowledge tab.",
+    "unlinked": "No agent",
+    "addSubpageTitle": "Add a sub-page to this source",
+    "deleteSource": "Delete this source",
+    "dismissFailed": "Dismiss failed source",
+    "cancelCrawl": "Cancel crawl",
+    "whyFailed": "Why it failed",
+    "loadingPages": "Loading pages…",
+    "wordsShort": "{count}w",
+    "noPages": "No pages extracted yet.",
+    "noMatch": "No pages match “{query}”.",
+    "noSources": "No knowledge sources yet."
+  },
+  "add": {
+    "kinds": {
+      "website": {
+        "title": "Website",
+        "sub": "Crawl a page or whole site"
+      },
+      "sitemap": {
+        "title": "Sitemap",
+        "sub": "Index every listed page"
+      },
+      "pdf": {
+        "title": "Document",
+        "sub": "PDF file, up to 25 MB"
+      },
+      "text": {
+        "title": "Text",
+        "sub": "Paste content directly"
+      }
+    },
+    "addPage": "Add page",
+    "addToQueue": "Add to crawl queue",
+    "scopes": {
+      "page": {
+        "title": "This page only",
+        "sub": "Index just the URL above."
+      },
+      "path": {
+        "title": "This section",
+        "sub": "Only pages under {section}/ on {host}."
+      },
+      "host": {
+        "title": "This site",
+        "sub": "Every page on {host}.",
+        "subNoHost": "Every page on the same host."
+      },
+      "domain": {
+        "title": "Whole domain",
+        "sub": "Also other subdomains — blog, docs, app."
+      }
+    },
+    "title": "Add knowledge source",
+    "subtitle": "Pick a source type — we crawl and index it in the background.",
+    "pageUrl": "PAGE URL",
+    "crawlScope": "CRAWL SCOPE",
+    "scopeHint": "Linked pages are discovered and queued, up to your plan limit.",
+    "sitemapUrl": "SITEMAP URL",
+    "sitemapNote": "We read the sitemap, then queue every listed page for crawling. Large sitemaps process in batches.",
+    "dropPdf": "Drop a PDF or click to browse",
+    "pdfHint": "PDF files · up to 25 MB each",
+    "pdfNote": "We extract the text, split it into sections, and index each one. Scanned PDFs are run through OCR.",
+    "titleLabel": "TITLE",
+    "titlePlaceholder": "e.g. Refund policy",
+    "contentLabel": "CONTENT",
+    "contentPlaceholder": "Paste or type the content your agents should learn…",
+    "whichAgent": "WHICH AGENT ANSWERS FROM IT",
+    "chooseAgent": "Choose an agent",
+    "noneForNow": "None for now",
+    "noAgentHint": "No agent will use it until you link it from an agent’s Knowledge tab.",
+    "willAnswer": "{name} will answer from this source.",
+    "footQueued": "Queued for crawling — you’ll be notified when it’s indexed.",
+    "footInstant": "Added instantly — no crawling needed.",
+    "adding": "Adding…"
+  },
+  "explorer": {
+    "linkExisting": "Link existing",
+    "addSource": "Add source",
+    "noKnowledge": "This agent isn’t using any knowledge, so it can only give general answers.",
+    "orgSources": "Your organization has {count} source it could use. | Your organization has {count} sources it could use.",
+    "linkKnowledge": "Link knowledge",
+    "addASource": "Add a source",
+    "dismiss": "Dismiss",
+    "emptyTitle": "Select a page to review",
+    "emptyText": "Pick any extracted page on the left to read its content, edit it, or remove it — or add a source of your own.",
+    "theAgent": "The agent",
+    "confirm": {
+      "dismissSource": {
+        "title": "Dismiss source",
+        "action": "Dismiss",
+        "busy": "Dismissing…",
+        "message": "Dismiss the failed source “{label}”?"
+      },
+      "cancelCrawl": {
+        "title": "Cancel crawl",
+        "action": "Cancel crawl",
+        "busy": "Cancelling…",
+        "message": "Cancel the queued crawl of “{label}”?"
+      },
+      "removeFromAgent": {
+        "title": "Remove from agent",
+        "action": "Remove",
+        "busy": "Removing…",
+        "message": "Remove “{label}” from this agent? It stays in your organization’s knowledge.",
+        "messageLast": "Remove “{label}” from this agent? It stays in your organization’s knowledge. This agent will have no knowledge left and can only give general answers."
+      },
+      "deleteSource": {
+        "title": "Delete source",
+        "action": "Delete",
+        "busy": "Deleting…",
+        "message": "Delete “{label}” and all of its pages? This cannot be undone.",
+        "messageBare": "Delete “{label}” and all of its pages? This cannot be undone. {names} will have no knowledge left and can only give general answers."
+      },
+      "deletePage": {
+        "title": "Delete page",
+        "action": "Delete",
+        "busy": "Deleting…",
+        "message": "Delete “{title}” from this source? This cannot be undone."
+      }
+    },
+    "errors": {
+      "loadSources": "Failed to load knowledge sources",
+      "loadPages": "Failed to load pages",
+      "subpageTitle": "Give the sub-page a title",
+      "subpageEmpty": "Sub-page content cannot be empty",
+      "pageEmpty": "Page content cannot be empty",
+      "addSubpage": "Failed to add sub-page",
+      "savePage": "Failed to save page",
+      "deletePage": "Failed to delete page",
+      "deleteSource": "Failed to delete source",
+      "loadOrgKnowledge": "Failed to load your organization’s knowledge",
+      "addSource": "Failed to add source"
+    },
+    "toasts": {
+      "subpageAdded": "Sub-page added",
+      "subpageFailed": "Could not add sub-page",
+      "linked": "Knowledge linked to this agent",
+      "linkFailed": "Could not link knowledge",
+      "unlinked": "Knowledge removed from this agent",
+      "unlinkFailed": "Could not remove knowledge",
+      "someNotLinked": "Some sources could not be linked",
+      "someNotLinkedDetail": "{failed} of {total} did not link to {agent}. Try again.",
+      "nowAnswersFrom": "{agent} now answers from this source | {agent} now answers from these sources",
+      "queued": "Queued for crawling",
+      "queuedWebsite": "{url} — we’ll notify you when indexing is done.",
+      "queuedSitemap": "{url} — discovering pages from the sitemap.",
+      "queuedPdf": "Your document is being parsed and indexed.",
+      "pageAdded": "Page added",
+      "pageAddedDetail": "{title} is now in your knowledge base.",
+      "addFailed": "Could not add source",
+      "replaceFailed": "Could not replace source"
+    }
+  }
+}

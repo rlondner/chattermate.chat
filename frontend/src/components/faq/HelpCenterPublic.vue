@@ -15,10 +15,14 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
+import { formatNumber } from '@/i18n/format'
 import type { HelpCenterSettings } from '@/types/faq'
 import HelpCenterDomainPanel from './HelpCenterDomainPanel.vue'
 import { openHelpCenter } from './openHelpCenter'
+
+const { t } = useI18n()
 
 defineProps<{
   settings: HelpCenterSettings
@@ -46,7 +50,7 @@ function onAgentChange(event: Event) {
 
 <template>
   <section class="public">
-    <h2 class="public__heading">Public help center</h2>
+    <h2 class="public__heading">{{ t('faq.public.heading') }}</h2>
 
     <div class="public__card">
       <!-- publish row -->
@@ -58,26 +62,29 @@ function onAgentChange(event: Event) {
           </label>
           <span class="status-pill" :class="settings.enabled ? 'status-pill--teal' : 'status-pill--idle'">
             <span class="status-pill__dot" :class="{ 'status-pill__dot--glow': settings.enabled }"></span>
-            {{ settings.enabled ? 'Published' : 'Draft' }}
+            {{ settings.enabled ? t('faq.status.published') : t('faq.status.draft') }}
           </span>
           <template v-if="settings.enabled">
-            <span class="publish-row__text">{{ settings.published_count }} published FAQs live at</span>
+            <span class="publish-row__text">{{ t('faq.public.liveAt', { count: formatNumber(settings.published_count) }, settings.published_count) }}</span>
             <a v-if="settings.live_url" class="publish-row__url" :href="settings.live_url" target="_blank" rel="noopener" @click="openHelpCenter($event, settings)" @auxclick="openHelpCenter($event, settings)">{{ settings.live_url }}</a>
           </template>
           <span v-else class="publish-row__text">
-            Not public yet. Publish to put it live<template v-if="settings.live_url"> at <span class="publish-row__url publish-row__url--pending">{{ settings.live_url }}</span></template>.
+            <i18n-t v-if="settings.live_url" keypath="faq.public.notPublicAt" scope="global">
+              <template #url><span class="publish-row__url publish-row__url--pending">{{ settings.live_url }}</span></template>
+            </i18n-t>
+            <template v-else>{{ t('faq.public.notPublic') }}</template>
           </span>
         </div>
-        <a v-if="settings.enabled && settings.live_url" class="btn-ghost" :href="settings.live_url" target="_blank" rel="noopener" @click="openHelpCenter($event, settings)" @auxclick="openHelpCenter($event, settings)">Open help center →</a>
-        <button v-else-if="!settings.enabled" class="btn-ghost" type="button" @click="emit('toggle-enabled', true)">Publish help center</button>
+        <a v-if="settings.enabled && settings.live_url" class="btn-ghost" :href="settings.live_url" target="_blank" rel="noopener" @click="openHelpCenter($event, settings)" @auxclick="openHelpCenter($event, settings)">{{ t('faq.public.open') }}</a>
+        <button v-else-if="!settings.enabled" class="btn-ghost" type="button" @click="emit('toggle-enabled', true)">{{ t('faq.view.publish') }}</button>
       </div>
 
       <!-- AI agent + surfaces -->
       <div class="block">
-        <label class="mono-label">AI AGENT</label>
+        <label class="mono-label">{{ t('faq.public.aiAgent') }}</label>
         <div class="ai-row">
           <select class="agent-select" :value="settings.agent_id || ''" @change="onAgentChange">
-            <option value="">Choose an agent…</option>
+            <option value="">{{ t('faq.public.chooseAgent') }}</option>
             <option v-for="agent in settings.agents" :key="agent.id" :value="agent.id">{{ agent.name }}</option>
           </select>
         </div>
@@ -86,20 +93,20 @@ function onAgentChange(event: Event) {
             <input type="checkbox" :checked="settings.ai_search_enabled" @change="emit('update-ai', { ai_search_enabled: ($event.target as HTMLInputElement).checked })" />
             <span class="switch__track"><span class="switch__knob"></span></span>
             <span class="switch__label">
-              AI quick summary in search
-              <span class="switch__sub">Instant AI answer above search results, grounded in this agent's knowledge.</span>
+              {{ t('faq.public.aiSummary') }}
+              <span class="switch__sub">{{ t('faq.public.aiSummaryHint') }}</span>
             </span>
           </label>
           <label class="switch switch--labelled">
             <input type="checkbox" :checked="settings.chat_widget_enabled" @change="emit('update-ai', { chat_widget_enabled: ($event.target as HTMLInputElement).checked })" />
             <span class="switch__track"><span class="switch__knob"></span></span>
             <span class="switch__label">
-              Chat widget
-              <span class="switch__sub">Embed this agent's chat widget so visitors can start a conversation.</span>
+              {{ t('faq.public.chatWidget') }}
+              <span class="switch__sub">{{ t('faq.public.chatWidgetHint') }}</span>
             </span>
           </label>
         </div>
-        <p class="hint">Both surfaces use the agent above — pick one, both, or neither.</p>
+        <p class="hint">{{ t('faq.public.surfacesHint') }}</p>
       </div>
 
       <!-- who can view -->

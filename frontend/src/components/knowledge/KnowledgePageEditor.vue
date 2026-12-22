@@ -15,6 +15,7 @@ limitations under the License.
 -->
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 const props = withDefaults(
   defineProps<{
@@ -25,8 +26,11 @@ const props = withDefaults(
     url?: string
     showUrl?: boolean
   }>(),
-  { submitLabel: 'Save page', url: '', showUrl: false },
+  { submitLabel: undefined, url: '', showUrl: false },
 )
+
+const { t } = useI18n()
+const submitText = computed(() => props.submitLabel ?? t('knowledge.editor.savePage'))
 
 const emit = defineEmits<{
   (e: 'update:title', value: string): void
@@ -42,18 +46,18 @@ const canSave = computed(() => props.content.trim().length > 0 && !props.saving)
 <template>
   <div class="editor">
     <div class="editor__body">
-      <label class="editor__label" for="kb-page-title">PAGE TITLE</label>
+      <label class="editor__label" for="kb-page-title">{{ t('knowledge.editor.pageTitle') }}</label>
       <input
         id="kb-page-title"
         class="editor__title"
         :value="title"
         type="text"
-        placeholder="Page title"
+        :placeholder="t('knowledge.editor.pageTitlePlaceholder')"
         @input="emit('update:title', ($event.target as HTMLInputElement).value)"
       />
 
       <template v-if="showUrl">
-        <label class="editor__label" for="kb-page-url">SOURCE URL (OPTIONAL)</label>
+        <label class="editor__label" for="kb-page-url">{{ t('knowledge.editor.sourceUrl') }}</label>
         <input
           id="kb-page-url"
           class="editor__title editor__url"
@@ -64,24 +68,24 @@ const canSave = computed(() => props.content.trim().length > 0 && !props.saving)
         />
       </template>
 
-      <label class="editor__label" for="kb-page-content">PAGE CONTENT</label>
+      <label class="editor__label" for="kb-page-content">{{ t('knowledge.editor.pageContent') }}</label>
       <textarea
         id="kb-page-content"
         class="editor__content"
         :value="content"
-        placeholder="Type the page content here. Leave a blank line between paragraphs."
+        :placeholder="t('knowledge.editor.contentPlaceholder')"
         @input="emit('update:content', ($event.target as HTMLTextAreaElement).value)"
       ></textarea>
     </div>
 
     <div class="editor__foot">
       <span class="editor__status">
-        <span class="editor__status-dot"></span>Editing — re-embeds on save
+        <span class="editor__status-dot"></span>{{ t('knowledge.editor.status') }}
       </span>
       <div class="editor__buttons">
-        <button class="btn btn--ghost" type="button" :disabled="saving" @click="emit('cancel')">Cancel</button>
+        <button class="btn btn--ghost" type="button" :disabled="saving" @click="emit('cancel')">{{ t('common.cancel') }}</button>
         <button class="btn btn--primary" type="button" :disabled="!canSave" @click="emit('save')">
-          {{ saving ? 'Saving…' : submitLabel }}
+          {{ saving ? t('knowledge.editor.saving') : submitText }}
         </button>
       </div>
     </div>

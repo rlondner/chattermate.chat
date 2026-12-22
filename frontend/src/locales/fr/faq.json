@@ -1,0 +1,306 @@
+{
+  "view": {
+    "title": "Centre d’aide",
+    "subtitle": "Transformez votre base de connaissances en centre d’aide public. Générez des FAQ automatiquement, relisez-les, puis publiez.",
+    "viewPublic": "Voir le centre d’aide public",
+    "notPublic": "Pas encore public",
+    "publishing": "Publication…",
+    "publish": "Publier le centre d’aide"
+  },
+  "sourcesCount": "{count} source | {count} sources",
+  "pagesCount": "{count} page | {count} pages",
+  "readingFrom": "Lecture de {sources} · {pages}",
+  "loading": "Chargement de vos FAQ…",
+  "loadingSettings": "Chargement des paramètres…",
+  "tabs": {
+    "faqs": "FAQ",
+    "customization": "Personnalisation"
+  },
+  "status": {
+    "published": "Publiée",
+    "draft": "Brouillon"
+  },
+  "search": {
+    "placeholder": "Rechercher dans les questions et réponses…",
+    "label": "Rechercher dans les FAQ"
+  },
+  "filters": {
+    "byCategory": "Filtrer par catégorie",
+    "allTopics": "Tous les thèmes",
+    "byStatus": "Filtrer par statut",
+    "all": "Toutes",
+    "shown": "{shown} sur {total} affichée | {shown} sur {total} affichées",
+    "noResults": "Aucune FAQ ne correspond à vos filtres.",
+    "clear": "Effacer les filtres"
+  },
+  "bulk": {
+    "label": "Actions groupées",
+    "selected": "{count} sélectionnée | {count} sélectionnées",
+    "publish": "Publier",
+    "unpublish": "Dépublier",
+    "clear": "Effacer la sélection"
+  },
+  "bar": {
+    "generating": "Génération des FAQ…",
+    "ready": "FAQ prêtes à publier",
+    "generate": "Générer des FAQ",
+    "counts": "{faqs} · {published}",
+    "faqCount": "{count} FAQ | {count} FAQ",
+    "publishedCount": "{count} publiée | {count} publiées",
+    "generatingShort": "Génération…",
+    "generateNew": "Générer {count} nouvelle source | Générer {count} nouvelles sources",
+    "regenerate": "Régénérer",
+    "generateShort": "Générer",
+    "allCovered": "Toutes les sources de connaissances ont déjà des FAQ",
+    "import": "Importer",
+    "add": "Ajouter une FAQ"
+  },
+  "empty": {
+    "title": "Aucune FAQ pour l’instant",
+    "copy": "Laissez ChatterMate lire votre base de connaissances et rédiger des FAQ claires, prêtes à publier, regroupées par thème et tenues à jour quand votre documentation évolue.",
+    "generate": "Générer depuis la base de connaissances",
+    "import": "Importer une FAQ existante",
+    "addManually": "Ajouter manuellement"
+  },
+  "progress": {
+    "title": "Lecture de votre base de connaissances…",
+    "note": "Cela prend généralement moins d’une minute. Vous pouvez quitter cette page : nous continuons le travail.",
+    "stages": {
+      "analyzing": "Analyse de vos sources",
+      "extracting": "Extraction des questions de votre contenu",
+      "drafting": "Rédaction de réponses fondées sur vos sources",
+      "grouping": "Regroupement par thème"
+    }
+  },
+  "group": {
+    "selectAll": "Tout sélectionner dans {category}",
+    "answers": "{count} réponse | {count} réponses"
+  },
+  "card": {
+    "generated": "Générée",
+    "newFaq": "NOUVELLE FAQ",
+    "editing": "MODIFICATION",
+    "question": "Question",
+    "markdownHint": "Markdown pris en charge : titres, {bold}, listes, liens et images.",
+    "bold": "gras",
+    "topic": "Thème",
+    "topicKeep": "Conserve le thème actuel si le champ est vide",
+    "topicHint": "Choisissez un thème existant ou saisissez-en un nouveau pour le créer.",
+    "saving": "Enregistrement…",
+    "select": "Sélectionner {question}",
+    "feedback": "{yes} l’ont trouvée utile, {no} non"
+  },
+  "confirm": {
+    "delete": "Supprimer",
+    "deleting": "Suppression…",
+    "starting": "Démarrage…",
+    "deleteFaq": {
+      "title": "Supprimer la FAQ",
+      "message": "Supprimer « {question} » ? Cette action est irréversible."
+    },
+    "bulkDelete": {
+      "title": "Supprimer {count} FAQ | Supprimer {count} FAQ",
+      "message": "Les articles publiés disparaîtront de votre centre d’aide. Cette action est irréversible."
+    },
+    "generate": {
+      "title": "Générer des FAQ",
+      "action": "Générer",
+      "newSources": "{count} nouvelle source | {count} nouvelles sources",
+      "message": "Générer des FAQ à partir de {sources} ?",
+      "withPages": "Générer des FAQ à partir de {sources} (~{pages}) ?",
+      "credits": "Cela utilisera environ {count} crédit de message. | Cela utilisera environ {count} crédits de message.",
+      "notEnough": "Il ne reste que {count} crédit pour cette période : passez à une offre supérieure ou utilisez votre propre modèle d’IA. | Il ne reste que {count} crédits pour cette période : passez à une offre supérieure ou utilisez votre propre modèle d’IA."
+    }
+  },
+  "toasts": {
+    "bulkPublished": "{count} FAQ publiée | {count} FAQ publiées",
+    "bulkDrafted": "{count} FAQ repassée en brouillon | {count} FAQ repassées en brouillon",
+    "bulkDeleted": "{count} FAQ supprimée | {count} FAQ supprimées",
+    "generationFailed": "La génération des FAQ a échoué",
+    "draftsReady": "{count} FAQ brouillon prête à relire | {count} FAQ brouillon prêtes à relire",
+    "noNewFaqs": "Aucune nouvelle FAQ trouvée : les FAQ existantes couvrent déjà ce contenu",
+    "questionAnswerRequired": "Une question et une réponse sont requises",
+    "importStarted": "Import démarré : les brouillons apparaîtront à la fin",
+    "noSources": "Aucune source de connaissances à partir de laquelle générer. Ajoutez d’abord des connaissances.",
+    "allCovered": "Toutes les sources de connaissances ont déjà des FAQ : rien de nouveau à générer.",
+    "logoTooBig": "Le logo doit faire 2 Mo maximum",
+    "faviconTooBig": "Le favicon doit faire 1 Mo maximum",
+    "domainVerified": "Domaine vérifié",
+    "recordsNotVisible": "Enregistrements pas encore visibles : la propagation des modifications DNS peut prendre quelques minutes",
+    "popupBlocked": "Votre navigateur a bloqué le nouvel onglet. Autorisez les fenêtres contextuelles pour ce site et réessayez."
+  },
+  "import": {
+    "title": "Migrer un centre d’aide existant",
+    "subtitle": "Collez l’URL d’un centre d’aide ou d’une FAQ et choisissez comment importer le contenu.",
+    "modeLabel": "Mode d’import",
+    "modes": {
+      "qa": {
+        "title": "Page de questions-réponses",
+        "description": "L’IA lit une page et en extrait chaque question et réponse. Utilise des crédits IA."
+      },
+      "articles": {
+        "title": "Pages d’articles",
+        "description": "Importe tel quel chaque article lié depuis la page : texte, images et liens. Sans IA."
+      },
+      "pdf": {
+        "title": "Document PDF",
+        "description": "L’IA extrait les questions et réponses d’un PDF importé. Utilise des crédits IA."
+      }
+    },
+    "hint": {
+      "articles": "ChatterMate suit les liens d’articles de cette page et importe chaque article tel quel en brouillon, mise en forme et images comprises.",
+      "pdf": "ChatterMate lit le PDF, en extrait chaque question et réponse, puis les ajoute ici en brouillon pour que vous les relisiez avant de publier.",
+      "qa": "ChatterMate explore la page, en extrait chaque question et réponse, puis les ajoute ici en brouillon pour que vous les relisiez avant de publier."
+    },
+    "units": {
+      "b": "{n} o",
+      "kb": "{n} Ko",
+      "mb": "{n} Mo"
+    },
+    "notPdf": "Veuillez choisir un fichier PDF",
+    "indexUrl": "URL DE L’INDEX DU CENTRE D’AIDE",
+    "pageUrl": "URL DE LA PAGE FAQ",
+    "pdfFile": "FICHIER PDF (25 MO MAX)",
+    "chooseDifferent": "Choisir un autre fichier",
+    "choosePdf": "Choisissez un PDF ou déposez-le ici",
+    "pdfOnly": "PDF uniquement, jusqu’à 25 Mo",
+    "preserveTitle": "Conserver les URL d’origine des articles",
+    "preserveDesc": "Chaque article reste au chemin d’URL qu’il a aujourd’hui : le référencement et les liens existants survivent à la migration. Faites pointer votre ancien domaine ici et rien ne change pour les visiteurs.",
+    "importing": "Import…",
+    "importArticles": "Importer les articles",
+    "importPdf": "Importer le PDF",
+    "importFaqs": "Importer les FAQ"
+  },
+  "picker": {
+    "title": "Générer des FAQ",
+    "subtitle": "Choisissez les sources de connaissances à partir desquelles générer des FAQ.",
+    "clearAll": "Tout désélectionner",
+    "selectAll": "Tout sélectionner",
+    "selectedOf": "{selected} sélectionnée sur {total} | {selected} sélectionnées sur {total}",
+    "alreadyGenerated": "déjà générées",
+    "uses": "Utilise environ {count} crédit | Utilise environ {count} crédits",
+    "remaining": "{count} restants",
+    "notEnough": "crédits insuffisants ; passez à une offre supérieure ou utilisez votre propre modèle d’IA.",
+    "starting": "Démarrage…",
+    "generateFrom": "Générer à partir de {count} source | Générer à partir de {count} sources"
+  },
+  "lock": {
+    "title": "Générer automatiquement des FAQ",
+    "titleWith": "Générer automatiquement des FAQ avec {plan}",
+    "copy": "ChatterMate lit chaque source de connaissances et rédige des FAQ claires, prêtes à publier, regroupées par thème et tenues à jour quand votre documentation évolue.",
+    "upgradeTo": "Passer à l’offre {plan}",
+    "upgradeGeneric": "Passer à une offre supérieure",
+    "compare": "Comparer les offres"
+  },
+  "seo": {
+    "title": "SEO et URL",
+    "customised": "personnalisé",
+    "slug": "Slug d’URL",
+    "slugPlaceholder": "généré automatiquement à partir de la question",
+    "slugHint": "Le modifier casse les liens existants vers l’article. Les espaces et les symboles deviennent des tirets.",
+    "urlPath": "Chemin d’URL personnalisé",
+    "urlPathHint": "Servez cet article à une URL qu’il a déjà sur un autre centre d’aide, pour conserver son référencement et ses liens entrants. Collez l’ancienne URL ou l’ancien chemin. Laissez vide pour utiliser le slug ci-dessus.",
+    "metaTitle": "Titre meta",
+    "metaTitlePlaceholder": "Reprend la question par défaut",
+    "metaDescription": "Description meta",
+    "metaDescriptionPlaceholder": "Reprend le début de la réponse par défaut"
+  },
+  "appearance": {
+    "hexError": "Saisissez une couleur hexadécimale comme #4338CA",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré",
+    "saveError": "Échec de l’enregistrement : modifiez à nouveau pour réessayer",
+    "title": "Apparence du centre d’aide",
+    "subtitle": "logo, couleur et liens d’en-tête",
+    "logo": "LOGO",
+    "favicon": "FAVICON",
+    "brandColor": "COULEUR DE MARQUE",
+    "customColor": "Couleur personnalisée",
+    "hexLabel": "Code hexadécimal de la couleur de marque",
+    "brandHint": "Recolore les boutons, les liens, la recherche et les éléments mis en avant dans votre centre d’aide.",
+    "headerLinks": "LIENS D’EN-TÊTE",
+    "headerLinksHint": "Liens affichés dans l’en-tête de votre centre d’aide : renvoyez vos visiteurs vers votre site web.",
+    "label": "Libellé",
+    "remove": "Retirer",
+    "addLink": "Ajouter un lien",
+    "primaryButton": "BOUTON PRINCIPAL",
+    "livePreview": "APERÇU EN DIRECT",
+    "previewNote": "Les modifications s’appliquent immédiatement à votre centre d’aide publié à l’adresse {url}."
+  },
+  "domain": {
+    "connected": "Connecté",
+    "pending": "En attente de vérification",
+    "notConfigured": "Non configuré",
+    "ssl": {
+      "active": "Actif",
+      "failed": "Échec",
+      "provisioning": "Provisionnement"
+    },
+    "copied": "Copié",
+    "copyFailed": "Copie impossible : sélectionnez le texte et copiez-le manuellement",
+    "title": "Domaine personnalisé",
+    "intro": "Servez votre centre d’aide depuis votre propre sous-domaine plutôt que depuis l’URL ChatterMate. Saisissez-le ci-dessous et nous vous indiquerons les deux enregistrements DNS à ajouter.",
+    "working": "En cours…",
+    "add": "Ajouter le domaine",
+    "remove": "Retirer",
+    "stepAdd": "Ajoutez ces deux enregistrements chez votre fournisseur DNS.",
+    "stepVerify": "Revenez cliquer sur {verify} : les modifications DNS peuvent prendre quelques minutes.",
+    "verify": "Vérifier le domaine",
+    "detected": "Détecté",
+    "waiting": "En attente",
+    "nameHost": "Nom / Hôte",
+    "value": "Valeur",
+    "copy": "Copier",
+    "checking": "Vérification…",
+    "sslPill": "SSL : {status}",
+    "sslNote": "émis automatiquement après vérification",
+    "liveAt": "Votre centre d’aide est en ligne à l’adresse {domain}."
+  },
+  "logo": {
+    "mb": "{n} Mo",
+    "kinds": {
+      "logo": "logo",
+      "favicon": "favicon"
+    },
+    "errors": {
+      "type": "Utilisez une image PNG, JPG ou WebP.",
+      "size": "L’image doit faire {size} maximum.",
+      "process": "Impossible de traiter cette image. Essayez-en une autre."
+    },
+    "replace": "Remplacer",
+    "remove": "Retirer le {kind}",
+    "upload": "Importer votre {kind}",
+    "uploadSub": "PNG, JPG ou WebP, jusqu’à {size} · recadrez-la si besoin",
+    "crop": "Recadrer votre {kind}",
+    "saving": "Enregistrement…",
+    "save": "Enregistrer le {kind}"
+  },
+  "public": {
+    "heading": "Centre d’aide public",
+    "liveAt": "{count} FAQ publiée en ligne à l’adresse | {count} FAQ publiées en ligne à l’adresse",
+    "notPublicAt": "Pas encore public. Publiez pour le mettre en ligne à l’adresse {url}.",
+    "notPublic": "Pas encore public. Publiez pour le mettre en ligne.",
+    "open": "Ouvrir le centre d’aide →",
+    "aiAgent": "AGENT IA",
+    "chooseAgent": "Choisir un agent…",
+    "aiSummary": "Résumé rapide par l’IA dans la recherche",
+    "aiSummaryHint": "Réponse instantanée de l’IA au-dessus des résultats de recherche, fondée sur les connaissances de cet agent.",
+    "chatWidget": "Widget de chat",
+    "chatWidgetHint": "Intégrez le widget de chat de cet agent pour que les visiteurs puissent démarrer une conversation.",
+    "surfacesHint": "Les deux surfaces utilisent l’agent ci-dessus : choisissez-en une, les deux ou aucune."
+  },
+  "markdown": {
+    "placeholder": "Réponse : Markdown pris en charge (titres, **gras**, listes, liens, images)",
+    "nothing": "Rien à prévisualiser pour l’instant.",
+    "heading": "Titre",
+    "headingShort": "T",
+    "bold": "Gras",
+    "boldShort": "G",
+    "list": "Liste à puces",
+    "link": "Lien",
+    "image": "Insérer une image",
+    "write": "Écrire",
+    "preview": "Aperçu",
+    "previewTitle": "Aperçu de la réponse"
+  }
+}

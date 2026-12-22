@@ -177,7 +177,12 @@
     "reorderJourneys": "Couldn't reorder journeys.",
     "deleteJourney": "Couldn't delete the journey.",
     "loadFunnel": "Couldn't load the funnel.",
-    "loadStuck": "Couldn't load the users on this step."
+    "loadStuck": "Couldn't load the users on this step.",
+    "knowledgeUploadPdfs": "Failed to upload PDFs",
+    "knowledgeAddUrls": "Failed to add URLs",
+    "knowledgeAddSubpage": "Failed to add sub-page",
+    "knowledgeAddSitemap": "Failed to add sitemap",
+    "knowledgeAddText": "Failed to add text source"
   },
   "ticket": {
     "failedToLoadTickets": "Failed to load tickets",

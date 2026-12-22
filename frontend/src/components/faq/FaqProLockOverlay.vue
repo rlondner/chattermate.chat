@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
 import { useSubscriptionStorage } from '@/utils/storage'
@@ -28,8 +29,13 @@ const props = defineProps<{
 
 const HELP_CENTER_FEATURE = 'help_center'
 
+const { t } = useI18n()
 const router = useRouter()
-const { planName, upgradeText } = useUpgradePlan(HELP_CENTER_FEATURE)
+const { planName } = useUpgradePlan(HELP_CENTER_FEATURE)
+// The plan's own name comes from the catalog; the sentence around it is ours
+const upgradeText = computed(() =>
+  planName.value ? t('faq.lock.upgradeTo', { plan: planName.value }) : t('faq.lock.upgradeGeneric'),
+)
 const { hasEnterpriseModule } = useEnterpriseFeatures()
 const subscriptionStorage = useSubscriptionStorage()
 
@@ -56,17 +62,14 @@ function goToSubscription() {
         <div class="lock-card__icon">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--c-purple)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
         </div>
-        <h3 class="lock-card__title">{{ planName ? `Auto-generate FAQs with ${planName}` : 'Auto-generate FAQs' }}</h3>
-        <p class="lock-card__copy">
-          ChatterMate reads every knowledge source and drafts clear, ready-to-publish FAQs — grouped
-          by topic and kept in sync as your docs change.
-        </p>
+        <h3 class="lock-card__title">{{ planName ? t('faq.lock.titleWith', { plan: planName }) : t('faq.lock.title') }}</h3>
+        <p class="lock-card__copy">{{ t('faq.lock.copy') }}</p>
         <div class="lock-card__actions">
           <button class="btn-upgrade" type="button" @click="goToSubscription">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="none"><path d="M13 2 4 14h6l-1 8 9-12h-6z" /></svg>
             {{ upgradeText }}
           </button>
-          <button class="btn-compare" type="button" @click="goToSubscription">Compare plans</button>
+          <button class="btn-compare" type="button" @click="goToSubscription">{{ t('faq.lock.compare') }}</button>
         </div>
       </div>
     </div>

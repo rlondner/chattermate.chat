@@ -177,7 +177,12 @@
     "reorderJourneys": "Impossible de réordonner les parcours.",
     "deleteJourney": "Impossible de supprimer le parcours.",
     "loadFunnel": "Impossible de charger l'entonnoir.",
-    "loadStuck": "Impossible de charger les utilisateurs de cette étape."
+    "loadStuck": "Impossible de charger les utilisateurs de cette étape.",
+    "knowledgeUploadPdfs": "Impossible d’importer les PDF",
+    "knowledgeAddUrls": "Impossible d’ajouter les URL",
+    "knowledgeAddSubpage": "Impossible d’ajouter la sous-page",
+    "knowledgeAddSitemap": "Impossible d’ajouter le sitemap",
+    "knowledgeAddText": "Impossible d’ajouter la source de texte"
   },
   "ticket": {
     "failedToLoadTickets": "Impossible de charger les tickets",

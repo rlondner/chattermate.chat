@@ -26,6 +26,7 @@ import type {
   QueueItem,
 } from '@/types/knowledge'
 import { knowledgeService } from '@/services/knowledge'
+import { i18n } from '@/i18n'
 import { basePageId, groupChunksIntoPages, titleFromId } from '@/utils/knowledgePages'
 
 export type ExplorerMode = 'agent' | 'org'
@@ -57,6 +58,7 @@ export interface ExplorerSource {
   pageStubs: KnowledgePage[]
   expanded: boolean
   loadingContent: boolean
+  // Message key (knowledge.explorer.errors.*), translated where it is shown so a language switch follows
   contentError: string | null
   pages: KnowledgeSubPage[] | null
   // True for a placeholder built from an in-flight queue item that has not yet
@@ -70,6 +72,17 @@ export interface ExplorerSource {
 }
 
 const POLL_INTERVAL_MS = 10000
+
+/** Call-time translation: these run in handlers, never at module load. */
+const tr = (key: string, params?: Record<string, unknown>, plural?: number): string =>
+  params === undefined ? i18n.global.t(key) : plural === undefined ? i18n.global.t(key, params) : i18n.global.t(key, params, plural)
+
+/**
+ * What the error banner says. A message key is translated when it is shown, so a
+ * language switch re-translates it; `text` is a reason that came from the server or
+ * the network and is shown as it arrived.
+ */
+export type ExplorerError = { key: string; params?: Record<string, unknown> } | { text: string }
 
 /**
  * State engine for the master-detail knowledge explorer, shared by the
@@ -85,7 +98,14 @@ export function useKnowledgeExplorer(
   const sources = ref<ExplorerSource[]>([])
   const queueItems = ref<QueueItem[]>([])
   const isLoading = ref(false)
-  const error = ref<string | null>(null)
+  const error = ref<ExplorerError | null>(null)
+  const errorMessage = computed(() => {
+    const e = error.value
+    if (!e) return ''
+    return 'text' in e ? e.text : tr(e.key, e.params)
+  })
+  const reasonOf = (err: unknown, key: string): ExplorerError =>
+    err instanceof Error && err.message ? { text: err.message } : { key }
   const query = ref('')
 
   const selectedSourceId = ref<number | null>(null)
@@ -162,7 +182,7 @@ export function useKnowledgeExplorer(
       })
     } catch (err) {
       console.error('Failed to load knowledge sources:', err)
-      error.value = 'Failed to load knowledge sources'
+      error.value = { key: 'knowledge.explorer.errors.loadSources' }
     } finally {
       if (!background) isLoading.value = false
     }
@@ -253,7 +273,7 @@ export function useKnowledgeExplorer(
       console.error(`Failed to load content for source ${sourceId}:`, err)
       const live = findSource(sourceId)
       if (live) {
-        live.contentError = 'Failed to load pages'
+        live.contentError = 'knowledge.explorer.errors.loadPages'
         live.pages = []
       }
     } finally {
@@ -374,12 +394,12 @@ export function useKnowledgeExplorer(
     const title = draftTitle.value.trim()
     const content = draftContent.value.trim()
     if (!title) {
-      error.value = 'Give the sub-page a title'
-      toast.error('Give the sub-page a title')
+      error.value = { key: 'knowledge.explorer.errors.subpageTitle' }
+      toast.error(tr('knowledge.explorer.errors.subpageTitle'))
       return
     }
     if (!content) {
-      error.value = 'Sub-page content cannot be empty'
+      error.value = { key: 'knowledge.explorer.errors.subpageEmpty' }
       return
     }
     isSaving.value = true
@@ -390,12 +410,15 @@ export function useKnowledgeExplorer(
       selectedPageId.value = basePageId(title)
       isAddingPage.value = false
       editing.value = false
-      toast.success('Sub-page added')
+      toast.success(tr('knowledge.explorer.toasts.subpageAdded'))
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to add sub-page'
+      const reason = reasonOf(err, 'knowledge.explorer.errors.addSubpage')
       console.error('Failed to add sub-page:', err)
-      error.value = msg
-      void showPlanLimitError('Could not add sub-page', msg)
+      error.value = reason
+      void showPlanLimitError(
+        tr('knowledge.explorer.toasts.subpageFailed'),
+        'text' in reason ? reason.text : tr(reason.key),
+      )
     } finally {
       isSaving.value = false
     }
@@ -410,7 +433,7 @@ export function useKnowledgeExplorer(
     if (!page) return
     const content = draftContent.value.trim()
     if (!content) {
-      error.value = 'Page content cannot be empty'
+      error.value = { key: 'knowledge.explorer.errors.pageEmpty' }
       return
     }
     isSaving.value = true
@@ -421,7 +444,7 @@ export function useKnowledgeExplorer(
       editing.value = false
     } catch (err: unknown) {
       console.error('Failed to save page:', err)
-      error.value = err instanceof Error ? err.message : 'Failed to save page'
+      error.value = reasonOf(err, 'knowledge.explorer.errors.savePage')
     } finally {
       isSaving.value = false
     }
@@ -439,7 +462,7 @@ export function useKnowledgeExplorer(
       await loadSourceContent(source.id, true)
     } catch (err: unknown) {
       console.error('Failed to delete page:', err)
-      error.value = err instanceof Error ? err.message : 'Failed to delete page'
+      error.value = reasonOf(err, 'knowledge.explorer.errors.deletePage')
     } finally {
       isDeleting.value = false
     }
@@ -462,7 +485,7 @@ export function useKnowledgeExplorer(
       await Promise.all([fetchSources(), fetchQueue()])
     } catch (err: unknown) {
       console.error('Failed to delete source:', err)
-      error.value = err instanceof Error ? err.message : 'Failed to delete source'
+      error.value = reasonOf(err, 'knowledge.explorer.errors.deleteSource')
     } finally {
       isDeleting.value = false
     }
@@ -474,6 +497,7 @@ export function useKnowledgeExplorer(
   const linkPickerOpen = ref(false)
   const orgSources = ref<KnowledgeItem[]>([])
   const isLoadingOrgSources = ref(false)
+  // Message key, translated where it is shown
   const orgSourcesError = ref<string | null>(null)
   // Knowledge ids with a link/unlink request in flight (per-row busy state).
   const linkingIds = ref<Set<number>>(new Set())
@@ -489,7 +513,7 @@ export function useKnowledgeExplorer(
       orgSources.value = response.knowledge || []
     } catch (err) {
       console.error('Failed to load organization knowledge:', err)
-      orgSourcesError.value = 'Failed to load your organization’s knowledge'
+      orgSourcesError.value = 'knowledge.explorer.errors.loadOrgKnowledge'
     } finally {
       isLoadingOrgSources.value = false
     }
@@ -506,9 +530,9 @@ export function useKnowledgeExplorer(
   const runLinkOp = async (
     knowledgeId: number,
     op: (id: number, agentId: string) => Promise<unknown>,
-    { successMsg, failMsg, onSuccess }: {
-      successMsg: string
-      failMsg: string
+    { successKey, failKey, onSuccess }: {
+      successKey: string
+      failKey: string
       onSuccess?: () => void
     },
   ) => {
@@ -518,8 +542,9 @@ export function useKnowledgeExplorer(
       await op(knowledgeId, agentId)
       onSuccess?.()
       await fetchSources()
-      toast.success(successMsg)
+      toast.success(tr(successKey))
     } catch (err: unknown) {
+      const failMsg = tr(failKey)
       const msg = err instanceof Error ? err.message : failMsg
       console.error(`${failMsg}:`, err)
       toast.error(failMsg, { description: msg })
@@ -530,14 +555,14 @@ export function useKnowledgeExplorer(
 
   const linkSource = (knowledgeId: number) =>
     runLinkOp(knowledgeId, (id, aid) => knowledgeService.linkToAgent(id, aid), {
-      successMsg: 'Knowledge linked to this agent',
-      failMsg: 'Could not link knowledge',
+      successKey: 'knowledge.explorer.toasts.linked',
+      failKey: 'knowledge.explorer.toasts.linkFailed',
     })
 
   const unlinkSource = (knowledgeId: number) =>
     runLinkOp(knowledgeId, (id, aid) => knowledgeService.unlinkFromAgent(id, aid), {
-      successMsg: 'Knowledge removed from this agent',
-      failMsg: 'Could not remove knowledge',
+      successKey: 'knowledge.explorer.toasts.unlinked',
+      failKey: 'knowledge.explorer.toasts.unlinkFailed',
       // Clear the detail pane if the removed source was selected.
       onSuccess: () => {
         if (selectedSourceId.value === knowledgeId) {
@@ -559,11 +584,17 @@ export function useKnowledgeExplorer(
       )
       const failed = results.filter((r) => r.status === 'rejected').length
       if (failed) {
-        toast.error('Some sources could not be linked', {
-          description: `${failed} of ${knowledgeIds.length} did not link to ${agentName}. Try again.`,
+        toast.error(tr('knowledge.explorer.toasts.someNotLinked'), {
+          description: tr('knowledge.explorer.toasts.someNotLinkedDetail', {
+            failed,
+            total: knowledgeIds.length,
+            agent: agentName,
+          }),
         })
       } else {
-        toast.success(`${agentName} now answers from ${knowledgeIds.length === 1 ? 'this source' : 'these sources'}`)
+        toast.success(
+          tr('knowledge.explorer.toasts.nowAnswersFrom', { agent: agentName }, knowledgeIds.length),
+        )
       }
     } finally {
       await fetchSources(true)
@@ -602,23 +633,23 @@ export function useKnowledgeExplorer(
             payload.scope === 'page' ? undefined : payload.scope,
           ),
         )
-        toast.success('Queued for crawling', {
-          description: `${payload.url} — we’ll notify you when indexing is done.`,
+        toast.success(tr('knowledge.explorer.toasts.queued'), {
+          description: tr('knowledge.explorer.toasts.queuedWebsite', { url: payload.url }),
         })
       } else if (payload.type === 'sitemap') {
         throwIfError(await knowledgeService.addSitemap(organizationId, payload.url, linkedAgentId))
-        toast.success('Queued for crawling', {
-          description: `${payload.url} — discovering pages from the sitemap.`,
+        toast.success(tr('knowledge.explorer.toasts.queued'), {
+          description: tr('knowledge.explorer.toasts.queuedSitemap', { url: payload.url }),
         })
       } else if (payload.type === 'pdf') {
         await knowledgeService.uploadPdfFiles(payload.files, organizationId, linkedAgentId)
-        toast.success('Queued for crawling', {
-          description: 'Your document is being parsed and indexed.',
+        toast.success(tr('knowledge.explorer.toasts.queued'), {
+          description: tr('knowledge.explorer.toasts.queuedPdf'),
         })
       } else {
         await knowledgeService.addText(organizationId, payload.title, payload.content, linkedAgentId)
-        toast.success('Page added', {
-          description: `${payload.title} is now in your knowledge base.`,
+        toast.success(tr('knowledge.explorer.toasts.pageAdded'), {
+          description: tr('knowledge.explorer.toasts.pageAddedDetail', { title: payload.title }),
         })
       }
       await Promise.all([fetchSources(), fetchQueue()])
@@ -626,7 +657,7 @@ export function useKnowledgeExplorer(
     } catch (err: unknown) {
       // Surface add-source failures via toast only (the inline error banner is
       // reserved for the read/edit pane), so the user doesn't see it twice.
-      const msg = err instanceof Error ? err.message : 'Failed to add source'
+      const msg = err instanceof Error ? err.message : tr('knowledge.explorer.errors.addSource')
       console.error('Failed to add source:', err)
       if (isKnowledgeSourceLimit(msg)) {
         // The org's sources are the ones that count, whichever mode this is
@@ -635,7 +666,7 @@ export function useKnowledgeExplorer(
         return false
       }
       // Plan caps get the offer toast when one applies; other failures the plain one
-      void showPlanLimitError('Could not add source', msg)
+      void showPlanLimitError(tr('knowledge.explorer.toasts.addFailed'), msg)
       return false
     }
   }
@@ -646,7 +677,7 @@ export function useKnowledgeExplorer(
       await knowledgeService.deleteKnowledge(replacedId)
     } catch (err: unknown) {
       console.error('Failed to replace source:', err)
-      toast.error('Could not replace source', {
+      toast.error(tr('knowledge.explorer.toasts.replaceFailed'), {
         description: err instanceof Error ? err.message : undefined,
       })
       return false
@@ -708,6 +739,7 @@ export function useKnowledgeExplorer(
     queueItems,
     isLoading,
     error,
+    errorMessage,
     query,
     selectedSourceId,
     selectedPageId,

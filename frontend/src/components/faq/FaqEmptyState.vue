@@ -15,9 +15,14 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import { formatNumber } from '@/i18n/format'
+import { computed } from 'vue'
 import FaqOrb from './FaqOrb.vue'
 
-defineProps<{
+const { t } = useI18n()
+
+const props = defineProps<{
   sourceCount: number
   pageCount: number
 }>()
@@ -27,27 +32,31 @@ defineEmits<{
   import: []
   add: []
 }>()
+
+const reading = computed(() =>
+  t('faq.readingFrom', {
+    sources: t('faq.sourcesCount', { count: formatNumber(props.sourceCount) }, props.sourceCount),
+    pages: t('faq.pagesCount', { count: formatNumber(props.pageCount) }, props.pageCount),
+  }),
+)
 </script>
 
 <template>
   <div class="empty-state">
     <FaqOrb class="empty-state__orb" :size="64" />
-    <h3 class="empty-state__title">No FAQs yet</h3>
-    <p class="empty-state__copy">
-      Let ChatterMate read your knowledge base and draft clear, ready-to-publish FAQs — grouped by
-      topic and kept in sync as your docs change.
-    </p>
+    <h3 class="empty-state__title">{{ t('faq.empty.title') }}</h3>
+    <p class="empty-state__copy">{{ t('faq.empty.copy') }}</p>
     <div class="empty-state__pill">
       <span class="empty-state__dot"></span>
-      Reading from {{ sourceCount }} sources · {{ pageCount }} pages
+      {{ reading }}
     </div>
     <div class="empty-state__actions">
       <button class="btn btn--primary" type="button" @click="$emit('generate')">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v4M3 5h4M6 17v4M4 19h4M13 3l2.5 6.5L22 12l-6.5 2.5L13 21l-2.5-6.5L4 12l6.5-2.5z" /></svg>
-        Generate from knowledge base
+        {{ t('faq.empty.generate') }}
       </button>
-      <button class="btn btn--ghost" type="button" @click="$emit('import')">Import existing FAQ</button>
-      <button class="btn btn--text" type="button" @click="$emit('add')">Add manually</button>
+      <button class="btn btn--ghost" type="button" @click="$emit('import')">{{ t('faq.empty.import') }}</button>
+      <button class="btn btn--text" type="button" @click="$emit('add')">{{ t('faq.empty.addManually') }}</button>
     </div>
   </div>
 </template>

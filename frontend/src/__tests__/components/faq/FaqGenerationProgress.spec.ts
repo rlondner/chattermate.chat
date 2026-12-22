@@ -15,7 +15,10 @@ limitations under the License.
 */
 
 import { describe, it, expect } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount, config } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+config.global.plugins = [...(config.global.plugins ?? []), i18n]
 import FaqGenerationProgress from '../../../components/faq/FaqGenerationProgress.vue'
 import type { FaqGenerationJob, FaqJobStage } from '../../../types/faq'
 

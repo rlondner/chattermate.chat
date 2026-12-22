@@ -17,7 +17,10 @@ limitations under the License.
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
+import { useI18n } from 'vue-i18n'
 import type { HelpCenterDomain } from '@/types/faq'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   domain: HelpCenterDomain | null
@@ -50,16 +53,16 @@ const phase = computed<'empty' | 'pending' | 'connected'>(() => {
 })
 
 const statusPill = computed(() => {
-  if (phase.value === 'connected') return { label: 'Connected', cls: 'status-pill--teal' }
-  if (phase.value === 'pending') return { label: 'Pending verification', cls: 'status-pill--warn' }
-  return { label: 'Not configured', cls: 'status-pill--idle' }
+  if (phase.value === 'connected') return { label: t('faq.domain.connected'), cls: 'status-pill--teal' }
+  if (phase.value === 'pending') return { label: t('faq.domain.pending'), cls: 'status-pill--warn' }
+  return { label: t('faq.domain.notConfigured'), cls: 'status-pill--idle' }
 })
 
 const sslPill = computed(() => {
   const status = props.domain?.ssl_status
-  if (status === 'active') return { label: 'Active', cls: 'record-pill--teal' }
-  if (status === 'failed') return { label: 'Failed', cls: 'record-pill--coral' }
-  return { label: 'Provisioning', cls: 'record-pill--idle' }
+  if (status === 'active') return { label: t('faq.domain.ssl.active'), cls: 'record-pill--teal' }
+  if (status === 'failed') return { label: t('faq.domain.ssl.failed'), cls: 'record-pill--coral' }
+  return { label: t('faq.domain.ssl.provisioning'), cls: 'record-pill--idle' }
 })
 
 const liveUrl = computed(() => `https://${currentDomain.value}`)
@@ -72,9 +75,9 @@ function addDomain() {
 async function copy(text: string) {
   try {
     await navigator.clipboard.writeText(text)
-    toast.success('Copied')
+    toast.success(t('faq.domain.copied'))
   } catch {
-    toast.error('Could not copy — select and copy manually')
+    toast.error(t('faq.domain.copyFailed'))
   }
 }
 </script>
@@ -82,7 +85,7 @@ async function copy(text: string) {
 <template>
   <div>
     <div class="domain-head">
-      <h3 class="domain-head__title">Custom domain</h3>
+      <h3 class="domain-head__title">{{ t('faq.domain.title') }}</h3>
       <span class="status-pill" :class="statusPill.cls">
         <span class="status-pill__dot"></span>
         {{ statusPill.label }}
@@ -91,10 +94,7 @@ async function copy(text: string) {
 
     <!-- Step 1: enter a domain -->
     <template v-if="phase === 'empty'">
-      <p class="domain-copy">
-        Serve your help center from your own subdomain instead of the ChatterMate URL.
-        Enter it below and we'll show you the two DNS records to add.
-      </p>
+      <p class="domain-copy">{{ t('faq.domain.intro') }}</p>
       <div class="domain-form">
         <div class="domain-input">
           <span class="domain-input__prefix">https://</span>
@@ -106,7 +106,7 @@ async function copy(text: string) {
           />
         </div>
         <button class="btn-primary" type="button" :disabled="busy || !normalizedInput" @click="addDomain">
-          {{ busy ? 'Working…' : 'Add domain' }}
+          {{ busy ? t('faq.domain.working') : t('faq.domain.add') }}
         </button>
       </div>
     </template>
@@ -119,13 +119,17 @@ async function copy(text: string) {
           <a v-if="phase === 'connected'" :href="liveUrl" target="_blank" rel="noopener" class="domain-current__name domain-current__name--link">{{ currentDomain }}</a>
           <span v-else class="domain-current__name">{{ currentDomain }}</span>
         </div>
-        <button class="link-btn" type="button" :disabled="busy" @click="$emit('remove-domain')">Remove</button>
+        <button class="link-btn" type="button" :disabled="busy" @click="$emit('remove-domain')">{{ t('faq.domain.remove') }}</button>
       </div>
 
       <template v-if="phase === 'pending'">
         <ol class="steps">
-          <li>Add these two records at your DNS provider.</li>
-          <li>Come back and click <strong>Verify domain</strong> — DNS changes can take a few minutes.</li>
+          <li>{{ t('faq.domain.stepAdd') }}</li>
+          <li>
+            <i18n-t keypath="faq.domain.stepVerify" scope="global">
+              <template #verify><strong>{{ t('faq.domain.verify') }}</strong></template>
+            </i18n-t>
+          </li>
         </ol>
 
         <div class="records">
@@ -133,23 +137,23 @@ async function copy(text: string) {
             <div class="record__top">
               <span class="record__type">{{ record.type }}</span>
               <span class="record-pill" :class="record.verified ? 'record-pill--teal' : 'record-pill--warn'">
-                {{ record.verified ? 'Detected' : 'Waiting' }}
+                {{ record.verified ? t('faq.domain.detected') : t('faq.domain.waiting') }}
               </span>
             </div>
             <div class="record__field">
-              <span class="record__label">Name / Host</span>
+              <span class="record__label">{{ t('faq.domain.nameHost') }}</span>
               <div class="record__value">
                 <code>{{ record.host }}</code>
-                <button class="copy-btn" type="button" title="Copy" @click="copy(record.host)">
+                <button class="copy-btn" type="button" :title="t('faq.domain.copy')" @click="copy(record.host)">
                   <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>
                 </button>
               </div>
             </div>
             <div class="record__field">
-              <span class="record__label">Value</span>
+              <span class="record__label">{{ t('faq.domain.value') }}</span>
               <div class="record__value">
                 <code>{{ record.value }}</code>
-                <button class="copy-btn" type="button" title="Copy" @click="copy(record.value)">
+                <button class="copy-btn" type="button" :title="t('faq.domain.copy')" @click="copy(record.value)">
                   <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>
                 </button>
               </div>
@@ -159,19 +163,21 @@ async function copy(text: string) {
 
         <div class="verify-row">
           <button class="btn-primary" type="button" :disabled="busy" @click="$emit('verify-domain')">
-            {{ busy ? 'Checking…' : 'Verify domain' }}
+            {{ busy ? t('faq.domain.checking') : t('faq.domain.verify') }}
           </button>
           <span class="ssl-note">
-            <span class="record-pill" :class="sslPill.cls">SSL {{ sslPill.label }}</span>
-            issued automatically once verified
+            <span class="record-pill" :class="sslPill.cls">{{ t('faq.domain.sslPill', { status: sslPill.label }) }}</span>
+            {{ t('faq.domain.sslNote') }}
           </span>
         </div>
       </template>
 
       <template v-else>
         <p class="domain-copy domain-copy--ok">
-          Your help center is live at <a :href="liveUrl" target="_blank" rel="noopener">{{ currentDomain }}</a>.
-          <span class="record-pill" :class="sslPill.cls">SSL {{ sslPill.label }}</span>
+          <i18n-t keypath="faq.domain.liveAt" scope="global">
+            <template #domain><a :href="liveUrl" target="_blank" rel="noopener">{{ currentDomain }}</a></template>
+          </i18n-t>
+          <span class="record-pill" :class="sslPill.cls">{{ t('faq.domain.sslPill', { status: sslPill.label }) }}</span>
         </p>
       </template>
     </template>

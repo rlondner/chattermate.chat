@@ -18,6 +18,7 @@ import { computed, ref, watch, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
 
 import { faqService } from '@/services/faq'
+import { i18n } from '@/i18n'
 import type { HelpCenterSettings, HelpCenterSettingsUpdate } from '@/types/faq'
 
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error'
@@ -94,7 +95,7 @@ export function useHelpCenterSettings(settings: Ref<HelpCenterSettings | null>) 
 
   async function uploadLogo(file: File): Promise<void> {
     if (file.size > MAX_LOGO_BYTES) {
-      toast.error('Logo must be 2 MB or smaller')
+      toast.error(i18n.global.t('faq.toasts.logoTooBig'))
       return
     }
     saveState.value = 'saving'
@@ -120,7 +121,7 @@ export function useHelpCenterSettings(settings: Ref<HelpCenterSettings | null>) 
 
   async function uploadFavicon(file: File): Promise<void> {
     if (file.size > MAX_FAVICON_BYTES) {
-      toast.error('Favicon must be 1 MB or smaller')
+      toast.error(i18n.global.t('faq.toasts.faviconTooBig'))
       return
     }
     saveState.value = 'saving'
@@ -165,9 +166,9 @@ export function useHelpCenterSettings(settings: Ref<HelpCenterSettings | null>) 
       const result = await faqService.verifyDomain()
       if (settings.value) settings.value = { ...settings.value, domain: result }
       if (result.domain_status === 'verified') {
-        toast.success('Domain verified')
+        toast.success(i18n.global.t('faq.toasts.domainVerified'))
       } else {
-        toast.info('Records not visible yet — DNS changes can take a few minutes to propagate')
+        toast.info(i18n.global.t('faq.toasts.recordsNotVisible'))
       }
     } catch (error: any) {
       toast.error(error.message)

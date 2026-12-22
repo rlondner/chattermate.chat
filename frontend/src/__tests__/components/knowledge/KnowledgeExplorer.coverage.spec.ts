@@ -16,7 +16,10 @@ limitations under the License.
 
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { mount, flushPromises } from '@vue/test-utils'
+import { mount, flushPromises, config } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+config.global.plugins = [...(config.global.plugins ?? []), i18n]
 
 const kb = vi.hoisted(() => ({
   getKnowledgeByAgent: vi.fn(),

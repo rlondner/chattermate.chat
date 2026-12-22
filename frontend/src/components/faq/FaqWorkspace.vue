@@ -17,6 +17,8 @@ limitations under the License.
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
+import { useI18n } from 'vue-i18n'
+import { formatNumber } from '@/i18n/format'
 import { useRoute, useRouter } from 'vue-router'
 import type { FaqImportMode, FaqItem, FaqStatus } from '@/types/faq'
 import { useFaqWorkspace } from '@/composables/useFaqWorkspace'
@@ -34,6 +36,8 @@ import HelpCenterPublic from './HelpCenterPublic.vue'
 /** Longer customer messages are cut: a question, not a transcript */
 const QUESTION_PREFILL_MAX = 300
 const ANSWER_PREFILL_MAX = 2000
+
+const { t } = useI18n()
 
 const props = defineProps<{ organizationId?: string }>()
 
@@ -164,24 +168,34 @@ async function onPdfImportSubmit(file: File) {
 }
 
 // A single reusable confirm dialog for deletes and generation.
+// Kept as keys and params and translated where shown, so an open dialog follows a language switch.
+// `count` also picks the plural form.
+interface Msg {
+  key: string
+  params?: Record<string, unknown>
+  count?: number
+}
 interface ConfirmState {
-  title: string
-  message: string
-  actionLabel: string
-  busyLabel: string
+  title: Msg
+  message: Msg
+  // A second sentence kept apart (the credit estimate)
+  extra?: Msg
+  actionLabel: Msg
+  busyLabel: Msg
   intent?: 'danger' | 'primary'
-  disabledReason?: string
+  disabledReason?: Msg
   action: () => Promise<void>
 }
+const say = (m: Msg) => (m.count === undefined ? t(m.key, m.params ?? {}) : t(m.key, m.params ?? {}, m.count))
 const confirmState = ref<ConfirmState | null>(null)
 const confirmBusy = ref(false)
 
 function askDelete(faq: FaqItem) {
   confirmState.value = {
-    title: 'Delete FAQ',
-    message: `Delete “${faq.question}”? This cannot be undone.`,
-    actionLabel: 'Delete',
-    busyLabel: 'Deleting…',
+    title: { key: 'faq.confirm.deleteFaq.title' },
+    message: { key: 'faq.confirm.deleteFaq.message', params: { question: faq.question } },
+    actionLabel: { key: 'faq.confirm.delete' },
+    busyLabel: { key: 'faq.confirm.deleting' },
     intent: 'danger',
     action: () => deleteFaq(faq),
   }
@@ -196,7 +210,7 @@ async function askGenerate() {
     return
   }
   if (e.total_sources === 0) {
-    toast.error('No knowledge sources to generate from. Add knowledge first.')
+    toast.error(t('faq.toasts.noSources'))
     return
   }
   // Multiple sources → let the user pick which to generate from.
@@ -205,24 +219,39 @@ async function askGenerate() {
     return
   }
   if (e.new_sources === 0) {
-    toast.info('All knowledge sources already have FAQs — nothing new to generate.')
+    toast.info(t('faq.toasts.allCovered'))
     return
   }
-  const sources = `${e.new_sources} new source${e.new_sources === 1 ? '' : 's'}`
-  const pages = e.pages ? ` (~${e.pages} page${e.pages === 1 ? '' : 's'})` : ''
-  let message = `Generate FAQs from ${sources}${pages}?`
-  let disabledReason: string | undefined
+  const messageKey = e.pages ? 'faq.confirm.generate.withPages' : 'faq.confirm.generate.message'
+  const message: Msg = {
+    key: messageKey,
+    params: {
+      sources: t('faq.confirm.generate.newSources', { count: formatNumber(e.new_sources) }, e.new_sources),
+      pages: t('faq.pagesCount', { count: formatNumber(e.pages) }, e.pages),
+    },
+  }
+  let credits: Msg | undefined
+  let disabledReason: Msg | undefined
   if (e.metered) {
-    message += ` This will use about ${e.estimated_calls} message credit${e.estimated_calls === 1 ? '' : 's'}.`
+    credits = {
+      key: 'faq.confirm.generate.credits',
+      params: { count: formatNumber(e.estimated_calls) },
+      count: e.estimated_calls,
+    }
     if (e.remaining_credits !== null && e.estimated_calls > e.remaining_credits) {
-      disabledReason = `Only ${e.remaining_credits} credits left this period — upgrade your plan or switch to your own AI model.`
+      disabledReason = {
+        key: 'faq.confirm.generate.notEnough',
+        params: { count: formatNumber(e.remaining_credits) },
+        count: e.remaining_credits,
+      }
     }
   }
   confirmState.value = {
-    title: 'Generate FAQs',
+    title: { key: 'faq.confirm.generate.title' },
     message,
-    actionLabel: 'Generate',
-    busyLabel: 'Starting…',
+    extra: credits,
+    actionLabel: { key: 'faq.confirm.generate.action' },
+    busyLabel: { key: 'faq.confirm.starting' },
     intent: 'primary',
     disabledReason,
     action: async () => {
@@ -234,10 +263,10 @@ async function askGenerate() {
 function askBulkDelete() {
   const n = selectedIds.value.size
   confirmState.value = {
-    title: `Delete ${n} FAQ${n === 1 ? '' : 's'}`,
-    message: 'Published articles will disappear from your help center. This cannot be undone.',
-    actionLabel: 'Delete',
-    busyLabel: 'Deleting…',
+    title: { key: 'faq.confirm.bulkDelete.title', params: { count: formatNumber(n) }, count: n },
+    message: { key: 'faq.confirm.bulkDelete.message' },
+    actionLabel: { key: 'faq.confirm.delete' },
+    busyLabel: { key: 'faq.confirm.deleting' },
     intent: 'danger',
     action: async () => {
       try {
@@ -257,11 +286,11 @@ function publishedInCategory(items: FaqItem[]): number {
   return items.reduce((n, item) => n + (item.status === 'published' ? 1 : 0), 0)
 }
 
-const STATUS_FILTERS: { v: 'all' | FaqStatus; l: string }[] = [
-  { v: 'all', l: 'All' },
-  { v: 'published', l: 'Published' },
-  { v: 'draft', l: 'Draft' },
-]
+const STATUS_FILTERS = computed<{ v: 'all' | FaqStatus; l: string }[]>(() => [
+  { v: 'all', l: t('faq.filters.all') },
+  { v: 'published', l: t('faq.status.published') },
+  { v: 'draft', l: t('faq.status.draft') },
+])
 
 async function runConfirm() {
   const state = confirmState.value
@@ -276,7 +305,8 @@ async function runConfirm() {
 }
 
 // Placeholder card for a manually added FAQ. The category mirrors the server
-// default applied when the topic field is left blank.
+// default applied when the topic field is left blank. 'General' and 'Added manually'
+// are stored-data values, not interface copy, and are never saved from here.
 const newFaqStub = computed<FaqItem>(() => ({
   id: 'new',
   question: '',
@@ -313,16 +343,16 @@ onUnmounted(stopPolling)
 
 <template>
   <div class="faq-workspace">
-    <div v-if="phase === 'loading'" class="loading">Loading your FAQs…</div>
+    <div v-if="phase === 'loading'" class="loading">{{ t('faq.loading') }}</div>
 
     <template v-else>
       <nav class="tabs" role="tablist">
         <button class="tab" :class="{ 'tab--active': tab === 'faqs' }" type="button" role="tab" :aria-selected="tab === 'faqs'" @click="tab = 'faqs'">
-          FAQs
+          {{ t('faq.tabs.faqs') }}
           <span v-if="faqs.length" class="tab__count">{{ faqs.length }}</span>
         </button>
         <button class="tab" :class="{ 'tab--active': tab === 'settings' }" type="button" role="tab" :aria-selected="tab === 'settings'" @click="tab = 'settings'">
-          Customization
+          {{ t('faq.tabs.customization') }}
         </button>
       </nav>
 
@@ -376,13 +406,13 @@ onUnmounted(stopPolling)
             <div class="faq-toolbar">
               <div class="faq-search">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
-                <input v-model="searchQuery" type="search" placeholder="Search questions & answers…" aria-label="Search FAQs" />
+                <input v-model="searchQuery" type="search" :placeholder="t('faq.search.placeholder')" :aria-label="t('faq.search.label')" />
               </div>
-              <select v-model="categoryFilter" class="faq-select" aria-label="Filter by category">
-                <option :value="null">All topics</option>
+              <select v-model="categoryFilter" class="faq-select" :aria-label="t('faq.filters.byCategory')">
+                <option :value="null">{{ t('faq.filters.allTopics') }}</option>
                 <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
               </select>
-              <div class="faq-status-filter" role="group" aria-label="Filter by status">
+              <div class="faq-status-filter" role="group" :aria-label="t('faq.filters.byStatus')">
                 <button
                   v-for="opt in STATUS_FILTERS"
                   :key="opt.v"
@@ -394,12 +424,12 @@ onUnmounted(stopPolling)
               </div>
             </div>
 
-            <div v-if="hasActiveFilters" class="faq-resultcount">{{ filteredCount }} of {{ faqs.length }} shown</div>
+            <div v-if="hasActiveFilters" class="faq-resultcount">{{ t('faq.filters.shown', { shown: formatNumber(filteredCount), total: formatNumber(faqs.length) }, filteredCount) }}</div>
           </template>
 
           <div v-if="faqs.length && groupedFaqs.size === 0" class="faq-noresults">
-            <p>No FAQs match your filters.</p>
-            <button v-if="hasActiveFilters" class="faq-noresults__clear" type="button" @click="resetFilters">Clear filters</button>
+            <p>{{ t('faq.filters.noResults') }}</p>
+            <button v-if="hasActiveFilters" class="faq-noresults__clear" type="button" @click="resetFilters">{{ t('faq.filters.clear') }}</button>
           </div>
 
           <div v-else-if="groupedFaqs.size" class="faq-list">
@@ -474,7 +504,7 @@ onUnmounted(stopPolling)
             @private-changed="settings.private = $event"
           />
         </template>
-        <div v-else class="loading">Loading settings…</div>
+        <div v-else class="loading">{{ t('faq.loadingSettings') }}</div>
       </div>
     </template>
 
@@ -488,21 +518,21 @@ onUnmounted(stopPolling)
       @generate="onPickSources"
     />
 
-    <div v-if="selectionActive" class="bulkbar" role="toolbar" aria-label="Bulk actions">
-      <span class="bulkbar__count">{{ selectedIds.size }} selected</span>
-      <button class="bulkbar__btn" type="button" @click="bulkSetStatus('published')">Publish</button>
-      <button class="bulkbar__btn" type="button" @click="bulkSetStatus('draft')">Unpublish</button>
-      <button class="bulkbar__btn bulkbar__btn--danger" type="button" @click="askBulkDelete">Delete</button>
-      <button class="bulkbar__clear" type="button" aria-label="Clear selection" @click="clearSelection">✕</button>
+    <div v-if="selectionActive" class="bulkbar" role="toolbar" :aria-label="t('faq.bulk.label')">
+      <span class="bulkbar__count">{{ t('faq.bulk.selected', { count: formatNumber(selectedIds.size) }, selectedIds.size) }}</span>
+      <button class="bulkbar__btn" type="button" @click="bulkSetStatus('published')">{{ t('faq.bulk.publish') }}</button>
+      <button class="bulkbar__btn" type="button" @click="bulkSetStatus('draft')">{{ t('faq.bulk.unpublish') }}</button>
+      <button class="bulkbar__btn bulkbar__btn--danger" type="button" @click="askBulkDelete">{{ t('common.delete') }}</button>
+      <button class="bulkbar__clear" type="button" :aria-label="t('faq.bulk.clear')" @click="clearSelection">✕</button>
     </div>
 
     <div v-if="confirmState" class="confirm" role="dialog" aria-modal="true">
       <div class="confirm__card">
-        <h3 class="confirm__title">{{ confirmState.title }}</h3>
-        <p class="confirm__msg">{{ confirmState.message }}</p>
-        <p v-if="confirmState.disabledReason" class="confirm__blocked">{{ confirmState.disabledReason }}</p>
+        <h3 class="confirm__title">{{ say(confirmState.title) }}</h3>
+        <p class="confirm__msg">{{ say(confirmState.message) }}<template v-if="confirmState.extra"> {{ say(confirmState.extra) }}</template></p>
+        <p v-if="confirmState.disabledReason" class="confirm__blocked">{{ say(confirmState.disabledReason) }}</p>
         <div class="confirm__actions">
-          <button class="confirm__cancel" type="button" :disabled="confirmBusy" @click="confirmState = null">Cancel</button>
+          <button class="confirm__cancel" type="button" :disabled="confirmBusy" @click="confirmState = null">{{ t('common.cancel') }}</button>
           <button
             class="confirm__go"
             :class="confirmState.intent === 'primary' ? 'confirm__go--primary' : 'confirm__go--danger'"
@@ -510,7 +540,7 @@ onUnmounted(stopPolling)
             :disabled="confirmBusy || !!confirmState.disabledReason"
             @click="runConfirm"
           >
-            {{ confirmBusy ? confirmState.busyLabel : confirmState.actionLabel }}
+            {{ say(confirmBusy ? confirmState.busyLabel : confirmState.actionLabel) }}
           </button>
         </div>
       </div>

@@ -15,7 +15,11 @@ limitations under the License.
 -->
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
+import { formatNumber } from '@/i18n/format'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   sourceCount: number
@@ -57,30 +61,30 @@ const subpagesOver = computed(
   <div class="meters">
     <div class="meter" :class="{ 'meter--over': sourcesOver }">
       <div class="meter__head">
-        <span class="meter__label">Knowledge sources</span>
+        <span class="meter__label">{{ t('knowledge.meters.sources') }}</span>
         <span class="meter__value">
-          {{ sourceCount }}<template v-if="maxSources !== null"> / {{ maxSources }}</template>
+          {{ formatNumber(sourceCount) }}<template v-if="maxSources !== null"> / {{ formatNumber(maxSources) }}</template>
         </span>
       </div>
       <div v-if="maxSources !== null" class="meter__track">
         <div class="meter__fill" :style="{ width: pct(sourceCount, maxSources) + '%' }"></div>
       </div>
       <div class="meter__note">
-        <template v-if="sourcesOver">You’ve exceeded your plan’s source limit. Upgrade to connect more.</template>
+        <template v-if="sourcesOver">{{ t('knowledge.meters.over') }}</template>
         <template v-else-if="sourcesFull">
-          All your plan’s sources are in use.
-          <ContactUsLink v-if="hasEnterpriseModule" class="meter__contact" label="Contact us for more." subject="More knowledge sources" />
+          {{ t('knowledge.meters.full') }}
+          <ContactUsLink v-if="hasEnterpriseModule" class="meter__contact" :label="t('knowledge.meters.contactMore')" subject="More knowledge sources" />
         </template>
-        <template v-else-if="maxSources !== null">{{ sourceCount }} of {{ maxSources }} sources connected.</template>
-        <template v-else>{{ sourceCount }} sources connected.</template>
+        <template v-else-if="maxSources !== null">{{ t('knowledge.meters.connectedOf', { count: formatNumber(sourceCount), max: formatNumber(maxSources) }, sourceCount) }}</template>
+        <template v-else>{{ t('knowledge.meters.connected', { count: formatNumber(sourceCount) }, sourceCount) }}</template>
       </div>
     </div>
 
     <div class="meter" :class="{ 'meter--over': subpagesOver }">
       <div class="meter__head">
-        <span class="meter__label">Sub-pages per source</span>
+        <span class="meter__label">{{ t('knowledge.meters.subpagesPerSource') }}</span>
         <span class="meter__value">
-          <template v-if="maxSubpages !== null">up to {{ maxSubpages }}</template>
+          <template v-if="maxSubpages !== null">{{ t('knowledge.meters.upTo', { max: formatNumber(maxSubpages) }) }}</template>
           <template v-else>—</template>
         </span>
       </div>
@@ -90,9 +94,10 @@ const subpagesOver = computed(
       </div>
       <div class="meter__note">
         <template v-if="largestSourceName">
-          Largest source: {{ largestSourceName }} — {{ largestSubpageCount }}<template v-if="maxSubpages !== null"> / {{ maxSubpages }}</template> sub-pages
+          <template v-if="maxSubpages !== null">{{ t('knowledge.meters.largestOf', { name: largestSourceName, count: formatNumber(largestSubpageCount), max: formatNumber(maxSubpages) }) }}</template>
+          <template v-else>{{ t('knowledge.meters.largest', { name: largestSourceName, count: formatNumber(largestSubpageCount) }, largestSubpageCount) }}</template>
         </template>
-        <template v-else>No sources yet.</template>
+        <template v-else>{{ t('knowledge.meters.none') }}</template>
       </div>
     </div>
   </div>

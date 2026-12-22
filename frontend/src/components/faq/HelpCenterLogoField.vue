@@ -16,11 +16,15 @@ limitations under the License.
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { formatNumber } from '@/i18n/format'
 import { Cropper } from 'vue-advanced-cropper'
 import 'vue-advanced-cropper/dist/style.css'
 
 // Generic image field (logo or favicon): file pick → square-optional crop →
 // PNG export. Configurable size caps and crop aspect so one component serves both.
+const { t } = useI18n()
+
 const props = withDefaults(
   defineProps<{
     imageUrl: string | null
@@ -40,11 +44,15 @@ const emit = defineEmits<{
 // Raster only — SVG is rejected (it would be active markup on the public site).
 const ACCEPT = 'image/png,image/jpeg,image/webp'
 
-const maxMbLabel = computed(() => `${Math.round(props.maxBytes / (1024 * 1024))} MB`)
+const maxMbLabel = computed(() => t('faq.logo.mb', { n: formatNumber(Math.round(props.maxBytes / (1024 * 1024))) }))
+// What the image is, in the active language (the value of `kind` stays logo / favicon)
+const kindLabel = computed(() => t(props.kind === 'favicon' ? 'faq.logo.kinds.favicon' : 'faq.logo.kinds.logo'))
 const stencilProps = computed(() => (props.square ? { aspectRatio: 1 } : {}))
 
 const fileInput = ref<HTMLInputElement | null>(null)
-const error = ref('')
+// A message key, translated where shown so a language switch follows
+const error = ref<string | null>(null)
+const errorText = computed(() => (error.value ? t(error.value, { size: maxMbLabel.value }) : ''))
 
 const showCropper = ref(false)
 const cropperImage = ref('')
@@ -57,7 +65,7 @@ const imageName = computed(() => {
 })
 
 function pick() {
-  error.value = ''
+  error.value = null
   fileInput.value?.click()
 }
 
@@ -67,14 +75,14 @@ function onFileChange(event: Event) {
   input.value = ''
   if (!file) return
   if (!/^image\/(png|jpe?g|webp)$/.test(file.type)) {
-    error.value = 'Use a PNG, JPG or WebP image.'
+    error.value = 'faq.logo.errors.type'
     return
   }
   if (file.size > props.maxBytes) {
-    error.value = `Image must be ${maxMbLabel.value} or smaller.`
+    error.value = 'faq.logo.errors.size'
     return
   }
-  error.value = ''
+  error.value = null
   cropperImage.value = URL.createObjectURL(file)
   showCropper.value = true
 }
@@ -91,7 +99,7 @@ async function confirmCrop() {
     emit('upload', new File([blob], `${props.kind}.png`, { type: 'image/png' }))
     closeCropper()
   } catch {
-    error.value = 'Could not process that image. Try another one.'
+    error.value = 'faq.logo.errors.process'
   } finally {
     saving.value = false
   }
@@ -109,11 +117,11 @@ function closeCropper() {
     <input ref="fileInput" class="file-input" type="file" :accept="ACCEPT" @change="onFileChange" />
     <div v-if="imageUrl" class="logo-row">
       <div class="logo-chip">
-        <img class="logo-chip__img" :src="imageUrl" :alt="kind" />
+        <img class="logo-chip__img" :src="imageUrl" :alt="kindLabel" />
         <div class="logo-chip__name">{{ imageName }}</div>
       </div>
-      <button class="btn-sm" type="button" @click="pick">Replace</button>
-      <button class="icon-btn" type="button" :title="`Remove ${kind}`" @click="$emit('remove')">
+      <button class="btn-sm" type="button" @click="pick">{{ t('faq.logo.replace') }}</button>
+      <button class="icon-btn" type="button" :title="t('faq.logo.remove', { kind: kindLabel })" @click="$emit('remove')">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16" /><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13" /></svg>
       </button>
     </div>
@@ -122,18 +130,18 @@ function closeCropper() {
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4" /><path d="M8 8l4-4 4 4" /><path d="M4 20h16" /></svg>
       </span>
       <span>
-        <span class="upload-btn__title">Upload your {{ kind }}</span>
-        <span class="upload-btn__sub">PNG, JPG or WebP, up to {{ maxMbLabel }} · crop it to fit</span>
+        <span class="upload-btn__title">{{ t('faq.logo.upload', { kind: kindLabel }) }}</span>
+        <span class="upload-btn__sub">{{ t('faq.logo.uploadSub', { size: maxMbLabel }) }}</span>
       </span>
     </button>
 
-    <p v-if="error" class="logo-error">{{ error }}</p>
+    <p v-if="error" class="logo-error">{{ errorText }}</p>
 
     <!-- Crop modal: the cropped canvas is exported as a fresh PNG, so nothing
          from the original file (metadata, oversized pixels) reaches the server. -->
     <div v-if="showCropper" class="crop-modal" @click.self="closeCropper">
       <div class="crop-panel">
-        <div class="crop-head">Crop your {{ kind }}</div>
+        <div class="crop-head">{{ t('faq.logo.crop', { kind: kindLabel }) }}</div>
         <div class="crop-stage">
           <Cropper
             ref="cropper"
@@ -145,9 +153,9 @@ function closeCropper() {
           />
         </div>
         <div class="crop-actions">
-          <button class="btn-cancel" type="button" @click="closeCropper">Cancel</button>
+          <button class="btn-cancel" type="button" @click="closeCropper">{{ t('common.cancel') }}</button>
           <button class="btn-save" type="button" :disabled="saving" @click="confirmCrop">
-            {{ saving ? 'Saving…' : `Save ${kind}` }}
+            {{ saving ? t('faq.logo.saving') : t('faq.logo.save', { kind: kindLabel }) }}
           </button>
         </div>
       </div>

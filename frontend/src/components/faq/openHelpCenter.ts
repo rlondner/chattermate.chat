@@ -17,6 +17,7 @@ limitations under the License.
 import { toast } from 'vue-sonner'
 
 import { faqService } from '@/services/faq'
+import { i18n } from '@/i18n'
 import type { HelpCenterSettings } from '@/types/faq'
 
 /**
@@ -34,7 +35,7 @@ export function openHelpCenter(event: MouseEvent, settings: HelpCenterSettings |
   const tab = window.open('', '_blank')
   if (!tab) {
     // Never navigate this tab away: there may be unsaved edits on it.
-    toast.error('Your browser blocked the new tab. Allow pop-ups for this site and try again.')
+    toast.error(i18n.global.t('faq.toasts.popupBlocked'))
     return
   }
   tab.opener = null

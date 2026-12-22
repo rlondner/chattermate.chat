@@ -15,6 +15,7 @@ limitations under the License.
 -->
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   useKnowledgeExplorer,
   type ExplorerSource,
@@ -22,6 +23,7 @@ import {
 } from '@/composables/useKnowledgeExplorer'
 import { useAgentKnowledgeCoverage } from '@/composables/useAgentKnowledgeCoverage'
 import { sourceLabel } from '@/utils/knowledgeSourceLabel'
+import { formatNumber } from '@/i18n/format'
 import { agentsLeftWithout, agentsWithoutKnowledge, joinNames, unlinkedSources } from '@/utils/knowledgeCoverage'
 import KnowledgeSourceTree from './KnowledgeSourceTree.vue'
 import KnowledgePageDetail from './KnowledgePageDetail.vue'
@@ -50,6 +52,7 @@ const props = withDefaults(
   },
 )
 
+const { t } = useI18n()
 const ex = useKnowledgeExplorer(props.mode, props.agentId, props.organizationId)
 const coverage = useAgentKnowledgeCoverage(props.mode, props.organizationId)
 
@@ -90,7 +93,7 @@ const orgBareAgents = computed(() =>
 )
 
 function onLinkToAgent(agentId: string, knowledgeIds: number[]) {
-  const name = coverage.orgAgents.value.find((a) => a.id === agentId)?.name ?? 'The agent'
+  const name = coverage.orgAgents.value.find((a) => a.id === agentId)?.name ?? t('knowledge.explorer.theAgent')
   void ex.linkSourcesToAgent(knowledgeIds, agentId, name)
 }
 const replaceable = computed(() =>
@@ -102,14 +105,22 @@ const addOpen = ref(false)
 const isSubmittingSource = ref(false)
 
 // A single, reusable confirm dialog for the destructive actions.
+// Texts are kept as keys and params and translated where they are shown, so the open
+// dialog follows a language switch. `names` are joined ("A, B and C") in the active language.
+interface Msg {
+  key: string
+  params?: Record<string, unknown>
+  names?: string[]
+}
 interface ConfirmState {
-  title: string
-  message: string
-  actionLabel: string
-  busyLabel: string
+  title: Msg
+  message: Msg
+  actionLabel: Msg
+  busyLabel: Msg
   action: () => Promise<void>
 }
 const confirmState = ref<ConfirmState | null>(null)
+const say = (m: Msg) => t(m.key, m.names ? { ...m.params, names: joinNames(m.names) } : (m.params ?? {}))
 
 const largestSource = computed(() =>
   ex.sources.value.reduce<ExplorerSource | null>((max, s) => {
@@ -167,47 +178,53 @@ function isAgentsLastSource(source: ExplorerSource): boolean {
 }
 
 function askDeleteSource(source: ExplorerSource) {
+  const label = source.label
   if (source.queued && source.queuedStatus === 'error') {
     // A failed crawl — not an in-flight one to "cancel".
     confirmState.value = {
-      title: 'Dismiss source',
-      message: `Dismiss the failed source “${source.label}”?`,
-      actionLabel: 'Dismiss',
-      busyLabel: 'Dismissing…',
+      title: { key: 'knowledge.explorer.confirm.dismissSource.title' },
+      message: { key: 'knowledge.explorer.confirm.dismissSource.message', params: { label } },
+      actionLabel: { key: 'knowledge.explorer.confirm.dismissSource.action' },
+      busyLabel: { key: 'knowledge.explorer.confirm.dismissSource.busy' },
       action: () => ex.deleteSource(source),
     }
   } else if (source.queued) {
     confirmState.value = {
-      title: 'Cancel crawl',
-      message: `Cancel the queued crawl of “${source.label}”?`,
-      actionLabel: 'Cancel crawl',
-      busyLabel: 'Cancelling…',
+      title: { key: 'knowledge.explorer.confirm.cancelCrawl.title' },
+      message: { key: 'knowledge.explorer.confirm.cancelCrawl.message', params: { label } },
+      actionLabel: { key: 'knowledge.explorer.confirm.cancelCrawl.action' },
+      busyLabel: { key: 'knowledge.explorer.confirm.cancelCrawl.busy' },
       action: () => ex.deleteSource(source),
     }
   } else if (props.mode === 'agent') {
     // In an agent's tab, "Remove" detaches the source from this agent but keeps
     // it in the organization's knowledge — it does not delete the source.
-    const bareNote = isAgentsLastSource(source)
-      ? ' This agent will have no knowledge left and can only give general answers.'
-      : ''
     confirmState.value = {
-      title: 'Remove from agent',
-      message: `Remove “${source.label}” from this agent? It stays in your organization’s knowledge.${bareNote}`,
-      actionLabel: 'Remove',
-      busyLabel: 'Removing…',
+      title: { key: 'knowledge.explorer.confirm.removeFromAgent.title' },
+      message: {
+        key: isAgentsLastSource(source)
+          ? 'knowledge.explorer.confirm.removeFromAgent.messageLast'
+          : 'knowledge.explorer.confirm.removeFromAgent.message',
+        params: { label },
+      },
+      actionLabel: { key: 'knowledge.explorer.confirm.removeFromAgent.action' },
+      busyLabel: { key: 'knowledge.explorer.confirm.removeFromAgent.busy' },
       action: () => ex.unlinkSource(source.id),
     }
   } else {
     // Deleting an agent's only source leaves it answering from nothing
     const leftBare = agentsLeftWithout(source, ex.sources.value).map((a) => a.name)
-    const bareNote = leftBare.length
-      ? ` ${joinNames(leftBare)} will have no knowledge left and can only give general answers.`
-      : ''
     confirmState.value = {
-      title: 'Delete source',
-      message: `Delete “${source.label}” and all of its pages? This cannot be undone.${bareNote}`,
-      actionLabel: 'Delete',
-      busyLabel: 'Deleting…',
+      title: { key: 'knowledge.explorer.confirm.deleteSource.title' },
+      message: {
+        key: leftBare.length
+          ? 'knowledge.explorer.confirm.deleteSource.messageBare'
+          : 'knowledge.explorer.confirm.deleteSource.message',
+        params: { label },
+        names: leftBare,
+      },
+      actionLabel: { key: 'knowledge.explorer.confirm.deleteSource.action' },
+      busyLabel: { key: 'knowledge.explorer.confirm.deleteSource.busy' },
       action: () => ex.deleteSource(source),
     }
   }
@@ -217,10 +234,10 @@ function askDeletePage() {
   const page = ex.selectedPage.value
   if (!page) return
   confirmState.value = {
-    title: 'Delete page',
-    message: `Delete “${page.title}” from this source? This cannot be undone.`,
-    actionLabel: 'Delete',
-    busyLabel: 'Deleting…',
+    title: { key: 'knowledge.explorer.confirm.deletePage.title' },
+    message: { key: 'knowledge.explorer.confirm.deletePage.message', params: { title: page.title } },
+    actionLabel: { key: 'knowledge.explorer.confirm.deletePage.action' },
+    busyLabel: { key: 'knowledge.explorer.confirm.deletePage.busy' },
     action: () => ex.deletePage(),
   }
 }
@@ -257,12 +274,12 @@ onUnmounted(() => {
         <button v-if="mode === 'agent'" class="btn btn--ghost" type="button" @click="ex.openLinkPicker">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"
             stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" /></svg>
-          Link existing
+          {{ t('knowledge.explorer.linkExisting') }}
         </button>
         <button class="btn btn--primary" type="button" @click="openAdd">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"
             stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-          Add source
+          {{ t('knowledge.explorer.addSource') }}
         </button>
       </div>
     </header>
@@ -277,16 +294,15 @@ onUnmounted(() => {
 
     <div v-if="agentHasNoKnowledge" class="banner banner--warn" role="status">
       <span>
-        This agent isn’t using any knowledge, so it can only give general answers.
+        {{ t('knowledge.explorer.noKnowledge') }}
         <template v-if="coverage.orgSourceCount.value">
-          Your organization has {{ coverage.orgSourceCount.value }}
-          {{ coverage.orgSourceCount.value === 1 ? 'source' : 'sources' }} it could use.
+          {{ t('knowledge.explorer.orgSources', { count: formatNumber(coverage.orgSourceCount.value) }, coverage.orgSourceCount.value) }}
         </template>
       </span>
       <button v-if="coverage.orgSourceCount.value" class="banner__action" type="button" @click="ex.openLinkPicker">
-        Link knowledge
+        {{ t('knowledge.explorer.linkKnowledge') }}
       </button>
-      <button v-else class="banner__action" type="button" @click="openAdd">Add a source</button>
+      <button v-else class="banner__action" type="button" @click="openAdd">{{ t('knowledge.explorer.addASource') }}</button>
     </div>
 
     <KnowledgeCoverageNotice
@@ -299,8 +315,8 @@ onUnmounted(() => {
     />
 
     <div v-if="ex.error.value" class="banner" role="alert">
-      {{ ex.error.value }}
-      <button class="banner__close" type="button" aria-label="Dismiss" @click="ex.error.value = null">×</button>
+      {{ ex.errorMessage.value }}
+      <button class="banner__close" type="button" :aria-label="t('knowledge.explorer.dismiss')" @click="ex.error.value = null">×</button>
     </div>
 
     <div class="grid">
@@ -327,7 +343,7 @@ onUnmounted(() => {
           :title="ex.draftTitle.value"
           :content="ex.draftContent.value"
           :saving="ex.isSaving.value"
-          :submit-label="ex.isAddingPage.value ? 'Add sub-page' : 'Save page'"
+          :submit-label="ex.isAddingPage.value ? t('knowledge.editor.addSubpage') : t('knowledge.editor.savePage')"
           :url="ex.draftUrl.value"
           :show-url="ex.isAddingPage.value"
           @update:title="ex.draftTitle.value = $event"
@@ -349,22 +365,20 @@ onUnmounted(() => {
         />
         <div v-else class="empty">
           <div class="empty__orb"></div>
-          <div class="empty__title">Select a page to review</div>
-          <p class="empty__text">
-            Pick any extracted page on the left to read its content, edit it, or remove it — or add a source of your own.
-          </p>
+          <div class="empty__title">{{ t('knowledge.explorer.emptyTitle') }}</div>
+          <p class="empty__text">{{ t('knowledge.explorer.emptyText') }}</p>
         </div>
       </div>
     </div>
 
     <div v-if="confirmState" class="confirm" role="dialog" aria-modal="true" aria-labelledby="kx-confirm-title">
       <div class="confirm__card">
-        <h3 id="kx-confirm-title" class="confirm__title">{{ confirmState.title }}</h3>
-        <p class="confirm__msg">{{ confirmState.message }}</p>
+        <h3 id="kx-confirm-title" class="confirm__title">{{ say(confirmState.title) }}</h3>
+        <p class="confirm__msg">{{ say(confirmState.message) }}</p>
         <div class="confirm__actions">
-          <button class="btn btn--ghost" type="button" :disabled="ex.isDeleting.value" @click="confirmState = null">Cancel</button>
+          <button class="btn btn--ghost" type="button" :disabled="ex.isDeleting.value" @click="confirmState = null">{{ t('common.cancel') }}</button>
           <button class="btn btn--danger-solid" type="button" :disabled="ex.isDeleting.value" @click="runConfirm">
-            {{ ex.isDeleting.value ? confirmState.busyLabel : confirmState.actionLabel }}
+            {{ say(ex.isDeleting.value ? confirmState.busyLabel : confirmState.actionLabel) }}
           </button>
         </div>
       </div>
@@ -387,7 +401,7 @@ onUnmounted(() => {
       :linked-ids="ex.linkedSourceIds.value"
       :busy-ids="ex.linkingIds.value"
       :loading="ex.isLoadingOrgSources.value"
-      :error="ex.orgSourcesError.value"
+      :error="ex.orgSourcesError.value ? t(ex.orgSourcesError.value) : null"
       @close="ex.linkPickerOpen.value = false"
       @link="ex.linkSource"
       @unlink="ex.unlinkSource"

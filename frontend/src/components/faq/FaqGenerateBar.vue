@@ -16,7 +16,11 @@ limitations under the License.
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { formatNumber } from '@/i18n/format'
 import FaqOrb from './FaqOrb.vue'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   phase: 'idle' | 'generating' | 'ready'
@@ -36,27 +40,33 @@ defineEmits<{
 }>()
 
 const title = computed(() => {
-  if (props.phase === 'generating') return 'Generating FAQs…'
-  if (props.phase === 'ready') return 'FAQs ready to publish'
-  return 'Generate FAQs'
+  if (props.phase === 'generating') return t('faq.bar.generating')
+  if (props.phase === 'ready') return t('faq.bar.ready')
+  return t('faq.bar.generate')
 })
 
 const subtitle = computed(() =>
   props.phase === 'ready'
-    ? `${props.faqCount} FAQs · ${props.publishedCount} published`
-    : `Reading from ${props.sourceCount} sources · ${props.pageCount} pages`,
+    ? t('faq.bar.counts', {
+        faqs: t('faq.bar.faqCount', { count: formatNumber(props.faqCount) }, props.faqCount),
+        published: t('faq.bar.publishedCount', { count: formatNumber(props.publishedCount) }, props.publishedCount),
+      })
+    : t('faq.readingFrom', {
+        sources: t('faq.sourcesCount', { count: formatNumber(props.sourceCount) }, props.sourceCount),
+        pages: t('faq.pagesCount', { count: formatNumber(props.pageCount) }, props.pageCount),
+      }),
 )
 
 const generateLabel = computed(() => {
-  if (props.phase === 'generating') return 'Generating…'
+  if (props.phase === 'generating') return t('faq.bar.generatingShort')
   if (props.phase === 'ready') {
     // Regenerate only reads new (ungenerated) sources — say so.
     if (typeof props.newSourceCount === 'number' && props.newSourceCount > 0) {
-      return `Generate ${props.newSourceCount} new source${props.newSourceCount === 1 ? '' : 's'}`
+      return t('faq.bar.generateNew', { count: formatNumber(props.newSourceCount) }, props.newSourceCount)
     }
-    return 'Regenerate'
+    return t('faq.bar.regenerate')
   }
-  return 'Generate'
+  return t('faq.bar.generateShort')
 })
 
 const noNewSources = computed(() => props.phase === 'ready' && props.newSourceCount === 0)
@@ -64,7 +74,7 @@ const noNewSources = computed(() => props.phase === 'ready' && props.newSourceCo
 const generateDisabled = computed(() => props.phase === 'generating' || props.disabled || noNewSources.value)
 
 const generateTitle = computed(() =>
-  noNewSources.value ? 'All knowledge sources already have FAQs' : undefined,
+  noNewSources.value ? t('faq.bar.allCovered') : undefined,
 )
 </script>
 
@@ -83,11 +93,11 @@ const generateTitle = computed(() =>
     <div class="generate-bar__actions">
       <button class="btn btn--ghost" type="button" @click="$emit('import')">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12" /><path d="M8 11l4 4 4-4" /><path d="M5 21h14" /></svg>
-        Import
+        {{ t('faq.bar.import') }}
       </button>
       <button class="btn btn--ghost" type="button" @click="$emit('add')">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
-        Add FAQ
+        {{ t('faq.bar.add') }}
       </button>
       <button class="btn btn--generate" type="button" :disabled="generateDisabled" :title="generateTitle" @click="$emit('generate')">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v4M3 5h4M6 17v4M4 19h4M13 3l2.5 6.5L22 12l-6.5 2.5L13 21l-2.5-6.5L4 12l6.5-2.5z" /></svg>

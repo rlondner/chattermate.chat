@@ -15,6 +15,11 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import { formatNumber } from '@/i18n/format'
+
+const { t } = useI18n()
+
 const props = defineProps<{
   category: string
   count: number
@@ -43,7 +48,7 @@ const allSelected = () => props.selectedCount === props.count && props.count > 0
         type="checkbox"
         :checked="allSelected()"
         :indeterminate.prop="!!selectedCount && !allSelected()"
-        :aria-label="`Select all in ${category}`"
+        :aria-label="t('faq.group.selectAll', { category })"
         @click.stop
         @change="$emit('toggle-all', !allSelected())"
       />
@@ -61,7 +66,7 @@ const allSelected = () => props.selectedCount === props.count && props.count > 0
         ><path d="M9 6l6 6-6 6" /></svg>
         <span class="category-group__name">{{ category.toUpperCase() }}</span>
         <span class="category-group__count">
-          {{ count }} {{ count === 1 ? 'answer' : 'answers' }}<template v-if="publishedCount !== undefined"> · {{ publishedCount }} published</template>
+          {{ t('faq.group.answers', { count: formatNumber(count) }, count) }}<template v-if="publishedCount !== undefined"> · {{ t('faq.bar.publishedCount', { count: formatNumber(publishedCount) }, publishedCount) }}</template>
         </span>
       </button>
       <div class="category-group__rule"></div>

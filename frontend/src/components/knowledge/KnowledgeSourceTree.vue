@@ -15,6 +15,8 @@ limitations under the License.
 -->
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { formatNumber } from '@/i18n/format'
 import type { ExplorerSource, SourceStatus } from '@/composables/useKnowledgeExplorer'
 
 interface PageRow {
@@ -22,6 +24,8 @@ interface PageRow {
   title: string
   words: number | null
 }
+
+const { t } = useI18n()
 
 const props = defineProps<{
   sources: ExplorerSource[]
@@ -51,18 +55,18 @@ const emit = defineEmits<{
   (e: 'add-page', source: ExplorerSource): void
 }>()
 
-const statusLabel: Record<SourceStatus, string> = {
-  queued: 'Pending',
-  crawling: 'Crawling',
-  synced: 'Synced',
-  error: 'Needs sync',
-}
+const statusLabel = computed<Record<SourceStatus, string>>(() => ({
+  queued: t('knowledge.status.queued'),
+  crawling: t('knowledge.status.crawling'),
+  synced: t('knowledge.status.synced'),
+  error: t('knowledge.status.error'),
+}))
 
 // A queued placeholder's error state is a failed crawl, not a source that
 // merely "needs sync".
 function queuedLabel(source: ExplorerSource): string {
   const status = props.statusOf(source)
-  return status === 'error' ? 'Failed' : statusLabel[status]
+  return status === 'error' ? t('knowledge.status.failed') : statusLabel.value[status]
 }
 
 // Under the source's name: how far a crawl has got, what went wrong, or how
@@ -72,10 +76,13 @@ function countLabel(source: ExplorerSource): string {
     const pages = props.pagesSoFarOf(source)
     // Kept short for the narrow tree; on a phone it wraps after the dot, never
     // inside the count (non-breaking space)
-    return pages ? `Crawling · ${pages}\u00a0${pages === 1 ? 'page' : 'pages'}` : 'Crawling'
+    return pages
+      ? t('knowledge.tree.crawlingPages', { count: formatNumber(pages) }, pages)
+      : t('knowledge.status.crawling')
   }
   if (source.queued) return queuedLabel(source)
-  return `${(source.pages ?? source.pageStubs).length} sub-pages`
+  const count = (source.pages ?? source.pageStubs).length
+  return t('knowledge.tree.subpages', { count: formatNumber(count) }, count)
 }
 
 function sourceGlyph(type: string): string {
@@ -104,8 +111,8 @@ const MAX_AVATARS = 3
       <input
         :value="query"
         type="search"
-        placeholder="Search pages…"
-        aria-label="Search pages"
+:placeholder="t('knowledge.tree.search')"
+        :aria-label="t('knowledge.tree.search')"
         @input="emit('update:query', ($event.target as HTMLInputElement).value)"
       />
     </div>
@@ -137,7 +144,7 @@ const MAX_AVATARS = 3
           <span
             v-if="!source.queued && source.agents.length"
             class="agents"
-            :title="`Used by ${source.agents.map((a) => a.name).join(', ')}`"
+            :title="t('knowledge.tree.usedBy', { names: source.agents.map((a) => a.name).join(', ') })"
           >
             <span
               v-for="agent in source.agents.slice(0, MAX_AVATARS)"
@@ -151,14 +158,14 @@ const MAX_AVATARS = 3
           <span
             v-if="flagUnlinked && !source.queued && !source.agents.length"
             class="unlinked"
-            title="No agent answers from this source. Link it from an agent’s Knowledge tab."
-          >No agent</span>
+            :title="t('knowledge.tree.unlinkedTitle')"
+          >{{ t('knowledge.tree.unlinked') }}</span>
           <span class="dot" :class="`dot--${statusOf(source)}`" :title="statusLabel[statusOf(source)]"></span>
           <button
             v-if="!source.queued"
             class="src__add"
             type="button"
-            title="Add a sub-page to this source"
+            :title="t('knowledge.tree.addSubpageTitle')"
             @click="emit('add-page', source)"
           >
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4"
@@ -167,7 +174,7 @@ const MAX_AVATARS = 3
           <button
             class="src__del"
             type="button"
-            :title="!source.queued ? 'Delete this source' : (statusOf(source) === 'error' ? 'Dismiss failed source' : 'Cancel crawl')"
+            :title="!source.queued ? t('knowledge.tree.deleteSource') : (statusOf(source) === 'error' ? t('knowledge.tree.dismissFailed') : t('knowledge.tree.cancelCrawl'))"
             @click="emit('delete-source', source)"
           >
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9"
@@ -178,13 +185,13 @@ const MAX_AVATARS = 3
           </button>
         </div>
 
-        <div v-if="source.queued && source.queuedError" class="src__error" role="note" aria-label="Why it failed">
+        <div v-if="source.queued && source.queuedError" class="src__error" role="note" :aria-label="t('knowledge.tree.whyFailed')">
           {{ source.queuedError }}
         </div>
 
         <div v-if="source.expanded && !source.queued" class="src__pages">
-          <div v-if="source.loadingContent" class="src__hint">Loading pages…</div>
-          <div v-else-if="source.contentError" class="src__hint src__hint--error">{{ source.contentError }}</div>
+          <div v-if="source.loadingContent" class="src__hint">{{ t('knowledge.tree.loadingPages') }}</div>
+          <div v-else-if="source.contentError" class="src__hint src__hint--error">{{ t(source.contentError) }}</div>
           <template v-else>
             <button
               v-for="row in (rowsBySource.get(source.id) || [])"
@@ -196,21 +203,21 @@ const MAX_AVATARS = 3
             >
               <span class="pg__dot"></span>
               <span class="pg__title" :title="row.title">{{ row.title }}</span>
-              <span v-if="row.words !== null" class="pg__words">{{ row.words }}w</span>
+              <span v-if="row.words !== null" class="pg__words">{{ t('knowledge.tree.wordsShort', { count: formatNumber(row.words) }) }}</span>
             </button>
-            <div v-if="(rowsBySource.get(source.id) || []).length === 0" class="src__hint">No pages extracted yet.</div>
+            <div v-if="(rowsBySource.get(source.id) || []).length === 0" class="src__hint">{{ t('knowledge.tree.noPages') }}</div>
             <button type="button" class="pg pg--add" @click="emit('add-page', source)">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"
                 stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-              Add sub-page
+              {{ t('knowledge.editor.addSubpage') }}
             </button>
           </template>
         </div>
       </div>
 
       <div v-if="sources.length === 0" class="tree__empty">
-        <template v-if="query">No pages match “{{ query }}”.</template>
-        <template v-else>No knowledge sources yet.</template>
+        <template v-if="query">{{ t('knowledge.tree.noMatch', { query }) }}</template>
+        <template v-else>{{ t('knowledge.tree.noSources') }}</template>
       </div>
     </div>
   </div>

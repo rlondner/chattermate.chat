@@ -15,15 +15,13 @@ limitations under the License.
 -->
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import KnowledgeExplorer from '@/components/knowledge/KnowledgeExplorer.vue'
 import { userService } from '@/services/user'
 
+const { t } = useI18n()
 const organizationId = computed(() => userService.getCurrentUser()?.organization_id ?? '')
-
-const description =
-  'Every page your AI agents learn from. Review and edit the extracted content, add pages of ' +
-  'your own, and choose what stays in your knowledge base.'
 </script>
 
 <template>
@@ -33,8 +31,8 @@ const description =
         v-if="organizationId"
         mode="org"
         variant="page"
-        title="Knowledge base"
-        :description="description"
+        :title="t('knowledge.view.title')"
+        :description="t('knowledge.view.description')"
         :organization-id="organizationId"
         :show-plan-meters="true"
       />

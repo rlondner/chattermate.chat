@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 import type { KnowledgeLinkedAgent, QueueItem } from '@/types/knowledge'
+import { i18n } from '@/i18n'
 
 /**
  * Agents answer only from sources linked to them. These say, from what the
@@ -66,8 +67,8 @@ export function agentsLeftWithout(source: CoveredSource, sources: CoveredSource[
   )
 }
 
-/** "Sales", "Sales and Support", "Sales, Support and Billing". */
+/** "Sales", "Sales and Support", "Sales, Support and Billing" (in the active language). */
 export function joinNames(names: string[]): string {
   if (names.length <= 1) return names[0] ?? ''
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+  return i18n.global.t('knowledge.joinAnd', { head: names.slice(0, -1).join(', '), last: names[names.length - 1] })
 }

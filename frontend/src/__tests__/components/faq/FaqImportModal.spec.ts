@@ -15,7 +15,10 @@ limitations under the License.
 */
 
 import { describe, it, expect, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount, config } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+config.global.plugins = [...(config.global.plugins ?? []), i18n]
 
 import FaqImportModal from '../../../components/faq/FaqImportModal.vue'
 

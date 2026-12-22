@@ -18,12 +18,12 @@ limitations under the License.
 import { computed, nextTick, ref } from 'vue'
 import { marked } from 'marked'
 import { toast } from 'vue-sonner'
+import { useI18n } from 'vue-i18n'
 import { faqService } from '@/services/faq'
 
-const props = withDefaults(
-  defineProps<{ modelValue: string; placeholder?: string }>(),
-  { placeholder: 'Answer — Markdown supported (headings, **bold**, lists, links, images)' },
-)
+const { t } = useI18n()
+const props = defineProps<{ modelValue: string; placeholder?: string }>()
+const placeholderText = computed(() => props.placeholder ?? t('faq.markdown.placeholder'))
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
 const textarea = ref<HTMLTextAreaElement | null>(null)
@@ -37,7 +37,7 @@ const uploading = ref(false)
 const previewDoc = computed(() => {
   const body = props.modelValue.trim()
     ? (marked.parse(props.modelValue, { breaks: true, async: false }) as string)
-    : '<p style="color:#9aa0ad">Nothing to preview yet.</p>'
+    : `<p style="color:#9aa0ad">${t('faq.markdown.nothing')}</p>`
   return `<!doctype html><html><head><meta charset="utf-8"><style>
     body{font-family:system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.7;color:#2a303e;margin:14px;}
     h1,h2,h3,h4{font-weight:700;line-height:1.3;margin:20px 0 10px;color:#1a1b25;}
@@ -71,6 +71,8 @@ function replaceSelection(transform: (selected: string) => { text: string; caret
   })
 }
 
+// The starter words these buttons insert ("Heading", "bold", "List item", "link text") become part of
+// the saved article, which belongs to the customers: they stay the same in every UI language.
 function wrap(before: string, after: string, placeholder: string) {
   replaceSelection((sel) => {
     const inner = sel || placeholder
@@ -103,7 +105,7 @@ async function onFile(event: Event) {
     const alt = file.name.replace(/\.[^.]+$/, '')
     replaceSelection(() => ({ text: `\n![${alt}](${url})\n` }))
   } catch (error: any) {
-    toast.error(error?.message || 'Failed to upload image')
+    toast.error(error?.message || t('errors.faq.failedToUploadImage'))
   } finally {
     uploading.value = false
   }
@@ -114,23 +116,23 @@ async function onFile(event: Event) {
   <div class="md-editor">
     <div class="md-toolbar">
       <div class="md-tools">
-        <button type="button" class="md-btn" title="Heading" @click="prefixLine('## ', 'Heading')">H</button>
-        <button type="button" class="md-btn md-btn--bold" title="Bold" @click="wrap('**', '**', 'bold')">B</button>
-        <button type="button" class="md-btn" title="Bullet list" @click="prefixLine('- ', 'List item')">
+        <button type="button" class="md-btn" :title="t('faq.markdown.heading')" @click="prefixLine('## ', 'Heading')">{{ t('faq.markdown.headingShort') }}</button>
+        <button type="button" class="md-btn md-btn--bold" :title="t('faq.markdown.bold')" @click="wrap('**', '**', 'bold')">{{ t('faq.markdown.boldShort') }}</button>
+        <button type="button" class="md-btn" :title="t('faq.markdown.list')" @click="prefixLine('- ', 'List item')">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="8" y1="18" x2="20" y2="18"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>
         </button>
-        <button type="button" class="md-btn" title="Link" @click="insertLink">
+        <button type="button" class="md-btn" :title="t('faq.markdown.link')" @click="insertLink">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>
         </button>
-        <button type="button" class="md-btn" title="Insert image" :disabled="uploading" @click="fileInput?.click()">
+        <button type="button" class="md-btn" :title="t('faq.markdown.image')" :disabled="uploading" @click="fileInput?.click()">
           <svg v-if="!uploading" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
           <span v-else class="md-spin"></span>
         </button>
         <input ref="fileInput" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden @change="onFile" />
       </div>
       <div class="md-modes">
-        <button type="button" class="md-mode" :class="{ 'md-mode--on': mode === 'write' }" @click="mode = 'write'">Write</button>
-        <button type="button" class="md-mode" :class="{ 'md-mode--on': mode === 'preview' }" @click="mode = 'preview'">Preview</button>
+        <button type="button" class="md-mode" :class="{ 'md-mode--on': mode === 'write' }" @click="mode = 'write'">{{ t('faq.markdown.write') }}</button>
+        <button type="button" class="md-mode" :class="{ 'md-mode--on': mode === 'preview' }" @click="mode = 'preview'">{{ t('faq.markdown.preview') }}</button>
       </div>
     </div>
 
@@ -139,12 +141,12 @@ async function onFile(event: Event) {
       ref="textarea"
       class="md-textarea"
       rows="8"
-      :placeholder="placeholder"
+      :placeholder="placeholderText"
       :value="modelValue"
       @input="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)"
     ></textarea>
 
-    <iframe v-show="mode === 'preview'" class="md-preview" :srcdoc="previewDoc" sandbox="" title="Answer preview"></iframe>
+    <iframe v-show="mode === 'preview'" class="md-preview" :srcdoc="previewDoc" sandbox="" :title="t('faq.markdown.previewTitle')"></iframe>
   </div>
 </template>
 

@@ -1,0 +1,306 @@
+{
+  "view": {
+    "title": "Help center",
+    "subtitle": "Turn your knowledge base into a public help center. Generate FAQs automatically, review them, then publish.",
+    "viewPublic": "View public help center",
+    "notPublic": "Not public yet",
+    "publishing": "Publishing…",
+    "publish": "Publish help center"
+  },
+  "sourcesCount": "{count} source | {count} sources",
+  "pagesCount": "{count} page | {count} pages",
+  "readingFrom": "Reading from {sources} · {pages}",
+  "loading": "Loading your FAQs…",
+  "loadingSettings": "Loading settings…",
+  "tabs": {
+    "faqs": "FAQs",
+    "customization": "Customization"
+  },
+  "status": {
+    "published": "Published",
+    "draft": "Draft"
+  },
+  "search": {
+    "placeholder": "Search questions & answers…",
+    "label": "Search FAQs"
+  },
+  "filters": {
+    "byCategory": "Filter by category",
+    "allTopics": "All topics",
+    "byStatus": "Filter by status",
+    "all": "All",
+    "shown": "{shown} of {total} shown | {shown} of {total} shown",
+    "noResults": "No FAQs match your filters.",
+    "clear": "Clear filters"
+  },
+  "bulk": {
+    "label": "Bulk actions",
+    "selected": "{count} selected | {count} selected",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "clear": "Clear selection"
+  },
+  "bar": {
+    "generating": "Generating FAQs…",
+    "ready": "FAQs ready to publish",
+    "generate": "Generate FAQs",
+    "counts": "{faqs} · {published}",
+    "faqCount": "{count} FAQ | {count} FAQs",
+    "publishedCount": "{count} published | {count} published",
+    "generatingShort": "Generating…",
+    "generateNew": "Generate {count} new source | Generate {count} new sources",
+    "regenerate": "Regenerate",
+    "generateShort": "Generate",
+    "allCovered": "All knowledge sources already have FAQs",
+    "import": "Import",
+    "add": "Add FAQ"
+  },
+  "empty": {
+    "title": "No FAQs yet",
+    "copy": "Let ChatterMate read your knowledge base and draft clear, ready-to-publish FAQs — grouped by topic and kept in sync as your docs change.",
+    "generate": "Generate from knowledge base",
+    "import": "Import existing FAQ",
+    "addManually": "Add manually"
+  },
+  "progress": {
+    "title": "Reading your knowledge base…",
+    "note": "This usually takes under a minute. You can leave this page — we'll keep working.",
+    "stages": {
+      "analyzing": "Analyzing your sources",
+      "extracting": "Extracting questions from your content",
+      "drafting": "Drafting grounded answers",
+      "grouping": "Grouping by topic"
+    }
+  },
+  "group": {
+    "selectAll": "Select all in {category}",
+    "answers": "{count} answer | {count} answers"
+  },
+  "card": {
+    "generated": "Generated",
+    "newFaq": "NEW FAQ",
+    "editing": "EDITING",
+    "question": "Question",
+    "markdownHint": "Markdown supported — headings, {bold}, lists, links and images.",
+    "bold": "bold",
+    "topic": "Topic",
+    "topicKeep": "Keeps the current topic if left empty",
+    "topicHint": "Pick an existing topic or type a new one to create it.",
+    "saving": "Saving…",
+    "select": "Select {question}",
+    "feedback": "{yes} found this helpful, {no} did not"
+  },
+  "confirm": {
+    "delete": "Delete",
+    "deleting": "Deleting…",
+    "starting": "Starting…",
+    "deleteFaq": {
+      "title": "Delete FAQ",
+      "message": "Delete “{question}”? This cannot be undone."
+    },
+    "bulkDelete": {
+      "title": "Delete {count} FAQ | Delete {count} FAQs",
+      "message": "Published articles will disappear from your help center. This cannot be undone."
+    },
+    "generate": {
+      "title": "Generate FAQs",
+      "action": "Generate",
+      "newSources": "{count} new source | {count} new sources",
+      "message": "Generate FAQs from {sources}?",
+      "withPages": "Generate FAQs from {sources} (~{pages})?",
+      "credits": "This will use about {count} message credit. | This will use about {count} message credits.",
+      "notEnough": "Only {count} credit left this period — upgrade your plan or switch to your own AI model. | Only {count} credits left this period — upgrade your plan or switch to your own AI model."
+    }
+  },
+  "toasts": {
+    "bulkPublished": "{count} FAQ published | {count} FAQs published",
+    "bulkDrafted": "{count} FAQ moved to draft | {count} FAQs moved to draft",
+    "bulkDeleted": "{count} FAQ deleted | {count} FAQs deleted",
+    "generationFailed": "FAQ generation failed",
+    "draftsReady": "{count} draft FAQ ready to review | {count} draft FAQs ready to review",
+    "noNewFaqs": "No new FAQs found — existing FAQs already cover this content",
+    "questionAnswerRequired": "Both a question and an answer are required",
+    "importStarted": "Import started — drafts will appear when it finishes",
+    "noSources": "No knowledge sources to generate from. Add knowledge first.",
+    "allCovered": "All knowledge sources already have FAQs — nothing new to generate.",
+    "logoTooBig": "Logo must be 2 MB or smaller",
+    "faviconTooBig": "Favicon must be 1 MB or smaller",
+    "domainVerified": "Domain verified",
+    "recordsNotVisible": "Records not visible yet — DNS changes can take a few minutes to propagate",
+    "popupBlocked": "Your browser blocked the new tab. Allow pop-ups for this site and try again."
+  },
+  "import": {
+    "title": "Migrate an existing help center",
+    "subtitle": "Paste a help-center or FAQ URL and choose how to bring the content in.",
+    "modeLabel": "Import mode",
+    "modes": {
+      "qa": {
+        "title": "Q&A page",
+        "description": "AI reads one page and extracts each question & answer. Uses AI credits."
+      },
+      "articles": {
+        "title": "Article pages",
+        "description": "Imports every article linked from the page as-is — text, images and links. No AI."
+      },
+      "pdf": {
+        "title": "PDF document",
+        "description": "AI extracts questions & answers from an uploaded PDF. Uses AI credits."
+      }
+    },
+    "hint": {
+      "articles": "ChatterMate follows the article links on that page and imports each article verbatim as a draft — formatting and images included.",
+      "pdf": "ChatterMate reads the PDF, extracts each question and answer, and adds them here as drafts for you to review before publishing.",
+      "qa": "ChatterMate crawls the page, extracts each question and answer, and adds them here as drafts for you to review before publishing."
+    },
+    "units": {
+      "b": "{n} B",
+      "kb": "{n} KB",
+      "mb": "{n} MB"
+    },
+    "notPdf": "Please choose a PDF file",
+    "indexUrl": "HELP CENTER INDEX URL",
+    "pageUrl": "FAQ PAGE URL",
+    "pdfFile": "PDF FILE (MAX 25MB)",
+    "chooseDifferent": "Choose a different file",
+    "choosePdf": "Choose a PDF or drop it here",
+    "pdfOnly": "PDF only, up to 25 MB",
+    "preserveTitle": "Keep the original article URLs",
+    "preserveDesc": "Each article stays at the URL path it has today, so search rankings and existing links survive the move. Point your old domain here and nothing changes for visitors.",
+    "importing": "Importing…",
+    "importArticles": "Import articles",
+    "importPdf": "Import PDF",
+    "importFaqs": "Import FAQs"
+  },
+  "picker": {
+    "title": "Generate FAQs",
+    "subtitle": "Choose which knowledge sources to generate FAQs from.",
+    "clearAll": "Clear all",
+    "selectAll": "Select all",
+    "selectedOf": "{selected} of {total} selected | {selected} of {total} selected",
+    "alreadyGenerated": "already generated",
+    "uses": "Uses about {count} credit | Uses about {count} credits",
+    "remaining": "{count} remaining",
+    "notEnough": "not enough credits; upgrade or switch to your own AI model.",
+    "starting": "Starting…",
+    "generateFrom": "Generate from {count} source | Generate from {count} sources"
+  },
+  "lock": {
+    "title": "Auto-generate FAQs",
+    "titleWith": "Auto-generate FAQs with {plan}",
+    "copy": "ChatterMate reads every knowledge source and drafts clear, ready-to-publish FAQs — grouped by topic and kept in sync as your docs change.",
+    "upgradeTo": "Upgrade to {plan}",
+    "upgradeGeneric": "Upgrade your plan",
+    "compare": "Compare plans"
+  },
+  "seo": {
+    "title": "SEO & URL",
+    "customised": "customised",
+    "slug": "URL slug",
+    "slugPlaceholder": "auto-generated from the question",
+    "slugHint": "Changing this breaks existing links to the article. Spaces and symbols become hyphens.",
+    "urlPath": "Custom URL path",
+    "urlPathHint": "Serve this article at a URL it already has on another help center, so its search ranking and inbound links survive the move. Paste the old URL or path. Leave empty to use the slug above.",
+    "metaTitle": "Meta title",
+    "metaTitlePlaceholder": "Defaults to the question",
+    "metaDescription": "Meta description",
+    "metaDescriptionPlaceholder": "Defaults to the start of the answer"
+  },
+  "appearance": {
+    "hexError": "Enter a hex color like #4338CA",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "saveError": "Couldn't save — edit again to retry",
+    "title": "Help center appearance",
+    "subtitle": "logo, color & header links",
+    "logo": "LOGO",
+    "favicon": "FAVICON",
+    "brandColor": "BRAND COLOR",
+    "customColor": "Custom color",
+    "hexLabel": "Brand color hex code",
+    "brandHint": "Recolors buttons, links, search and highlights across your help center.",
+    "headerLinks": "HEADER LINKS",
+    "headerLinksHint": "Links shown in your help center header — point them back to your website.",
+    "label": "Label",
+    "remove": "Remove",
+    "addLink": "Add link",
+    "primaryButton": "PRIMARY BUTTON",
+    "livePreview": "LIVE PREVIEW",
+    "previewNote": "Changes apply instantly to your published help center at {url}."
+  },
+  "domain": {
+    "connected": "Connected",
+    "pending": "Pending verification",
+    "notConfigured": "Not configured",
+    "ssl": {
+      "active": "Active",
+      "failed": "Failed",
+      "provisioning": "Provisioning"
+    },
+    "copied": "Copied",
+    "copyFailed": "Could not copy — select and copy manually",
+    "title": "Custom domain",
+    "intro": "Serve your help center from your own subdomain instead of the ChatterMate URL. Enter it below and we'll show you the two DNS records to add.",
+    "working": "Working…",
+    "add": "Add domain",
+    "remove": "Remove",
+    "stepAdd": "Add these two records at your DNS provider.",
+    "stepVerify": "Come back and click {verify} — DNS changes can take a few minutes.",
+    "verify": "Verify domain",
+    "detected": "Detected",
+    "waiting": "Waiting",
+    "nameHost": "Name / Host",
+    "value": "Value",
+    "copy": "Copy",
+    "checking": "Checking…",
+    "sslPill": "SSL {status}",
+    "sslNote": "issued automatically once verified",
+    "liveAt": "Your help center is live at {domain}."
+  },
+  "logo": {
+    "mb": "{n} MB",
+    "kinds": {
+      "logo": "logo",
+      "favicon": "favicon"
+    },
+    "errors": {
+      "type": "Use a PNG, JPG or WebP image.",
+      "size": "Image must be {size} or smaller.",
+      "process": "Could not process that image. Try another one."
+    },
+    "replace": "Replace",
+    "remove": "Remove {kind}",
+    "upload": "Upload your {kind}",
+    "uploadSub": "PNG, JPG or WebP, up to {size} · crop it to fit",
+    "crop": "Crop your {kind}",
+    "saving": "Saving…",
+    "save": "Save {kind}"
+  },
+  "public": {
+    "heading": "Public help center",
+    "liveAt": "{count} published FAQ live at | {count} published FAQs live at",
+    "notPublicAt": "Not public yet. Publish to put it live at {url}.",
+    "notPublic": "Not public yet. Publish to put it live.",
+    "open": "Open help center →",
+    "aiAgent": "AI AGENT",
+    "chooseAgent": "Choose an agent…",
+    "aiSummary": "AI quick summary in search",
+    "aiSummaryHint": "Instant AI answer above search results, grounded in this agent's knowledge.",
+    "chatWidget": "Chat widget",
+    "chatWidgetHint": "Embed this agent's chat widget so visitors can start a conversation.",
+    "surfacesHint": "Both surfaces use the agent above — pick one, both, or neither."
+  },
+  "markdown": {
+    "placeholder": "Answer — Markdown supported (headings, **bold**, lists, links, images)",
+    "nothing": "Nothing to preview yet.",
+    "heading": "Heading",
+    "headingShort": "H",
+    "bold": "Bold",
+    "boldShort": "B",
+    "list": "Bullet list",
+    "link": "Link",
+    "image": "Insert image",
+    "write": "Write",
+    "preview": "Preview",
+    "previewTitle": "Answer preview"
+  }
+}

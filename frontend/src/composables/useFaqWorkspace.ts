@@ -19,6 +19,8 @@ import { toast } from 'vue-sonner'
 
 import { faqService } from '@/services/faq'
 import { knowledgeService } from '@/services/knowledge'
+import { i18n } from '@/i18n'
+import { formatNumber } from '@/i18n/format'
 import type { FaqGenerationJob, FaqImportMode, FaqItem, FaqStatus, GenerateEstimate, HelpCenterSettings } from '@/types/faq'
 
 export type WorkspacePhase = 'loading' | 'empty' | 'generating' | 'populated'
@@ -27,6 +29,10 @@ export type WorkspacePhase = 'loading' | 'empty' | 'generating' | 'populated'
 // pending. Idle = no requests at all.
 const ACTIVE_POLL_MS = 3000
 const IDLE_POLL_MS = 10000
+
+/** Call-time translation: handlers run long after module load, in whatever language is active then. */
+const tr = (key: string, params?: Record<string, unknown>, plural?: number): string =>
+  params === undefined ? i18n.global.t(key) : plural === undefined ? i18n.global.t(key, params) : i18n.global.t(key, params, plural)
 
 export function useFaqWorkspace(organizationId: () => string | undefined) {
   const faqs = ref<FaqItem[]>([])
@@ -69,7 +75,13 @@ export function useFaqWorkspace(organizationId: () => string | undefined) {
       const updated = await faqService.setStatus(ids, status)
       faqs.value = faqs.value.map((f) => (selectedIds.value.has(f.id) ? { ...f, status } : f))
       clearSelection()
-      toast.success(`${updated} FAQ${updated === 1 ? '' : 's'} ${status === 'published' ? 'published' : 'moved to draft'}`)
+      toast.success(
+        tr(
+          status === 'published' ? 'faq.toasts.bulkPublished' : 'faq.toasts.bulkDrafted',
+          { count: formatNumber(updated) },
+          updated,
+        ),
+      )
     } catch (error: any) {
       toast.error(error.message)
       // A batch may have partially applied server-side (>200 selection splits
@@ -85,7 +97,7 @@ export function useFaqWorkspace(organizationId: () => string | undefined) {
       const deleted = await faqService.bulkDelete(ids)
       faqs.value = faqs.value.filter((f) => !selectedIds.value.has(f.id))
       clearSelection()
-      toast.success(`${deleted} FAQ${deleted === 1 ? '' : 's'} deleted`)
+      toast.success(tr('faq.toasts.bulkDeleted', { count: formatNumber(deleted) }, deleted))
       // Deleting a source's FAQs makes it eligible for generation again — the
       // Generate button's new-source count must not stay stale/disabled.
       void fetchEstimate()
@@ -277,12 +289,12 @@ export function useFaqWorkspace(organizationId: () => string | undefined) {
           await Promise.all([fetchFaqs(), fetchSettings(), fetchEstimate()])
           const finished = await faqService.getJob(false)
           if (finished?.status === 'failed') {
-            toast.error(finished.error || 'FAQ generation failed')
+            toast.error(finished.error || tr('faq.toasts.generationFailed'))
           } else if (finished) {
             toast.success(
               finished.faqs_created
-                ? `${finished.faqs_created} draft FAQ${finished.faqs_created === 1 ? '' : 's'} ready to review`
-                : 'No new FAQs found — existing FAQs already cover this content',
+                ? tr('faq.toasts.draftsReady', { count: formatNumber(finished.faqs_created) }, finished.faqs_created)
+                : tr('faq.toasts.noNewFaqs'),
             )
           }
         }
@@ -323,7 +335,7 @@ export function useFaqWorkspace(organizationId: () => string | undefined) {
   ): Promise<boolean> {
     try {
       job.value = await faqService.importFaq(url, mode, preserveUrls)
-      toast.success('Import started — drafts will appear when it finishes')
+      toast.success(tr('faq.toasts.importStarted'))
       return true
     } catch (error: any) {
       toast.error(error.message)
@@ -334,7 +346,7 @@ export function useFaqWorkspace(organizationId: () => string | undefined) {
   async function submitPdfImport(file: File): Promise<boolean> {
     try {
       job.value = await faqService.importPdf(file)
-      toast.success('Import started — drafts will appear when it finishes')
+      toast.success(tr('faq.toasts.importStarted'))
       return true
     } catch (error: any) {
       toast.error(error.message)
@@ -392,7 +404,7 @@ export function useFaqWorkspace(organizationId: () => string | undefined) {
     const question = draftQuestion.value.trim()
     const answer = draftAnswer.value.trim()
     if (!question || !answer) {
-      toast.error('Both a question and an answer are required')
+      toast.error(tr('faq.toasts.questionAnswerRequired'))
       return
     }
     // Blank SEO fields are sent through so clearing one in the UI clears it

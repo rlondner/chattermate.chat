@@ -39,6 +39,10 @@ const CONVERTED_AREAS = [
   'views/HumanAgentView.vue',
   'components/human-agent',
   'components/workflow',
+  'views/KnowledgeView.vue',
+  'views/FaqView.vue',
+  'components/knowledge',
+  'components/faq',
 ]
 
 /** Words that may stay literal: brand and product names. */

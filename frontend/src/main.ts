@@ -28,6 +28,7 @@ import FloatingVue from 'floating-vue'
 
 import { registerLazyGlobals } from './plugins/lazyGlobals'
 import { SHOPIFY_APP_PATH_PREFIX } from './utils/shopifyEmbed'
+import { i18n, initI18n } from './i18n'
 
 const savedTheme = localStorage.getItem('cm-theme') ?? 'dark'
 // The embedded Shopify app sits inside Shopify's light admin, whatever the
@@ -41,8 +42,11 @@ document.documentElement.setAttribute('data-theme', resolvedTheme)
 
 const app = createApp(App)
 
+await initI18n()
+
 app.use(createPinia())
 app.use(router)
+app.use(i18n)
 // Icons and charts load with the first page that shows one
 registerLazyGlobals(app)
 app.use(FloatingVue)

@@ -1,0 +1,19 @@
+{
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "edit": "Edit",
+  "close": "Close",
+  "search": "Search",
+  "loading": "Loading",
+  "yes": "Yes",
+  "no": "No",
+  "back": "Back",
+  "next": "Next",
+  "online": "Online",
+  "offline": "Offline",
+  "language": "Language",
+  "english": "English",
+  "french": "Français",
+  "englishOnlyProbe": "English only"
+}

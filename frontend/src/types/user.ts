@@ -55,6 +55,7 @@ export interface User {
   full_name: string
   organization_id: string
   is_active?: boolean
+  language?: 'EN' | 'FR' | null
   groups?: UserGroup[]
   role?: Role
   created_at?: string

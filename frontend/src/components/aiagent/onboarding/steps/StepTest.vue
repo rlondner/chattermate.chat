@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { everyPageLabels } from '@/webclient/quick-actions'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { marked } from 'marked'
@@ -170,7 +171,7 @@ const ensureWidget = async (): Promise<string | null> => {
     emit('widget-created', widget.id)
     return widget.id
   } catch (err: any) {
-    setupError.value = err?.response?.data?.detail || 'Failed to prepare a test session.'
+    setupError.value = apiErrorMessage(err, 'errors.fallback.testSession')
     return null
   }
 }

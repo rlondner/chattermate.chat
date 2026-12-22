@@ -2,6 +2,7 @@ import { createI18n } from 'vue-i18n'
 import { reactive } from 'vue'
 import enCommon from '@/locales/en/common.json'
 import enNav from '@/locales/en/nav.json'
+import enErrors from '@/locales/en/errors.json'
 import { normalizeLocale, resolveLocale, type Locale } from './locale'
 import { primevueEn, primevueFr } from './primevue-fr'
 
@@ -12,7 +13,7 @@ const verbose = import.meta.env.DEV || import.meta.env.MODE === 'test'
 // English is eager (source of truth and fallback); French loads on demand.
 // Each area adds its message file here and nothing else: the French loader
 // below merges every locales/fr/*.json by file name.
-const en = { common: enCommon, nav: enNav }
+const en = { common: enCommon, nav: enNav, errors: enErrors }
 type Messages = typeof en
 
 export const i18n = createI18n<[Messages], Locale, false>({

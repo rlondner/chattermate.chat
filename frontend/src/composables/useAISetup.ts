@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, onMounted } from 'vue'
 import { aiService, type AIConfig } from '@/services/ai'
 import type { AIProvider } from '@/types/ai'
@@ -47,8 +48,7 @@ export function useAISetup() {
       const fetched = await aiService.getProviders()
       providers.value = fetched.map((p) => ({ ...p, value: p.value.toLowerCase() }))
     } catch (err: unknown) {
-      const apiError = (err as { response?: { data?: { detail?: { details?: string; error?: string } } } }).response?.data?.detail;
-      error.value = apiError?.details || apiError?.error || 'Failed to load providers'
+      error.value = apiErrorMessage(err, 'errors.fallback.loadProviders')
     }
   }
 
@@ -68,7 +68,7 @@ export function useAISetup() {
     } catch (err: unknown) {
       const response = (err as { response?: { status?: number; data?: { detail?: { details?: string; error?: string } } } }).response;
       if (response?.status !== 404 && response?.data?.detail?.error !== 'AI configuration not found') {
-        error.value = response?.data?.detail?.details || response?.data?.detail?.error || 'Failed to load configuration'
+        error.value = apiErrorMessage(err, 'errors.fallback.loadConfiguration')
       }
       hasExistingConfig.value = false
     } finally {
@@ -95,8 +95,7 @@ export function useAISetup() {
       savedProvider.value = setupConfig.value.provider
       return true
     } catch (err: unknown) {
-      const apiError = (err as { response?: { data?: { detail?: { details?: string; error?: string } } } }).response?.data?.detail;
-      error.value = apiError?.details || apiError?.error || 'Setup failed. Please try again.'
+      error.value = apiErrorMessage(err, 'errors.fallback.setupFailed')
       return false
     } finally {
       isLoading.value = false
@@ -116,8 +115,7 @@ export function useAISetup() {
       savedProvider.value = setupConfig.value.provider
       return true
     } catch (err: unknown) {
-      const apiError = (err as { response?: { data?: { detail?: { details?: string; error?: string } } } }).response?.data?.detail;
-      error.value = apiError?.details || apiError?.error || 'Update failed. Please try again.'
+      error.value = apiErrorMessage(err, 'errors.fallback.updateFailed')
       return false
     } finally {
       isLoading.value = false

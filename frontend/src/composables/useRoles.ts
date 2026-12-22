@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref } from 'vue'
 import type { Role } from '@/types/user'
 import { listRoles, createRole, updateRole, deleteRole } from '@/services/roles'
@@ -121,7 +122,7 @@ export function useRoles() {
       })
     } catch (err: any) {
       console.error('Error deleting role:', err)
-      deleteError.value = err.response?.data?.detail || 'Failed to delete role'
+      deleteError.value = apiErrorMessage(err, 'errors.fallback.deleteRole')
     } finally {
       loading.value = false
     }

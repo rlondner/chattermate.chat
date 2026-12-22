@@ -237,6 +237,7 @@ limitations under the License.
 </template>
 
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { formatDate as formatLocaleDate } from '@/i18n/format'
 import { ref, onMounted, watch, computed } from 'vue'
 import api from '@/services/api'
@@ -315,7 +316,7 @@ const fetchCustomerData = async (page = currentPage.value) => {
     customerData.value = response.data
     currentPage.value = response.data.pagination.page
   } catch (err: any) {
-    error.value = err.response?.data?.detail || 'Failed to fetch customer analytics data'
+    error.value = apiErrorMessage(err, 'errors.fallback.fetchCustomerAnalytics')
   } finally {
     isLoading.value = false
   }
@@ -331,7 +332,7 @@ const showCustomerDetails = async (customer: CustomerData) => {
       feedback: response.data.feedback
     }
   } catch (err: any) {
-    error.value = err.response?.data?.detail || 'Failed to fetch customer details'
+    error.value = apiErrorMessage(err, 'errors.fallback.fetchCustomerDetails')
   }
 }
 

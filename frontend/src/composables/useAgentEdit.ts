@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref } from 'vue'
 import type { Agent } from '@/types/agent'
 import { agentService } from '@/services/agent'
@@ -50,7 +51,7 @@ export function useAgentEdit(agent: Agent) {
       return response
     } catch (err: any) {
       if (err?.response?.status === 429) {
-        error.value = err?.response?.data?.detail || 'Rate limit exceeded. Please try again later.';
+        error.value = apiErrorMessage(err, 'errors.fallback.rateLimit');
       } else {
         error.value = 'Failed to generate instructions'
       }

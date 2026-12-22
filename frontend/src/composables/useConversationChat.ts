@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import type { ChatDetail, Message } from '@/types/chat'
 import { formatDistanceToNow } from 'date-fns'
@@ -230,7 +231,7 @@ export function useConversationChat(
       
       // Show error toast with specific message if available
       toast.error('Failed to take over chat', {
-        description: err.response?.data?.detail || 'Please try again',
+        description: apiErrorMessage(err, 'errors.fallback.tryAgain'),
         duration: 4000,
         closeButton: true
       })
@@ -293,7 +294,7 @@ export function useConversationChat(
     } catch (err: any) {
       console.error('Failed to end chat:', err)
       toast.error('The chat is still open', {
-        description: err?.response?.data?.detail || 'Closing it didn’t go through. Check your connection and try again.',
+        description: apiErrorMessage(err, 'errors.fallback.closeChat'),
         duration: 6000,
         closeButton: true
       })

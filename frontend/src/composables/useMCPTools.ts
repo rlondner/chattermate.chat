@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, reactive } from 'vue'
 import { mcpService } from '@/services/mcp'
 import type { MCPTool, MCPToolCreate, MCPToolReferences, MCPToolTestResult, MCPToolUpdate, MCPTransportType } from '@/types/mcp'
@@ -89,7 +90,7 @@ export function useMCPTools(agentId: string) {
       const response = await mcpService.getAgentMCPTools(agentId)
       agentMCPTools.value = response.mcp_tools
     } catch (err: any) {
-      error.value = err.response?.data?.detail || 'Failed to fetch MCP tools'
+      error.value = apiErrorMessage(err, 'errors.fallback.fetchMcpTools')
       console.error('Error fetching agent MCP tools:', err)
     } finally {
       isLoading.value = false
@@ -161,8 +162,10 @@ export function useMCPTools(agentId: string) {
 
       toast.success(isEditing ? 'MCP tool updated successfully' : 'MCP tool created and linked successfully')
     } catch (err: any) {
-      const errorMessage = err.response?.data?.detail
-        || (isEditing ? 'Failed to update MCP tool' : 'Failed to create MCP tool')
+      const errorMessage = apiErrorMessage(
+        err,
+        isEditing ? 'errors.fallback.updateMcpTool' : 'errors.fallback.createMcpTool',
+      )
       toast.error(errorMessage)
       throw err
     }
@@ -175,7 +178,7 @@ export function useMCPTools(agentId: string) {
       await fetchAgentMCPTools()
       toast.success('MCP tool linked successfully')
     } catch (err: any) {
-      const errorMessage = err.response?.data?.detail || 'Failed to link MCP tool'
+      const errorMessage = apiErrorMessage(err, 'errors.fallback.linkMcpTool')
       toast.error(errorMessage)
     }
   }
@@ -187,7 +190,7 @@ export function useMCPTools(agentId: string) {
       await fetchAgentMCPTools()
       toast.success('MCP tool unlinked successfully')
     } catch (err: any) {
-      const errorMessage = err.response?.data?.detail || 'Failed to unlink MCP tool'
+      const errorMessage = apiErrorMessage(err, 'errors.fallback.unlinkMcpTool')
       toast.error(errorMessage)
     }
   }
@@ -202,7 +205,7 @@ export function useMCPTools(agentId: string) {
       cancelDelete()
       toast.success('MCP tool deleted successfully')
     } catch (err: any) {
-      const errorMessage = err.response?.data?.detail || 'Failed to delete MCP tool'
+      const errorMessage = apiErrorMessage(err, 'errors.fallback.deleteMcpTool')
       toast.error(errorMessage)
     }
   }
@@ -218,7 +221,7 @@ export function useMCPTools(agentId: string) {
     try {
       testResults.value = { ...testResults.value, [toolId]: await mcpService.testMCPTool(toolId) }
     } catch (err: any) {
-      const errorMessage = err.response?.data?.detail || 'Failed to test MCP tool'
+      const errorMessage = apiErrorMessage(err, 'errors.fallback.testMcpTool')
       testResults.value = { ...testResults.value, [toolId]: { success: false, functions: [], error: errorMessage } }
     } finally {
       testingToolId.value = null
@@ -237,7 +240,7 @@ export function useMCPTools(agentId: string) {
       agentMCPTools.value = agentMCPTools.value.map(tool => tool.id === toolId ? updated : tool)
       toast.success(`${updated.name} turned ${enabled ? 'on' : 'off'} for every agent using it`)
     } catch (err: any) {
-      toast.error(err.response?.data?.detail || `Failed to turn the MCP tool ${enabled ? 'on' : 'off'}`)
+      toast.error(apiErrorMessage(err, enabled ? 'errors.fallback.mcpToolOn' : 'errors.fallback.mcpToolOff'))
     } finally {
       switchingToolId.value = null
     }

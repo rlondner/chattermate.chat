@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 /**
  * Start a WhatsApp conversation with a phone number.
  *
@@ -159,7 +160,7 @@ const send = async () => {
     emit('started', result.session_id)
   } catch (error: any) {
     toast.error('Could not start the conversation', {
-      description: error?.response?.data?.detail || 'Please try again',
+      description: apiErrorMessage(error, 'errors.fallback.tryAgain'),
       closeButton: true,
     })
   } finally {

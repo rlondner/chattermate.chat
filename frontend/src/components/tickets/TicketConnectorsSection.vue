@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { onMounted, reactive, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { mcpService } from '@/services/mcp'
@@ -168,7 +169,7 @@ async function fetchConnectors() {
     loadError.value = null
   } catch (err: any) {
     loadError.value =
-      err.response?.data?.detail || 'Failed to load connectors — MCP tools may not be available on your plan.'
+      apiErrorMessage(err, 'errors.fallback.loadConnectors')
   } finally {
     isLoading.value = false
   }
@@ -214,9 +215,9 @@ async function saveConnector() {
     toast.success(`${created.name} connected`)
   } catch (err: any) {
     const fallback = editingId.value !== null
-      ? 'Failed to update the connector'
-      : 'Failed to create the connector'
-    toast.error(err.response?.data?.detail || fallback)
+      ? 'errors.fallback.updateConnector'
+      : 'errors.fallback.createConnector'
+    toast.error(apiErrorMessage(err, fallback))
   } finally {
     isSaving.value = false
   }
@@ -256,7 +257,7 @@ async function deleteConnector() {
     deleteTarget.value = null
     toast.success(`${target.name} removed`)
   } catch (err: any) {
-    toast.error(err.response?.data?.detail || 'Failed to remove the connector')
+    toast.error(apiErrorMessage(err, 'errors.fallback.removeConnector'))
   } finally {
     isDeleting.value = false
   }

@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import type { Role, User } from '@/types/user'
 import api from './api'
 import { uploadProfilePic } from './users'
@@ -92,7 +93,7 @@ export const userService = {
       this.setCurrentUser(response.data)
       return response.data
     } catch (error: any) {
-      throw new Error(error.response?.data?.detail || 'Failed to update profile')
+      throw new Error(apiErrorMessage(error, 'errors.fallback.updateProfile'))
     }
   },
 

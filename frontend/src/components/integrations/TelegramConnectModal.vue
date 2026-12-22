@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref } from 'vue'
 import { toast } from 'vue-sonner'
 import channelsService, { type ChannelAccount } from '@/services/channels'
@@ -48,7 +49,7 @@ const connect = async () => {
     account.value = await channelsService.connectTelegram(botToken.value.trim())
     toast.success(`Connected ${account.value.display_name || 'Telegram bot'}`)
   } catch (error: any) {
-    const detail = error?.response?.data?.detail || 'Failed to connect Telegram bot'
+    const detail = apiErrorMessage(error, 'errors.fallback.connectTelegram')
     toast.error(detail)
   } finally {
     connecting.value = false
@@ -63,7 +64,7 @@ const saveAgent = async () => {
     toast.success('Agent assigned — your bot is live!')
     emit('connected', updated)
   } catch (error: any) {
-    toast.error(error?.response?.data?.detail || 'Failed to assign agent')
+    toast.error(apiErrorMessage(error, 'errors.fallback.assignAgent'))
   } finally {
     savingAgent.value = false
   }

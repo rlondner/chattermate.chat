@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { reactive, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
 import type { ChatDetail, Message } from '@/types/chat'
@@ -37,8 +38,6 @@ interface PendingReply {
   text: string
   files: ReplyFile[]
 }
-
-const NOT_SENT_HINT = 'Check your connection, then use Retry on the message.'
 
 const byTime = (a: Message, b: Message) => Date.parse(a.created_at) - Date.parse(b.created_at)
 
@@ -95,7 +94,7 @@ export function useReplySender(
       }
       message.send_state = 'unsent'
       toast.error('Reply not sent', {
-        description: err?.response?.data?.detail || NOT_SENT_HINT,
+        description: apiErrorMessage(err, 'errors.fallback.notSentHint'),
         duration: 6000,
         closeButton: true,
       })

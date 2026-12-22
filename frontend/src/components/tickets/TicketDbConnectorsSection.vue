@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { dbConnectorService } from '@/services/tickets'
@@ -127,7 +128,7 @@ async function fetchConnectors() {
     connectors.value = await dbConnectorService.list()
     loadError.value = null
   } catch (err: any) {
-    loadError.value = err.response?.data?.detail || 'Failed to load database connectors'
+    loadError.value = apiErrorMessage(err, 'errors.fallback.loadDbConnectors')
   } finally {
     isLoading.value = false
   }
@@ -152,7 +153,7 @@ async function discover() {
       toast.success(`Connected — ${result.tables.length} tables discovered`)
     }
   } catch (err: any) {
-    discoverError.value = err.response?.data?.detail || 'Connection failed'
+    discoverError.value = apiErrorMessage(err, 'errors.fallback.connectionFailed')
   } finally {
     isDiscovering.value = false
   }
@@ -208,7 +209,7 @@ async function saveConnector() {
     resetPicker()
     await fetchConnectors()
   } catch (err: any) {
-    toast.error(err.response?.data?.detail || 'Failed to save the connector')
+    toast.error(apiErrorMessage(err, 'errors.fallback.saveConnector'))
   } finally {
     isSaving.value = false
   }
@@ -231,7 +232,7 @@ async function toggleEnabled(connector: DbConnector, enabled: boolean) {
     await dbConnectorService.update(connector.id, { enabled })
     await fetchConnectors()
   } catch (err: any) {
-    toast.error(err.response?.data?.detail || 'Failed to update the connector')
+    toast.error(apiErrorMessage(err, 'errors.fallback.updateConnector'))
   }
 }
 
@@ -242,7 +243,7 @@ async function removeConnector(connector: DbConnector) {
     await fetchConnectors()
     toast.success('Connector deleted')
   } catch (err: any) {
-    toast.error(err.response?.data?.detail || 'Failed to delete the connector')
+    toast.error(apiErrorMessage(err, 'errors.fallback.deleteConnector'))
   }
 }
 

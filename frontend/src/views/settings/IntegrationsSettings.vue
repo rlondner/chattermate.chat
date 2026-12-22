@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -112,7 +113,7 @@ const fetchCrmConnections = async () => {
     crmUpgradeMessage.value = null
   } catch (error: any) {
     if (error?.response?.status === 403) {
-      crmUpgradeMessage.value = error.response?.data?.detail || 'CRM sync is not available in your current plan.'
+      crmUpgradeMessage.value = apiErrorMessage(error, 'errors.fallback.crmUnavailable')
     } else {
       console.error('Error loading CRM connections:', error)
     }
@@ -138,7 +139,7 @@ const testCrm = async (provider: CrmProvider) => {
       toast.error(result.error || `${provider} connection check failed`)
     }
   } catch (error: any) {
-    toast.error(error?.response?.data?.detail || `${provider} connection check failed`)
+    toast.error(apiErrorMessage(error, 'errors.fallback.connectionCheck', { provider }))
   }
 }
 
@@ -149,7 +150,7 @@ const handleDisconnectCrm = async (provider: CrmProvider) => {
     crmConnections.value = crmConnections.value.filter(c => c.provider !== provider)
     toast.success(`${provider === 'hubspot' ? 'HubSpot' : 'Pipedrive'} disconnected successfully`)
   } catch (error: any) {
-    toast.error(error?.response?.data?.detail || `Error disconnecting ${provider}`)
+    toast.error(apiErrorMessage(error, 'errors.fallback.disconnect', { provider }))
   } finally {
     crmLoading.value = false
     showDisconnectConfirm.value = false
@@ -294,7 +295,7 @@ const disconnectChannelAccounts = async (channelType: string, label: string) => 
     }
     toast.success(`${label} disconnected successfully`)
   } catch (error: any) {
-    toast.error(error?.response?.data?.detail || `Error disconnecting ${label}`)
+    toast.error(apiErrorMessage(error, 'errors.fallback.disconnect', { provider: label }))
   } finally {
     channelsLoading.value = false
     showDisconnectConfirm.value = false

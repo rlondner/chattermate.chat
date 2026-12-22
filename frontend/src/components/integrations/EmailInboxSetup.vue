@@ -18,6 +18,7 @@ limitations under the License.
      URL), provider steps, Gmail's confirmation code, a test email that has
      to come back through forwarding, and where replies are sent from. -->
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import channelsService, { type EmailStatus } from '@/services/channels'
@@ -135,7 +136,7 @@ const sendTest = async () => {
     pollUntil = Date.now() + POLL_LIMIT_MS
     pollTimer = setTimeout(poll, POLL_MS)
   } catch (error: any) {
-    toast.error(error?.response?.data?.detail || 'Could not send the test email')
+    toast.error(apiErrorMessage(error, 'errors.fallback.sendTestEmail'))
   } finally {
     sending.value = false
   }
@@ -150,7 +151,7 @@ const useDefaultSender = async () => {
     const account = await channelsService.setEmailSending(props.accountId, { mode: 'default' })
     if (account.email) emit('status', account.email)
   } catch (error: any) {
-    toast.error(error?.response?.data?.detail || 'Could not change how replies are sent')
+    toast.error(apiErrorMessage(error, 'errors.fallback.changeReplyMode'))
   } finally {
     switchingSender.value = false
   }

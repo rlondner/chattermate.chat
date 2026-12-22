@@ -157,7 +157,7 @@ describe('WidgetAllowedDomains', () => {
     const wrapper = render()
     await flushPromises()
 
-    expect(wrapper.find('[role="alert"]').text()).toBe('Couldn’t load the allowed domains.')
+    expect(wrapper.find('[role="alert"]').text()).toBe('You do not have permission to do this.')
     // Saving replaces the whole list, so an unknown one must not be overwritten
     expect(wrapper.find('input').attributes('disabled')).toBeDefined()
     expect(wrapper.text()).not.toContain('Any site can show this widget.')

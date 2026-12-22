@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 /**
  * Template choice + variable filling, shared by the session-mode picker
  * (reopen an expired window) and the phone-mode New-conversation modal.
@@ -108,7 +109,7 @@ onMounted(async () => {
     // Skip straight past a choice of one — the agent still confirms by sending.
     if (sendable.value.length === 1) select(sendable.value[0])
   } catch (error: any) {
-    loadError.value = error?.response?.data?.detail || 'Could not load templates'
+    loadError.value = apiErrorMessage(error, 'errors.fallback.loadTemplates')
   } finally {
     loading.value = false
   }

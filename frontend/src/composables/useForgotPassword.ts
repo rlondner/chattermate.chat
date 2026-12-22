@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, watch } from 'vue'
 import api from '@/services/api'
 import { validatePassword } from '@/utils/validators'
@@ -105,7 +106,7 @@ export function useForgotPassword() {
       if (detail) {
         error.value = parseValidationErrors(detail)
       } else {
-        error.value = 'Failed to send verification code'
+        error.value = apiErrorMessage(err, 'errors.fallback.sendCode')
       }
       
       console.error('Password reset request error:', err)

@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import api from './api'
 import type {
   FaqGenerationJob,
@@ -29,7 +30,7 @@ import type {
 } from '@/types/faq'
 
 function errorMessage(error: any, fallback: string): Error {
-  return new Error(error.response?.data?.detail || fallback)
+  return new Error(apiErrorMessage(error, fallback))
 }
 
 // Backend bulk endpoints cap faq_ids at 200 (MAX_BULK_IDS in schemas/faq.py);
@@ -48,7 +49,7 @@ export const faqService = {
       const response = await api.get('/help-center/faqs', { params: { page_size: 200, ...params } })
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to load FAQs')
+      throw errorMessage(error, 'errors.faq.failedToLoadFaqs')
     }
   },
 
@@ -61,7 +62,7 @@ export const faqService = {
       })
       return response.data.url as string
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to upload image')
+      throw errorMessage(error, 'errors.faq.failedToUploadImage')
     }
   },
 
@@ -77,7 +78,7 @@ export const faqService = {
       const response = await api.post('/help-center/faqs', payload)
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to create FAQ')
+      throw errorMessage(error, 'errors.faq.failedToCreateFaq')
     }
   },
 
@@ -91,7 +92,7 @@ export const faqService = {
       const response = await api.put(`/help-center/faqs/${id}`, payload)
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to update FAQ')
+      throw errorMessage(error, 'errors.faq.failedToUpdateFaq')
     }
   },
 
@@ -99,7 +100,7 @@ export const faqService = {
     try {
       await api.delete(`/help-center/faqs/${id}`)
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to delete FAQ')
+      throw errorMessage(error, 'errors.faq.failedToDeleteFaq')
     }
   },
 
@@ -112,7 +113,7 @@ export const faqService = {
       }
       return updated
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to update FAQ status')
+      throw errorMessage(error, 'errors.faq.failedToUpdateFaqStatus')
     }
   },
 
@@ -125,7 +126,7 @@ export const faqService = {
       }
       return deleted
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to delete FAQs')
+      throw errorMessage(error, 'errors.faq.failedToDeleteFaqs')
     }
   },
 
@@ -136,7 +137,7 @@ export const faqService = {
       })
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to load generation estimate')
+      throw errorMessage(error, 'errors.faq.failedToLoadGenerationEstimate')
     }
   },
 
@@ -148,7 +149,7 @@ export const faqService = {
       )
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to start generation')
+      throw errorMessage(error, 'errors.faq.failedToStartGeneration')
     }
   },
 
@@ -165,7 +166,7 @@ export const faqService = {
       })
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to start import')
+      throw errorMessage(error, 'errors.faq.failedToStartImport')
     }
   },
 
@@ -178,7 +179,7 @@ export const faqService = {
       })
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to start PDF import')
+      throw errorMessage(error, 'errors.faq.failedToStartPdfImport')
     }
   },
 
@@ -187,7 +188,7 @@ export const faqService = {
       const response = await api.get('/help-center/jobs', { params: { active } })
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to load job status')
+      throw errorMessage(error, 'errors.faq.failedToLoadJobStatus')
     }
   },
 
@@ -196,7 +197,7 @@ export const faqService = {
       const response = await api.get('/help-center/settings')
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to load help center settings')
+      throw errorMessage(error, 'errors.faq.failedToLoadHelpCenterSettings')
     }
   },
 
@@ -205,7 +206,7 @@ export const faqService = {
       const response = await api.put('/help-center/settings', payload)
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to save help center settings')
+      throw errorMessage(error, 'errors.faq.failedToSaveHelpCenterSettings')
     }
   },
 
@@ -218,7 +219,7 @@ export const faqService = {
       })
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to upload logo')
+      throw errorMessage(error, 'errors.faq.failedToUploadLogo')
     }
   },
 
@@ -227,7 +228,7 @@ export const faqService = {
       const response = await api.delete('/help-center/logo')
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to remove logo')
+      throw errorMessage(error, 'errors.faq.failedToRemoveLogo')
     }
   },
 
@@ -240,7 +241,7 @@ export const faqService = {
       })
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to upload favicon')
+      throw errorMessage(error, 'errors.faq.failedToUploadFavicon')
     }
   },
 
@@ -249,7 +250,7 @@ export const faqService = {
       const response = await api.delete('/help-center/favicon')
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to remove favicon')
+      throw errorMessage(error, 'errors.faq.failedToRemoveFavicon')
     }
   },
 
@@ -258,7 +259,7 @@ export const faqService = {
       const response = await api.post('/help-center/domain', { domain })
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to set custom domain')
+      throw errorMessage(error, 'errors.faq.failedToSetCustomDomain')
     }
   },
 
@@ -267,7 +268,7 @@ export const faqService = {
       const response = await api.delete('/help-center/domain')
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to remove custom domain')
+      throw errorMessage(error, 'errors.faq.failedToRemoveCustomDomain')
     }
   },
 
@@ -276,7 +277,7 @@ export const faqService = {
       const response = await api.post('/help-center/domain/verify')
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to verify domain')
+      throw errorMessage(error, 'errors.faq.failedToVerifyDomain')
     }
   },
 
@@ -287,7 +288,7 @@ export const faqService = {
       const response = await api.post('/help-center/open-link')
       return response.data.url
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to open the help center')
+      throw errorMessage(error, 'errors.faq.failedToOpenTheHelpCenter')
     }
   },
 
@@ -296,7 +297,7 @@ export const faqService = {
       const response = await api.get('/help-center/domain/status')
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to load domain status')
+      throw errorMessage(error, 'errors.faq.failedToLoadDomainStatus')
     }
   },
 }

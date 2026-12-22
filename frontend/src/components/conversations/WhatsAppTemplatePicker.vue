@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, computed } from 'vue'
 import { toast } from 'vue-sonner'
 import channelsService, { type WhatsAppTemplate } from '@/services/channels'
@@ -54,7 +55,7 @@ const send = async () => {
     emit('sent', template)
   } catch (error: any) {
     toast.error('Could not send template', {
-      description: error?.response?.data?.detail || 'Please try again',
+      description: apiErrorMessage(error, 'errors.fallback.tryAgain'),
       closeButton: true,
     })
   } finally {

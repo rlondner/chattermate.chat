@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import type { AxiosError } from 'axios'
 import api from './api'
 import { subscriptionStorage } from '@/utils/storage'
@@ -60,7 +61,7 @@ export const authService = {
       return response.data.user
     } catch (err) {
       const axiosError = err as AxiosError<ErrorResponse>
-      throw new Error(axiosError.response?.data?.detail || 'Login failed')
+      throw new Error(apiErrorMessage(axiosError, 'errors.fallback.loginFailed'))
     }
   },
 
@@ -79,7 +80,7 @@ export const authService = {
       localStorage.removeItem('exploreView_url')
     } catch (err) {
       const axiosError = err as AxiosError<ErrorResponse>
-      throw new Error(axiosError.response?.data?.detail || 'Logout failed')
+      throw new Error(apiErrorMessage(axiosError, 'errors.fallback.logoutFailed'))
     }
   },
 }

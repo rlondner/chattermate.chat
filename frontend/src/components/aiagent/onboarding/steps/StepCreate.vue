@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, computed, defineAsyncComponent, onMounted } from 'vue'
 import { AGENT_TYPE_DEFAULTS } from '@/utils/agentDefaults'
 import { ensureAiConfig } from '@/utils/aiConfig'
@@ -205,7 +206,7 @@ const generateWithAI = async () => {
     const generated = await agentService.generateInstructions(prompt, instructions.value.trim() ? [instructions.value.trim()] : undefined)
     if (generated.length) instructions.value = generated.join('\n')
   } catch (err: any) {
-    error.value = err?.response?.data?.detail || 'Could not generate instructions. Please try again.'
+    error.value = apiErrorMessage(err, 'errors.fallback.generateInstructions')
   } finally {
     isGenerating.value = false
   }
@@ -268,7 +269,7 @@ const handleContinue = async () => {
     if (!ready) return // OSS gate is now showing; createAgent runs after it completes
     await createAgent()
   } catch (err: any) {
-    error.value = err?.response?.data?.detail || 'Failed to create your agent. Please try again.'
+    error.value = apiErrorMessage(err, 'errors.fallback.createYourAgent')
   } finally {
     isSubmitting.value = false
   }
@@ -281,7 +282,7 @@ const onAiConfigured = async () => {
   try {
     await createAgent()
   } catch (err: any) {
-    error.value = err?.response?.data?.detail || 'Failed to create your agent. Please try again.'
+    error.value = apiErrorMessage(err, 'errors.fallback.createYourAgent')
   } finally {
     isSubmitting.value = false
   }

@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, computed } from 'vue'
 import { toast } from 'vue-sonner'
 import { widgetAppService } from '@/services/widget-app'
@@ -105,7 +106,7 @@ export function useWidgetApps() {
     } catch (err: any) {
       error.value = 'Failed to create widget app'
       toast.error('Error', {
-        description: err.response?.data?.detail || 'Failed to create widget app',
+        description: apiErrorMessage(err, 'errors.fallback.createWidgetApp'),
         duration: 4000,
         closeButton: true
       })
@@ -147,7 +148,7 @@ export function useWidgetApps() {
     } catch (err: any) {
       error.value = 'Failed to update widget app'
       toast.error('Error', {
-        description: err.response?.data?.detail || 'Failed to update widget app',
+        description: apiErrorMessage(err, 'errors.fallback.updateWidgetApp'),
         duration: 4000,
         closeButton: true
       })
@@ -185,7 +186,7 @@ export function useWidgetApps() {
     } catch (err: any) {
       error.value = 'Failed to delete widget app'
       toast.error('Error', {
-        description: err.response?.data?.detail || 'Failed to delete widget app',
+        description: apiErrorMessage(err, 'errors.fallback.deleteWidgetApp'),
         duration: 4000,
         closeButton: true
       })
@@ -232,7 +233,7 @@ export function useWidgetApps() {
     } catch (err: any) {
       error.value = 'Failed to regenerate API key'
       toast.error('Error', {
-        description: err.response?.data?.detail || 'Failed to regenerate API key',
+        description: apiErrorMessage(err, 'errors.fallback.regenerateKey'),
         duration: 4000,
         closeButton: true
       })

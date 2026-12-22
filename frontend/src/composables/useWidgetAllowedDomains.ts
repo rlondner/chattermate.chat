@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, watch, type Ref } from 'vue'
 import { widgetService } from '@/services/widget'
 
@@ -31,13 +32,7 @@ export function useWidgetAllowedDomains(widgetId: Ref<string | undefined>) {
   const saving = ref(false)
   const error = ref('')
 
-  const messageFrom = (err: any, fallback: string): string => {
-    const detail = err?.response?.data?.detail
-    if (typeof detail === 'string') return detail
-    // A request-shape refusal (a list of field errors): its first message
-    const first = Array.isArray(detail) ? detail[0]?.msg : undefined
-    return typeof first === 'string' ? first : fallback
-  }
+  const messageFrom = (err: unknown, fallbackKey: string): string => apiErrorMessage(err, fallbackKey)
 
   const load = async () => {
     const id = widgetId.value
@@ -52,7 +47,7 @@ export function useWidgetAllowedDomains(widgetId: Ref<string | undefined>) {
       domains.value = list
       loaded.value = true
     } catch (err) {
-      if (id === widgetId.value) error.value = messageFrom(err, 'Couldn’t load the allowed domains.')
+      if (id === widgetId.value) error.value = messageFrom(err, 'errors.fallback.loadDomains')
     } finally {
       if (id === widgetId.value) loading.value = false
     }
@@ -69,7 +64,7 @@ export function useWidgetAllowedDomains(widgetId: Ref<string | undefined>) {
       domains.value = saved
       return true
     } catch (err) {
-      error.value = messageFrom(err, 'Couldn’t save the allowed domains.')
+      error.value = messageFrom(err, 'errors.fallback.saveDomains')
       return false
     } finally {
       saving.value = false

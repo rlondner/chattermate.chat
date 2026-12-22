@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, computed } from 'vue'
 import { useAuth } from '@/composables/useAuth'
 import { organizationService } from '@/services/organization'
@@ -153,7 +154,9 @@ export function useOrganizationSettings() {
     } catch (err: any) {
       // Show the API's own message (e.g. a website it can't use, like localhost)
       const detail = err.response?.data?.detail
-      error.value = typeof detail === 'string' ? detail : err.message || 'Failed to update organization'
+      error.value = typeof detail === 'string'
+        ? apiErrorMessage(err, 'errors.fallback.updateOrganization')
+        : err.message || apiErrorMessage(err, 'errors.fallback.updateOrganization')
     } finally {
       loading.value = false
     }

@@ -254,7 +254,7 @@ describe('useLauncherSettings', () => {
       vi.mocked(agentService.uploadLauncherLogo).mockRejectedValue({ response: { data: { detail: [{ msg: 'x' }] } } })
       const { settings } = setup()
       await settings.pickFile(png())
-      await expect(settings.commitLogo()).rejects.toThrow("couldn't save")
+      await expect(settings.commitLogo()).rejects.toThrow('not valid')
     })
 
     it('Remove waits for Save, then deletes and falls back to Dots', async () => {

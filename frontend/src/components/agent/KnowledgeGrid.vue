@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useKnowledgeManagement } from '@/composables/useKnowledgeManagement'
 import { knowledgeService } from '@/services/knowledge'
@@ -235,7 +236,7 @@ const addNewSubpage = async () => {
     } catch (err: any) {
         console.error('Error adding subpage:', err)
         // Show error message to user
-        const errorMessage = err.response?.data?.detail || 'Failed to add subpage'
+        const errorMessage = apiErrorMessage(err, 'errors.fallback.addSubpage')
         error.value = errorMessage
     }
 }

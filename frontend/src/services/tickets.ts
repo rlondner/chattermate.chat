@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import api from './api'
 import type {
   DbConnector,
@@ -35,7 +36,7 @@ import type {
 } from '@/types/ticket'
 
 function errorMessage(error: any, fallback: string): Error {
-  return new Error(error.response?.data?.detail || fallback)
+  return new Error(apiErrorMessage(error, fallback))
 }
 
 export const ticketService = {
@@ -54,7 +55,7 @@ export const ticketService = {
       const response = await api.get('/tickets', { params })
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to load tickets')
+      throw errorMessage(error, 'errors.ticket.failedToLoadTickets')
     }
   },
 
@@ -73,7 +74,7 @@ export const ticketService = {
       const response = await api.get('/tickets/stats')
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to load ticket stats')
+      throw errorMessage(error, 'errors.ticket.failedToLoadTicketStats')
     }
   },
 
@@ -82,7 +83,7 @@ export const ticketService = {
       const response = await api.get(`/tickets/${id}`)
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to load the ticket')
+      throw errorMessage(error, 'errors.ticket.failedToLoadTheTicket')
     }
   },
 
@@ -91,7 +92,7 @@ export const ticketService = {
       const response = await api.post('/tickets', payload)
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to create the ticket')
+      throw errorMessage(error, 'errors.ticket.failedToCreateTheTicket')
     }
   },
 
@@ -100,7 +101,7 @@ export const ticketService = {
       const response = await api.patch(`/tickets/${id}`, patch)
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to update the ticket')
+      throw errorMessage(error, 'errors.ticket.failedToUpdateTheTicket')
     }
   },
 
@@ -112,7 +113,7 @@ export const ticketService = {
       })
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to post the comment')
+      throw errorMessage(error, 'errors.ticket.failedToPostTheComment')
     }
   },
 
@@ -124,7 +125,7 @@ export const ticketService = {
       const response = await api.post(`/tickets/${id}/resolve`, { outcome: 'fixed', ...payload })
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to resolve the ticket')
+      throw errorMessage(error, 'errors.ticket.failedToResolveTheTicket')
     }
   },
 
@@ -133,7 +134,7 @@ export const ticketService = {
       const response = await api.post(`/tickets/${id}/reopen`, { reason })
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to reopen the ticket')
+      throw errorMessage(error, 'errors.ticket.failedToReopenTheTicket')
     }
   },
 
@@ -145,7 +146,7 @@ export const ticketService = {
       const response = await api.post(`/tickets/${id}/investigate`, options)
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to start the AI run')
+      throw errorMessage(error, 'errors.ticket.failedToStartTheAiRun')
     }
   },
 
@@ -154,7 +155,7 @@ export const ticketService = {
       const response = await api.get(`/tickets/${id}/investigation`)
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to load the investigation')
+      throw errorMessage(error, 'errors.ticket.failedToLoadTheInvestigation')
     }
   },
 
@@ -166,7 +167,7 @@ export const ticketService = {
       const response = await api.patch(`/tickets/${id}/rca`, patch)
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to save the RCA')
+      throw errorMessage(error, 'errors.ticket.failedToSaveTheRca')
     }
   },
 
@@ -175,7 +176,7 @@ export const ticketService = {
       const response = await api.post(`/tickets/${id}/rca/send-customer`)
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to send the summary to the customer')
+      throw errorMessage(error, 'errors.ticket.failedToSendTheSummaryToTheCustomer')
     }
   },
 
@@ -184,7 +185,7 @@ export const ticketService = {
       const response = await api.post(`/tickets/${id}/proposal/approve`)
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to approve the proposal')
+      throw errorMessage(error, 'errors.ticket.failedToApproveTheProposal')
     }
   },
 
@@ -200,7 +201,7 @@ export const ticketService = {
       })
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to reject the proposal')
+      throw errorMessage(error, 'errors.ticket.failedToRejectTheProposal')
     }
   },
 
@@ -219,7 +220,7 @@ export const ticketService = {
       const response = await api.get(`/tickets/draft-from-session/${sessionId}`)
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to draft from the conversation')
+      throw errorMessage(error, 'errors.ticket.failedToDraftFromTheConversation')
     }
   },
 
@@ -228,7 +229,7 @@ export const ticketService = {
       const response = await api.get('/tickets/settings')
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to load ticketing settings')
+      throw errorMessage(error, 'errors.ticket.failedToLoadTicketingSettings')
     }
   },
 
@@ -237,7 +238,7 @@ export const ticketService = {
       const response = await api.put('/tickets/settings', patch)
       return response.data
     } catch (error: any) {
-      throw errorMessage(error, 'Failed to save ticketing settings')
+      throw errorMessage(error, 'errors.ticket.failedToSaveTicketingSettings')
     }
   },
 }

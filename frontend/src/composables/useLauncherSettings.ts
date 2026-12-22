@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { computed, ref, shallowRef, type Ref } from 'vue'
 import { agentService } from '@/services/agent'
 import { resolveUploadUrl } from '@/config/api'
@@ -261,8 +262,7 @@ export function useLauncherSettings(
         customization.value.icon_url = undefined
       }
     } catch (error: any) {
-      const message = error?.response?.data?.detail
-      logoError.value = typeof message === 'string' ? message : "We couldn't save your logo. Try again."
+      logoError.value = apiErrorMessage(error, 'errors.fallback.saveLogo')
       throw new Error(logoError.value)
     }
     setPending(null)

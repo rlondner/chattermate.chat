@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref } from 'vue'
 import api from '@/services/api'
 import { useWidgetSocket } from '@/composables/useWidgetSocket'
@@ -81,7 +82,7 @@ export function useOnboardingTestChat() {
           'This agent requires authenticated chat. Test it from the live widget instead.'
       } else {
         connectionError.value =
-          err?.response?.data?.detail || 'Could not start a test session.'
+          apiErrorMessage(err, 'errors.fallback.startTestSession')
       }
       return false
     } finally {

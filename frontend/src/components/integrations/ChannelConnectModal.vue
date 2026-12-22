@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, computed, onMounted } from 'vue'
 import { toast } from 'vue-sonner'
 import channelsService, { type ChannelAccount, type EmailStatus, type SmsProviderInfo } from '@/services/channels'
@@ -169,7 +170,7 @@ const connect = async () => {
     const name = account.value.display_name || form.value.title.replace('Connect ', '')
     toast.success(lockedAddress ? `Saved ${name}` : `Connected ${name}`)
   } catch (error: any) {
-    toast.error(error?.response?.data?.detail || `Failed to connect ${props.channel}`)
+    toast.error(apiErrorMessage(error, 'errors.fallback.connectChannel', { channel: props.channel }))
   } finally {
     connecting.value = false
   }
@@ -192,7 +193,7 @@ const saveDmThreads = async () => {
     toast.success(wanted ? 'Each direct message now gets its own thread.' : 'Direct messages now continue one conversation.')
   } catch (error: any) {
     dmThreads.value = !wanted
-    toast.error(error?.response?.data?.detail || 'Failed to save Slack settings')
+    toast.error(apiErrorMessage(error, 'errors.fallback.saveSlack'))
   } finally {
     savingDmThreads.value = false
   }
@@ -211,7 +212,7 @@ const saveAgent = async () => {
     toast.success('Agent assigned — this channel is live!')
     emit('connected', updated)
   } catch (error: any) {
-    toast.error(error?.response?.data?.detail || 'Failed to assign agent')
+    toast.error(apiErrorMessage(error, 'errors.fallback.assignAgent'))
   } finally {
     savingAgent.value = false
   }

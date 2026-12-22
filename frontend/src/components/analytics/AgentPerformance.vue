@@ -118,6 +118,7 @@ limitations under the License.
 </template>
 
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, onMounted, watch } from 'vue'
 import api from '@/services/api'
 
@@ -163,7 +164,7 @@ const fetchPerformanceData = async () => {
     })
     performanceData.value = response.data
   } catch (err: any) {
-    error.value = err.response?.data?.detail || 'Failed to fetch agent performance data'
+    error.value = apiErrorMessage(err, 'errors.fallback.fetchAgentPerformance')
   } finally {
     isLoading.value = false
   }

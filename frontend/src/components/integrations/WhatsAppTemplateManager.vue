@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, watch, onMounted } from 'vue'
 import channelsService, {
   type ChannelAccount,
@@ -68,7 +69,7 @@ const load = async () => {
     templates.value = result
   } catch (error: any) {
     if (token !== loadToken) return
-    loadError.value = error?.response?.data?.detail || 'Could not load templates'
+    loadError.value = apiErrorMessage(error, 'errors.fallback.loadTemplates')
     templates.value = []
   } finally {
     if (token === loadToken) loading.value = false

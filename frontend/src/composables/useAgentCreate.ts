@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref } from 'vue'
 import type { Agent } from '@/types/agent'
 import { agentService } from '@/services/agent'
@@ -49,7 +50,7 @@ export function useAgentCreate() {
       
       return newAgent
     } catch (err: any) {
-      error.value = err.response?.data?.detail || 'Failed to create agent'
+      error.value = apiErrorMessage(err, 'errors.fallback.createAgent')
       return null
     } finally {
       isCreating.value = false

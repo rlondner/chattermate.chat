@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 /**
  * Beside the thread: who the customer is, the facts of this conversation and
  * its linked ticket. The enterprise module adds to it (customer history,
@@ -96,7 +97,7 @@ async function saveName() {
     editingName.value = false
   } catch (error: any) {
     toast.error('Could not save the name', {
-      description: error?.response?.data?.detail?.[0]?.msg || error?.response?.data?.detail || 'Please try again',
+      description: apiErrorMessage(error, 'errors.fallback.tryAgain'),
     })
   } finally {
     savingName.value = false

@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { toast } from 'vue-sonner'
 import { chatService } from '@/services/chat'
 import type { ChatDetail } from '@/types/chat'
@@ -39,7 +40,7 @@ export async function routeChatToHuman(sessionId: string): Promise<ChatDetail | 
   } catch (err: any) {
     console.error('Failed to route chat to a human:', err)
     toast.error('Failed to hand this chat over', {
-      description: err.response?.data?.detail || 'Please try again',
+      description: apiErrorMessage(err, 'errors.fallback.tryAgain'),
       ...TOAST_OPTIONS,
     })
     return null

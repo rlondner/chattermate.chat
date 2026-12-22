@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { formatDate as formatLocaleDate } from '@/i18n/format'
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
@@ -60,7 +61,7 @@ async function saveEdit() {
     emit('updated')
   } catch (error: any) {
     toast.error('Could not save', {
-      description: error?.response?.data?.detail || 'Please try again',
+      description: apiErrorMessage(error, 'errors.fallback.tryAgain'),
     })
   } finally {
     saving.value = false
@@ -98,7 +99,7 @@ async function syncNow() {
     toast.success('Synced to CRM')
   } catch (error: any) {
     toast.error('Could not sync', {
-      description: error?.response?.data?.detail || 'Please try again',
+      description: apiErrorMessage(error, 'errors.fallback.tryAgain'),
     })
   } finally {
     syncing.value = false
@@ -125,7 +126,7 @@ async function markCustomer() {
     emit('updated', 'customer')
   } catch (error: any) {
     toast.error('Failed to mark as customer', {
-      description: error?.response?.data?.detail || undefined,
+      description: error?.response?.data?.detail ? apiErrorMessage(error, 'errors.fallback.tryAgain') : undefined,
     })
   } finally {
     marking.value = false

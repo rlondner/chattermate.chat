@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 /**
  * The open conversation: its header, who is answering (and the action that
  * changes it), the messages with the handover summary where it happened, and
@@ -152,7 +153,7 @@ async function run(action: () => Promise<ChatDetail | null | void>, success?: st
     if (success) toast.success(success)
   } catch (err: any) {
     console.error(err)
-    toast.error(err?.response?.data?.detail || 'Something went wrong. Try again.')
+    toast.error(apiErrorMessage(err, 'errors.fallback.somethingWrong'))
   } finally {
     busy.value = false
   }
@@ -199,7 +200,7 @@ async function addNote(body: string, mentions: string[]) {
     emit('chat-updated', { ...props.chat, notes: [...(props.chat.notes ?? []), note] })
     scrollToBottom()
   } catch (err: any) {
-    toast.error(err?.response?.data?.detail || 'The note could not be added. Try again.')
+    toast.error(apiErrorMessage(err, 'errors.fallback.addNote'))
   }
 }
 
@@ -247,7 +248,7 @@ async function saveEdit(message: Message, text: string) {
   try {
     applyEditedMessage(await chatService.editMessage(props.chat.session_id, message.id, text))
   } catch (err: any) {
-    toast.error(err?.response?.data?.detail || 'The reply could not be changed. Try again.')
+    toast.error(apiErrorMessage(err, 'errors.fallback.changeReply'))
     throw err
   }
 }

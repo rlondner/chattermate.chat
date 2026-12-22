@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, computed } from 'vue'
 import { toast } from 'vue-sonner'
 import { workflowService } from '@/services/workflow'
@@ -37,7 +38,7 @@ export function useAgentWorkflow(agentId: string) {
       
       // Don't show error toast for 404 - it means agent doesn't have a workflow yet (normal state)
       if (error.response?.status !== 404) {
-        workflowError.value = error.response?.data?.detail || 'Failed to fetch workflow'
+        workflowError.value = apiErrorMessage(error, 'errors.fallback.fetchWorkflow')
         toast.error('Failed to fetch workflow', {
           duration: 4000,
           closeButton: true
@@ -74,7 +75,7 @@ export function useAgentWorkflow(agentId: string) {
       return newWorkflow
     } catch (error: any) {
       console.error('Error creating workflow:', error)
-      workflowError.value = error.response?.data?.detail || 'Failed to create workflow'
+      workflowError.value = apiErrorMessage(error, 'errors.fallback.createWorkflow')
       toast.error('Failed to create workflow', {
         duration: 4000,
         closeButton: true
@@ -101,7 +102,7 @@ export function useAgentWorkflow(agentId: string) {
       return updatedWorkflow
     } catch (error: any) {
       console.error('Error updating workflow:', error)
-      workflowError.value = error.response?.data?.detail || 'Failed to update workflow'
+      workflowError.value = apiErrorMessage(error, 'errors.fallback.updateWorkflow')
       toast.error('Failed to update workflow', {
         duration: 4000,
         closeButton: true
@@ -126,7 +127,7 @@ export function useAgentWorkflow(agentId: string) {
       })
     } catch (error: any) {
       console.error('Error deleting workflow:', error)
-      workflowError.value = error.response?.data?.detail || 'Failed to delete workflow'
+      workflowError.value = apiErrorMessage(error, 'errors.fallback.deleteWorkflow')
       toast.error('Failed to delete workflow', {
         duration: 4000,
         closeButton: true

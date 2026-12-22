@@ -282,6 +282,7 @@ limitations under the License.
 </template>
 
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, computed } from 'vue'
 import VueApexCharts from 'vue3-apexcharts'
 import api from '@/services/api'
@@ -531,7 +532,7 @@ const fetchAnalytics = async () => {
     })
     analyticsData.value = response.data
   } catch (err: any) {
-    error.value = err.response?.data?.detail || 'Failed to fetch analytics data'
+    error.value = apiErrorMessage(err, 'errors.fallback.fetchAnalytics')
   } finally {
     isLoading.value = false
   }

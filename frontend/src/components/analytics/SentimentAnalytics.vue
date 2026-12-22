@@ -182,6 +182,7 @@ limitations under the License.
 </template>
 
 <script setup lang="ts">
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { formatDate as formatLocaleDate } from '@/i18n/format'
 import { ref, computed, onMounted, watch } from 'vue'
 import api from '@/services/api'
@@ -338,7 +339,7 @@ const fetchSentimentData = async () => {
     })
     sentimentData.value = response.data
   } catch (err: any) {
-    error.value = err.response?.data?.detail || 'Failed to fetch sentiment analytics data'
+    error.value = apiErrorMessage(err, 'errors.fallback.fetchSentiment')
   } finally {
     isLoading.value = false
   }
@@ -355,7 +356,7 @@ const showSessionDetails = async (sessionId: string) => {
     const response = await api.get(`/analytics/session-sentiment/${sessionId}`)
     selectedSession.value = response.data
   } catch (err: any) {
-    error.value = err.response?.data?.detail || 'Failed to fetch session sentiment'
+    error.value = apiErrorMessage(err, 'errors.fallback.fetchSessionSentiment')
     selectedSession.value = null
   } finally {
     detailLoading.value = false

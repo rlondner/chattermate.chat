@@ -14,6 +14,8 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { formatDate as formatLocaleDate } from '@/i18n/format'
+
 /** A wait longer than this is late: its chip and banner say so. */
 export const WAITING_LATE_MINUTES = 8
 
@@ -36,7 +38,7 @@ export function elapsedLabel(from: string | Date, now: Date = new Date()): strin
   const days = Math.floor(hours / 24)
   if (days < 7) return `${days}d`
   const start = typeof from === 'string' ? new Date(from) : from
-  return start.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+  return formatLocaleDate(start, { day: 'numeric', month: 'short' })
 }
 
 /** "6 minutes", "1 hour", "2 hours 5 minutes": the waiting banner's sentence. */
@@ -50,10 +52,10 @@ export function waitDuration(minutes: number): string {
 
 /** "14:30", "14:30 tomorrow", "14:30 on Mon 15 Dec": when a pause ends. */
 export function pausedUntilLabel(until: Date, now: Date = new Date()): string {
-  const time = until.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+  const time = formatLocaleDate(until, { hour: 'numeric', minute: '2-digit' })
   if (until.toDateString() === now.toDateString()) return time
   const tomorrow = new Date(now)
   tomorrow.setDate(now.getDate() + 1)
   if (until.toDateString() === tomorrow.toDateString()) return `${time} tomorrow`
-  return `${time} on ${until.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}`
+  return `${time} on ${formatLocaleDate(until, { weekday: 'short', day: 'numeric', month: 'short' })}`
 }

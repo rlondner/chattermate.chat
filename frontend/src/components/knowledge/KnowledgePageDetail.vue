@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 <script setup lang="ts">
+import { formatDate as formatLocaleDate } from '@/i18n/format'
 import { computed } from 'vue'
 import type { KnowledgeLinkedAgent, KnowledgeSubPage } from '@/types/knowledge'
 import type { SourceStatus } from '@/composables/useKnowledgeExplorer'
@@ -57,7 +58,7 @@ const href = computed(() => {
 const updatedLabel = computed(() => {
   if (!props.page.updated_at) return 'unknown'
   const d = new Date(props.page.updated_at)
-  return Number.isNaN(d.getTime()) ? 'unknown' : d.toLocaleDateString()
+  return Number.isNaN(d.getTime()) ? 'unknown' : formatLocaleDate(d, { year: 'numeric', month: 'numeric', day: 'numeric' })
 })
 </script>
 

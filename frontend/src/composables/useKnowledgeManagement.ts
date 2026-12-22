@@ -18,6 +18,7 @@ import { ref } from 'vue'
 import type { KnowledgeItem, KnowledgePage, QueueItem, KnowledgeContent } from '@/types/knowledge'
 import { knowledgeService } from '@/services/knowledge'
 import { withScheme } from '@/utils/website'
+import { formatDate as formatLocaleDate } from '@/i18n/format'
 
 export function useKnowledgeManagement(agentId: string, organizationId: string) {
   // Knowledge list state
@@ -146,11 +147,7 @@ export function useKnowledgeManagement(agentId: string, organizationId: string) 
   // Date formatting
   const formatDate = (dateString: string | null): string => {
     if (!dateString) return 'N/A'
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    })
+    return formatLocaleDate(dateString, { year: 'numeric', month: 'short', day: 'numeric' })
   }
 
   // Get earliest creation date

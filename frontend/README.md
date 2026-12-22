@@ -62,3 +62,9 @@ npm run test:e2e -- --debug
 ```sh
 npm run lint
 ```
+
+### Internationalisation guardrails
+
+- `src/locales/parity.spec.ts` (runs with `npx vitest run`, blocks CI) requires every `locales/en/*.json` to have a `locales/fr` twin with identical keys and `{placeholder}` names.
+- Format dates, numbers and relative times with `formatDate`, `formatNumber` and `formatRelative` from `@/i18n/format` instead of `toLocale*` / `Intl.*`; they follow the active language.
+- `npm run i18n:check-text` is an advisory scan (always exits 0) that lists literal English text and `placeholder`/`title`/`aria-label`/`label` attributes in the templates of already-converted areas. Add an area to `CONVERTED_AREAS` and brand names to `ALLOWLIST` in `scripts/check-hardcoded-text.ts`.

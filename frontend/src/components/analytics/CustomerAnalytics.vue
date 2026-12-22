@@ -237,6 +237,7 @@ limitations under the License.
 </template>
 
 <script setup lang="ts">
+import { formatDate as formatLocaleDate } from '@/i18n/format'
 import { ref, onMounted, watch, computed } from 'vue'
 import api from '@/services/api'
 
@@ -297,8 +298,7 @@ const paginatedCustomers = computed(() => {
 
 const formatDate = (dateString: string): string => {
   if (!dateString) return 'N/A'
-  const date = new Date(dateString)
-  return date.toLocaleString()
+  return formatLocaleDate(dateString, { year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
 }
 
 const fetchCustomerData = async (page = currentPage.value) => {

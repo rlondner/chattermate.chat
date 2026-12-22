@@ -15,6 +15,7 @@ limitations under the License.
 */
 
 import type { ConversationNote, Message } from '@/types/chat'
+import { formatDate as formatLocaleDate } from '@/i18n/format'
 
 /** A reply you sent: stored with your id, or just sent from this tab (no id back yet) */
 export function sentByMe(message: Pick<Message, 'message_type' | 'user_id' | 'client_id'>, currentUserId: string | null): boolean {
@@ -70,7 +71,7 @@ export function dayLabel(at: string | Date, now: Date = new Date()): string {
   const days = Math.round((startOf(now) - startOf(day)) / 86_400_000)
   if (days === 0) return 'Today'
   if (days === 1) return 'Yesterday'
-  return day.toLocaleDateString(undefined, {
+  return formatLocaleDate(day, {
     weekday: days < 7 ? 'long' : undefined,
     day: 'numeric',
     month: 'short',

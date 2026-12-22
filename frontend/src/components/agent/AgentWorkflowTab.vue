@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { formatDate as formatLocaleDate } from '@/i18n/format'
 import { ref, onMounted, computed } from 'vue'
 import { useAgentWorkflow } from '@/composables/useAgentWorkflow'
 import type { AgentWithCustomization } from '@/types/agent'
@@ -75,13 +76,7 @@ const workflowStatusColor = computed(() => {
 })
 
 const formatDate = (dateString: string) => {
-  return new Date(dateString).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
+  return formatLocaleDate(dateString, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
 const handleCreateWorkflow = async () => {

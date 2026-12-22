@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { formatDate as formatLocaleDate } from '@/i18n/format'
 import { ref } from 'vue'
 import { toast } from 'vue-sonner'
 import type { InvestigationEvent } from '@/types/ticket'
@@ -33,7 +34,7 @@ function copyQuery() {
 
 function formatTime(iso?: string | null): string {
   if (!iso) return ''
-  return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+  return formatLocaleDate(iso, { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 }
 </script>
 

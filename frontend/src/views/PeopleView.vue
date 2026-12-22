@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 <script setup lang="ts">
+import { formatDate as formatLocaleDate } from '@/i18n/format'
 import { ref, onMounted, computed, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { peopleService } from '@/services/people'
@@ -110,7 +111,7 @@ function initials(p: PersonListItem): string {
 function stageLabel(s: string) { return s.charAt(0).toUpperCase() + s.slice(1) }
 function fmtDate(d?: string | null) {
   if (!d) return '—'
-  try { return new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) } catch { return '—' }
+  try { return formatLocaleDate(d, { month: 'short', day: 'numeric' }) } catch { return '—' }
 }
 function sourceLabel(p: PersonListItem) {
   const s = p.source || {}

@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { formatNumber } from '@/i18n/format'
 import { ref, onMounted } from 'vue'
 import { useOrganizationSettings } from '@/composables/useOrganizationSettings'
 // @ts-ignore
@@ -115,7 +116,7 @@ onMounted(async () => {
         </div>
         <div class="stat-card">
           <span class="stat-label">CONVERSATIONS · 30D</span>
-          <span class="stat-value">{{ (stats.conversations_30d ?? 0).toLocaleString() }}</span>
+          <span class="stat-value">{{ formatNumber(stats.conversations_30d ?? 0) }}</span>
           <span class="stat-sub conversations">
             {{ (stats.conversations_change_pct ?? 0) >= 0 ? '▲' : '▼' }}
             {{ Math.abs(stats.conversations_change_pct ?? 0) }}% vs prev

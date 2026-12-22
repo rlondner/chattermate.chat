@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 <script setup lang="ts">
+import { formatDate as formatLocaleDate } from '@/i18n/format'
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -156,7 +157,7 @@ function onConversationStarted(sessionId: string) {
 function stageLabel(s?: string) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : '' }
 function fmt(d?: string | null) {
   if (!d) return ''
-  try { return new Date(d).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) } catch { return '' }
+  try { return formatLocaleDate(d, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) } catch { return '' }
 }
 
 onMounted(() => { load(); loadWhatsAppAccounts(); loadCrm() })

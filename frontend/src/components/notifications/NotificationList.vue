@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { formatDate as formatLocaleDate } from '@/i18n/format'
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { notificationService, type Notification } from '@/services/notification'
@@ -155,7 +156,7 @@ const formatTime = (timestamp: string): string => {
     }
 
     // Show date
-    return date.toLocaleDateString()
+    return formatLocaleDate(date, { year: 'numeric', month: 'numeric', day: 'numeric' })
 }
 
 onMounted(fetchNotifications)

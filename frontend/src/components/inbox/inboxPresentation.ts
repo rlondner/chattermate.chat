@@ -17,6 +17,7 @@ limitations under the License.
 import type { CustomerInfo, TransferReason } from '@/types/chat'
 import { chatHandler, type HandlerCandidate } from '@/utils/chatState'
 import { WAITING_LATE_MINUTES, elapsedLabel, minutesSince } from './inboxTime'
+import { formatDate as formatLocaleDate } from '@/i18n/format'
 
 /** Who the conversation is with, by the best thing we know about them. */
 export function customerName(customer?: Partial<CustomerInfo> | null): string {
@@ -77,7 +78,7 @@ export function rowChips(conv: RowCandidate, currentUserId: string | null, now: 
   if (conv.snoozed_until && new Date(conv.snoozed_until) > now) {
     const until = new Date(conv.snoozed_until)
     const sameDay = until.toDateString() === now.toDateString()
-    const when = until.toLocaleString(undefined, sameDay
+    const when = formatLocaleDate(until, sameDay
       ? { hour: '2-digit', minute: '2-digit' }
       : { weekday: 'short', hour: '2-digit', minute: '2-digit' })
     chips.push({ kind: 'snoozed', text: `Snoozed · ${when}` })

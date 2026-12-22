@@ -14,6 +14,8 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { formatDate as formatLocaleDate } from '@/i18n/format'
+
 /** "3 Aug 2026": unambiguous in every locale, unlike 03/08. Null for a
  *  missing or unparseable date, so callers can drop the clause. */
 export const formatShortDate = (value?: string | null): string | null => {
@@ -21,5 +23,5 @@ export const formatShortDate = (value?: string | null): string | null => {
   const date = new Date(value)
   return Number.isNaN(date.getTime())
     ? null
-    : date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+    : formatLocaleDate(date, 'short')
 }

@@ -182,6 +182,7 @@ limitations under the License.
 </template>
 
 <script setup lang="ts">
+import { formatDate as formatLocaleDate } from '@/i18n/format'
 import { ref, computed, onMounted, watch } from 'vue'
 import api from '@/services/api'
 
@@ -325,7 +326,7 @@ const shortId = (id: string): string => id.slice(0, 8)
 
 const formatDate = (dateString: string): string => {
   if (!dateString) return 'N/A'
-  return new Date(dateString).toLocaleString()
+  return formatLocaleDate(dateString, { year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
 }
 
 const fetchSentimentData = async () => {

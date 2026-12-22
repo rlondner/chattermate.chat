@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { formatDate as formatLocaleDate } from '@/i18n/format'
 /**
  * A note the team left on the conversation: amber, dashed, and labelled as
  * private. Mentions are bold. Plain text throughout (no v-html), so a note can
@@ -37,7 +38,7 @@ const author = computed(() => {
 })
 const parts = computed(() => mentionParts(props.note.body, props.note.mentions.map((m) => m.name).filter(Boolean) as string[]))
 const time = computed(() =>
-  new Date(props.note.created_at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+  formatLocaleDate(props.note.created_at, { hour: '2-digit', minute: '2-digit' })
 )
 </script>
 

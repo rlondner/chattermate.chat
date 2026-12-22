@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { formatDate as formatLocaleDate } from '@/i18n/format'
 /**
  * Where the AI handed the conversation over, why, and its summary for whoever
  * picks it up. Only the team sees it. #actions holds more for the card (the
@@ -41,7 +42,7 @@ const props = defineProps<{
 const reasonText = computed(() => transferReasonLabel(props.reason))
 const time = computed(() =>
   props.handedOverAt
-    ? new Date(props.handedOverAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+    ? formatLocaleDate(props.handedOverAt, { hour: '2-digit', minute: '2-digit' })
     : null
 )
 

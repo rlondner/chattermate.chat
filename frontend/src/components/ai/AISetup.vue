@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { formatNumber } from '@/i18n/format'
 import { useAISetup } from '@/composables/useAISetup'
 import { computed, ref, watch, onMounted } from 'vue'
 import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
@@ -151,7 +152,7 @@ watch(
 const currentPlan = computed(() => currentSubscription.value?.plan)
 
 const repliesPerMonth = (maxMessages?: number | null) =>
-  maxMessages ? `${maxMessages.toLocaleString()} AI replies a month` : 'unlimited AI replies'
+  maxMessages ? `${formatNumber(maxMessages)} AI replies a month` : 'unlimited AI replies'
 
 // Dynamic message limits based on current plan
 const currentPlanMessageLimit = computed(() => {

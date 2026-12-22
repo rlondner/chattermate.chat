@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { formatDate as formatLocaleDate } from '@/i18n/format'
 import { computed, onMounted, ref, watch } from 'vue'
 import { knowledgeService } from '@/services/knowledge'
 
@@ -33,7 +34,7 @@ const emit = defineEmits<{
 // Titles must be unique per org, and someone may paste more than once (or
 // already have an "About us"): stamp it so a second paste isn't refused.
 const titleNow = () =>
-  `About us (${new Date().toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })})`
+  `About us (${formatLocaleDate(new Date(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })})`
 const MIN_LENGTH = 40 // enough to answer something from; less is a typo
 
 const textArea = ref<HTMLTextAreaElement | null>(null)

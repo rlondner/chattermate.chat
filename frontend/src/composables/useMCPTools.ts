@@ -19,6 +19,7 @@ import { mcpService } from '@/services/mcp'
 import type { MCPTool, MCPToolCreate, MCPToolReferences, MCPToolTestResult, MCPToolUpdate, MCPTransportType } from '@/types/mcp'
 import { DEFAULT_MCP_TIMEOUT, clampMCPTimeout } from '@/utils/mcp'
 import { toast } from 'vue-sonner'
+import { formatDate as formatLocaleDate } from '@/i18n/format'
 
 export function useMCPTools(agentId: string) {
   // State
@@ -351,13 +352,7 @@ export function useMCPTools(agentId: string) {
 
   // Format date
   const formatDate = (dateString: string): string => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    })
+    return formatLocaleDate(dateString, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
   }
 
   return {

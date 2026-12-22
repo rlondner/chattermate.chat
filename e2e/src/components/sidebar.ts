@@ -39,9 +39,9 @@ export class Sidebar {
     return this.page.getByRole('button', { name: 'Expand sidebar', exact: true })
   }
 
-  /** The account button at the foot of the sidebar. */
+  /** The account button at the foot of the sidebar (its label is translated, so both languages match). */
   get accountMenuButton(): Locator {
-    return this.page.getByRole('button', { name: /^Account menu/ })
+    return this.page.getByRole('button', { name: /^(Account menu|Menu du compte)/ })
   }
 
   /** The online/offline switch inside the open account menu. */

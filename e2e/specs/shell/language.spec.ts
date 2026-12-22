@@ -31,8 +31,11 @@ test.describe('dashboard language', () => {
       await expect(dashboard.documentRoot).toHaveAttribute('lang', 'fr')
       await expect(anonymousPage).toHaveTitle('Analyses · ChatterMate')
 
-      // And back to English
+      // And back to English. The reload closed the account menu, so open it again;
+      // its trigger is labelled "Menu du compte : ..." while the UI is French.
       await sidebar.accountMenuButton.click()
+      await expect(sidebar.languageSwitcher).toBeVisible()
+      await expect(sidebar.language('Français')).toBeChecked()
       await sidebar.language('English').click()
       await expect(sidebar.language('English')).toBeChecked()
       await expect(sidebar.link('Inbox')).toBeVisible()

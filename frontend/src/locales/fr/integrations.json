@@ -7,8 +7,8 @@
     "save": "Enregistrer",
     "saving": "Enregistrement…",
     "done": "Terminé",
-    "skipForNow": "Ignorer pour l’instant",
-    "assignAgent": "Assigner l’agent",
+    "skipForNow": "Ignorer pour l'instant",
+    "assignAgent": "Attribuer un agent",
     "aiAgent": "Agent IA",
     "aiAgentForChannel": "Agent IA qui répond sur ce canal",
     "reconnect": "Reconnecter",
@@ -17,7 +17,7 @@
     "manage": "Gérer",
     "back": "Retour",
     "loading": "Chargement",
-    "chooseAgentForMessages": "Choisissez l’agent IA qui répond à ses messages :",
+    "chooseAgentForMessages": "Choisissez l'agent IA qui répond à ses messages :",
     "agentAssignedChannelLive": "Agent assigné : ce canal est actif !",
     "fillIn": "Veuillez renseigner : {fields}",
     "isConnected": "{name} est connecté.",
@@ -34,7 +34,7 @@
     "instagram": "Instagram"
   },
   "knowledgeNotice": {
-    "text": "Cet agent n’a pas encore de connaissances : il ne peut donner que des réponses générales.",
+    "text": "Cet agent n'a pas encore de connaissances : il ne peut donner que des réponses générales.",
     "add": "Ajouter des connaissances"
   },
   "noAgent": {
@@ -48,7 +48,7 @@
   },
   "accounts": {
     "warning": {
-      "expired": "L’accès a expiré pour {names} : reconnectez-le pour reprendre les réponses.",
+      "expired": "L'accès a expiré pour {names} : reconnectez-le pour reprendre les réponses.",
       "blocked": "Meta bloque les réponses de {names}. Ouvrez-le pour voir comment corriger.",
       "testNumbers": "Les numéros de test Meta ne peuvent pas écrire à vos clients : {names}. Connectez votre propre numéro."
     },
@@ -75,7 +75,7 @@
       "add": "Ajouter un numéro",
       "expired": "Accès expiré : reconnectez-le pour reprendre les réponses",
       "blocked": "Meta bloque les réponses : ouvrez-le pour voir comment corriger",
-      "phoneApp": "Aussi dans l’application WhatsApp Business",
+      "phoneApp": "Aussi dans l'application WhatsApp Business",
       "afterDisconnect": "Pour terminer, ouvrez WhatsApp Business > Paramètres > Compte > Business Platform et déconnectez ChatterMate."
     },
     "email": {
@@ -115,13 +115,13 @@
       "elsewhere": "Connecté à un autre espace de travail ChatterMate",
       "not_verified": "Pas encore vérifié par Meta"
     },
-    "nameInReview": "Meta examine encore son nom d’affichage"
+    "nameInReview": "Meta examine encore son nom d'affichage"
   },
   "pagePicker": {
     "intro": "Choisissez le compte à connecter :"
   },
   "pageNotice": {
-    "businessLogin": "Se connecter via votre portefeuille d’entreprise"
+    "businessLogin": "Se connecter via votre portefeuille d'entreprise"
   },
   "ownApp": {
     "hintMessenger": "Dans votre application Meta, ajoutez-les sous Messenger → Paramètres → Webhooks, puis abonnez votre Page aux messages.",
@@ -150,10 +150,10 @@
       "instagram": "Continuer avec Instagram"
     },
     "reconnectName": "ce compte",
-    "differentNumber": "Ce n’est pas le bon numéro : il fallait {name}. Reconnectez-vous et choisissez le même numéro pour le reconnecter.",
-    "missingPage": "Cette connexion n’incluait pas {name}. Reconnectez-vous et sélectionnez cette Page pour la reconnecter.",
+    "differentNumber": "Ce n'est pas le bon numéro : il fallait {name}. Reconnectez-vous et choisissez le même numéro pour le reconnecter.",
+    "missingPage": "Cette connexion n'incluait pas {name}. Reconnectez-vous et sélectionnez cette Page pour la reconnecter.",
     "popupBlocked": "Fenêtre bloquée : autorisez les fenêtres contextuelles pour ce site et réessayez",
-    "restart": "La configuration n’a pas abouti. Veuillez recommencer.",
+    "restart": "La configuration n'a pas abouti. Veuillez recommencer.",
     "fallback": {
       "number": "Impossible de connecter ce numéro",
       "account": "Impossible de connecter ce compte",
@@ -161,7 +161,7 @@
     },
     "toast": {
       "connected": "{name} connecté",
-      "testNumber": "{name} connecté. C’est un numéro de test Meta : il ne peut pas écrire à vos clients.",
+      "testNumber": "{name} connecté. C'est un numéro de test Meta : il ne peut pas écrire à vos clients.",
       "blocked": "{name} connecté, mais Meta bloque ses réponses. Voir la correction ci-dessous.",
       "notExpected": "{name} connecté, mais pas {expected}",
       "stillNeeds": "{expected} doit encore être reconnecté : connectez-vous à ce compte."
@@ -175,37 +175,37 @@
     "steps": {
       "whatsapp": {
         "first1": "Connectez-vous à Facebook et choisissez votre entreprise.",
-        "first2Tap": "Choisissez ou ajoutez votre numéro WhatsApp, puis appuyez sur {button} jusqu’à la fin.",
-        "first2Click": "Choisissez ou ajoutez votre numéro WhatsApp, puis cliquez sur {button} jusqu’à la fin.",
+        "first2Tap": "Choisissez ou ajoutez votre numéro WhatsApp, puis appuyez sur {button} jusqu'à la fin.",
+        "first2Click": "Choisissez ou ajoutez votre numéro WhatsApp, puis cliquez sur {button} jusqu'à la fin.",
         "lastPhone": "Quand Facebook affiche « {page} », appuyez sur « {button} », pas sur Retour.",
         "lastSdk": "Quand Facebook affiche « {page} », fermez sa fenêtre si elle reste ouverte.",
         "lastComputer": "Quand Facebook affiche « {page} », cliquez sur « {button} »."
       },
       "messenger": {
         "first1": "Connectez-vous à Facebook.",
-        "first2Tap": "Choisissez votre Page, puis appuyez sur {button} jusqu’à la fin.",
-        "first2Click": "Choisissez votre Page, puis cliquez sur {button} jusqu’à la fin.",
+        "first2Tap": "Choisissez votre Page, puis appuyez sur {button} jusqu'à la fin.",
+        "first2Click": "Choisissez votre Page, puis cliquez sur {button} jusqu'à la fin.",
         "lastPhone": "Si Facebook reste sur sa dernière page, appuyez sur Retour pour revenir à ChatterMate.",
-        "lastWindow": "La fenêtre de Facebook se ferme d’elle-même quand vous avez terminé."
+        "lastWindow": "La fenêtre de Facebook se ferme d'elle-même quand vous avez terminé."
       },
       "instagram": {
         "first1": "Connectez-vous à Instagram.",
-        "first2Tap": "Choisissez votre compte et autorisez ChatterMate, puis appuyez sur {button} jusqu’à la fin.",
-        "first2Click": "Choisissez votre compte et autorisez ChatterMate, puis cliquez sur {button} jusqu’à la fin.",
+        "first2Tap": "Choisissez votre compte et autorisez ChatterMate, puis appuyez sur {button} jusqu'à la fin.",
+        "first2Click": "Choisissez votre compte et autorisez ChatterMate, puis cliquez sur {button} jusqu'à la fin.",
         "lastPhone": "Si Instagram reste sur sa dernière page, appuyez sur Retour pour revenir à ChatterMate.",
-        "lastWindow": "La fenêtre d’Instagram se ferme d’elle-même quand vous avez terminé."
+        "lastWindow": "La fenêtre d'Instagram se ferme d'elle-même quand vous avez terminé."
       },
       "finishes": "ChatterMate termine la connexion tout seul.",
       "fromManager": "Facebook ouvre WhatsApp Manager : revenez dans ChatterMate, qui termine la connexion tout seul.",
-      "nothingBackTap": "Facebook n’a pas renvoyé la connexion. Relancez-la et appuyez sur « {button} » à la fin.",
-      "nothingBackClick": "Facebook n’a pas renvoyé la connexion. Relancez-la et cliquez sur « {button} » à la fin."
+      "nothingBackTap": "Facebook n'a pas renvoyé la connexion. Relancez-la et appuyez sur « {button} » à la fin.",
+      "nothingBackClick": "Facebook n'a pas renvoyé la connexion. Relancez-la et cliquez sur « {button} » à la fin."
     }
   },
   "signupWatcher": {
     "continue": "Continuer",
     "finish": "Terminer la connexion de {label}",
     "connected": "{label} connecté",
-    "failed": "{label} n’a pas pu être connecté",
+    "failed": "{label} n'a pas pu être connecté",
     "pickPage": "Choisissez votre Page pour terminer la connexion de {label}",
     "pickNumber": "Choisissez votre numéro pour terminer la connexion de {label}"
   },
@@ -216,55 +216,55 @@
     "step3": "Copiez le jeton du bot et collez-le ci-dessous",
     "botToken": "Jeton du bot",
     "pasteToken": "Collez le jeton du bot obtenu auprès de {botfather}",
-    "reconnectNote": "Telegram n’accepte plus le jeton de ce bot. Reconnectez-le pour reprendre les réponses.",
-    "connectedChoose": "{name} est connecté. Choisissez l’agent IA qui répond à ses messages :",
+    "reconnectNote": "Telegram n'accepte plus le jeton de ce bot. Reconnectez-le pour reprendre les réponses.",
+    "connectedChoose": "{name} est connecté. Choisissez l'agent IA qui répond à ses messages :",
     "agentLive": "Agent assigné : votre bot est actif !"
   },
   "connect": {
     "title": {
-      "email": "Connecter l’e-mail",
+      "email": "Connecter l'e-mail",
       "sms": "Connecter SMS",
       "line": "Connecter LINE",
       "slack": "Slack"
     },
     "manageTitle": {
-      "email": "Gérer l’e-mail",
+      "email": "Gérer l'e-mail",
       "sms": "Gérer SMS",
       "line": "Gérer LINE",
       "slack": "Slack"
     },
     "intro": {
-      "email": "Saisissez l’adresse à laquelle vos clients écrivent. Vous transférerez ensuite ses e-mails vers ChatterMate.",
-      "sms": "Choisissez votre fournisseur SMS, saisissez le numéro d’envoi et ses identifiants d’API. Après la connexion, définissez l’URL affichée comme webhook de messages entrants du numéro (SNS utilise un abonnement de rubrique HTTPS).",
-      "line": "Depuis la console LINE Developers (canal Messaging API), copiez le secret du canal et émettez un jeton d’accès au canal. Le webhook est configuré automatiquement.",
-      "slack": "Choisissez l’agent IA qui répond à vos mentions et messages privés Slack.",
+      "email": "Saisissez l'adresse à laquelle vos clients écrivent. Vous transférerez ensuite ses e-mails vers ChatterMate.",
+      "sms": "Choisissez votre fournisseur SMS, saisissez le numéro d'envoi et ses identifiants d'API. Après la connexion, définissez l'URL affichée comme webhook de messages entrants du numéro (SNS utilise un abonnement de rubrique HTTPS).",
+      "line": "Depuis la console LINE Developers (canal Messaging API), copiez le secret du canal et émettez un jeton d'accès au canal. Le webhook est configuré automatiquement.",
+      "slack": "Choisissez l'agent IA qui répond à vos mentions et messages privés Slack.",
       "emailManage": "Modifiez la façon dont cette boîte reçoit les e-mails et envoie les réponses."
     },
     "field": {
       "inboundAddress": "Adresse e-mail du support",
       "smtpHost": "Hôte SMTP",
       "smtpPort": "Port SMTP",
-      "smtpUsername": "Nom d’utilisateur SMTP",
+      "smtpUsername": "Nom d'utilisateur SMTP",
       "smtpPassword": "Mot de passe SMTP",
-      "fromEmail": "Adresse d’expédition (facultatif)",
-      "fromEmailPlaceholder": "par défaut, l’adresse du support",
-      "phoneNumber": "Numéro de téléphone / identifiant d’expéditeur",
+      "fromEmail": "Adresse d'expédition (facultatif)",
+      "fromEmailPlaceholder": "par défaut, l'adresse du support",
+      "phoneNumber": "Numéro de téléphone / identifiant d'expéditeur",
       "channelSecret": "Secret du canal",
-      "channelAccessToken": "Jeton d’accès au canal",
+      "channelAccessToken": "Jeton d'accès au canal",
       "channelAccessTokenPlaceholder": "jeton longue durée"
     },
     "smsProvider": "Fournisseur SMS",
     "addressLocked": "Pour répondre à une autre adresse, ajoutez une boîte.",
     "ownSmtp": "Envoyer les réponses depuis mon propre serveur de messagerie",
     "ownSmtpHint": "Facultatif. Les réponses proviennent alors exactement de votre adresse.",
-    "useWebhook": "Recevoir via un webhook d’analyse des e-mails entrants",
-    "useWebhookHint": "Avancé. Pour l’analyse des e-mails entrants de SendGrid, Mailgun ou Brevo, au lieu du transfert.",
+    "useWebhook": "Recevoir via un webhook d'analyse des e-mails entrants",
+    "useWebhookHint": "Avancé. Pour l'analyse des e-mails entrants de SendGrid, Mailgun ou Brevo, au lieu du transfert.",
     "emailAdded": "{name} est ajouté. Terminez le transfert pour que votre agent reçoive ses e-mails.",
     "webhookLabel": "URL du webhook : à définir chez votre fournisseur",
     "webhookName": "URL du webhook",
     "saved": "{name} enregistré",
-    "slackExpired": "Slack n’accepte plus cette connexion. Reconnectez-la pour reprendre les réponses.",
-    "slackOutdated": "Reconnectez Slack pour que l’agent puisse suivre les fils où il est mentionné.",
+    "slackExpired": "Slack n'accepte plus cette connexion. Reconnectez-la pour reprendre les réponses.",
+    "slackOutdated": "Reconnectez Slack pour que l'agent puisse suivre les fils où il est mentionné.",
     "dmThreads": "Un fil par message privé",
     "dmThreadsHint": "Chaque nouveau message privé au bot ouvre sa propre conversation, avec une réponse dans le fil de ce message. Les réponses dans le fil la poursuivent.",
     "dmThreadsOn": "Chaque message privé a désormais son propre fil.",
@@ -278,24 +278,24 @@
       "instagram": "Connecter Instagram"
     },
     "intro": {
-      "whatsapp": "Depuis votre application Meta ({link} → WhatsApp → API Setup), copiez l’identifiant du numéro de téléphone et un jeton d’accès permanent, ainsi que le secret de l’application dans Paramètres de l’application → Général.",
-      "messenger": "Depuis votre application Meta ({link} → Messenger → Paramètres), générez un jeton d’accès de page pour la Page Facebook à connecter, puis copiez le secret de l’application dans Paramètres de l’application → Général.",
-      "instagram": "Votre compte Instagram doit être un compte professionnel lié à une Page Facebook. Depuis votre application Meta ({link}), générez un jeton d’accès pour cette Page avec instagram_basic et instagram_manage_messages, puis copiez le secret de l’application dans Paramètres de l’application → Général."
+      "whatsapp": "Depuis votre application Meta ({link} → WhatsApp → API Setup), copiez l'identifiant du numéro de téléphone et un jeton d'accès permanent, ainsi que le secret de l'application dans Paramètres de l'application → Général.",
+      "messenger": "Depuis votre application Meta ({link} → Messenger → Paramètres), générez un jeton d'accès de page pour la Page Facebook à connecter, puis copiez le secret de l'application dans Paramètres de l'application → Général.",
+      "instagram": "Votre compte Instagram doit être un compte professionnel lié à une Page Facebook. Depuis votre application Meta ({link}), générez un jeton d'accès pour cette Page avec instagram_basic et instagram_manage_messages, puis copiez le secret de l'application dans Paramètres de l'application → Général."
     },
     "field": {
       "phoneNumberId": "Identifiant du numéro de téléphone",
-      "accessToken": "Jeton d’accès",
+      "accessToken": "Jeton d'accès",
       "wabaId": "Identifiant du compte WhatsApp Business (facultatif)",
-      "wabaIdPlaceholder": "pour l’abonnement automatique au webhook",
-      "appSecret": "Secret de l’application",
-      "appSecretOptional": "Secret de l’application (uniquement si elle vient de votre propre application Meta)",
-      "appSecretPlaceholder": "Paramètres de l’application → Général",
+      "wabaIdPlaceholder": "pour l'abonnement automatique au webhook",
+      "appSecret": "Secret de l'application",
+      "appSecretOptional": "Secret de l'application (uniquement si elle vient de votre propre application Meta)",
+      "appSecretPlaceholder": "Paramètres de l'application → Général",
       "pageId": "Identifiant de la Page Facebook",
-      "pageAccessToken": "Jeton d’accès de la page",
+      "pageAccessToken": "Jeton d'accès de la page",
       "igId": "Identifiant du compte Instagram",
-      "linkedPageAccessToken": "Jeton d’accès de la page liée"
+      "linkedPageAccessToken": "Jeton d'accès de la page liée"
     },
-    "accessExpired": "Meta n’accepte plus l’accès de ce compte. Reconnectez-le pour reprendre les réponses."
+    "accessExpired": "Meta n'accepte plus l'accès de ce compte. Reconnectez-le pour reprendre les réponses."
   },
   "emailSetup": {
     "hint": {
@@ -307,35 +307,35 @@
     },
     "gmail": {
       "step1": "Dans Gmail, ouvrez Paramètres → Voir tous les paramètres → Transfert et POP/IMAP.",
-      "step2": "Cliquez sur Ajouter une adresse de transfert et collez l’adresse ci-dessus.",
-      "step3": "Gmail demande de confirmer l’adresse. Nous la confirmons pour vous, puis rechargez les paramètres de Gmail.",
+      "step2": "Cliquez sur Ajouter une adresse de transfert et collez l'adresse ci-dessus.",
+      "step3": "Gmail demande de confirmer l'adresse. Nous la confirmons pour vous, puis rechargez les paramètres de Gmail.",
       "step4": "Choisissez Transférer une copie des messages entrants, conservez la copie dans Gmail, puis enregistrez."
     },
     "outlook": {
-      "step1": "Dans le centre d’administration Microsoft 365, ouvrez Utilisateurs → Utilisateurs actifs et sélectionnez la boîte aux lettres.",
-      "step2": "Sous Courrier → Transfert de messagerie, transférez tous les e-mails vers l’adresse ci-dessus et conservez une copie.",
-      "step3": "Si le test n’arrive pas, autorisez le transfert externe dans la stratégie anti-spam sortant de Defender."
+      "step1": "Dans le centre d'administration Microsoft 365, ouvrez Utilisateurs → Utilisateurs actifs et sélectionnez la boîte aux lettres.",
+      "step2": "Sous Courrier → Transfert de messagerie, transférez tous les e-mails vers l'adresse ci-dessus et conservez une copie.",
+      "step3": "Si le test n'arrive pas, autorisez le transfert externe dans la stratégie anti-courrier indésirable sortant de Defender."
     },
     "other": {
-      "step1": "Dans les paramètres de votre fournisseur de messagerie, transférez tous les e-mails de cette adresse vers l’adresse ci-dessus.",
+      "step1": "Dans les paramètres de votre fournisseur de messagerie, transférez tous les e-mails de cette adresse vers l'adresse ci-dessus.",
       "step2": "Conservez une copie dans la boîte aux lettres."
     },
     "verified": "Le transfert fonctionne. Les e-mails de vos clients arriveront chez votre agent.",
-    "notArrived": "L’e-mail de test n’est pas arrivé. Vérifiez le transfert et envoyez-en un autre.",
+    "notArrived": "L'e-mail de test n'est pas arrivé. Vérifiez le transfert et envoyez-en un autre.",
     "testSent": "E-mail de test envoyé à {to}",
     "stateReceiving": "Connecté : réception des e-mails active",
-    "stateWaiting": "En attente de l’e-mail de test…",
-    "stateNot": "Aucun e-mail reçu pour l’instant",
+    "stateWaiting": "En attente de l'e-mail de test…",
+    "stateNot": "Aucun e-mail reçu pour l'instant",
     "stateReceivingNote": "Les e-mails de vos clients arrivent chez votre agent.",
     "stateNotNote": "Terminez le transfert ci-dessous, puis envoyez un e-mail de test.",
     "forwardTo": "Transférer {address} vers",
     "forwardingAddress": "Adresse de transfert",
-    "gmailConfirmed": "Nous avons confirmé la demande de transfert de Gmail. Rechargez les paramètres de Gmail pour l’activer.",
+    "gmailConfirmed": "Nous avons confirmé la demande de transfert de Gmail. Rechargez les paramètres de Gmail pour l'activer.",
     "gmailLinkSent": "Gmail a envoyé un lien de confirmation",
     "confirmInGmail": "Confirmer dans Gmail",
     "gmailCode": "Code de confirmation Gmail",
     "gmailMessage": "Gmail a envoyé ceci pour confirmer le transfert. Suivez ses étapes :",
-    "webhookLabel": "URL du webhook : à définir comme URL d’analyse des e-mails entrants chez votre fournisseur",
+    "webhookLabel": "URL du webhook : à définir comme URL d'analyse des e-mails entrants chez votre fournisseur",
     "webhookName": "URL du webhook",
     "sending": "Envoi…",
     "sendAnother": "Envoyer un autre test",
@@ -344,8 +344,8 @@
     "sentViaSmtp": "Les réponses sont envoyées depuis {from} via votre serveur de messagerie.",
     "sentViaPlatformReplyTo": "Les réponses sont envoyées depuis {from}, et les réponses des clients vont à {replyTo}.",
     "sentFrom": "Les réponses sont envoyées depuis {from}.",
-    "useDefaultSender": "Utiliser l’expéditeur par défaut",
-    "repliesCounted": "Chaque réponse e-mail de l’IA utilise l’une des réponses IA de votre offre, même avec votre propre clé IA."
+    "useDefaultSender": "Utiliser l'expéditeur par défaut",
+    "repliesCounted": "Chaque réponse e-mail de l'IA utilise l'une des réponses IA de votre offre, même avec votre propre clé IA."
   },
   "emailName": {
     "label": "Adresse de transfert",
@@ -358,15 +358,15 @@
   },
   "templates": {
     "title": "Modèles WhatsApp",
-    "intro": "Les modèles permettent de rouvrir une conversation une fois la fenêtre de 24 heures du client écoulée. Vous les rédigez dans WhatsApp Manager ; dès que Meta en approuve un, il apparaît ici et vos agents peuvent l’envoyer.",
+    "intro": "Les modèles permettent de rouvrir une conversation une fois la fenêtre de 24 heures du client écoulée. Vous les rédigez dans WhatsApp Manager ; dès que Meta en approuve un, il apparaît ici et vos agents peuvent l'envoyer.",
     "number": "Numéro",
-    "empty": "Aucun modèle pour l’instant.",
+    "empty": "Aucun modèle pour l'instant.",
     "addTitle": "Ajouter un modèle",
     "step1": "Ouvrez WhatsApp Manager et allez dans {library}.",
     "step1Library": "Bibliothèque de modèles",
-    "step2": "Choisissez un modèle prêt à l’emploi, ou sélectionnez {create} pour en rédiger un.",
+    "step2": "Choisissez un modèle prêt à l'emploi, ou sélectionnez {create} pour en rédiger un.",
     "step2Create": "Créer un modèle",
-    "step3": "Revenez {refresh} une fois que Meta l’a approuvé.",
+    "step3": "Revenez {refresh} une fois que Meta l'a approuvé.",
     "step3Refresh": "actualiser",
     "openManager": "Ouvrir WhatsApp Manager",
     "authDescription": "Le message de code de vérification propre à WhatsApp",

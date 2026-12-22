@@ -110,7 +110,7 @@ onMounted(async () => {
         <div class="stat-card">
           <span class="stat-label">{{ t('settings.organization.stats.members') }}</span>
           <span class="stat-value">{{ stats.members_total ?? stats.total_users ?? 0 }}</span>
-          <span class="stat-sub members">{{ t('settings.organization.stats.membersSub', { admins: stats.members_admins ?? 0, agents: stats.members_agents ?? 0 }) }}</span>
+          <span class="stat-sub members">{{ t('settings.organization.stats.membersSub', { admins: t('settings.organization.stats.adminCount', { count: stats.members_admins ?? 0 }, stats.members_admins ?? 0), agents: t('settings.organization.stats.agentCount', { count: stats.members_agents ?? 0 }, stats.members_agents ?? 0) }) }}</span>
         </div>
         <div class="stat-card">
           <span class="stat-label">{{ t('settings.organization.stats.activeNow') }}</span>

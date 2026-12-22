@@ -15,18 +15,18 @@
   "whatsapp": {
     "templateSent": "Modèle envoyé",
     "templateSentHint": "Le client peut répondre pendant les 24 prochaines heures.",
-    "templateSendFailed": "Impossible d’envoyer le modèle",
+    "templateSendFailed": "Impossible d'envoyer le modèle",
     "sendTemplateTitle": "Envoyer un modèle",
     "outsideWindow": "Cette conversation est en dehors de la fenêtre de 24 heures de WhatsApp. Un modèle approuvé la rouvre.",
     "sending": "Envoi…",
     "sendTemplate": "Envoyer le modèle",
     "thisPerson": "cette personne",
     "messageSent": "Message envoyé",
-    "messageSentHint": "La conversation est dans votre boîte de réception ; l’IA répond lorsqu’ils répondent.",
+    "messageSentHint": "La conversation est dans votre boîte de réception ; l'IA répond lorsqu'ils répondent.",
     "startFailed": "Impossible de démarrer la conversation",
     "newTitle": "Nouvelle conversation WhatsApp",
-    "optInNotice": "Écrivez uniquement aux personnes qui ont accepté d’être contactées sur WhatsApp : Meta bloque les entreprises dont les messages sont signalés.",
-    "fromNumber": "Numéro d’envoi",
+    "optInNotice": "Écrivez uniquement aux personnes qui ont accepté d'être contactées sur WhatsApp : Meta bloque les entreprises dont les messages sont signalés.",
+    "fromNumber": "Numéro d'envoi",
     "to": "À",
     "phoneOrSearch": "Numéro de téléphone ou recherche dans les contacts",
     "phone": "Numéro de téléphone",
@@ -35,7 +35,7 @@
     "phoneFormat": "Format international avec indicatif du pays, par ex. +33…",
     "matchingPeople": "Contacts correspondants",
     "nameOptional": "Nom (facultatif)",
-    "nameHint": "Utilisé uniquement si ce numéro n’est pas encore un contact.",
+    "nameHint": "Utilisé uniquement si ce numéro n'est pas encore un contact.",
     "template": "Modèle",
     "outboundEmptyHint": "Les conversations sortantes nécessitent un modèle approuvé de type Utilitaire ou Authentification. Créez-en un depuis la carte WhatsApp dans Paramètres → Intégrations.",
     "sendAndOpen": "Envoyer et ouvrir la conversation",
@@ -61,9 +61,9 @@
     "hours": "{n} heure | {n} heures",
     "tomorrowAt": "demain à {time}",
     "onDate": "{date} à {time}",
-    "today": "Aujourd’hui",
+    "today": "Aujourd'hui",
     "yesterday": "Hier",
-    "justNow": "à l’instant"
+    "justNow": "à l'instant"
   },
   "chips": {
     "ai": "IA · {name}",
@@ -77,8 +77,8 @@
     "snoozed": "Reportée · {when}"
   },
   "transferReason": {
-    "unableToAnswer": "N’a pas pu répondre",
-    "needMoreInfo": "Besoin de plus d’informations",
+    "unableToAnswer": "N'a pas pu répondre",
+    "needMoreInfo": "Besoin de plus d'informations",
     "knowledgeGap": "Aucune réponse dans la base de connaissances",
     "needToCall": "Souhaite un appel",
     "needToEmail": "Souhaite un e-mail",
@@ -91,7 +91,7 @@
   },
   "handler": {
     "ai": "IA",
-    "waiting": "En attente d’un humain",
+    "waiting": "En attente d'un humain",
     "closed": "Fermée",
     "paused": "IA en pause",
     "you": "Vous",
@@ -117,21 +117,21 @@
       "empty": "Personne ne vous a mentionné dans une conversation ouverte."
     },
     "waiting": {
-      "label": "En attente d’un humain",
-      "empty": "Personne n’attend un interlocuteur humain."
+      "label": "En attente d'un humain",
+      "empty": "Personne n'attend un interlocuteur humain."
     },
     "open": {
       "label": "Toutes ouvertes",
       "empty": "Aucune conversation ouverte."
     },
     "ai": {
-      "label": "Gérées par l’IA",
-      "empty": "L’IA n’a aucune conversation en cours."
+      "label": "Gérées par l'IA",
+      "empty": "L'IA n'a aucune conversation en cours."
     },
     "resolved_by_ai": {
-      "label": "Résolues par l’IA",
-      "title": "Résolues par l’IA aujourd’hui",
-      "empty": "Rien n’a encore été résolu par l’IA aujourd’hui."
+      "label": "Résolues par l'IA",
+      "title": "Résolues par l'IA aujourd'hui",
+      "empty": "Rien n'a encore été résolu par l'IA aujourd'hui."
     },
     "closed": {
       "label": "Fermées",
@@ -143,7 +143,7 @@
     },
     "snoozed": {
       "label": "Reportées",
-      "empty": "Rien n’est reporté."
+      "empty": "Rien n'est reporté."
     },
     "label": "Vues de la boîte de réception",
     "hide": "Masquer les vues",
@@ -160,7 +160,7 @@
   "handover": {
     "handedOver": "{agent} a transféré la conversation",
     "summary": "Résumé du transfert",
-    "updatedNow": "mis à jour à l’instant",
+    "updatedNow": "mis à jour à l'instant",
     "teamOnly": "visible uniquement par votre équipe",
     "addToKnowledge": "Ajouter la réponse à la base de connaissances"
   },
@@ -210,33 +210,33 @@
     "pickConversation": "Choisissez une conversation pour la lire ici."
   },
   "banner": {
-    "theAi": "L’IA",
+    "theAi": "L'IA",
     "paused": "{agent} est en pause.",
-    "pausedUntil": "{agent} est en pause jusqu’à {time}.",
-    "pausedUntilHandBack": "{agent} est en pause jusqu’à ce que vous la lui rendiez.",
+    "pausedUntil": "{agent} est en pause jusqu'à {time}.",
+    "pausedUntilHandBack": "{agent} est en pause jusqu'à ce que vous la lui rendiez.",
     "minePaused": "{agent} est en pause pendant que vous gérez ce chat",
     "mineHandling": "Vous gérez ce chat",
     "teamAnswering": "Votre équipe répond depuis {channel}.",
     "waitingFor": "{name} attend depuis {duration}.",
     "handedOver": "{agent} a transféré cette conversation.",
-    "nobody": "Personne ne l’a encore prise en charge.",
+    "nobody": "Personne ne l'a encore prise en charge.",
     "assignTo": "Attribuer à…",
     "aiAnswering": "{agent} répond à ce chat",
     "humanHandling": "{who} gère ce chat",
     "closed": "Cette conversation est fermée",
     "reopen": "Rouvrir",
-    "handBack": "Rendre à l’IA",
+    "handBack": "Rendre à l'IA",
     "takeOver": "Prendre le chat",
     "handToTeam": "Transférer à mon équipe"
   },
   "header": {
     "unassigned": "Non attribuée",
-    "assigneeChange": "Attribuée à : {name}. Changer l’attribution",
+    "assigneeChange": "Attribuée à : {name}. Changer l'attribution",
     "assignee": "Attribuée à : {name}",
     "back": "Retour aux conversations",
     "closeConversation": "Fermer la conversation",
     "close": "Fermer",
-    "moreActions": "Plus d’actions",
+    "moreActions": "Plus d'actions",
     "detailsPanel": "Panneau de détails"
   },
   "note": {
@@ -259,10 +259,10 @@
     "saving": "Enregistrement…"
   },
   "details": {
-    "nameSaveFailed": "Impossible d’enregistrer le nom",
+    "nameSaveFailed": "Impossible d'enregistrer le nom",
     "phone": "Téléphone",
-    "statusAi": "L’IA répond",
-    "statusWaiting": "En attente d’un humain",
+    "statusAi": "L'IA répond",
+    "statusWaiting": "En attente d'un humain",
     "statusHuman": "Avec une personne",
     "statusClosed": "Fermée",
     "statusPaused": "IA en pause",
@@ -294,7 +294,7 @@
     "buttonReply": "Réponse par bouton",
     "sentByApp": "Envoyé par {app}",
     "anApp": "une application",
-    "sentFromPhone": "Envoyé depuis l’application WhatsApp",
+    "sentFromPhone": "Envoyé depuis l'application WhatsApp",
     "journeyStep": "Étape de parcours",
     "shownBySite": "Affiché par le site",
     "sending": "Envoi…",
@@ -305,18 +305,18 @@
     "howToFix": "Comment corriger",
     "correct": "Corriger cette réponse",
     "edited": "Modifié",
-    "whyNotDelivered": "Pourquoi il n’a pas été distribué"
+    "whyNotDelivered": "Pourquoi il n'a pas été distribué"
   },
   "chatActions": {
     "handedToTeam": "Chat transféré à votre équipe",
-    "handedToTeamHint": "L’IA ne répond plus. Chacun peut maintenant prendre le relais.",
+    "handedToTeamHint": "L'IA ne répond plus. Chacun peut maintenant prendre le relais.",
     "handOverFailed": "Impossible de transférer ce chat"
   },
   "chat": {
     "replyNotSent": "Réponse non envoyée",
     "caption": {
-      "ai": "Ce chat est géré par l’IA",
-      "waiting": "Ce chat attend qu’une personne le prenne en charge",
+      "ai": "Ce chat est géré par l'IA",
+      "waiting": "Ce chat attend qu'une personne le prenne en charge",
       "paused": "Votre équipe répond à ce chat depuis WhatsApp",
       "closed": "Ce chat a été fermé",
       "human": "Ce chat est géré par {who}"
@@ -348,7 +348,7 @@
     "takeoverTitle": "Prendre ce chat en charge ?",
     "takeoverFromAi": "{agent} cesse de répondre et vous répondez à {name} à sa place.",
     "takeoverReply": "Vous répondez à {name}.",
-    "takeoverHandBack": "Vous pouvez la rendre à l’IA à tout moment."
+    "takeoverHandBack": "Vous pouvez la rendre à l'IA à tout moment."
   },
   "composer": {
     "windowClosed": "La fenêtre de 24 heures de ce client est fermée. Envoyez un modèle approuvé pour la rouvrir.",
@@ -361,14 +361,14 @@
     "noteCaption": "Les notes sont visibles uniquement par votre équipe · {'@'} pour mentionner",
     "replyCaption": "Le client verra ce message",
     "notePlaceholder": "Écrivez une note pour votre équipe",
-    "replyPlaceholder": "Saisissez un message ou collez une capture d’écran",
+    "replyPlaceholder": "Saisissez un message ou collez une capture d'écran",
     "noteLabel": "Note pour votre équipe",
     "replyLabel": "Réponse au client",
     "mention": "Mentionner un collègue",
     "newLine": "nouvelle ligne",
     "addNote": "Ajouter la note",
     "send": "Envoyer",
-    "moreSend": "Plus d’options d’envoi",
+    "moreSend": "Plus d'options d'envoi",
     "sendAndClose": "Envoyer et fermer",
     "shiftEnter": "Maj ↵"
   }

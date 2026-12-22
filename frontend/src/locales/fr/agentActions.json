@@ -237,7 +237,7 @@
       "triggerLabel": "Déclencheur",
       "message": "Message",
       "openingAria": "Message d'ouverture",
-      "varsHint": "Utilisez {first} ou {any} envoyé par la page.",
+      "varsHint": "Utilisez {first} ou n'importe quel champ envoyé par la page, comme {any}.",
       "chipLabel": "Libellé de la puce {n}",
       "chipLabelPlaceholder": "Tel que l'utilisateur le dirait",
       "chipDoes": "Rôle de la puce {n}",

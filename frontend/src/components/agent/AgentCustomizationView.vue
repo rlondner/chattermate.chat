@@ -320,7 +320,7 @@ const sectionSummaries = computed<Record<SectionId, string>>(() => {
         design: [style, font].filter(Boolean).join(' · '),
         launcher: widgetDisplay.value.launcher === false ? t('agentCustomization.summary.hidden') : launcherSummary(launcher.allowed.value),
         placement: [mode, widgetDisplay.value.side === 'left' ? t('agentCustomization.left') : t('agentCustomization.right'),
-            isSidebarMode.value ? null : t('agentCustomization.summary.windowOf', { label: windowLabel(windowKey) })].filter(Boolean).join(' · '),
+            isSidebarMode.value ? null : t(`agentCustomization.summary.window.${windowKey}`)].filter(Boolean).join(' · '),
         // What visitors get: saved ones the plan leaves out don't count
         messages: [t('agentCustomization.summary.greetings', { count: greetingCount }, greetingCount),
             t('agentCustomization.summary.quickActions', { count: quickCount }, quickCount)].join(' · '),

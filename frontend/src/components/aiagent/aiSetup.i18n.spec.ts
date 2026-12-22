@@ -76,7 +76,7 @@ describe('onboarding create step', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('Créez votre agent')
     expect(wrapper.text()).toContain('Support client')
-    expect(wrapper.text()).toContain('Ventes')
+    expect(wrapper.text()).toContain('Commercial')
     await wrapper.find('#onb-agent-name').setValue('')
     await wrapper.find('.btn-accent').trigger('click')
     await flushPromises()

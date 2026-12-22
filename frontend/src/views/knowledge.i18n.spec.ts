@@ -108,7 +108,7 @@ describe('KnowledgeView i18n', () => {
     }
     expect(w.find('input[type="search"]').attributes('placeholder')).toBe('Rechercher des pages…')
     expect(w.text()).not.toContain('Add source')
-    expect(w.find('.coverage').text()).toContain('n’est pas associée à un agent')
+    expect(w.find('.coverage').text()).toContain('n\'est pas associée à un agent')
   })
 
   it('follows a live en -> fr -> en switch without remounting', async () => {

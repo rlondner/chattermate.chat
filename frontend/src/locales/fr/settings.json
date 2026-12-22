@@ -4,13 +4,15 @@
     "subtitle": "Le profil de votre espace de travail, vos horaires d'ouverture et un aperçu de votre équipe.",
     "stats": {
       "members": "MEMBRES",
-      "membersSub": "{admins} admins · {agents} agents",
+      "membersSub": "{admins} · {agents}",
       "activeNow": "ACTIFS MAINTENANT",
       "activeSub": "en ligne aujourd'hui",
       "aiAgents": "AGENTS IA",
       "aiAgentsSub": "{live} actifs · {draft} en brouillon",
       "conversations": "CONVERSATIONS · 30 J",
-      "vsPrev": "{pct} vs période préc."
+      "vsPrev": "{pct} vs période préc.",
+      "adminCount": "{count} admin | {count} admins",
+      "agentCount": "{count} agent | {count} agents"
     },
     "profile": {
       "title": "Profil",

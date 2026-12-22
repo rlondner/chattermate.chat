@@ -7,14 +7,14 @@
     "system": "Notification système",
     "newChat": "Nouveau message de chat",
     "new": "Nouvelle notification",
-    "enableFailed": "Impossible d’activer les notifications. Actualisez la page et réessayez."
+    "enableFailed": "Impossible d'activer les notifications. Actualisez la page et réessayez."
   },
   "list": {
     "loadFailed": "Impossible de charger les notifications",
     "markAllFailed": "Impossible de tout marquer comme lu",
     "deleteFailed": "Impossible de supprimer cette notification",
-    "clearFailed": "Impossible d’effacer les notifications",
-    "justNow": "à l’instant",
+    "clearFailed": "Impossible d'effacer les notifications",
+    "justNow": "à l'instant",
     "minutesAgo": "il y a {n} min",
     "hoursAgo": "il y a {n} h",
     "refresh": "Actualiser",
@@ -30,11 +30,11 @@
   },
   "prompt": {
     "label": "Activer les notifications",
-    "installTitle": "Installez l’application pour recevoir les notifications",
-    "installBody": "Ajoutez d’abord ChatterMate à votre écran d’accueil : sur iPhone, les notifications push ne fonctionnent que depuis une application installée. Touchez l’icône de partage, puis « Sur l’écran d’accueil ».",
+    "installTitle": "Installez l'application pour recevoir les notifications",
+    "installBody": "Ajoutez d'abord ChatterMate à votre écran d'accueil : sur iPhone, les notifications push ne fonctionnent que depuis une application installée. Touchez l'icône de partage, puis « Sur l'écran d'accueil ».",
     "gotIt": "Compris",
     "title": "Soyez prévenu quand un client a besoin de vous",
-    "body": "Nous vous prévenons dès que l’IA vous transfère un chat, pour que personne n’attende.",
+    "body": "Nous vous prévenons dès que l'IA vous transfère un chat, pour que personne n'attende.",
     "enable": "Activer les notifications",
     "notNow": "Pas maintenant"
   },
@@ -52,9 +52,9 @@
       "action": "Voir comment faire"
     },
     "install": {
-      "title": "Ajoutez ChatterMate à votre écran d’accueil",
-      "body": "L’iPhone n’envoie des notifications qu’aux applications installées. Touchez Partager, puis Sur l’écran d’accueil.",
-      "short": "Ajoutez à l’écran d’accueil pour recevoir les notifications"
+      "title": "Ajoutez ChatterMate à votre écran d'accueil",
+      "body": "L'iPhone n'envoie des notifications qu'aux applications installées. Touchez Partager, puis Sur l'écran d'accueil.",
+      "short": "Ajoutez à l'écran d'accueil pour recevoir les notifications"
     },
     "failed": {
       "title": "Impossible de configurer les notifications",
@@ -69,17 +69,17 @@
     "intro": "Dans {browser} :",
     "done": "Terminé",
     "reload": "Recharger la page",
-    "reloadIfNeeded": "Rechargez cette page si elles ne s’activent pas d’elles-mêmes.",
+    "reloadIfNeeded": "Rechargez cette page si elles ne s'activent pas d'elles-mêmes.",
     "reloadPage": "Rechargez cette page.",
     "chromium": {
-      "summary": "Cliquez sur l’icône à gauche de la barre d’adresse et autorisez les notifications.",
-      "icon": "Cliquez sur l’icône à gauche de la barre d’adresse.",
+      "summary": "Cliquez sur l'icône à gauche de la barre d'adresse et autorisez les notifications.",
+      "icon": "Cliquez sur l'icône à gauche de la barre d'adresse.",
       "toggle": "Activez les notifications.",
       "select": "À côté de Notifications, choisissez Autoriser."
     },
     "firefox": {
-      "summary": "Cliquez sur la cloche barrée dans la barre d’adresse pour les débloquer.",
-      "bell": "Cliquez sur la cloche barrée dans la barre d’adresse.",
+      "summary": "Cliquez sur la cloche barrée dans la barre d'adresse pour les débloquer.",
+      "bell": "Cliquez sur la cloche barrée dans la barre d'adresse.",
       "clear": "Cliquez sur × à côté de Envoyer des notifications : Bloqué.",
       "reload": "Rechargez cette page, puis cliquez sur Activer."
     },
@@ -89,20 +89,20 @@
       "websites": "Ouvrez Sites web → Notifications et réglez ce site sur Autoriser."
     },
     "android": {
-      "summary": "Touchez l’icône à gauche de l’adresse et autorisez les notifications.",
-      "icon": "Touchez l’icône à gauche de l’adresse.",
+      "summary": "Touchez l'icône à gauche de l'adresse et autorisez les notifications.",
+      "icon": "Touchez l'icône à gauche de l'adresse.",
       "permissions": "Touchez Autorisations et activez les notifications."
     },
     "ios": {
-      "browser": "l’application iPhone",
-      "summary": "Activez-les dans Réglages de l’iPhone → Apps → ChatterMate.",
+      "browser": "l'application iPhone",
+      "summary": "Activez-les dans Réglages de l'iPhone → Apps → ChatterMate.",
       "apps": "Ouvrez Réglages, touchez Apps, puis ChatterMate.",
       "allow": "Touchez Notifications, activez Autoriser les notifications, puis revenez."
     },
     "other": {
       "browser": "votre navigateur",
       "summary": "Autorisez les notifications pour ce site dans les réglages de votre navigateur.",
-      "settings": "Ouvrez les réglages de ce site, généralement depuis l’icône à gauche de la barre d’adresse.",
+      "settings": "Ouvrez les réglages de ce site, généralement depuis l'icône à gauche de la barre d'adresse.",
       "allow": "Autorisez les notifications."
     },
     "picture": {

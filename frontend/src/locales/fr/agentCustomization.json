@@ -199,7 +199,6 @@
   "saveChanges": "Enregistrer les modifications",
   "summary": {
     "hidden": "Masqué",
-    "windowOf": "Fenêtre {label}",
     "allOff": "Tout désactivé",
     "greetings": "{count} message d'accueil | {count} messages d'accueil",
     "quickActions": "{count} action rapide | {count} actions rapides",
@@ -207,6 +206,12 @@
       "show_citations": "Citations",
       "collect_email": "E-mail d'abord",
       "show_ai_disclaimer": "Avertissement IA"
+    },
+    "window": {
+      "compact": "Fenêtre compacte",
+      "standard": "Fenêtre standard",
+      "large": "Grande fenêtre",
+      "custom": "Fenêtre personnalisée"
     }
   },
   "everyPageOrExample": "Toutes les pages, ou p. ex. /products/*"

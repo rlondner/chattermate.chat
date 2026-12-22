@@ -134,7 +134,7 @@ describe('AnalyticsView i18n', () => {
   it('shows French when mounted in fr, with locale-formatted figures', async () => {
     await applyLocale('fr')
     const w = await mountView()
-    for (const s of ['Vue d’ensemble', 'Performance des agents', 'Total des conversations', 'Transferts vers un humain', 'Conversations au fil du temps', 'Comparaison des notes', '7 j']) {
+    for (const s of ['Vue d\'ensemble', 'Performance des agents', 'Total des conversations', 'Transferts vers un humain', 'Conversations au fil du temps', 'Comparaison des notes', '7 j']) {
       expect(w.text()).toContain(s)
     }
     expect(w.text()).toMatch(/\+12,5\s%/)
@@ -159,19 +159,19 @@ describe('AnalyticsView i18n', () => {
     expect(enLabel).toContain('Jan')
     await applyLocale('fr')
     await nextTick()
-    expect(w.text()).toContain('Vue d’ensemble')
+    expect(w.text()).toContain('Vue d\'ensemble')
     const frOptions = charts(w)[0].props('options') as any
     expect(frOptions).not.toBe(enOptions)
     expect(frOptions.xaxis.labels.formatter(ts)).toContain('janv.')
     expect(frOptions.tooltip.x.formatter(ts)).toContain('janv.')
-    expect(charts(w)[1].props('series').map((s: any) => s.name)).toEqual(['Clôtures par l’IA', 'Transferts vers un humain'])
+    expect(charts(w)[1].props('series').map((s: any) => s.name)).toEqual(['Clôtures par l\'IA', 'Transferts vers un humain'])
     expect(charts(w)[2].props('series').map((s: any) => s.name)).toEqual(['Note du bot', 'Note des agents humains'])
     expect(charts(w)[2].props('options').legend.show).toBe(true)
     await applyLocale('en')
     await nextTick()
     expect(w.text()).toContain('Overview')
     expect(charts(w)[1].props('series').map((s: any) => s.name)).toEqual(['AI Closures', 'Human Transfers'])
-    expect(w.text()).not.toContain('Vue d’ensemble')
+    expect(w.text()).not.toContain('Vue d\'ensemble')
   })
 
   it('keeps chart data keyed by raw values whatever the language', async () => {
@@ -241,7 +241,7 @@ describe('AnalyticsView i18n', () => {
     const w = await mountView()
     expect(w.text()).toContain('Fonctionnalité premium')
     expect(w.text()).toContain('Analyses en temps réel')
-    expect(w.text()).toContain('Changer d’offre')
+    expect(w.text()).toContain('Changer d\'offre')
   })
 
   it('keeps an error message following the language', async () => {

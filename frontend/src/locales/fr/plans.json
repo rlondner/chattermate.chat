@@ -1,13 +1,13 @@
 {
-  "upgradeTo": "Passer à l’offre {plan}",
+  "upgradeTo": "Passer à l'offre {plan}",
   "upgradeGeneric": "Passer à une offre supérieure",
   "seePlans": "Voir les offres",
   "notNow": "Plus tard",
   "days": "{count} jour | {count} jours",
   "endsInDays": "dans {days}",
-  "today": "aujourd’hui",
+  "today": "aujourd'hui",
   "trial": "Essai",
   "trialNamed": "Essai {plan}",
   "trialLeft": "{name} · {count} jour restant | {name} · {count} jours restants",
-  "trialEndsToday": "{name} se termine aujourd’hui"
+  "trialEndsToday": "{name} se termine aujourd'hui"
 }

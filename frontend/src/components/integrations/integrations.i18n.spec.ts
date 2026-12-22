@@ -152,10 +152,10 @@ describe('Slack, email, SMS and LINE connect dialog', () => {
       global: { stubs },
     })
     await flushPromises()
-    expect(w.text()).toContain('Slack n’accepte plus cette connexion. Reconnectez-la pour reprendre les réponses.')
+    expect(w.text()).toContain('Slack n\'accepte plus cette connexion. Reconnectez-la pour reprendre les réponses.')
     expect(w.text()).toContain('Agent IA qui répond sur ce canal')
     expect(w.text()).toContain('Un fil par message privé')
-    expect(buttons(w)).toContain('Assigner l’agent')
+    expect(buttons(w)).toContain('Attribuer un agent')
     expect(w.text()).toContain('Reconnecter')
   })
 
@@ -163,7 +163,7 @@ describe('Slack, email, SMS and LINE connect dialog', () => {
     await applyLocale('fr')
     let w = mount(ChannelConnectModal, { props: { channel: 'email' }, global: { stubs } })
     await flushPromises()
-    expect(w.find('h3').text()).toBe('Connecter l’e-mail')
+    expect(w.find('h3').text()).toBe('Connecter l\'e-mail')
     expect(w.text()).toContain('Adresse e-mail du support')
     expect(w.text()).toContain('Envoyer les réponses depuis mon propre serveur de messagerie')
     await applyLocale('en')
@@ -178,7 +178,7 @@ describe('Slack, email, SMS and LINE connect dialog', () => {
     let w = mount(ChannelConnectModal, { props: { channel: 'line' }, global: { stubs } })
     await flushPromises()
     await w.findAll('button').find(b => b.text() === 'Connecter')!.trigger('click')
-    expect(toast.error).toHaveBeenCalledWith('Veuillez renseigner : Secret du canal, Jeton d’accès au canal')
+    expect(toast.error).toHaveBeenCalledWith('Veuillez renseigner : Secret du canal, Jeton d\'accès au canal')
 
     const run = async (locale: 'en' | 'fr') => {
       await applyLocale(locale)
@@ -241,8 +241,8 @@ describe('Meta channel connect', () => {
     await flushPromises()
     expect(w.text()).toContain('est connecté.')
     expect(w.text()).toContain('Aucun agent : les messages attendent dans votre boîte de réception. Assignez-en un ci-dessous.')
-    expect(w.text()).toContain('Choisissez l’agent IA qui répond à ses messages :')
-    expect(buttons(w)).toEqual(expect.arrayContaining(['Ignorer pour l’instant', 'Assigner l’agent']))
+    expect(w.text()).toContain('Choisissez l\'agent IA qui répond à ses messages :')
+    expect(buttons(w)).toEqual(expect.arrayContaining(['Ignorer pour l\'instant', 'Attribuer un agent']))
     // backend advice stays as sent
     expect(w.find('.spg-title').text()).toBe(LITERAL)
   })
@@ -278,7 +278,7 @@ describe('WhatsApp templates modal', () => {
     await applyLocale('fr')
     let w = mount(WhatsAppTemplateManager, { props: { accounts: [account({ channel_type: 'whatsapp' })] }, global: { stubs } })
     await flushPromises()
-    expect(w.text()).toContain('Aucun modèle pour l’instant.')
+    expect(w.text()).toContain('Aucun modèle pour l\'instant.')
     await applyLocale('en')
     await flushPromises()
     expect(w.text()).toContain('No templates yet.')
@@ -320,7 +320,7 @@ describe('Channel accounts modal', () => {
     expect(w.text()).toContain('Géré par Support Bot')
     expect(w.text()).toContain('Aucun agent : les messages attendent dans votre boîte de réception.')
     expect(w.find('[data-testid="whatsapp-numbers-usage"]').text()).toBe('2 sur 5 numéros dans votre offre')
-    expect(buttons(w)).toEqual(expect.arrayContaining(['Ajouter un numéro', 'Assigner l’agent', 'Déconnecter']))
+    expect(buttons(w)).toEqual(expect.arrayContaining(['Ajouter un numéro', 'Attribuer un agent', 'Déconnecter']))
     await w.setProps({ accounts: [rows[0]], limit: 1 })
     expect(w.find('[data-testid="whatsapp-numbers-usage"]').text()).toBe('1 sur 1 numéro dans votre offre')
     expect(w.text()).toContain('Passer à une offre supérieure')
@@ -380,7 +380,7 @@ describe('Small integration pieces', () => {
     })
     expect(picker.text()).toContain('Quel numéro ChatterMate doit-il gérer ?')
     expect(picker.text()).toContain('Connecté à un autre espace de travail ChatterMate')
-    expect(picker.text()).toContain('Meta examine encore son nom d’affichage')
+    expect(picker.text()).toContain('Meta examine encore son nom d\'affichage')
     expect(picker.text()).toContain('+1 555')
   })
 
@@ -389,7 +389,7 @@ describe('Small integration pieces', () => {
     const status = { inbound_mode: 'hosted', forward_address: 'f@x.io', state: 'waiting', send_mode: 'platform', from_address: 'a@x.io', reply_to: 'r@x.io' }
     const w = mount(EmailInboxSetup, { props: { accountId: 'a', address: 'support@acme.io', status: status as never }, global: { stubs } })
     await flushPromises()
-    expect(w.find('[data-testid="email-state-title"]').text()).toBe('Aucun e-mail reçu pour l’instant')
+    expect(w.find('[data-testid="email-state-title"]').text()).toBe('Aucun e-mail reçu pour l\'instant')
     expect(w.text()).toContain('Transférer support@acme.io vers')
     expect(w.text()).toContain('Dans Gmail, ouvrez Paramètres')
     expect(w.text()).toContain('Envoyer un e-mail de test')

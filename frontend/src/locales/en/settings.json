@@ -4,13 +4,15 @@
     "subtitle": "Your workspace profile, hours of operation and team overview.",
     "stats": {
       "members": "MEMBERS",
-      "membersSub": "{admins} admins · {agents} agents",
+      "membersSub": "{admins} · {agents}",
       "activeNow": "ACTIVE NOW",
       "activeSub": "online today",
       "aiAgents": "AI AGENTS",
       "aiAgentsSub": "{live} live · {draft} draft",
       "conversations": "CONVERSATIONS · 30D",
-      "vsPrev": "{pct} vs prev"
+      "vsPrev": "{pct} vs prev",
+      "adminCount": "{count} admin | {count} admins",
+      "agentCount": "{count} agent | {count} agents"
     },
     "profile": {
       "title": "Profile",

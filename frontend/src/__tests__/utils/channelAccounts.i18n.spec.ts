@@ -42,7 +42,7 @@ describe('channel account helpers follow the active language', () => {
     expect(accountWarning(accounts)).toBe('Access expired for Support { | % } — reconnect to resume replies.')
     expect(noAgentWarning([account({ agent_id: null })])).toBe('No agent: messages wait in your inbox.')
     await applyLocale('fr')
-    expect(accountWarning(accounts)).toBe('L’accès a expiré pour Support { | % } : reconnectez-le pour reprendre les réponses.')
+    expect(accountWarning(accounts)).toBe('L\'accès a expiré pour Support { | % } : reconnectez-le pour reprendre les réponses.')
     expect(noAgentWarning([account({ agent_id: null })])).toBe('Aucun agent : les messages attendent dans votre boîte de réception.')
     expect(noAgentWarning([account({ agent_id: null, display_name: 'A' }), account({ display_name: 'B' })]))
       .toBe('Aucun agent sur A : les messages attendent dans votre boîte de réception.')
@@ -79,7 +79,7 @@ describe('channel account helpers follow the active language', () => {
     expect(list.addLabel).toBe('Ajouter un numéro')
     expect(list.problem(account({ needs_reconnect: true }))).toBe('Accès expiré : reconnectez-le pour reprendre les réponses')
     expect(list.actionLabel(account({ needs_reconnect: true }))).toBe('Reconnecter')
-    expect(ACCOUNT_LISTS.email.actionLabel(account({ agent_id: null }))).toBe('Assigner l’agent')
+    expect(ACCOUNT_LISTS.email.actionLabel(account({ agent_id: null }))).toBe('Attribuer un agent')
   })
 
   it('words send-problem and template helpers in the active language', async () => {

@@ -3,7 +3,7 @@
   "subtitle": "Gérez votre profil personnel, votre mot de passe et vos notifications.",
   "profile": {
     "title": "Profil",
-    "photoAlt": "Profil",
+    "photoAlt": "Photo de profil",
     "changePhoto": "Changer la photo",
     "photo": "Photo de profil",
     "photoHint": "JPG, PNG ou GIF. 5 Mo maximum.",

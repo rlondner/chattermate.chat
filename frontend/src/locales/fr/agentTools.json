@@ -113,7 +113,7 @@
     "optionalClick": "Facultatif — cliquez pour le rendre obligatoire",
     "choices": "{count} choix | {count} choix",
     "remove": "Retirer",
-    "chipHint": "Touchez {label} sur un champ pour indiquer si l'agent doit l'obtenir avant d'enregistrer un prospect. L'e-mail est toujours obligatoire.",
+    "chipHint": "Cliquez sur {label} sur un champ pour indiquer si l'agent doit l'obtenir avant d'enregistrer un prospect. L'e-mail est toujours obligatoire.",
     "chipHintLabel": "facultatif / obligatoire",
     "customLabel": "Libellé du champ personnalisé (p. ex. Taille de l'équipe)",
     "customValues": "Valeurs autorisées, séparées par des virgules (facultatif)",

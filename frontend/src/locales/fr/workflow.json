@@ -207,7 +207,7 @@
   },
   "landing": {
     "heading": "Titre *",
-    "headingPlaceholder": "Saisissez un titre d'accueil pour votre page d'accueil",
+    "headingPlaceholder": "Saisissez un titre de bienvenue",
     "content": "Contenu *",
     "contentPlaceholder": "Saisissez le texte de votre page d'accueil. Il s'affichera sous le titre."
   },

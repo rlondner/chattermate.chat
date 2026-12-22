@@ -199,7 +199,6 @@
   "saveChanges": "Save Changes",
   "summary": {
     "hidden": "Hidden",
-    "windowOf": "{label} window",
     "allOff": "All off",
     "greetings": "{count} greeting | {count} greetings",
     "quickActions": "{count} quick action | {count} quick actions",
@@ -207,6 +206,12 @@
       "show_citations": "Citations",
       "collect_email": "Email first",
       "show_ai_disclaimer": "AI disclaimer"
+    },
+    "window": {
+      "compact": "Compact window",
+      "standard": "Standard window",
+      "large": "Large window",
+      "custom": "Custom window"
     }
   },
   "everyPageOrExample": "Every page, or e.g. /products/*"

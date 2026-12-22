@@ -42,7 +42,7 @@
     "customModelOption": "ID de modèle personnalisé…",
     "customModelPlaceholder": "Saisissez l'ID exact du modèle (p. ex. gpt-6-luna)",
     "customModelHint": "Saisissez n'importe quel ID de modèle pris en charge par votre fournisseur — nous le validerons avec votre clé d'API.",
-    "customModelWarning": "⚠️ Les modèles personnalisés ne sont pas vérifiés par ChatterMate. Les modèles plus petits ou plus anciens peuvent ne pas gérer de façon fiable l'appel d'outils et les sorties structurées, ce qui peut affecter la recherche dans la base de connaissances, la capture de leads et la fin des conversations. Préférez un modèle plus grand, capable d'appeler des outils.",
+    "customModelWarning": "⚠️ Les modèles personnalisés ne sont pas vérifiés par ChatterMate. Les modèles plus petits ou plus anciens peuvent ne pas gérer de façon fiable l'appel d'outils et les sorties structurées, ce qui peut affecter la recherche dans la base de connaissances, la capture de prospects et la fin des conversations. Préférez un modèle plus grand, capable d'appeler des outils.",
     "apiKey": "Clé d'API",
     "keyHint": "Votre clé d'API sera chiffrée et stockée en toute sécurité.",
     "getKey": "Obtenir votre clé d'API {provider} ↗",
@@ -79,7 +79,7 @@
       "type": "Type",
       "types": {
         "customer_support": "Support client",
-        "sales": "Ventes",
+        "sales": "Commercial",
         "tech_support": "Support technique",
         "general": "Général"
       },

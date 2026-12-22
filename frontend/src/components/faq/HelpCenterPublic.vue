@@ -62,7 +62,7 @@ function onAgentChange(event: Event) {
           </label>
           <span class="status-pill" :class="settings.enabled ? 'status-pill--teal' : 'status-pill--idle'">
             <span class="status-pill__dot" :class="{ 'status-pill__dot--glow': settings.enabled }"></span>
-            {{ settings.enabled ? t('faq.status.published') : t('faq.status.draft') }}
+            {{ settings.enabled ? t('faq.status.publishedSite') : t('faq.status.draft') }}
           </span>
           <template v-if="settings.enabled">
             <span class="publish-row__text">{{ t('faq.public.liveAt', { count: formatNumber(settings.published_count) }, settings.published_count) }}</span>

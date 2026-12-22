@@ -18,7 +18,8 @@
   },
   "status": {
     "published": "Published",
-    "draft": "Draft"
+    "draft": "Draft",
+    "publishedSite": "Published"
   },
   "search": {
     "placeholder": "Search questions & answers…",
@@ -179,7 +180,7 @@
     "selectedOf": "{selected} of {total} selected | {selected} of {total} selected",
     "alreadyGenerated": "already generated",
     "uses": "Uses about {count} credit | Uses about {count} credits",
-    "remaining": "{count} remaining",
+    "remaining": "{count} remaining | {count} remaining",
     "notEnough": "not enough credits; upgrade or switch to your own AI model.",
     "starting": "Starting…",
     "generateFrom": "Generate from {count} source | Generate from {count} sources"

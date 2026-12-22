@@ -106,7 +106,7 @@ describe('FaqView i18n', () => {
   it('shows French when mounted in fr', async () => {
     await applyLocale('fr')
     const w = await mountView()
-    for (const s of ['Centre d’aide', 'Pas encore public', 'Publier le centre d’aide', 'Tous les thèmes', 'Personnalisation', 'Ajouter une FAQ']) {
+    for (const s of ['Centre d\'aide', 'Pas encore public', 'Publier le centre d\'aide', 'Tous les thèmes', 'Personnalisation', 'Ajouter une FAQ']) {
       expect(w.text()).toContain(s)
     }
     expect(w.find('input[type="search"]').attributes('placeholder')).toBe('Rechercher dans les questions et réponses…')
@@ -118,15 +118,15 @@ describe('FaqView i18n', () => {
     expect(w.text()).toContain('Help center')
     await applyLocale('fr')
     await nextTick()
-    expect(w.text()).toContain('Centre d’aide')
+    expect(w.text()).toContain('Centre d\'aide')
     await tab(w, 1).trigger('click')
     await flushPromises()
-    expect(w.text()).toContain('Apparence du centre d’aide')
+    expect(w.text()).toContain('Apparence du centre d\'aide')
     expect(w.text()).toContain('Domaine personnalisé')
     await applyLocale('en')
     await nextTick()
     expect(w.text()).toContain('Help center appearance')
-    expect(w.text()).not.toContain('Apparence du centre d’aide')
+    expect(w.text()).not.toContain('Apparence du centre d\'aide')
   })
 
   it('uses French singular for 0 and 1 and plural from 2 (rendered)', async () => {
@@ -169,7 +169,7 @@ describe('FaqView i18n', () => {
     await w.findAll('.faq-card__check')[0].trigger('change')
     await w.find('.bulkbar__btn--danger').trigger('click')
     expect(w.find('.confirm').text()).toContain('Supprimer 1 FAQ')
-    expect(w.find('.confirm').text()).toContain('Les articles publiés disparaîtront de votre centre d’aide.')
+    expect(w.find('.confirm').text()).toContain('Les articles publiés disparaîtront de votre centre d\'aide.')
   })
 
   it('translates the domain panel and keeps the DNS records verbatim', async () => {

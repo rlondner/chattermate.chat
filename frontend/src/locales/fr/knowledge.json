@@ -1,7 +1,7 @@
 {
   "view": {
     "title": "Base de connaissances",
-    "description": "Toutes les pages dont vos agents IA s’inspirent. Vérifiez et modifiez le contenu extrait, ajoutez vos propres pages et choisissez ce qui reste dans votre base de connaissances."
+    "description": "Toutes les pages dont vos agents IA s'inspirent. Vérifiez et modifiez le contenu extrait, ajoutez vos propres pages et choisissez ce qui reste dans votre base de connaissances."
   },
   "types": {
     "database": "base de données",
@@ -24,28 +24,28 @@
     "failed": "Échec"
   },
   "failed": {
-    "couldNotRead": "Nous n’avons pas pu lire {source}.",
-    "generic": "Votre agent n’a encore rien appris sur votre entreprise : ses réponses resteront génériques.",
+    "couldNotRead": "Nous n'avons pas pu lire {source}.",
+    "generic": "Votre agent n'a encore rien appris sur votre entreprise : ses réponses resteront génériques.",
     "dismiss": "Ignorer",
     "addSource": "Coller du texte ou importer un PDF"
   },
   "coverage": {
     "noAgent": {
-      "one": "Aucun agent ne répond à partir de cette source pour l’instant, car vous n’avez pas encore d’agent. Votre premier agent le fera.",
-      "many": "Aucun agent ne répond à partir de ces sources pour l’instant, car vous n’avez pas encore d’agent. Votre premier agent répondra à partir de toutes."
+      "one": "Aucun agent ne répond à partir de cette source pour l'instant, car vous n'avez pas encore d'agent. Votre premier agent le fera.",
+      "many": "Aucun agent ne répond à partir de ces sources pour l'instant, car vous n'avez pas encore d'agent. Votre premier agent répondra à partir de toutes."
     },
     "severalAgents": {
-      "one": "Cette source n’est pas associée à un agent : aucun agent ne répond à partir d’elle. Choisissez lequel :",
-      "many": "{count} sources ne sont pas associées à un agent : aucun agent ne répond à partir d’elles. Choisissez lequel répond pour chacune :"
+      "one": "Cette source n'est pas associée à un agent : aucun agent ne répond à partir d'elle. Choisissez lequel :",
+      "many": "{count} sources ne sont pas associées à un agent : aucun agent ne répond à partir d'elles. Choisissez lequel répond pour chacune :"
     },
     "oneAgent": {
-      "one": "{name} n’est pas associée à un agent : aucun agent ne répond à partir d’elle.",
-      "many": "{names} ne sont pas associées à un agent : aucun agent ne répond à partir d’elles."
+      "one": "{name} n'est pas associée à un agent : aucun agent ne répond à partir d'elle.",
+      "many": "{names} ne sont pas associées à un agent : aucun agent ne répond à partir d'elles."
     },
     "moreNames": "{count} de plus",
     "bareAgent": {
-      "one": "{name} n’a aucune connaissance : il ne peut donner que des réponses générales.",
-      "many": "{names} n’ont aucune connaissance : ils ne peuvent donner que des réponses générales."
+      "one": "{name} n'a aucune connaissance : il ne peut donner que des réponses générales.",
+      "many": "{names} n'ont aucune connaissance : ils ne peuvent donner que des réponses générales."
     },
     "linking": "Association…",
     "linkTo": "Associer à {name}",
@@ -64,10 +64,10 @@
     "connectedOf": "{count} source connectée sur {max}. | {count} sources connectées sur {max}.",
     "connected": "{count} source connectée. | {count} sources connectées.",
     "subpagesPerSource": "Sous-pages par source",
-    "upTo": "jusqu’à {max}",
+    "upTo": "jusqu'à {max}",
     "largestOf": "Plus grande source : {name} — {count} / {max} sous-pages",
     "largest": "Plus grande source : {name} — {count} sous-page | Plus grande source : {name} — {count} sous-pages",
-    "none": "Aucune source pour l’instant."
+    "none": "Aucune source pour l'instant."
   },
   "limit": {
     "headlineUnknown": "Toutes les sources de connaissances de votre offre sont utilisées.",
@@ -75,17 +75,17 @@
     "replaceHint": "Remplacez-en une par cette source. Ses pages seront supprimées.",
     "usedBy": "Utilisée par {names}",
     "replace": "Remplacer",
-    "inProgress": "Une exploration en cours compte aussi. Attendez qu’elle se termine ou annulez-la.",
+    "inProgress": "Une exploration en cours compte aussi. Attendez qu'elle se termine ou annulez-la.",
     "seePlans": "Voir les offres avec plus de sources",
     "contact": "Besoin de plus ? Contactez-nous"
   },
   "link": {
     "title": "Associer des connaissances existantes",
-    "subtitle": "Associez des connaissances de votre organisation à cet agent pour qu’il puisse les utiliser.",
+    "subtitle": "Associez des connaissances de votre organisation à cet agent pour qu'il puisse les utiliser.",
     "search": "Rechercher des sources de connaissances…",
     "loading": "Chargement des sources de connaissances…",
     "noMatch": "Aucune source ne correspond à votre recherche.",
-    "none": "Aucune connaissance de l’organisation à associer pour l’instant.",
+    "none": "Aucune connaissance de l'organisation à associer pour l'instant.",
     "removing": "Retrait…",
     "unlink": "Dissocier",
     "linking": "Association…",
@@ -100,7 +100,7 @@
     "sourceUrl": "URL DE LA SOURCE (FACULTATIF)",
     "pageContent": "CONTENU DE LA PAGE",
     "contentPlaceholder": "Saisissez le contenu de la page ici. Laissez une ligne vide entre les paragraphes.",
-    "status": "Modification — réindexée à l’enregistrement",
+    "status": "Modification — réindexée à l'enregistrement",
     "saving": "Enregistrement…"
   },
   "detail": {
@@ -109,25 +109,25 @@
     "words": "{count} mot | {count} mots",
     "updated": "Mise à jour : {date}",
     "usedBy": "Utilisée par",
-    "empty": "Cette page n’a pas encore de contenu. Cliquez sur {edit} pour en ajouter."
+    "empty": "Cette page n'a pas encore de contenu. Cliquez sur {edit} pour en ajouter."
   },
   "tree": {
     "crawlingPages": "Exploration · {count} page | Exploration · {count} pages",
     "subpages": "{count} sous-page | {count} sous-pages",
     "search": "Rechercher des pages…",
     "usedBy": "Utilisée par {names}",
-    "unlinkedTitle": "Aucun agent ne répond à partir de cette source. Associez-la depuis l’onglet Connaissances d’un agent.",
+    "unlinkedTitle": "Aucun agent ne répond à partir de cette source. Associez-la depuis l'onglet Connaissances d'un agent.",
     "unlinked": "Aucun agent",
     "addSubpageTitle": "Ajouter une sous-page à cette source",
     "deleteSource": "Supprimer cette source",
     "dismissFailed": "Ignorer la source en échec",
-    "cancelCrawl": "Annuler l’exploration",
-    "whyFailed": "Raison de l’échec",
+    "cancelCrawl": "Annuler l'exploration",
+    "whyFailed": "Raison de l'échec",
     "loadingPages": "Chargement des pages…",
     "wordsShort": "{count} m",
-    "noPages": "Aucune page extraite pour l’instant.",
+    "noPages": "Aucune page extraite pour l'instant.",
     "noMatch": "Aucune page ne correspond à « {query} ».",
-    "noSources": "Aucune source de connaissances pour l’instant."
+    "noSources": "Aucune source de connaissances pour l'instant."
   },
   "add": {
     "kinds": {
@@ -141,7 +141,7 @@
       },
       "pdf": {
         "title": "Document",
-        "sub": "Fichier PDF, jusqu’à 25 Mo"
+        "sub": "Fichier PDF, jusqu'à 25 Mo"
       },
       "text": {
         "title": "Texte",
@@ -149,11 +149,11 @@
       }
     },
     "addPage": "Ajouter la page",
-    "addToQueue": "Ajouter à la file d’exploration",
+    "addToQueue": "Ajouter à la file d'exploration",
     "scopes": {
       "page": {
         "title": "Cette page uniquement",
-        "sub": "Indexer uniquement l’URL ci-dessus."
+        "sub": "Indexer uniquement l'URL ci-dessus."
       },
       "path": {
         "title": "Cette section",
@@ -170,65 +170,65 @@
       }
     },
     "title": "Ajouter une source de connaissances",
-    "subtitle": "Choisissez un type de source : nous l’explorons et l’indexons en arrière-plan.",
+    "subtitle": "Choisissez un type de source : nous l'explorons et l'indexons en arrière-plan.",
     "pageUrl": "URL DE LA PAGE",
-    "crawlScope": "PORTÉE DE L’EXPLORATION",
-    "scopeHint": "Les pages liées sont découvertes et mises en file d’attente, dans la limite de votre offre.",
+    "crawlScope": "PORTÉE DE L'EXPLORATION",
+    "scopeHint": "Les pages liées sont découvertes et mises en file d'attente, dans la limite de votre offre.",
     "sitemapUrl": "URL DU SITEMAP",
-    "sitemapNote": "Nous lisons le sitemap, puis mettons en file d’attente chaque page listée pour l’exploration. Les grands sitemaps sont traités par lots.",
+    "sitemapNote": "Nous lisons le sitemap, puis mettons en file d'attente chaque page listée pour l'exploration. Les grands sitemaps sont traités par lots.",
     "dropPdf": "Déposez un PDF ou cliquez pour parcourir",
     "pdfHint": "Fichiers PDF · 25 Mo maximum chacun",
-    "pdfNote": "Nous extrayons le texte, le découpons en sections et indexons chacune d’elles. Les PDF numérisés passent par la reconnaissance de texte (OCR).",
+    "pdfNote": "Nous extrayons le texte, le découpons en sections et indexons chacune d'elles. Les PDF numérisés passent par la reconnaissance de texte (OCR).",
     "titleLabel": "TITRE",
     "titlePlaceholder": "p. ex. Politique de remboursement",
     "contentLabel": "CONTENU",
     "contentPlaceholder": "Collez ou saisissez le contenu que vos agents doivent apprendre…",
     "whichAgent": "QUEL AGENT RÉPOND À PARTIR DE CETTE SOURCE",
     "chooseAgent": "Choisir un agent",
-    "noneForNow": "Aucun pour l’instant",
-    "noAgentHint": "Aucun agent ne l’utilisera tant que vous ne l’aurez pas associée depuis l’onglet Connaissances d’un agent.",
+    "noneForNow": "Aucun pour l'instant",
+    "noAgentHint": "Aucun agent ne l'utilisera tant que vous ne l'aurez pas associée depuis l'onglet Connaissances d'un agent.",
     "willAnswer": "{name} répondra à partir de cette source.",
-    "footQueued": "Mise en file d’attente pour l’exploration : vous serez averti une fois l’indexation terminée.",
+    "footQueued": "Mise en file d'attente pour l'exploration : vous serez averti une fois l'indexation terminée.",
     "footInstant": "Ajout immédiat : aucune exploration nécessaire.",
     "adding": "Ajout…"
   },
   "explorer": {
-    "linkExisting": "Associer une existante",
+    "linkExisting": "Associer une source existante",
     "addSource": "Ajouter une source",
-    "noKnowledge": "Cet agent n’utilise aucune connaissance : il ne peut donner que des réponses générales.",
-    "orgSources": "Votre organisation a {count} source qu’il pourrait utiliser. | Votre organisation a {count} sources qu’il pourrait utiliser.",
+    "noKnowledge": "Cet agent n'utilise aucune connaissance : il ne peut donner que des réponses générales.",
+    "orgSources": "Votre organisation a {count} source qu'il pourrait utiliser. | Votre organisation a {count} sources qu'il pourrait utiliser.",
     "linkKnowledge": "Associer des connaissances",
     "addASource": "Ajouter une source",
     "dismiss": "Ignorer",
     "emptyTitle": "Sélectionnez une page à examiner",
     "emptyText": "Choisissez une page extraite à gauche pour lire son contenu, la modifier ou la supprimer, ou ajoutez votre propre source.",
-    "theAgent": "L’agent",
+    "theAgent": "L'agent",
     "confirm": {
       "dismissSource": {
         "title": "Ignorer la source",
         "action": "Ignorer",
-        "busy": "Abandon…",
+        "busy": "Suppression…",
         "message": "Ignorer la source en échec « {label} » ?"
       },
       "cancelCrawl": {
-        "title": "Annuler l’exploration",
-        "action": "Annuler l’exploration",
+        "title": "Annuler l'exploration",
+        "action": "Annuler l'exploration",
         "busy": "Annulation…",
-        "message": "Annuler l’exploration en file d’attente de « {label} » ?"
+        "message": "Annuler l'exploration en file d'attente de « {label} » ?"
       },
       "removeFromAgent": {
-        "title": "Retirer de l’agent",
+        "title": "Retirer de l'agent",
         "action": "Retirer",
         "busy": "Retrait…",
         "message": "Retirer « {label} » de cet agent ? Elle reste dans les connaissances de votre organisation.",
-        "messageLast": "Retirer « {label} » de cet agent ? Elle reste dans les connaissances de votre organisation. Cet agent n’aura plus aucune connaissance et ne pourra donner que des réponses générales."
+        "messageLast": "Retirer « {label} » de cet agent ? Elle reste dans les connaissances de votre organisation. Cet agent n'aura plus aucune connaissance et ne pourra donner que des réponses générales."
       },
       "deleteSource": {
         "title": "Supprimer la source",
         "action": "Supprimer",
         "busy": "Suppression…",
         "message": "Supprimer « {label} » et toutes ses pages ? Cette action est irréversible.",
-        "messageBare": "Supprimer « {label} » et toutes ses pages ? Cette action est irréversible. {names} n’aura plus aucune connaissance et ne pourra donner que des réponses générales."
+        "messageBare": "Supprimer « {label} » et toutes ses pages ? Cette action est irréversible. {names} n'aura plus aucune connaissance et ne pourra donner que des réponses générales. | Supprimer « {label} » et toutes ses pages ? Cette action est irréversible. {names} n'auront plus aucune connaissance et ne pourront donner que des réponses générales."
       },
       "deletePage": {
         "title": "Supprimer la page",
@@ -243,30 +243,30 @@
       "subpageTitle": "Donnez un titre à la sous-page",
       "subpageEmpty": "Le contenu de la sous-page ne peut pas être vide",
       "pageEmpty": "Le contenu de la page ne peut pas être vide",
-      "addSubpage": "Impossible d’ajouter la sous-page",
-      "savePage": "Impossible d’enregistrer la page",
+      "addSubpage": "Impossible d'ajouter la sous-page",
+      "savePage": "Impossible d'enregistrer la page",
       "deletePage": "Impossible de supprimer la page",
       "deleteSource": "Impossible de supprimer la source",
       "loadOrgKnowledge": "Impossible de charger les connaissances de votre organisation",
-      "addSource": "Impossible d’ajouter la source"
+      "addSource": "Impossible d'ajouter la source"
     },
     "toasts": {
       "subpageAdded": "Sous-page ajoutée",
-      "subpageFailed": "Impossible d’ajouter la sous-page",
+      "subpageFailed": "Impossible d'ajouter la sous-page",
       "linked": "Connaissances associées à cet agent",
-      "linkFailed": "Impossible d’associer les connaissances",
+      "linkFailed": "Impossible d'associer les connaissances",
       "unlinked": "Connaissances retirées de cet agent",
       "unlinkFailed": "Impossible de retirer les connaissances",
-      "someNotLinked": "Certaines sources n’ont pas pu être associées",
-      "someNotLinkedDetail": "{failed} sur {total} n’ont pas été associées à {agent}. Réessayez.",
+      "someNotLinked": "Certaines sources n'ont pas pu être associées",
+      "someNotLinkedDetail": "{failed} sur {total} n'ont pas été associées à {agent}. Réessayez.",
       "nowAnswersFrom": "{agent} répond désormais à partir de cette source | {agent} répond désormais à partir de ces sources",
-      "queued": "Mise en file d’attente pour l’exploration",
-      "queuedWebsite": "{url} : nous vous avertirons à la fin de l’indexation.",
+      "queued": "Mise en file d'attente pour l'exploration",
+      "queuedWebsite": "{url} : nous vous avertirons à la fin de l'indexation.",
       "queuedSitemap": "{url} : découverte des pages à partir du sitemap.",
-      "queuedPdf": "Votre document est en cours d’analyse et d’indexation.",
+      "queuedPdf": "Votre document est en cours d'analyse et d'indexation.",
       "pageAdded": "Page ajoutée",
       "pageAddedDetail": "{title} est maintenant dans votre base de connaissances.",
-      "addFailed": "Impossible d’ajouter la source",
+      "addFailed": "Impossible d'ajouter la source",
       "replaceFailed": "Impossible de remplacer la source"
     }
   }

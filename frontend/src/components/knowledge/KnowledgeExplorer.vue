@@ -120,7 +120,10 @@ interface ConfirmState {
   action: () => Promise<void>
 }
 const confirmState = ref<ConfirmState | null>(null)
-const say = (m: Msg) => t(m.key, m.names ? { ...m.params, names: joinNames(m.names) } : (m.params ?? {}))
+const say = (m: Msg) =>
+  m.names
+    ? t(m.key, { ...m.params, names: joinNames(m.names) }, m.names.length)
+    : t(m.key, m.params ?? {})
 
 const largestSource = computed(() =>
   ex.sources.value.reduce<ExplorerSource | null>((max, s) => {

@@ -171,7 +171,7 @@ describe('PeopleView i18n', () => {
     const w = await mountView()
     await w.findAll('.pv-tab')[5].trigger('click')
     await flushPromises()
-    expect(w.find('.pv-empty').text()).toContain('Aucun utilisateur connecté pour l’instant.')
+    expect(w.find('.pv-empty').text()).toContain('Aucun utilisateur connecté pour l\'instant.')
   })
 
   it('renders a person name containing { | % literally', async () => {

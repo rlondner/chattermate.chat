@@ -228,7 +228,7 @@
         "action": "Delete",
         "busy": "Deleting…",
         "message": "Delete “{label}” and all of its pages? This cannot be undone.",
-        "messageBare": "Delete “{label}” and all of its pages? This cannot be undone. {names} will have no knowledge left and can only give general answers."
+        "messageBare": "Delete “{label}” and all of its pages? This cannot be undone. {names} will have no knowledge left and can only give general answers. | Delete “{label}” and all of its pages? This cannot be undone. {names} will have no knowledge left and can only give general answers."
       },
       "deletePage": {
         "title": "Delete page",

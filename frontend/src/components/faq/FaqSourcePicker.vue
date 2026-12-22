@@ -127,7 +127,7 @@ function submit() {
       </div>
 
       <p v-if="metered" class="picker-credits" :class="{ 'picker-credits--over': overBudget }">
-        {{ t('faq.picker.uses', { count: formatNumber(selectedCredits) }, selectedCredits) }}<template v-if="remaining !== null"> · {{ t('faq.picker.remaining', { count: formatNumber(remaining) }) }}</template>
+        {{ t('faq.picker.uses', { count: formatNumber(selectedCredits) }, selectedCredits) }}<template v-if="remaining !== null"> · {{ t('faq.picker.remaining', { count: formatNumber(remaining) }, remaining) }}</template>
         <template v-if="overBudget"> — {{ t('faq.picker.notEnough') }}</template>
       </p>
 

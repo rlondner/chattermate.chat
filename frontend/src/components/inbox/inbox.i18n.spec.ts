@@ -179,7 +179,7 @@ describe('thread chrome in French', () => {
     expect(wrapper.text()).toContain('Envoyer')
     expect(wrapper.text()).toContain('Le client verra ce message')
     expect(wrapper.text()).toContain('La fenêtre de 24 heures de ce client est fermée')
-    expect(wrapper.find('textarea').attributes('placeholder')).toBe('Saisissez un message ou collez une capture d’écran')
+    expect(wrapper.find('textarea').attributes('placeholder')).toBe('Saisissez un message ou collez une capture d\'écran')
   })
 
   it('labels a delivery tick in French and re-renders on a switch', async () => {
@@ -200,7 +200,7 @@ describe('inbox helpers follow the language', () => {
     expect(waitDuration(1)).toBe('1 minute')
     expect(waitDuration(6)).toBe('6 minutes')
     expect(waitDuration(125)).toBe('2 heures 5 minutes')
-    expect(dayLabel(NOW, NOW)).toBe('Aujourd’hui')
+    expect(dayLabel(NOW, NOW)).toBe('Aujourd\'hui')
     expect(i18n.global.t('inbox.row.unread', { count: 0 }, 0)).toBe('0 non lu')
     expect(i18n.global.t('inbox.row.unread', { count: 1 }, 1)).toBe('1 non lu')
     expect(i18n.global.t('inbox.row.unread', { count: 2 }, 2)).toBe('2 non lus')

@@ -104,7 +104,7 @@
       "bullets": {
         "0": "Guides pas à pas",
         "1": "Actions « faites-le pour moi »",
-        "2": "Entonnoir d’abandon"
+        "2": "Entonnoir d'abandon"
       }
     },
     "chatInitiation": {
@@ -132,7 +132,7 @@
       "bullets": {
         "0": "Actions rapides pour un chemin de page",
         "1": "Pages produit, panier et commande",
-        "2": "Questions issues des articles d’aide de cette page"
+        "2": "Questions issues des articles d'aide de cette page"
       }
     },
     "followUps": {
@@ -281,7 +281,7 @@
     },
     "badge": {
       "web": "Web",
-      "noKnowledge": "Aucune connaissance",
+      "noKnowledge": "Aucune base de connaissances",
       "noKnowledgeTitle": "Cet agent n'a aucune base de connaissances liée : il ne peut donner que des réponses générales",
       "workflow": "Workflow"
     },

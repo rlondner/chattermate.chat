@@ -21,12 +21,14 @@ limitations under the License.
  * Below 1024px the views pane folds into the picker at the top.
  */
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { Conversation, InboxSort } from '@/types/chat'
 import { navIconSvg } from '@/components/layout/navIcons'
 import ConversationRow from './ConversationRow.vue'
 import InboxFilters, { type InboxFilterValues } from './InboxFilters.vue'
 import type { InboxViewGroup, InboxViewItem } from './inboxViews'
 
+const { t } = useI18n()
 const props = defineProps<{
   view: InboxViewItem
   groups: InboxViewGroup[]
@@ -117,7 +119,7 @@ defineExpose({ focusSearch })
   <section class="list" aria-labelledby="inbox-list-title">
     <div class="list-head">
       <div class="head-row">
-        <button v-if="showNavButton" type="button" class="icon-btn" aria-label="Open navigation" @click="emit('open-nav')">
+        <button v-if="showNavButton" type="button" class="icon-btn" :aria-label="t('inbox.list.openNavigation')" @click="emit('open-nav')">
           <span aria-hidden="true" v-html="navIconSvg('panelLeft', 16)"></span>
         </button>
         <h2 id="inbox-list-title" class="title">
@@ -125,10 +127,10 @@ defineExpose({ focusSearch })
           <span v-if="view.count !== null && !narrowed" class="title-count">{{ view.count }}</span>
         </h2>
         <label class="sort">
-          <span class="visually-hidden">Sort</span>
+          <span class="visually-hidden">{{ t('inbox.list.sort') }}</span>
           <select v-model="sort" class="sort-select">
-            <option value="newest">Newest</option>
-            <option value="waiting_longest">Waiting longest</option>
+            <option value="newest">{{ t('inbox.list.sortNewest') }}</option>
+            <option value="waiting_longest">{{ t('inbox.list.sortWaiting') }}</option>
           </select>
           <span class="sort-chevron" aria-hidden="true" v-html="navIconSvg('chevronDown', 12)"></span>
         </label>
@@ -140,17 +142,17 @@ defineExpose({ focusSearch })
         v-if="canRestoreViews"
         type="button"
         class="icon-btn"
-        aria-label="Show views"
+        :aria-label="t('inbox.list.showViews')"
         aria-expanded="false"
-        title="Show views"
+        :title="t('inbox.list.showViews')"
         @click="emit('restore-views')"
       >
         <span aria-hidden="true" v-html="navIconSvg('panelLeft', 14)"></span>
       </button>
       <label class="view-picker">
-        <span class="visually-hidden">View</span>
+        <span class="visually-hidden">{{ t('inbox.list.view') }}</span>
         <select :value="view.id" @change="onPickView">
-          <optgroup v-for="(group, index) in groups" :key="group.heading ?? index" :label="group.heading ?? 'Inbox'">
+          <optgroup v-for="(group, index) in groups" :key="group.heading ?? index" :label="group.heading ?? t('inbox.title')">
             <option v-for="item in group.items" :key="item.id" :value="item.id">
               {{ item.count ? `${item.label} (${item.count})` : item.label }}
             </option>
@@ -164,8 +166,8 @@ defineExpose({ focusSearch })
         v-if="canStartConversation"
         type="button"
         class="icon-btn"
-        aria-label="New conversation"
-        title="New conversation"
+        :aria-label="t('inbox.list.newConversation')"
+        :title="t('inbox.list.newConversation')"
         @click="emit('new-conversation')"
       >
         <span aria-hidden="true" v-html="navIconSvg('plus', 14)"></span>
@@ -178,9 +180,9 @@ defineExpose({ focusSearch })
           ref="searchInput"
           v-model="search"
           type="search"
-          placeholder="Search customers, orders or messages"
-          title="Search by name, email, phone or order number"
-          aria-label="Search conversations"
+          :placeholder="t('inbox.list.searchPlaceholder')"
+          :title="t('inbox.list.searchTitle')"
+          :aria-label="t('inbox.list.searchLabel')"
           aria-keyshortcuts="/"
         />
         <kbd aria-hidden="true">/</kbd>
@@ -197,11 +199,11 @@ defineExpose({ focusSearch })
     <div ref="rowsEl" class="rows" aria-live="polite" :aria-busy="loading">
       <p v-if="error" class="state">
         {{ error }}
-        <button type="button" class="link-btn" @click="emit('retry')">Try again</button>
+        <button type="button" class="link-btn" @click="emit('retry')">{{ t('inbox.list.retry') }}</button>
       </p>
-      <p v-else-if="loading && !conversations.length" class="state">Loading conversations…</p>
+      <p v-else-if="loading && !conversations.length" class="state">{{ t('inbox.list.loading') }}</p>
       <p v-else-if="!conversations.length" class="state">
-        {{ search.trim() ? `No conversations match “${search.trim()}”.` : view.empty }}
+        {{ search.trim() ? t('inbox.list.noMatch', { query: search.trim() }) : view.empty }}
       </p>
       <ul v-else class="row-list">
         <li v-for="conversation in conversations" :key="conversation.session_id">
@@ -216,14 +218,14 @@ defineExpose({ focusSearch })
         </li>
       </ul>
       <div v-if="hasMore && conversations.length" ref="loadMoreTrigger" class="more">
-        <span v-if="loadingMore">Loading more…</span>
+        <span v-if="loadingMore">{{ t('inbox.list.loadingMore') }}</span>
       </div>
     </div>
 
     <p class="shortcuts" aria-hidden="true">
-      <span><kbd>J</kbd> / <kbd>K</kbd> move</span>
-      <span><kbd>E</kbd> close</span>
-      <span><kbd>?</kbd> shortcuts</span>
+      <span><kbd>J</kbd> / <kbd>K</kbd> {{ t('inbox.list.hintMove') }}</span>
+      <span><kbd>E</kbd> {{ t('inbox.list.hintClose') }}</span>
+      <span><kbd>?</kbd> {{ t('inbox.list.hintShortcuts') }}</span>
     </p>
   </section>
 </template>

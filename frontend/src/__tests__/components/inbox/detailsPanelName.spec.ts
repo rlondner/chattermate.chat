@@ -28,6 +28,10 @@ vi.mock('@/composables/useEnterpriseFeatures', () => ({
 }))
 
 import DetailsPanel from '@/components/inbox/DetailsPanel.vue'
+import { config as vtuConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+// The components under test use vue-i18n; the specs assert the English UI
+vtuConfig.global.plugins = [...(vtuConfig.global.plugins ?? []), i18n]
 
 const detail = () => ({
   session_id: 's1',

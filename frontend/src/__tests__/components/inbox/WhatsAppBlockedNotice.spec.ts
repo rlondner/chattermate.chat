@@ -20,6 +20,10 @@ import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import WhatsAppBlockedNotice from '@/components/inbox/WhatsAppBlockedNotice.vue'
 import type { ChannelAccount, SendProblemAdvice } from '@/services/channels'
+import { config as vtuConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+// The components under test use vue-i18n; the specs assert the English UI
+vtuConfig.global.plugins = [...(vtuConfig.global.plugins ?? []), i18n]
 
 const advice: SendProblemAdvice = {
   code: '141006',

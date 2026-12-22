@@ -15,6 +15,7 @@ limitations under the License.
 */
 
 import { apiErrorMessage } from '@/i18n/apiErrors'
+import { i18n } from '@/i18n'
 import { reactive, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
 import type { ChatDetail, Message } from '@/types/chat'
@@ -93,7 +94,7 @@ export function useReplySender(
         return true
       }
       message.send_state = 'unsent'
-      toast.error('Reply not sent', {
+      toast.error(i18n.global.t('inbox.chat.replyNotSent'), {
         description: apiErrorMessage(err, 'errors.fallback.notSentHint'),
         duration: 6000,
         closeButton: true,

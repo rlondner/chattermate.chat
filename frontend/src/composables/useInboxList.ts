@@ -16,6 +16,7 @@ limitations under the License.
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { i18n } from '@/i18n'
 import { chatService, localDayStart } from '@/services/chat'
 import type { Conversation, InboxCounts, InboxSort } from '@/types/chat'
 import type { InboxFilterValues } from '@/components/inbox/InboxFilters.vue'
@@ -71,7 +72,9 @@ export function useInboxList() {
   const counts = ref<InboxCounts | null>(null)
   const loading = ref(true)
   const loadingMore = ref(false)
-  const error = ref('')
+  // Kept as a flag so the message follows a language switch
+  const loadFailed = ref(false)
+  const error = computed(() => (loadFailed.value ? i18n.global.t('inbox.list.loadFailed') : ''))
   const hasMore = ref(false)
 
   const presets = ref<InboxPresetItem[]>([])
@@ -123,7 +126,7 @@ export function useInboxList() {
   async function load({ quiet = false } = {}): Promise<void> {
     const loadId = ++latestLoad
     if (!quiet) loading.value = true
-    error.value = ''
+    loadFailed.value = false
     try {
       const rows = await chatService.getRecentChats(listParams(0))
       if (loadId !== latestLoad) return
@@ -132,7 +135,7 @@ export function useInboxList() {
     } catch (err) {
       if (loadId !== latestLoad) return
       console.error('Failed to load conversations:', err)
-      error.value = 'Conversations could not be loaded.'
+      loadFailed.value = true
     } finally {
       if (loadId === latestLoad) loading.value = false
     }

@@ -16,16 +16,18 @@ limitations under the License.
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 // The channel's delivery receipt for a message we sent. 'failed' has its own
 // "Not delivered" notice, so it shows no tick.
 type ChannelStatus = 'sent' | 'delivered' | 'read'
 
-const TICKS: Record<ChannelStatus, { icon: string; label: string }> = {
-  sent: { icon: 'fa-solid fa-check', label: 'Sent' },
-  delivered: { icon: 'fa-solid fa-check-double', label: 'Delivered' },
-  read: { icon: 'fa-solid fa-check-double', label: 'Read' },
+const TICKS: Record<ChannelStatus, { icon: string; labelKey: string }> = {
+  sent: { icon: 'fa-solid fa-check', labelKey: 'inbox.status.sent' },
+  delivered: { icon: 'fa-solid fa-check-double', labelKey: 'inbox.status.delivered' },
+  read: { icon: 'fa-solid fa-check-double', labelKey: 'inbox.status.read' },
 }
+const { t } = useI18n()
 
 const props = defineProps<{
   status?: string | null
@@ -34,9 +36,10 @@ const props = defineProps<{
   onAccent?: boolean
 }>()
 
-const tick = computed(() =>
-  props.status && props.status in TICKS ? TICKS[props.status as ChannelStatus] : null
-)
+const tick = computed(() => {
+  const entry = props.status && props.status in TICKS ? TICKS[props.status as ChannelStatus] : null
+  return entry ? { icon: entry.icon, label: t(entry.labelKey) } : null
+})
 </script>
 
 <template>

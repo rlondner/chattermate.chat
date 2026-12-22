@@ -1,0 +1,376 @@
+{
+  "status": {
+    "sent": "Envoyé",
+    "delivered": "Distribué",
+    "read": "Lu"
+  },
+  "choices": {
+    "offered": "Choix proposés",
+    "asList": "Choix proposés (envoyés sous forme de liste numérotée)"
+  },
+  "feedback": {
+    "helpful": "Le visiteur a trouvé cette réponse utile",
+    "notHelpful": "Le visiteur a trouvé cette réponse peu utile"
+  },
+  "whatsapp": {
+    "templateSent": "Modèle envoyé",
+    "templateSentHint": "Le client peut répondre pendant les 24 prochaines heures.",
+    "templateSendFailed": "Impossible d’envoyer le modèle",
+    "sendTemplateTitle": "Envoyer un modèle",
+    "outsideWindow": "Cette conversation est en dehors de la fenêtre de 24 heures de WhatsApp. Un modèle approuvé la rouvre.",
+    "sending": "Envoi…",
+    "sendTemplate": "Envoyer le modèle",
+    "thisPerson": "cette personne",
+    "messageSent": "Message envoyé",
+    "messageSentHint": "La conversation est dans votre boîte de réception ; l’IA répond lorsqu’ils répondent.",
+    "startFailed": "Impossible de démarrer la conversation",
+    "newTitle": "Nouvelle conversation WhatsApp",
+    "optInNotice": "Écrivez uniquement aux personnes qui ont accepté d’être contactées sur WhatsApp : Meta bloque les entreprises dont les messages sont signalés.",
+    "fromNumber": "Numéro d’envoi",
+    "to": "À",
+    "phoneOrSearch": "Numéro de téléphone ou recherche dans les contacts",
+    "phone": "Numéro de téléphone",
+    "sendingTo": "Envoi à",
+    "notThisPerson": "Pas cette personne",
+    "phoneFormat": "Format international avec indicatif du pays, par ex. +33…",
+    "matchingPeople": "Contacts correspondants",
+    "nameOptional": "Nom (facultatif)",
+    "nameHint": "Utilisé uniquement si ce numéro n’est pas encore un contact.",
+    "template": "Modèle",
+    "outboundEmptyHint": "Les conversations sortantes nécessitent un modèle approuvé de type Utilitaire ou Authentification. Créez-en un depuis la carte WhatsApp dans Paramètres → Intégrations.",
+    "sendAndOpen": "Envoyer et ouvrir la conversation",
+    "verificationCode": "Code de vérification",
+    "variable": "Variable {index}",
+    "loadingTemplates": "Chargement des modèles",
+    "noTemplates": "Aucun modèle approuvé pour le moment.",
+    "noTemplatesHint": "Créez-en un depuis la carte WhatsApp dans Paramètres → Intégrations. Meta examine chaque modèle avant son envoi.",
+    "approvedTemplates": "Modèles approuvés",
+    "passcodePlaceholder": "Le code à envoyer",
+    "valueFor": "Valeur pour {index}",
+    "preview": "Aperçu",
+    "phonePlaceholder": "+33 6 12 34 56 78",
+    "namePlaceholder": "Camille"
+  },
+  "visitor": "Visiteur",
+  "time": {
+    "now": "maint.",
+    "minutesShort": "{n} min",
+    "hoursShort": "{n} h",
+    "daysShort": "{n} j",
+    "minutes": "{n} minute | {n} minutes",
+    "hours": "{n} heure | {n} heures",
+    "tomorrowAt": "demain à {time}",
+    "onDate": "{date} à {time}",
+    "today": "Aujourd’hui",
+    "yesterday": "Hier",
+    "justNow": "à l’instant"
+  },
+  "chips": {
+    "ai": "IA · {name}",
+    "agentFallback": "Agent",
+    "waiting": "En attente",
+    "waitingFor": "En attente depuis {time}",
+    "late": "en retard",
+    "closed": "Fermée",
+    "imported": "Importée",
+    "negative": "Négatif",
+    "snoozed": "Reportée · {when}"
+  },
+  "transferReason": {
+    "unableToAnswer": "N’a pas pu répondre",
+    "needMoreInfo": "Besoin de plus d’informations",
+    "knowledgeGap": "Aucune réponse dans la base de connaissances",
+    "needToCall": "Souhaite un appel",
+    "needToEmail": "Souhaite un e-mail",
+    "needToMeet": "Souhaite un rendez-vous",
+    "frustrated": "Le client est frustré",
+    "repeatInstructions": "Se répète",
+    "directRequest": "A demandé à parler à une personne",
+    "highPriority": "Problème prioritaire",
+    "compliance": "Problème de conformité"
+  },
+  "handler": {
+    "ai": "IA",
+    "waiting": "En attente d’un humain",
+    "closed": "Fermée",
+    "paused": "IA en pause",
+    "you": "Vous",
+    "someone": "Un autre agent"
+  },
+  "channel": {
+    "web": "Chat web",
+    "email": "E-mail"
+  },
+  "views": {
+    "channelEmpty": "Aucune conversation {channel} ouverte.",
+    "groups": {
+      "aiAgents": "Agents IA",
+      "channels": "Canaux",
+      "saved": "Vues enregistrées"
+    },
+    "mine": {
+      "label": "Votre boîte",
+      "empty": "Rien ne vous est attribué."
+    },
+    "mentions": {
+      "label": "Mentions",
+      "empty": "Personne ne vous a mentionné dans une conversation ouverte."
+    },
+    "waiting": {
+      "label": "En attente d’un humain",
+      "empty": "Personne n’attend un interlocuteur humain."
+    },
+    "open": {
+      "label": "Toutes ouvertes",
+      "empty": "Aucune conversation ouverte."
+    },
+    "ai": {
+      "label": "Gérées par l’IA",
+      "empty": "L’IA n’a aucune conversation en cours."
+    },
+    "resolved_by_ai": {
+      "label": "Résolues par l’IA",
+      "title": "Résolues par l’IA aujourd’hui",
+      "empty": "Rien n’a encore été résolu par l’IA aujourd’hui."
+    },
+    "closed": {
+      "label": "Fermées",
+      "empty": "Aucune conversation fermée."
+    },
+    "negative": {
+      "label": "Sentiment négatif",
+      "empty": "Aucun client mécontent pour le moment."
+    },
+    "snoozed": {
+      "label": "Reportées",
+      "empty": "Rien n’est reporté."
+    },
+    "label": "Vues de la boîte de réception",
+    "hide": "Masquer les vues",
+    "onlineGoOffline": "Vous êtes en ligne. Passer hors ligne",
+    "offlineGoOnline": "Vous êtes hors ligne. Passer en ligne",
+    "online": "Vous êtes en ligne",
+    "offline": "Vous êtes hors ligne",
+    "itemWithCount": "{label}, {count}"
+  },
+  "row": {
+    "unread": "{count} non lu | {count} non lus",
+    "conversationWith": "Conversation avec {name}"
+  },
+  "handover": {
+    "handedOver": "{agent} a transféré la conversation",
+    "summary": "Résumé du transfert",
+    "updatedNow": "mis à jour à l’instant",
+    "teamOnly": "visible uniquement par votre équipe",
+    "addToKnowledge": "Ajouter la réponse à la base de connaissances"
+  },
+  "filters": {
+    "label": "Filtres",
+    "labelActive": "Filtres, {count} actif | Filtres, {count} actifs",
+    "aiAgent": "Agent IA",
+    "anyAgent": "Tous les agents",
+    "assignedTo": "Attribuée à",
+    "anyone": "Tout le monde",
+    "clear": "Effacer les filtres"
+  },
+  "title": "Boîte de réception",
+  "list": {
+    "openNavigation": "Ouvrir la navigation",
+    "sort": "Trier",
+    "sortNewest": "Plus récentes",
+    "sortWaiting": "Attente la plus longue",
+    "showViews": "Afficher les vues",
+    "view": "Vue",
+    "newConversation": "Nouvelle conversation",
+    "searchPlaceholder": "Rechercher des clients, commandes ou messages",
+    "searchTitle": "Rechercher par nom, e-mail, téléphone ou numéro de commande",
+    "searchLabel": "Rechercher des conversations",
+    "retry": "Réessayer",
+    "loading": "Chargement des conversations…",
+    "noMatch": "Aucune conversation ne correspond à « {query} ».",
+    "loadingMore": "Chargement de plus de résultats…",
+    "hintMove": "naviguer",
+    "hintClose": "fermer",
+    "hintShortcuts": "raccourcis",
+    "loadFailed": "Impossible de charger les conversations."
+  },
+  "shortcuts": {
+    "title": "Raccourcis clavier",
+    "next": "Conversation suivante",
+    "previous": "Conversation précédente",
+    "close": "Fermer la conversation",
+    "search": "Rechercher",
+    "closeDetails": "Fermer le panneau de détails",
+    "help": "Afficher ces raccourcis",
+    "note": "Ils fonctionnent tant que vous ne saisissez pas de texte dans un champ."
+  },
+  "shell": {
+    "teammateYou": "{name} (vous)",
+    "loadingConversation": "Chargement de la conversation…",
+    "pickConversation": "Choisissez une conversation pour la lire ici."
+  },
+  "banner": {
+    "theAi": "L’IA",
+    "paused": "{agent} est en pause.",
+    "pausedUntil": "{agent} est en pause jusqu’à {time}.",
+    "pausedUntilHandBack": "{agent} est en pause jusqu’à ce que vous la lui rendiez.",
+    "minePaused": "{agent} est en pause pendant que vous gérez ce chat",
+    "mineHandling": "Vous gérez ce chat",
+    "teamAnswering": "Votre équipe répond depuis {channel}.",
+    "waitingFor": "{name} attend depuis {duration}.",
+    "handedOver": "{agent} a transféré cette conversation.",
+    "nobody": "Personne ne l’a encore prise en charge.",
+    "assignTo": "Attribuer à…",
+    "aiAnswering": "{agent} répond à ce chat",
+    "humanHandling": "{who} gère ce chat",
+    "closed": "Cette conversation est fermée",
+    "reopen": "Rouvrir",
+    "handBack": "Rendre à l’IA",
+    "takeOver": "Prendre le chat",
+    "handToTeam": "Transférer à mon équipe"
+  },
+  "header": {
+    "unassigned": "Non attribuée",
+    "assigneeChange": "Attribuée à : {name}. Changer l’attribution",
+    "assignee": "Attribuée à : {name}",
+    "back": "Retour aux conversations",
+    "closeConversation": "Fermer la conversation",
+    "close": "Fermer",
+    "moreActions": "Plus d’actions",
+    "detailsPanel": "Panneau de détails"
+  },
+  "note": {
+    "aiAuthor": "{name} (IA)",
+    "aiAgent": "Agent IA",
+    "teammate": "Un collègue",
+    "ariaLabel": "Note de {author}, visible uniquement par votre équipe",
+    "label": "Note · visible uniquement par votre équipe"
+  },
+  "blocked": {
+    "metaBlocking": "Meta bloque les réponses WhatsApp de {names}.",
+    "testNumbers": "Les numéros de test Meta ne peuvent pas écrire à vos clients : {names}.",
+    "connectOwn": "Connectez votre propre numéro WhatsApp pour répondre à tout le monde.",
+    "howToFix": "Comment corriger",
+    "fixTitle": "Corriger les réponses WhatsApp"
+  },
+  "editor": {
+    "label": "Modifier votre réponse",
+    "hint": "Entrée pour enregistrer · Échap pour annuler",
+    "saving": "Enregistrement…"
+  },
+  "details": {
+    "nameSaveFailed": "Impossible d’enregistrer le nom",
+    "phone": "Téléphone",
+    "statusAi": "L’IA répond",
+    "statusWaiting": "En attente d’un humain",
+    "statusHuman": "Avec une personne",
+    "statusClosed": "Fermée",
+    "statusPaused": "IA en pause",
+    "sentimentPositive": "Positif",
+    "sentimentNeutral": "Neutre",
+    "sentimentNegative": "Négatif",
+    "status": "Statut",
+    "aiAgent": "Agent IA",
+    "handledBy": "Gérée par",
+    "channel": "Canal",
+    "handover": "Transfert",
+    "sentiment": "Sentiment",
+    "started": "Démarrée le",
+    "imported": "Importée le",
+    "label": "Détails du client et de la conversation",
+    "customerName": "Nom du client",
+    "editName": "Modifier le nom du client",
+    "close": "Fermer les détails",
+    "conversation": "Conversation",
+    "jumpToHandover": "Aller au résumé du transfert"
+  },
+  "message": {
+    "yourTeam": "Votre équipe",
+    "teammate": "Collègue",
+    "earlierInThread": "Plus tôt dans le fil · {name}",
+    "fromAuthor": "De {name}",
+    "aiWho": "{name} · IA",
+    "viewProduct": "Voir",
+    "buttonReply": "Réponse par bouton",
+    "sentByApp": "Envoyé par {app}",
+    "anApp": "une application",
+    "sentFromPhone": "Envoyé depuis l’application WhatsApp",
+    "journeyStep": "Étape de parcours",
+    "shownBySite": "Affiché par le site",
+    "sending": "Envoi…",
+    "notSent": "Non envoyé",
+    "retry": "Réessayer",
+    "notDelivered": "Non distribué",
+    "blockedReply": "Non distribué : Meta a bloqué cette réponse",
+    "howToFix": "Comment corriger",
+    "correct": "Corriger cette réponse",
+    "edited": "Modifié",
+    "whyNotDelivered": "Pourquoi il n’a pas été distribué"
+  },
+  "chatActions": {
+    "handedToTeam": "Chat transféré à votre équipe",
+    "handedToTeamHint": "L’IA ne répond plus. Chacun peut maintenant prendre le relais.",
+    "handOverFailed": "Impossible de transférer ce chat"
+  },
+  "chat": {
+    "replyNotSent": "Réponse non envoyée",
+    "caption": {
+      "ai": "Ce chat est géré par l’IA",
+      "waiting": "Ce chat attend qu’une personne le prenne en charge",
+      "paused": "Votre équipe répond à ce chat depuis WhatsApp",
+      "closed": "Ce chat a été fermé",
+      "human": "Ce chat est géré par {who}"
+    },
+    "notDelivered": "Message non distribué",
+    "takenOver": "Chat pris en charge",
+    "takenOverHint": "Vous pouvez maintenant envoyer des messages dans ce chat",
+    "takeOverFailed": "Impossible de prendre le chat en charge",
+    "closed": "Chat fermé",
+    "closedRating": "Le client sera invité à donner son avis",
+    "stillOpen": "Le chat est toujours ouvert"
+  },
+  "thread": {
+    "assignedTo": "Attribuée à {name}",
+    "yourTeammate": "votre collègue",
+    "handedBack": "Rendue à {agent}",
+    "alreadyClosed": "Cette conversation est déjà fermée",
+    "onlyHolderCloses": "Seule la personne qui gère ce chat peut le fermer",
+    "reopened": "Chat rouvert",
+    "viewTicket": "Voir le ticket",
+    "createTicket": "Créer un ticket",
+    "createJira": "Créer un ticket Jira",
+    "sendTemplate": "Envoyer un modèle WhatsApp",
+    "refresh": "Actualiser la conversation",
+    "jiraCreated": "Ticket Jira créé : {key}",
+    "messages": "Messages",
+    "closeTitle": "Fermer cette conversation ?",
+    "closeText": "{name} est informé(e) que la conversation est terminée.",
+    "closeTextRating": "{name} est informé(e) que la conversation est terminée et invité(e) à la noter.",
+    "takeoverTitle": "Prendre ce chat en charge ?",
+    "takeoverFromAi": "{agent} cesse de répondre et vous répondez à {name} à sa place.",
+    "takeoverReply": "Vous répondez à {name}.",
+    "takeoverHandBack": "Vous pouvez la rendre à l’IA à tout moment."
+  },
+  "composer": {
+    "windowClosed": "La fenêtre de 24 heures de ce client est fermée. Envoyez un modèle approuvé pour la rouvrir.",
+    "resize": "Redimensionner la zone de message",
+    "resizeHint": "Faites glisser pour redimensionner · double-clic pour réinitialiser",
+    "messageType": "Type de message",
+    "takeOverToReply": "Prenez le chat en charge pour répondre",
+    "reply": "Répondre",
+    "note": "Note",
+    "noteCaption": "Les notes sont visibles uniquement par votre équipe · {'@'} pour mentionner",
+    "replyCaption": "Le client verra ce message",
+    "notePlaceholder": "Écrivez une note pour votre équipe",
+    "replyPlaceholder": "Saisissez un message ou collez une capture d’écran",
+    "noteLabel": "Note pour votre équipe",
+    "replyLabel": "Réponse au client",
+    "mention": "Mentionner un collègue",
+    "newLine": "nouvelle ligne",
+    "addNote": "Ajouter la note",
+    "send": "Envoyer",
+    "moreSend": "Plus d’options d’envoi",
+    "sendAndClose": "Envoyer et fermer",
+    "shiftEnter": "Maj ↵"
+  }
+}

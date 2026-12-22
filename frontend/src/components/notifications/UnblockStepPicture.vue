@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts" name="UnblockStepPicture">
+import { useI18n } from 'vue-i18n'
 import type { StepPicture } from './unblockSteps'
 
 /**
@@ -23,6 +24,7 @@ import type { StepPicture } from './unblockSteps'
  * and never shows another site's name. The step's text says the same thing,
  * so the drawing is hidden from screen readers.
  */
+const { t } = useI18n()
 defineProps<{ picture: StepPicture }>()
 
 const host = typeof window === 'undefined' ? 'app.chattermate.chat' : window.location.host
@@ -56,18 +58,18 @@ const host = typeof window === 'undefined' ? 'app.chattermate.chat' : window.loc
       </div>
 
       <div v-if="picture.kind === 'site-setting'" class="usp-popover">
-        <div class="usp-popover-title">{{ picture.control === 'clear' ? 'Permissions' : host }}</div>
+        <div class="usp-popover-title">{{ picture.control === 'clear' ? t('notifications.unblock.picture.permissions') : host }}</div>
         <div v-if="picture.control === 'clear'" class="usp-row">
           <font-awesome-icon icon="fa-solid fa-bell-slash" class="usp-row-icon" />
-          <span class="usp-row-label">Send notifications</span>
-          <span class="usp-blocked">Blocked</span>
+          <span class="usp-row-label">{{ t('notifications.unblock.picture.sendNotifications') }}</span>
+          <span class="usp-blocked">{{ t('notifications.unblock.picture.blocked') }}</span>
           <span class="usp-clear usp-ring"><font-awesome-icon icon="fa-solid fa-xmark" /></span>
         </div>
         <div v-else class="usp-row" :class="{ 'usp-ring': picture.control === 'toggle' }">
           <font-awesome-icon icon="fa-regular fa-bell" class="usp-row-icon" />
-          <span class="usp-row-label">Notifications</span>
+          <span class="usp-row-label">{{ t('notifications.title') }}</span>
           <span v-if="picture.control === 'toggle'" class="usp-switch" />
-          <span v-else class="usp-select usp-ring">Allow <font-awesome-icon icon="fa-solid fa-chevron-down" /></span>
+          <span v-else class="usp-select usp-ring">{{ t('notifications.unblock.picture.allow') }} <font-awesome-icon icon="fa-solid fa-chevron-down" /></span>
         </div>
       </div>
     </template>
@@ -77,13 +79,13 @@ const host = typeof window === 'undefined' ? 'app.chattermate.chat' : window.loc
       <div class="usp-menubar">
         <font-awesome-icon icon="fa-brands fa-apple" />
         <span class="usp-menu-open">Safari</span>
-        <span>File</span>
-        <span>Edit</span>
-        <span>View</span>
+        <span>{{ t('notifications.unblock.picture.file') }}</span>
+        <span>{{ t('common.edit') }}</span>
+        <span>{{ t('notifications.unblock.picture.view') }}</span>
       </div>
       <div class="usp-dropdown">
-        <div class="usp-dropdown-item">About Safari</div>
-        <div class="usp-dropdown-item usp-ring">Settings… <span class="usp-kbd">⌘,</span></div>
+        <div class="usp-dropdown-item">{{ t('notifications.unblock.picture.aboutSafari') }}</div>
+        <div class="usp-dropdown-item usp-ring">{{ t('notifications.unblock.picture.settings') }} <span class="usp-kbd">⌘,</span></div>
       </div>
     </template>
 
@@ -91,19 +93,19 @@ const host = typeof window === 'undefined' ? 'app.chattermate.chat' : window.loc
     <template v-else-if="picture.kind === 'safari-websites'">
       <div class="usp-window">
         <div class="usp-tabs">
-          <span><font-awesome-icon icon="fa-solid fa-gear" />General</span>
-          <span><font-awesome-icon icon="fa-solid fa-lock" />Privacy</span>
-          <span class="usp-tab-on usp-ring"><font-awesome-icon icon="fa-solid fa-globe" />Websites</span>
+          <span><font-awesome-icon icon="fa-solid fa-gear" />{{ t('notifications.unblock.picture.general') }}</span>
+          <span><font-awesome-icon icon="fa-solid fa-lock" />{{ t('notifications.unblock.picture.privacy') }}</span>
+          <span class="usp-tab-on usp-ring"><font-awesome-icon icon="fa-solid fa-globe" />{{ t('notifications.unblock.picture.websites') }}</span>
         </div>
         <div class="usp-split">
           <div class="usp-sidebar">
-            <span>Camera</span>
-            <span>Microphone</span>
-            <span class="usp-side-on">Notifications</span>
+            <span>{{ t('notifications.unblock.picture.camera') }}</span>
+            <span>{{ t('notifications.unblock.picture.microphone') }}</span>
+            <span class="usp-side-on">{{ t('notifications.title') }}</span>
           </div>
           <div class="usp-site-row">
             <span class="usp-host">{{ host }}</span>
-            <span class="usp-select usp-ring">Allow <font-awesome-icon icon="fa-solid fa-chevron-down" /></span>
+            <span class="usp-select usp-ring">{{ t('notifications.unblock.picture.allow') }} <font-awesome-icon icon="fa-solid fa-chevron-down" /></span>
           </div>
         </div>
       </div>
@@ -112,16 +114,16 @@ const host = typeof window === 'undefined' ? 'app.chattermate.chat' : window.loc
     <!-- iPhone Settings -->
     <template v-else-if="picture.kind === 'ios-settings'">
       <div class="usp-phone">
-        <div class="usp-phone-title">{{ picture.screen === 'apps' ? 'Apps' : 'Notifications' }}</div>
+        <div class="usp-phone-title">{{ picture.screen === 'apps' ? t('notifications.unblock.picture.apps') : t('notifications.title') }}</div>
         <template v-if="picture.screen === 'apps'">
-          <div class="usp-list-row usp-faint"><span class="usp-app-icon" />Calendar</div>
+          <div class="usp-list-row usp-faint"><span class="usp-app-icon" />{{ t('notifications.unblock.picture.calendar') }}</div>
           <div class="usp-list-row usp-ring">
             <span class="usp-app-icon usp-app-icon--ours" />ChatterMate
             <font-awesome-icon icon="fa-solid fa-chevron-right" class="usp-chevron" />
           </div>
         </template>
         <div v-else class="usp-list-row usp-ring">
-          Allow Notifications
+          {{ t('notifications.unblock.picture.allowNotifications') }}
           <span class="usp-switch" />
         </div>
       </div>

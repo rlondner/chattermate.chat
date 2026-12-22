@@ -15,6 +15,7 @@ limitations under the License.
 */
 
 import { apiErrorMessage } from '@/i18n/apiErrors'
+import { i18n } from '@/i18n'
 import { toast } from 'vue-sonner'
 import { chatService } from '@/services/chat'
 import type { ChatDetail } from '@/types/chat'
@@ -32,14 +33,14 @@ const TOAST_OPTIONS = { duration: 4000, closeButton: true }
 export async function routeChatToHuman(sessionId: string): Promise<ChatDetail | null> {
   try {
     const updated = await chatService.routeToHuman(sessionId)
-    toast.success('Chat handed to your team', {
-      description: 'The AI has stopped replying. Anyone can now take it over.',
+    toast.success(i18n.global.t('inbox.chatActions.handedToTeam'), {
+      description: i18n.global.t('inbox.chatActions.handedToTeamHint'),
       ...TOAST_OPTIONS,
     })
     return updated
   } catch (err: any) {
     console.error('Failed to route chat to a human:', err)
-    toast.error('Failed to hand this chat over', {
+    toast.error(i18n.global.t('inbox.chatActions.handOverFailed'), {
       description: apiErrorMessage(err, 'errors.fallback.tryAgain'),
       ...TOAST_OPTIONS,
     })

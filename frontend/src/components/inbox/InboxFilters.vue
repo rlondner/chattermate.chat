@@ -20,6 +20,7 @@ limitations under the License.
  * A disclosure, not a menu: it holds form fields.
  */
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { navIconSvg } from '@/components/layout/navIcons'
 
 export interface InboxFilterValues {
@@ -27,6 +28,7 @@ export interface InboxFilterValues {
   assigneeId: string
 }
 
+const { t } = useI18n()
 const filters = defineModel<InboxFilterValues>({ required: true })
 
 defineProps<{
@@ -75,7 +77,7 @@ onBeforeUnmount(() => {
       type="button"
       class="filter-btn"
       :class="{ on: active }"
-      :aria-label="active ? `Filters, ${active} on` : 'Filters'"
+      :aria-label="active ? t('inbox.filters.labelActive', { count: active }) : t('inbox.filters.label')"
       :aria-expanded="open"
       aria-controls="inbox-filters"
       @click="open = !open"
@@ -83,22 +85,22 @@ onBeforeUnmount(() => {
       <span aria-hidden="true" v-html="navIconSvg('filter', 14)"></span>
       <span v-if="active" class="badge" aria-hidden="true">{{ active }}</span>
     </button>
-    <div v-if="open" id="inbox-filters" class="panel" role="group" aria-label="Filters">
+    <div v-if="open" id="inbox-filters" class="panel" role="group" :aria-label="t('inbox.filters.label')">
       <label class="field">
-        <span>AI agent</span>
+        <span>{{ t('inbox.filters.aiAgent') }}</span>
         <select :value="filters.agentId" @change="set('agentId', ($event.target as HTMLSelectElement).value)">
-          <option value="">Any agent</option>
+          <option value="">{{ t('inbox.filters.anyAgent') }}</option>
           <option v-for="agent in agents" :key="agent.id" :value="agent.id">{{ agent.label }}</option>
         </select>
       </label>
       <label class="field">
-        <span>Assigned to</span>
+        <span>{{ t('inbox.filters.assignedTo') }}</span>
         <select :value="filters.assigneeId" @change="set('assigneeId', ($event.target as HTMLSelectElement).value)">
-          <option value="">Anyone</option>
+          <option value="">{{ t('inbox.filters.anyone') }}</option>
           <option v-for="teammate in teammates" :key="teammate.id" :value="teammate.id">{{ teammate.label }}</option>
         </select>
       </label>
-      <button type="button" class="clear" :disabled="!active" @click="clear">Clear filters</button>
+      <button type="button" class="clear" :disabled="!active" @click="clear">{{ t('inbox.filters.clear') }}</button>
     </div>
   </div>
 </template>

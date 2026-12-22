@@ -21,6 +21,7 @@ limitations under the License.
  * the name and subtitle cut off with "…" before anything wraps.
  */
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { ChatDetail } from '@/types/chat'
 import { channelGlyph } from '@/utils/channelGlyphs'
 import { chatHandler } from '@/utils/chatState'
@@ -29,6 +30,7 @@ import { navIconSvg } from '@/components/layout/navIcons'
 import ActionMenu, { type ActionMenuItem } from '@/components/common/ActionMenu.vue'
 import { customerName } from './inboxPresentation'
 
+const { t } = useI18n()
 const props = defineProps<{
   chat: ChatDetail
   currentUserId: string | null
@@ -56,17 +58,17 @@ const subtitle = computed(() => [channel.value.label, props.chat.title].filter(B
 
 const assigneeName = computed(() => {
   if (handler.value.kind === 'human') return handler.value.label
-  if (handler.value.kind === 'ai') return 'AI'
-  return 'Unassigned'
+  if (handler.value.kind === 'ai') return t('inbox.handler.ai')
+  return t('inbox.header.unassigned')
 })
 const assigneeLabel = computed(() =>
-  props.assignees ? `Assignee: ${assigneeName.value}. Change assignee` : `Assignee: ${assigneeName.value}`
+  props.assignees ? t('inbox.header.assigneeChange', { name: assigneeName.value }) : t('inbox.header.assignee', { name: assigneeName.value })
 )
 </script>
 
 <template>
   <header class="thread-header">
-    <button v-if="showBack" type="button" class="icon-btn back" aria-label="Back to conversations" @click="emit('back')">
+    <button v-if="showBack" type="button" class="icon-btn back" :aria-label="t('inbox.header.back')" @click="emit('back')">
       <span aria-hidden="true" v-html="navIconSvg('chevronRight', 18)"></span>
     </button>
     <div class="who">
@@ -103,17 +105,17 @@ const assigneeLabel = computed(() =>
         v-if="canClose"
         type="button"
         class="btn close-btn"
-        aria-label="Close conversation"
+        :aria-label="t('inbox.header.closeConversation')"
         aria-keyshortcuts="E"
         @click="emit('close-chat')"
       >
         <span aria-hidden="true" v-html="navIconSvg('check', 14)"></span>
-        <span class="btn-text">Close</span>
+        <span class="btn-text">{{ t('inbox.header.close') }}</span>
       </button>
 
       <ActionMenu
         v-if="moreActions.length"
-        label="More actions"
+        :label="t('inbox.header.moreActions')"
         :items="moreActions"
         trigger-class="icon-btn"
         @select="emit('action', $event)"
@@ -125,7 +127,7 @@ const assigneeLabel = computed(() =>
         type="button"
         class="icon-btn details-toggle"
         :class="{ on: detailsOpen }"
-        aria-label="Details panel"
+        :aria-label="t('inbox.header.detailsPanel')"
         :aria-expanded="detailsOpen"
         aria-controls="inbox-details"
         @click="emit('toggle-details')"

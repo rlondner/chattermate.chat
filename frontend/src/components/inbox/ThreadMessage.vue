@@ -21,6 +21,7 @@ limitations under the License.
  * coral; system lines centred.
  */
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { Message } from '@/types/chat'
 import { getInitials } from '@/utils/text'
 import { renderChatMarkdown } from '@/utils/chatMarkdown'
@@ -33,10 +34,11 @@ import MessageTag from '@/components/conversations/MessageTag.vue'
 import VisitorFeedbackMark from '@/components/conversations/VisitorFeedbackMark.vue'
 import MessageEditor from './MessageEditor.vue'
 import { sentByMe } from './threadContent'
-import { BLOCKED_REPLY_TEXT, WHATSAPP_BLOCKED_HELP_URL, deliveryAdvice } from '@/utils/sendProblem'
+import { WHATSAPP_BLOCKED_HELP_URL, deliveryAdvice } from '@/utils/sendProblem'
 
 type Attachment = NonNullable<Message['attachments']>[number]
 
+const { t } = useI18n()
 const props = defineProps<{
   message: Message & { timeAgo?: string }
   customerName: string
@@ -75,10 +77,10 @@ const side = computed<Side>(() => SIDES[props.message.message_type] ?? 'system')
 const legacyClass = computed(() => ({ customer: 'user', ai: 'bot', team: 'agent', system: 'system' })[side.value])
 
 const teamLabel = computed(() => {
-  if (sentByMe(props.message, props.currentUserId)) return 'You'
+  if (sentByMe(props.message, props.currentUserId)) return t('inbox.handler.you')
   // Sent in the channel's own app, which doesn't say who on the team it was
-  if (props.message.attributes?.source === 'phone') return 'Your team'
-  return props.message.user_name || 'Teammate'
+  if (props.message.attributes?.source === 'phone') return t('inbox.message.yourTeam')
+  return props.message.user_name || t('inbox.message.teammate')
 })
 
 // Someone other than the customer wrote it, in a shared thread (a colleague
@@ -87,7 +89,7 @@ const threadAuthor = computed<string | null>(() => props.message.attributes?.thr
 const threadAuthorTag = computed(() => {
   if (!threadAuthor.value) return null
   return props.message.attributes?.thread_history
-    ? `Earlier in the thread · ${threadAuthor.value}` : `From ${threadAuthor.value}`
+    ? t('inbox.message.earlierInThread', { name: threadAuthor.value }) : t('inbox.message.fromAuthor', { name: threadAuthor.value })
 })
 const products = computed(() => props.message.attributes?.shopify_output?.products ?? props.message.shopify_output?.products ?? [])
 const feedback = computed(() => (side.value === 'ai' ? visitorFeedbackIn(props.message.attributes) : null))
@@ -110,7 +112,7 @@ const showFixLink = computed(() => !!failure.value?.action_url
     <div class="stack">
       <span v-if="side === 'ai'" class="who ai-who">
         <span aria-hidden="true" v-html="navIconSvg('sparkle', 12)"></span>
-        {{ message.agent_name || agentName }} · AI
+        {{ t('inbox.message.aiWho', { name: message.agent_name || agentName }) }}
       </span>
       <span v-else-if="side === 'team'" class="who team-who">{{ teamLabel }}</span>
 
@@ -130,21 +132,21 @@ const showFixLink = computed(() => !!failure.value?.action_url
                 <span class="product-title">{{ product.title }}</span>
                 <span class="product-price">{{ product.price }}</span>
               </span>
-              <button type="button" class="link-btn" @click="$emit('view-product', String(product?.id || 'unknown'))">View</button>
+              <button type="button" class="link-btn" @click="$emit('view-product', String(product?.id || 'unknown'))">{{ t('inbox.message.viewProduct') }}</button>
             </li>
           </ul>
         </template>
         <template v-else>
           <MessageTag v-if="threadAuthorTag" icon="fa-solid fa-user-group" :label="threadAuthorTag" />
-          <MessageTag v-if="message.attributes?.interactive_reply" icon="fa-solid fa-hand-pointer" label="Button reply" />
+          <MessageTag v-if="message.attributes?.interactive_reply" icon="fa-solid fa-hand-pointer" :label="t('inbox.message.buttonReply')" />
           <MessageTag
             v-if="message.attributes?.source === 'app'"
             icon="fa-solid fa-plug"
-            :label="`Sent by ${message.attributes?.app_name || 'an app'}`"
+            :label="t('inbox.message.sentByApp', { app: message.attributes?.app_name || t('inbox.message.anApp') })"
           />
-          <MessageTag v-if="message.attributes?.source === 'phone'" icon="fa-solid fa-mobile-screen" label="Sent from the WhatsApp app" />
-          <MessageTag v-if="message.attributes?.source === 'journey'" icon="fa-solid fa-route" label="Journey step" />
-          <MessageTag v-if="message.attributes?.source === 'host'" icon="fa-solid fa-window-maximize" label="Shown by the site" />
+          <MessageTag v-if="message.attributes?.source === 'phone'" icon="fa-solid fa-mobile-screen" :label="t('inbox.message.sentFromPhone')" />
+          <MessageTag v-if="message.attributes?.source === 'journey'" icon="fa-solid fa-route" :label="t('inbox.message.journeyStep')" />
+          <MessageTag v-if="message.attributes?.source === 'host'" icon="fa-solid fa-window-maximize" :label="t('inbox.message.shownBySite')" />
           <div class="markdown" v-html="renderChatMarkdown(message.message || '')"></div>
           <QuickReplyChips :sent="message.attributes?.interactive_sent" />
           <ul v-if="attachments.length" class="attachments">
@@ -165,25 +167,25 @@ const showFixLink = computed(() => !!failure.value?.action_url
       </div>
 
       <span class="meta">
-        <span v-if="message.send_state === 'sending'" class="sending">Sending…</span>
+        <span v-if="message.send_state === 'sending'" class="sending">{{ t('inbox.message.sending') }}</span>
         <template v-else-if="message.send_state === 'unsent'">
-          <span class="not-sent" role="status">Not sent</span>
-          <button v-if="retry" type="button" class="edit-btn" @click="retry">Retry</button>
+          <span class="not-sent" role="status">{{ t('inbox.message.notSent') }}</span>
+          <button v-if="retry" type="button" class="edit-btn" @click="retry">{{ t('inbox.message.retry') }}</button>
         </template>
         <span v-else>{{ message.timeAgo }}</span>
         <MessageStatusTicks :status="message.channel_status" />
         <VisitorFeedbackMark v-if="feedback" :value="feedback" />
-        <span v-if="failure" class="delivery-failed">Not delivered</span>
+        <span v-if="failure" class="delivery-failed">{{ t('inbox.message.notDelivered') }}</span>
         <span v-else-if="message.attributes?.delivery_blocked" class="delivery-failed delivery-blocked">
-          {{ BLOCKED_REPLY_TEXT }}
-          <a :href="WHATSAPP_BLOCKED_HELP_URL" target="_blank" rel="noopener noreferrer" class="delivery-fix">How to fix</a>
+          {{ t('inbox.message.blockedReply') }}
+          <a :href="WHATSAPP_BLOCKED_HELP_URL" target="_blank" rel="noopener noreferrer" class="delivery-fix">{{ t('inbox.message.howToFix') }}</a>
         </span>
-        <span v-else-if="message.attributes?.delivery_status" class="delivery-failed">Not delivered</span>
-        <router-link v-if="side === 'ai' && correctionLink" :to="correctionLink" class="correct">Correct this answer</router-link>
-        <span v-if="edited" class="edited">Edited</span>
-        <button v-if="editable && saveEdit && !editing" type="button" class="edit-btn" @click="editing = true">Edit</button>
+        <span v-else-if="message.attributes?.delivery_status" class="delivery-failed">{{ t('inbox.message.notDelivered') }}</span>
+        <router-link v-if="side === 'ai' && correctionLink" :to="correctionLink" class="correct">{{ t('inbox.message.correct') }}</router-link>
+        <span v-if="edited" class="edited">{{ t('inbox.message.edited') }}</span>
+        <button v-if="editable && saveEdit && !editing" type="button" class="edit-btn" @click="editing = true">{{ t('common.edit') }}</button>
       </span>
-      <p v-if="failure" class="delivery-note" role="note" aria-label="Why it wasn't delivered">
+      <p v-if="failure" class="delivery-note" role="note" :aria-label="t('inbox.message.whyNotDelivered')">
         <span class="delivery-reason">{{ failure.reason }}</span>
         {{ failure.fix }}
         <span v-if="showFixLink || showHelpLink" class="delivery-links">
@@ -201,7 +203,7 @@ const showFixLink = computed(() => !!failure.value?.action_url
           target="_blank"
           rel="noopener noreferrer"
           class="delivery-fix"
-        >{{ failure.help_label || 'How to fix' }}</a>
+        >{{ failure.help_label || t('inbox.message.howToFix') }}</a>
         </span>
       </p>
     </div>

@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts" name="WhatsAppBlockedNotice">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { ChannelAccount } from '@/services/channels'
 import { blockedAccounts, isTestNumberProblem } from '@/utils/sendProblem'
 import { accountNamesSummary } from '@/utils/channelAccounts'
@@ -28,6 +29,7 @@ import SendProblemGuide from '@/components/integrations/SendProblemGuide.vue'
  * from it fails until the business fixes it in Meta, and it goes away by
  * itself once a reply is delivered.
  */
+const { t } = useI18n()
 const props = defineProps<{ accounts: ChannelAccount[] }>()
 
 const blocked = computed(() => blockedAccounts(props.accounts))
@@ -47,17 +49,17 @@ const metaSide = computed(() => metaBlocked.value[0]?.send_problem_advice?.meta_
     <font-awesome-icon icon="fa-brands fa-whatsapp" class="wab-icon" aria-hidden="true" />
     <p class="wab-text">
       <span v-if="metaBlocked.length" class="wab-line">
-        <strong>Meta is blocking WhatsApp replies from {{ namesOf(metaBlocked) }}.</strong>
+        <strong>{{ t('inbox.blocked.metaBlocking', { names: namesOf(metaBlocked) }) }}</strong>
         {{ metaSide }}
       </span>
       <span v-if="testNumbers.length" class="wab-line">
-        <strong>Meta test numbers can't message your customers: {{ namesOf(testNumbers) }}.</strong>
-        Connect your own WhatsApp number to reply to everyone.
+        <strong>{{ t('inbox.blocked.testNumbers', { names: namesOf(testNumbers) }) }}</strong>
+        {{ t('inbox.blocked.connectOwn') }}
       </span>
     </p>
-    <button type="button" class="wab-cta" @click="guideOpen = true">How to fix</button>
+    <button type="button" class="wab-cta" @click="guideOpen = true">{{ t('inbox.blocked.howToFix') }}</button>
 
-    <BaseModal v-if="guideOpen" title="Fix WhatsApp replies" width="520px" @close="guideOpen = false">
+    <BaseModal v-if="guideOpen" :title="t('inbox.blocked.fixTitle')" width="520px" @close="guideOpen = false">
       <div class="wab-guides">
         <div v-for="account in blocked" :key="account.id" class="wab-guide">
           <h4 v-if="blocked.length > 1" class="wab-name">{{ accountName(account) }}</h4>

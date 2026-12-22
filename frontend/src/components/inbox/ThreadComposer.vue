@@ -26,6 +26,7 @@ limitations under the License.
  * with its text, and (not on phones) its top edge drags it taller or shorter.
  */
 import { computed, nextTick, provide, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ActionMenu from '@/components/common/ActionMenu.vue'
 import { navIconSvg } from '@/components/layout/navIcons'
 import { matchMentionables, mentionQuery, mentionedIds, type Mentionable } from './mentions'
@@ -39,6 +40,7 @@ const HEIGHT_KEY_PREFIX = 'cm-inbox-composer-height:'
 
 export type ComposerMode = 'reply' | 'note'
 
+const { t } = useI18n()
 const message = defineModel<string>({ required: true })
 const mode = defineModel<ComposerMode>('mode', { required: true })
 
@@ -185,8 +187,8 @@ defineExpose({ focus: () => input.value?.focus() })
 <template>
   <div ref="root" class="composer-wrap">
     <div v-if="showTemplateNotice && !isNote" class="window-closed">
-      <span>This customer's 24-hour window has closed. Send an approved template to reopen it.</span>
-      <button type="button" class="btn" @click="emit('send-template')">Send template</button>
+      <span>{{ t('inbox.composer.windowClosed') }}</span>
+      <button type="button" class="btn" @click="emit('send-template')">{{ t('inbox.whatsapp.sendTemplate') }}</button>
     </div>
     <div
       class="composer"
@@ -199,30 +201,30 @@ defineExpose({ focus: () => input.value?.focus() })
         role="separator"
         tabindex="0"
         aria-orientation="horizontal"
-        aria-label="Resize the message box"
+        :aria-label="t('inbox.composer.resize')"
         :aria-valuemin="COMPOSER_MIN_HEIGHT"
         :aria-valuemax="size.maxHeight.value"
         :aria-valuenow="size.height.value"
-        title="Drag to resize · double-click to reset"
+        :title="t('inbox.composer.resizeHint')"
         @pointerdown="size.startDrag"
         @dblclick="size.reset"
         @keydown="onHandleKeydown"
       ><span class="grip" aria-hidden="true"></span></div>
       <div class="head">
-        <div class="tabs" role="tablist" aria-label="Message type">
+        <div class="tabs" role="tablist" :aria-label="t('inbox.composer.messageType')">
           <button
             type="button"
             role="tab"
             class="tab"
             :aria-selected="!isNote"
             :disabled="!canReply && !canTakeOver"
-            :title="canReply ? undefined : 'Take the chat over to reply'"
+            :title="canReply ? undefined : t('inbox.composer.takeOverToReply')"
             @click="chooseReply"
-          >Reply</button>
-          <button type="button" role="tab" class="tab" :aria-selected="isNote" @click="mode = 'note'">Note</button>
+          >{{ t('inbox.composer.reply') }}</button>
+          <button type="button" role="tab" class="tab" :aria-selected="isNote" @click="mode = 'note'">{{ t('inbox.composer.note') }}</button>
         </div>
         <span class="caption">
-          {{ isNote ? 'Only your team sees notes · @ to mention' : canReply ? 'The customer sees this' : '' }}
+          {{ isNote ? t('inbox.composer.noteCaption') : canReply ? t('inbox.composer.replyCaption') : '' }}
         </span>
       </div>
 
@@ -232,8 +234,8 @@ defineExpose({ focus: () => input.value?.focus() })
           v-model="message"
           rows="2"
           class="input"
-          :placeholder="isNote ? 'Write a note for your team' : 'Type a message or paste a screenshot'"
-          :aria-label="isNote ? 'Note for your team' : 'Reply to the customer'"
+          :placeholder="isNote ? t('inbox.composer.notePlaceholder') : t('inbox.composer.replyPlaceholder')"
+          :aria-label="isNote ? t('inbox.composer.noteLabel') : t('inbox.composer.replyLabel')"
           :disabled="!isNote && !canSend"
           aria-autocomplete="list"
           :aria-controls="suggestions.length ? 'mention-suggestions' : undefined"
@@ -242,7 +244,7 @@ defineExpose({ focus: () => input.value?.focus() })
           @input="updateMention"
           @click="updateMention"
         ></textarea>
-        <ul v-if="suggestions.length" id="mention-suggestions" class="mentions" role="listbox" aria-label="Mention a teammate">
+        <ul v-if="suggestions.length" id="mention-suggestions" class="mentions" role="listbox" :aria-label="t('inbox.composer.mention')">
           <li
             v-for="(person, index) in suggestions"
             :id="`mention-${person.id}`"
@@ -263,21 +265,21 @@ defineExpose({ focus: () => input.value?.focus() })
           </template>
         </div>
         <div class="send-group">
-          <span class="newline-hint"><kbd>Shift ↵</kbd> new line</span>
+          <span class="newline-hint"><kbd>{{ t('inbox.composer.shiftEnter') }}</kbd> {{ t('inbox.composer.newLine') }}</span>
           <kbd aria-hidden="true">↵</kbd>
           <div class="split">
             <button
               type="button"
               class="send"
-              :aria-label="isNote ? 'Add note' : 'Send'"
+              :aria-label="isNote ? t('inbox.composer.addNote') : t('inbox.composer.send')"
               :disabled="sendDisabled"
               @click="submit"
-            >{{ isNote ? 'Add note' : 'Send' }}</button>
+            >{{ isNote ? t('inbox.composer.addNote') : t('inbox.composer.send') }}</button>
             <ActionMenu
               v-if="!isNote && canSend && (hasText || hasFiles)"
-              label="More send options"
+              :label="t('inbox.composer.moreSend')"
               side="above"
-              :items="[{ id: 'send-and-close', label: 'Send and close' }]"
+              :items="[{ id: 'send-and-close', label: t('inbox.composer.sendAndClose') }]"
               trigger-class="send-more"
               @select="emit('send-and-close')"
             >

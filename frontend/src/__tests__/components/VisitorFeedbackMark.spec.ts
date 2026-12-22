@@ -16,6 +16,10 @@ limitations under the License.
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import VisitorFeedbackMark from '@/components/conversations/VisitorFeedbackMark.vue'
+import { config as vtuConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+// The components under test use vue-i18n; the specs assert the English UI
+vtuConfig.global.plugins = [...(vtuConfig.global.plugins ?? []), i18n]
 
 const stubs = { global: { stubs: { 'font-awesome-icon': true } } }
 

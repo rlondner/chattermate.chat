@@ -19,6 +19,10 @@ import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import PushOffNotice from '@/components/notifications/PushOffNotice.vue'
 import type { PushOffReason } from '@/composables/usePushStatus'
+import { config as vtuConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+// The components under test use vue-i18n; the specs assert the English UI
+vtuConfig.global.plugins = [...(vtuConfig.global.plugins ?? []), i18n]
 
 const push = vi.hoisted(() => ({
   reason: null as unknown as { value: PushOffReason | null },

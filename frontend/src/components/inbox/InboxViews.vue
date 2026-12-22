@@ -23,11 +23,13 @@ limitations under the License.
  * (#item-actions) and "New view" under the list (#footer).
  */
 import { inject } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { AGENT_STATUS_KEY } from '@/composables/useAgentStatus'
 import { navIconSvg } from '@/components/layout/navIcons'
 import { formatBadgeCount } from '@/utils/badgeCount'
 import type { InboxViewGroup, InboxViewItem } from './inboxViews'
 
+const { t } = useI18n()
 defineProps<{
   groups: InboxViewGroup[]
   selectedId: string
@@ -46,16 +48,16 @@ const countLabel = (item: InboxViewItem) => (item.count ? formatBadgeCount(item.
 </script>
 
 <template>
-  <nav class="views" aria-label="Inbox views">
+  <nav class="views" :aria-label="t('inbox.views.label')">
     <div class="views-head">
-      <h1>Inbox</h1>
+      <h1>{{ t('inbox.title') }}</h1>
       <span class="head-actions">
         <button
           v-if="canStartConversation"
           type="button"
           class="icon-btn"
-          aria-label="New conversation"
-          title="New conversation"
+          :aria-label="t('inbox.list.newConversation')"
+          :title="t('inbox.list.newConversation')"
           @click="emit('new-conversation')"
         >
           <span aria-hidden="true" v-html="navIconSvg('plus', 14)"></span>
@@ -63,9 +65,9 @@ const countLabel = (item: InboxViewItem) => (item.count ? formatBadgeCount(item.
         <button
           type="button"
           class="icon-btn ghost"
-          aria-label="Hide views"
+          :aria-label="t('inbox.views.hide')"
           aria-expanded="true"
-          title="Hide views"
+          :title="t('inbox.views.hide')"
           @click="emit('hide')"
         >
           <span aria-hidden="true" v-html="navIconSvg('panelLeft', 14)"></span>
@@ -79,11 +81,11 @@ const countLabel = (item: InboxViewItem) => (item.count ? formatBadgeCount(item.
       class="status"
       :aria-pressed="status.isOnline.value"
       :disabled="status.statusUpdating.value"
-      :aria-label="status.isOnline.value ? 'You\'re online. Go offline' : 'You\'re offline. Go online'"
+      :aria-label="status.isOnline.value ? t('inbox.views.onlineGoOffline') : t('inbox.views.offlineGoOnline')"
       @click="status.toggleOnline()"
     >
       <span class="status-dot" :class="{ online: status.isOnline.value }" aria-hidden="true"></span>
-      <span class="status-text">{{ status.isOnline.value ? "You're online" : "You're offline" }}</span>
+      <span class="status-text">{{ status.isOnline.value ? t('inbox.views.online') : t('inbox.views.offline') }}</span>
     </button>
 
     <div v-for="(group, index) in groups" :key="group.heading ?? index" class="group">
@@ -95,7 +97,7 @@ const countLabel = (item: InboxViewItem) => (item.count ? formatBadgeCount(item.
             class="view"
             :class="[`tone-${item.tone}`, { active: item.id === selectedId }]"
             :aria-current="item.id === selectedId ? 'true' : undefined"
-            :aria-label="item.count ? `${item.label}, ${item.count}` : item.label"
+            :aria-label="item.count ? t('inbox.views.itemWithCount', { label: item.label, count: item.count }) : item.label"
             :data-view="item.id"
             @click="emit('select', item)"
           >

@@ -14,6 +14,8 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { i18n } from '@/i18n'
+
 interface TakeoverCandidate {
   status?: string | null
   user_id?: string | null
@@ -50,15 +52,17 @@ export interface HandlerCandidate extends TakeoverCandidate {
   agent?: { ai_replies_enabled?: boolean } | null
 }
 
-/** Every label the handler can carry, in one place — no per-surface strings. */
-const HANDLER_LABELS = {
-  ai: 'AI',
-  waiting: 'Waiting for human',
-  closed: 'Closed',
-  paused: 'AI paused',
-  you: 'You',
-  someone: 'Another agent',
+/** Every label the handler can carry, in one place — no per-surface strings.
+ *  Resolved at call time so a language switch is followed. */
+const HANDLER_LABEL_KEYS = {
+  ai: 'inbox.handler.ai',
+  waiting: 'inbox.handler.waiting',
+  closed: 'inbox.handler.closed',
+  paused: 'inbox.handler.paused',
+  you: 'inbox.handler.you',
+  someone: 'inbox.handler.someone',
 } as const
+const handlerLabel = (key: keyof typeof HANDLER_LABEL_KEYS): string => i18n.global.t(HANDLER_LABEL_KEYS[key])
 
 /** A pause that lasts until someone hands the chat back (the backend's
  *  services/ai_pause.py NO_END): there is no time to show for it. */
@@ -86,8 +90,8 @@ export function chatAssignee(
   currentUserId?: string | null
 ): string | null {
   if (!chat?.user_id) return null
-  if (currentUserId && chat.user_id === currentUserId) return HANDLER_LABELS.you
-  return chat.user_name || HANDLER_LABELS.someone
+  if (currentUserId && chat.user_id === currentUserId) return handlerLabel('you')
+  return chat.user_name || handlerLabel('someone')
 }
 
 /**
@@ -108,14 +112,14 @@ export function chatHandler(
   now: Date = new Date()
 ): ChatHandler {
   if (chat?.status === 'closed') {
-    return { kind: 'closed', label: HANDLER_LABELS.closed }
+    return { kind: 'closed', label: handlerLabel('closed') }
   }
 
   const assignee = chatAssignee(chat, currentUserId)
   if (assignee) return { kind: 'human', label: assignee }
 
   // Nobody here holds it, but the team is answering in the channel's own app
-  if (aiPause(chat, now)) return { kind: 'paused', label: HANDLER_LABELS.paused }
+  if (aiPause(chat, now)) return { kind: 'paused', label: handlerLabel('paused') }
 
   // Queued for people: the AI handed it over, it sits in a group's queue, or
   // the agent never answers with AI at all. Nobody has claimed it yet, so no
@@ -126,8 +130,8 @@ export function chatHandler(
       chat.group_id ||
       chat.agent?.ai_replies_enabled === false)
   ) {
-    return { kind: 'waiting', label: HANDLER_LABELS.waiting }
+    return { kind: 'waiting', label: handlerLabel('waiting') }
   }
 
-  return { kind: 'ai', label: HANDLER_LABELS.ai }
+  return { kind: 'ai', label: handlerLabel('ai') }
 }

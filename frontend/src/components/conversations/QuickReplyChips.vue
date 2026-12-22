@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 // The choices a message went out with (the backend's record of what was
 // actually sent). Read-only: they were tapped on the customer's phone.
@@ -24,13 +25,14 @@ interface SentChoices {
   choices?: Array<{ id: string; text: string }>
 }
 
+const { t } = useI18n()
 const props = defineProps<{
   sent?: SentChoices | null
 }>()
 
 const choices = computed(() => props.sent?.choices ?? [])
 const label = computed(() =>
-  props.sent?.as_text ? 'Choices offered (sent as a numbered list)' : 'Choices offered'
+  props.sent?.as_text ? t('inbox.choices.asList') : t('inbox.choices.offered')
 )
 </script>
 

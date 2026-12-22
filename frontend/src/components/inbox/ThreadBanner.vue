@@ -22,6 +22,7 @@ limitations under the License.
  * it over or hand it to the team. Someone else's: just whose. Closed: reopen it.
  */
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { ChatDetail } from '@/types/chat'
 import { channelLabel } from '@/utils/channelGlyphs'
 import { aiPause, chatHandler } from '@/utils/chatState'
@@ -30,6 +31,7 @@ import ActionMenu, { type ActionMenuItem } from '@/components/common/ActionMenu.
 import { customerName } from './inboxPresentation'
 import { WAITING_LATE_MINUTES, minutesSince, pausedUntilLabel, waitDuration } from './inboxTime'
 
+const { t } = useI18n()
 const props = defineProps<{
   chat: ChatDetail
   currentUserId: string | null
@@ -50,7 +52,7 @@ const emit = defineEmits<{
 }>()
 
 const handler = computed(() => chatHandler(props.chat, props.currentUserId, props.now))
-const agentName = computed(() => props.chat.agent.display_name || props.chat.agent.name || 'The AI')
+const agentName = computed(() => props.chat.agent.display_name || props.chat.agent.name || t('inbox.banner.theAi'))
 const aiCapable = computed(() => props.chat.agent.ai_replies_enabled !== false)
 const isMine = computed(() => handler.value.kind === 'human' && props.chat.user_id === props.currentUserId)
 
@@ -60,10 +62,12 @@ const waitedMinutes = computed(() => {
 })
 const late = computed(() => waitedMinutes.value >= WAITING_LATE_MINUTES)
 
-const pausedUntil = computed(() => {
+// The sentence about the AI's pause, whole, so each language orders it its own way
+const pausedSentence = computed(() => {
   const until = aiPause(props.chat, props.now)
-  if (until === 'handed-back') return ' until you hand it back'
-  return until ? ` until ${pausedUntilLabel(until, props.now)}` : ''
+  const agent = agentName.value
+  if (until === 'handed-back') return t('inbox.banner.pausedUntilHandBack', { agent })
+  return until ? t('inbox.banner.pausedUntil', { agent, time: pausedUntilLabel(until, props.now) }) : t('inbox.banner.paused', { agent })
 })
 
 const variant = computed(() => {
@@ -77,24 +81,24 @@ const variant = computed(() => {
   <div v-if="variant === 'mine'" class="banner mine" role="status">
     <span class="icon" aria-hidden="true" v-html="navIconSvg('pause', 14)"></span>
     <span class="text">
-      {{ aiCapable ? `${agentName} is paused while you handle this chat` : 'You are handling this chat' }}
+      {{ aiCapable ? t('inbox.banner.minePaused', { agent: agentName }) : t('inbox.banner.mineHandling') }}
     </span>
     <button v-if="aiCapable && canManage" type="button" class="btn" :disabled="busy" @click="emit('release')">
-      Hand back to AI
+      {{ t('inbox.banner.handBack') }}
     </button>
   </div>
 
   <div v-else-if="variant === 'paused'" class="banner paused" role="status">
     <span class="icon" aria-hidden="true" v-html="navIconSvg('pause', 14)"></span>
     <span class="text">
-      Your team is answering from {{ channelLabel(chat.channel) }}.{{ aiCapable ? ` ${agentName} is paused${pausedUntil}.` : '' }}
+      {{ t('inbox.banner.teamAnswering', { channel: channelLabel(chat.channel) }) }}{{ aiCapable ? ` ${pausedSentence}` : '' }}
     </span>
     <span class="actions">
       <button v-if="aiCapable && canManage" type="button" class="btn" :disabled="busy" @click="emit('release')">
-        Hand back to AI
+        {{ t('inbox.banner.handBack') }}
       </button>
       <button v-if="canManage" type="button" class="btn primary" :disabled="busy" @click="emit('take-over')">
-        Take over chat
+        {{ t('inbox.banner.takeOver') }}
       </button>
     </span>
   </div>
@@ -102,40 +106,40 @@ const variant = computed(() => {
   <div v-else-if="variant === 'waiting'" class="banner waiting" :class="{ late }" role="status">
     <span class="icon" aria-hidden="true" v-html="navIconSvg('clock', 18)"></span>
     <span class="text">
-      <strong>{{ customerName(chat.customer) }} has been waiting {{ waitDuration(waitedMinutes) }}.</strong>
-      {{ aiCapable ? ` ${agentName} handed this over.` : ' Nobody has picked it up yet.' }}
+      <strong>{{ t('inbox.banner.waitingFor', { name: customerName(chat.customer), duration: waitDuration(waitedMinutes) }) }}</strong>
+      {{ aiCapable ? ` ${t('inbox.banner.handedOver', { agent: agentName })}` : ` ${t('inbox.banner.nobody')}` }}
     </span>
     <ActionMenu
       v-if="assignees && assignees.length"
-      label="Assign to…"
+      :label="t('inbox.banner.assignTo')"
       :items="assignees"
       trigger-class="btn"
       @select="emit('assign', $event)"
-    >Assign to…</ActionMenu>
+    >{{ t('inbox.banner.assignTo') }}</ActionMenu>
     <button v-if="canManage" type="button" class="btn primary" :disabled="busy" @click="emit('take-over')">
-      Take over chat
+      {{ t('inbox.banner.takeOver') }}
     </button>
   </div>
 
   <div v-else-if="variant === 'ai'" class="banner ai" role="status">
     <span class="icon" aria-hidden="true" v-html="navIconSvg('sparkle', 14)"></span>
-    <span class="text">{{ agentName }} is answering this chat</span>
+    <span class="text">{{ t('inbox.banner.aiAnswering', { agent: agentName }) }}</span>
     <button v-if="canManage" type="button" class="btn" :disabled="busy" @click="emit('route-to-team')">
-      Hand to my team
+      {{ t('inbox.banner.handToTeam') }}
     </button>
     <button v-if="canManage" type="button" class="btn primary" :disabled="busy" @click="emit('take-over')">
-      Take over chat
+      {{ t('inbox.banner.takeOver') }}
     </button>
   </div>
 
   <div v-else-if="variant === 'human'" class="banner" role="status">
-    <span class="text">{{ handler.label }} is handling this chat</span>
+    <span class="text">{{ t('inbox.banner.humanHandling', { who: handler.label }) }}</span>
   </div>
 
   <div v-else class="banner" role="status">
     <span class="icon" aria-hidden="true" v-html="navIconSvg('check', 14)"></span>
-    <span class="text">This conversation is closed</span>
-    <button v-if="canManage" type="button" class="btn" :disabled="busy" @click="emit('reopen')">Reopen</button>
+    <span class="text">{{ t('inbox.banner.closed') }}</span>
+    <button v-if="canManage" type="button" class="btn" :disabled="busy" @click="emit('reopen')">{{ t('inbox.banner.reopen') }}</button>
   </div>
 </template>
 

@@ -19,6 +19,9 @@ import { mount } from '@vue/test-utils'
 import NotificationList from '@/components/notifications/NotificationList.vue'
 import MoreSheet from '@/components/layout/MoreSheet.vue'
 import { i18n } from '@/i18n'
+import { config as vtuConfig } from '@vue/test-utils'
+// The components under test use vue-i18n; the specs assert the English UI
+vtuConfig.global.plugins = [...(vtuConfig.global.plugins ?? []), i18n]
 
 vi.mock('vue-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('vue-router')>()),

@@ -16,21 +16,23 @@ limitations under the License.
 
 <script setup lang="ts">
 /** The inbox's keyboard shortcuts, opened with "?". */
+import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
 import { INBOX_SHORTCUTS } from '@/composables/useInboxShortcuts'
 
+const { t } = useI18n()
 defineEmits<{ (e: 'close'): void }>()
 </script>
 
 <template>
-  <BaseModal title="Keyboard shortcuts" width="380px" @close="$emit('close')">
+  <BaseModal :title="t('inbox.shortcuts.title')" width="380px" @close="$emit('close')">
     <dl class="shortcuts">
       <div v-for="shortcut in INBOX_SHORTCUTS" :key="shortcut.keys" class="shortcut">
         <dt><kbd>{{ shortcut.keys }}</kbd></dt>
-        <dd>{{ shortcut.action }}</dd>
+        <dd>{{ t(shortcut.actionKey) }}</dd>
       </div>
     </dl>
-    <p class="note">They work whenever you aren't typing in a box.</p>
+    <p class="note">{{ t('inbox.shortcuts.note') }}</p>
   </BaseModal>
 </template>
 

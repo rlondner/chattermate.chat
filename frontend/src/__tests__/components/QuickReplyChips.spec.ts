@@ -18,6 +18,10 @@ import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import QuickReplyChips from '@/components/conversations/QuickReplyChips.vue'
 import MessageTag from '@/components/conversations/MessageTag.vue'
+import { config as vtuConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+// The components under test use vue-i18n; the specs assert the English UI
+vtuConfig.global.plugins = [...(vtuConfig.global.plugins ?? []), i18n]
 
 const sent = (asText = false) => ({
   as_text: asText,

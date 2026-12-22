@@ -23,6 +23,10 @@ import InboxList from '@/components/inbox/InboxList.vue'
 import { inboxViewGroups, selectedViewItem } from '@/components/inbox/inboxViews'
 import { AGENT_STATUS_KEY } from '@/composables/useAgentStatus'
 import type { Conversation, InboxCounts } from '@/types/chat'
+import { config as vtuConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+// The components under test use vue-i18n; the specs assert the English UI
+vtuConfig.global.plugins = [...(vtuConfig.global.plugins ?? []), i18n]
 
 const NOW = new Date('2026-11-13T12:00:00Z')
 

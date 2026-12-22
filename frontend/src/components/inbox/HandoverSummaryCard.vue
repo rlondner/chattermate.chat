@@ -25,9 +25,11 @@ import { formatDate as formatLocaleDate } from '@/i18n/format'
  * customer who asks gets an answer.
  */
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { navIconSvg } from '@/components/layout/navIcons'
 import { transferReasonLabel } from './inboxPresentation'
 
+const { t } = useI18n()
 const props = defineProps<{
   agentName: string
   reason?: string | null
@@ -59,7 +61,7 @@ const points = computed(() => {
   <div class="handover" id="handover">
     <p class="handover-line">
       <span aria-hidden="true" v-html="navIconSvg('handover', 13)"></span>
-      <span>{{ agentName }} handed over</span>
+      <span>{{ t('inbox.handover.handedOver', { agent: agentName }) }}</span>
       <template v-if="reasonText"><span aria-hidden="true">·</span><strong>{{ reasonText }}</strong></template>
       <template v-if="time"><span aria-hidden="true">·</span><span>{{ time }}</span></template>
     </p>
@@ -67,8 +69,8 @@ const points = computed(() => {
     <section v-if="shown || knowledgeLink || $slots.actions" class="card" aria-labelledby="handover-summary-title">
       <h3 id="handover-summary-title" class="card-title">
         <span class="spark" aria-hidden="true" v-html="navIconSvg('sparkle', 13)"></span>
-        Handover summary
-        <span class="private">· {{ latestSummary ? 'updated just now' : 'only your team sees this' }}</span>
+        {{ t('inbox.handover.summary') }}
+        <span class="private">· {{ latestSummary ? t('inbox.handover.updatedNow') : t('inbox.handover.teamOnly') }}</span>
       </h3>
       <ul v-if="points" class="points">
         <li v-for="(point, index) in points" :key="index">{{ point }}</li>
@@ -76,7 +78,7 @@ const points = computed(() => {
       <p v-else-if="shown" class="summary">{{ shown }}</p>
       <slot name="actions">
         <div v-if="knowledgeLink">
-          <router-link :to="knowledgeLink" class="add-knowledge">Add the answer to knowledge</router-link>
+          <router-link :to="knowledgeLink" class="add-knowledge">{{ t('inbox.handover.addToKnowledge') }}</router-link>
         </div>
       </slot>
     </section>

@@ -20,6 +20,7 @@ limitations under the License.
  * and who has it. Two lines of text and a row of chips, about 76px tall.
  */
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { Conversation } from '@/types/chat'
 import { getInitials } from '@/utils/text'
 import { channelGlyph } from '@/utils/channelGlyphs'
@@ -28,6 +29,7 @@ import { formatBadgeCount } from '@/utils/badgeCount'
 import { avatarTone, customerName, rowChips } from './inboxPresentation'
 import { elapsedLabel } from './inboxTime'
 
+const { t } = useI18n()
 const props = defineProps<{
   conversation: Conversation
   active: boolean
@@ -45,7 +47,7 @@ const time = computed(() => elapsedLabel(props.conversation.updated_at, props.no
 const preview = computed(() => props.conversation.last_message || '')
 const unreadLabel = computed(() => formatBadgeCount(props.unread))
 const unreadHint = computed(() =>
-  props.unread ? `, ${props.unread} unread` : ''
+  props.unread ? `, ${t('inbox.row.unread', { count: props.unread }, props.unread)}` : ''
 )
 
 const CHIP_ICONS: Record<string, string> = { waiting: 'clock', negative: 'frown', snoozed: 'clock', paused: 'pause' }
@@ -57,7 +59,7 @@ const CHIP_ICONS: Record<string, string> = { waiting: 'clock', negative: 'frown'
     class="row"
     :class="{ active, unread: !!unread }"
     :aria-current="active ? 'true' : undefined"
-    :aria-label="`Conversation with ${name}`"
+    :aria-label="t('inbox.row.conversationWith', { name })"
     :aria-description="`${channel.label}${unreadHint}`"
     :data-session-id="conversation.session_id"
     @click="$emit('select', conversation.session_id)"

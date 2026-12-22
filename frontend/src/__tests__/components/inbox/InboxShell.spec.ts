@@ -61,6 +61,10 @@ vi.mock('@/services/agent', () => ({ agentService: { getAgentRoster: vi.fn().moc
 vi.mock('@/services/channels', () => ({ default: { listActiveWhatsAppAccounts: vi.fn().mockResolvedValue([]) } }))
 
 import InboxShell from '@/components/inbox/InboxShell.vue'
+import { config as vtuConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+// The components under test use vue-i18n; the specs assert the English UI
+vtuConfig.global.plugins = [...(vtuConfig.global.plugins ?? []), i18n]
 
 const conversation = (id: string, name: string) => ({
   session_id: id,

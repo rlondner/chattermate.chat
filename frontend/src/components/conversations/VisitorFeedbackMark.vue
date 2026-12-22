@@ -18,10 +18,12 @@ limitations under the License.
 // The visitor's thumb on an AI reply (the widget's answer actions), as the team
 // sees it in the conversation: up or down, next to the reply's time.
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 
+const { t } = useI18n()
 const props = defineProps<{ value: 'up' | 'down' }>()
 
-const label = computed(() => (props.value === 'up' ? 'Visitor found this helpful' : 'Visitor found this not helpful'))
+const label = computed(() => (props.value === 'up' ? t('inbox.feedback.helpful') : t('inbox.feedback.notHelpful')))
 </script>
 
 <template>

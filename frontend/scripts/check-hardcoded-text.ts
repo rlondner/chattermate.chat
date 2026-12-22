@@ -23,6 +23,11 @@ const CONVERTED_AREAS = [
   'components/auth',
   'components/user',
   'components/common/PasswordStrengthMeter.vue',
+  'views/ConversationsView.vue',
+  'components/conversations',
+  'components/inbox',
+  'components/notifications',
+  'components/pwa',
 ]
 
 /** Words that may stay literal: brand and product names. */
@@ -36,6 +41,7 @@ const ALLOWLIST = [
   'Shopify',
   'Stripe',
   'Google',
+  'Safari',
   'Microsoft',
   'Zapier',
 ]

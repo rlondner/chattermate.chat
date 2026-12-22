@@ -32,13 +32,13 @@ export interface InboxShortcutHandlers {
 }
 
 /** The inbox's single-key shortcuts, for the help sheet and aria-keyshortcuts */
-export const INBOX_SHORTCUTS: ReadonlyArray<{ keys: string; action: string }> = [
-  { keys: 'J', action: 'Next conversation' },
-  { keys: 'K', action: 'Previous conversation' },
-  { keys: 'E', action: 'Close the conversation' },
-  { keys: '/', action: 'Search' },
-  { keys: 'Esc', action: 'Close the details panel' },
-  { keys: '?', action: 'Show these shortcuts' },
+export const INBOX_SHORTCUTS: ReadonlyArray<{ keys: string; actionKey: string }> = [
+  { keys: 'J', actionKey: 'inbox.shortcuts.next' },
+  { keys: 'K', actionKey: 'inbox.shortcuts.previous' },
+  { keys: 'E', actionKey: 'inbox.shortcuts.close' },
+  { keys: '/', actionKey: 'inbox.shortcuts.search' },
+  { keys: 'Esc', actionKey: 'inbox.shortcuts.closeDetails' },
+  { keys: '?', actionKey: 'inbox.shortcuts.help' },
 ]
 
 /** Typing somewhere, or a dialog is open: a letter is text, not a command. */

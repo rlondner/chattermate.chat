@@ -22,19 +22,21 @@ import { formatDate as formatLocaleDate } from '@/i18n/format'
  * never inject markup.
  */
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { ConversationNote } from '@/types/chat'
 import { mentionParts } from './mentions'
 
+const { t } = useI18n()
 const props = defineProps<{
   note: ConversationNote
   currentUserId: string | null
 }>()
 
 const author = computed(() => {
-  if (props.note.user_id && props.note.user_id === props.currentUserId) return 'You'
+  if (props.note.user_id && props.note.user_id === props.currentUserId) return t('inbox.handler.you')
   if (props.note.user_name) return props.note.user_name
-  if (props.note.agent_id) return `${props.note.agent_name || 'AI agent'} (AI)`
-  return 'A teammate'
+  if (props.note.agent_id) return t('inbox.note.aiAuthor', { name: props.note.agent_name || t('inbox.note.aiAgent') })
+  return t('inbox.note.teammate')
 })
 const parts = computed(() => mentionParts(props.note.body, props.note.mentions.map((m) => m.name).filter(Boolean) as string[]))
 const time = computed(() =>
@@ -43,8 +45,8 @@ const time = computed(() =>
 </script>
 
 <template>
-  <div class="note" role="note" :aria-label="`Note from ${author}, only your team sees this`">
-    <span class="label">Note · only your team sees this</span>
+  <div class="note" role="note" :aria-label="t('inbox.note.ariaLabel', { author })">
+    <span class="label">{{ t('inbox.note.label') }}</span>
     <p class="body">
       <template v-for="(part, index) in parts" :key="index">
         <strong v-if="part.mention" class="mention">{{ part.text }}</strong>

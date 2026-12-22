@@ -18,6 +18,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import EnablePushPrompt from '@/components/notifications/EnablePushPrompt.vue'
+import { config as vtuConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+// The components under test use vue-i18n; the specs assert the English UI
+vtuConfig.global.plugins = [...(vtuConfig.global.plugins ?? []), i18n]
 
 // visible flips in onMounted — flush the resulting DOM update before asserting
 const mountPrompt = async () => {

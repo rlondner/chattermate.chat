@@ -15,6 +15,7 @@ limitations under the License.
 */
 
 import { formatDate as formatLocaleDate } from '@/i18n/format'
+import { i18n } from '@/i18n'
 
 /** A wait longer than this is late: its chip and banner say so. */
 export const WAITING_LATE_MINUTES = 8
@@ -31,23 +32,26 @@ export function minutesSince(from: string | Date, now: Date = new Date()): numbe
 /** "now", "6m", "3h", "2d", then a short date: the list's time column. */
 export function elapsedLabel(from: string | Date, now: Date = new Date()): string {
   const minutes = minutesSince(from, now)
-  if (minutes < 1) return 'now'
-  if (minutes < 60) return `${minutes}m`
+  const { t } = i18n.global
+  if (minutes < 1) return t('inbox.time.now')
+  if (minutes < 60) return t('inbox.time.minutesShort', { n: minutes })
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h`
+  if (hours < 24) return t('inbox.time.hoursShort', { n: hours })
   const days = Math.floor(hours / 24)
-  if (days < 7) return `${days}d`
+  if (days < 7) return t('inbox.time.daysShort', { n: days })
   const start = typeof from === 'string' ? new Date(from) : from
   return formatLocaleDate(start, { day: 'numeric', month: 'short' })
 }
 
 /** "6 minutes", "1 hour", "2 hours 5 minutes": the waiting banner's sentence. */
 export function waitDuration(minutes: number): string {
-  const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`
-  if (minutes < 60) return plural(Math.max(minutes, 1), 'minute')
+  const { t } = i18n.global
+  const mins = (n: number) => t('inbox.time.minutes', { n }, n)
+  const hrs = (n: number) => t('inbox.time.hours', { n }, n)
+  if (minutes < 60) return mins(Math.max(minutes, 1))
   const hours = Math.floor(minutes / 60)
   const rest = minutes % 60
-  return rest ? `${plural(hours, 'hour')} ${plural(rest, 'minute')}` : plural(hours, 'hour')
+  return rest ? `${hrs(hours)} ${mins(rest)}` : hrs(hours)
 }
 
 /** "14:30", "14:30 tomorrow", "14:30 on Mon 15 Dec": when a pause ends. */
@@ -56,6 +60,7 @@ export function pausedUntilLabel(until: Date, now: Date = new Date()): string {
   if (until.toDateString() === now.toDateString()) return time
   const tomorrow = new Date(now)
   tomorrow.setDate(now.getDate() + 1)
-  if (until.toDateString() === tomorrow.toDateString()) return `${time} tomorrow`
-  return `${time} on ${formatLocaleDate(until, { weekday: 'short', day: 'numeric', month: 'short' })}`
+  const { t } = i18n.global
+  if (until.toDateString() === tomorrow.toDateString()) return t('inbox.time.tomorrowAt', { time })
+  return t('inbox.time.onDate', { time, date: formatLocaleDate(until, { weekday: 'short', day: 'numeric', month: 'short' }) })
 }

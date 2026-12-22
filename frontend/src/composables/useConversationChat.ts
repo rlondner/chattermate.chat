@@ -17,7 +17,8 @@ limitations under the License.
 import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import type { ChatDetail, Message } from '@/types/chat'
-import { formatDistanceToNow } from 'date-fns'
+import { formatRelative } from '@/i18n/format'
+import { i18n } from '@/i18n'
 import { chatService, type SentReply } from '@/services/chat'
 import { userService } from '@/services/user'
 import { socketService } from '@/services/socket'
@@ -30,6 +31,13 @@ import { withVisitorFeedback } from '@/utils/visitorFeedback'
 import { useOrgInboxRoom } from '@/composables/useOrgInboxRoom'
 import { useReplySender, type ReplyDraft } from '@/composables/useReplySender'
 import type { DeliveryAdvice } from '@/utils/sendProblem'
+
+/** "2 minutes ago" in the active language; under a minute (or clock skew) reads as just now. */
+function relativeTime(value: string): string {
+  const at = Date.parse(value)
+  if (Number.isNaN(at)) return ''
+  return Math.abs(Date.now() - at) < 60_000 ? i18n.global.t('inbox.time.justNow') : formatRelative(at)
+}
 
 /** A channel's delivery receipt for a stored message (sent → delivered → read). */
 interface MessageStatusEvent {
@@ -97,20 +105,21 @@ export function useConversationChat(
   )
 
   /** One sentence explaining why the composer is unavailable, per handler. */
+  const { t } = i18n.global
   const handlerCaption = computed(() => {
     switch (handler.value.kind) {
       case 'ai':
-        return 'This chat is being handled by AI'
+        return t('inbox.chat.caption.ai')
       case 'waiting':
         // Deliberately not "the AI handed this over": with AI switched off on
         // the agent there was never an AI in the conversation to hand it on.
-        return 'This chat is waiting for someone to pick it up'
+        return t('inbox.chat.caption.waiting')
       case 'paused':
-        return 'Your team is answering this chat from WhatsApp'
+        return t('inbox.chat.caption.paused')
       case 'closed':
-        return 'This chat has been closed'
+        return t('inbox.chat.caption.closed')
       default:
-        return `This chat is being handled by ${handler.value.label}`
+        return t('inbox.chat.caption.human', { who: handler.value.label })
     }
   })
 
@@ -156,7 +165,7 @@ export function useConversationChat(
   const replies = useReplySender(chat, currentUserId, (sent: SentReply, sessionId: string) => {
     if (!sent.delivery_error) return
     if (sent.can_template && sessionId === chat.value.session_id) templateCanReopen.value = true
-    toast.error('Message not delivered', {
+    toast.error(t('inbox.chat.notDelivered'), {
       description: sent.delivery_error,
       duration: 6000,
       closeButton: true
@@ -204,8 +213,8 @@ export function useConversationChat(
       await chatService.takeoverChat(chat.value.session_id)
       
       // Show success toast
-      toast.success('Chat taken over successfully', {
-        description: 'You can now send messages in this chat',
+      toast.success(t('inbox.chat.takenOver'), {
+        description: t('inbox.chat.takenOverHint'),
         duration: 4000,
         closeButton: true
       })
@@ -230,7 +239,7 @@ export function useConversationChat(
       console.error('Failed to takeover chat:', err)
       
       // Show error toast with specific message if available
-      toast.error('Failed to take over chat', {
+      toast.error(t('inbox.chat.takeOverFailed'), {
         description: apiErrorMessage(err, 'errors.fallback.tryAgain'),
         duration: 4000,
         closeButton: true
@@ -278,8 +287,8 @@ export function useConversationChat(
       const before = chat.value.messages
       // Keeps this tab's unsent replies in view
       const closed = adopt(await chatService.closeChat(sessionId, requestRating))
-      toast.success('Chat closed', {
-        description: askedForRating(closed, before) ? 'Customer will be asked for feedback' : undefined,
+      toast.success(t('inbox.chat.closed'), {
+        description: askedForRating(closed, before) ? t('inbox.chat.closedRating') : undefined,
         duration: 4000,
         closeButton: true
       })
@@ -293,7 +302,7 @@ export function useConversationChat(
       return true
     } catch (err: any) {
       console.error('Failed to end chat:', err)
-      toast.error('The chat is still open', {
+      toast.error(t('inbox.chat.stillOpen'), {
         description: apiErrorMessage(err, 'errors.fallback.closeChat'),
         duration: 6000,
         closeButton: true
@@ -362,7 +371,7 @@ export function useConversationChat(
   const formattedMessages = computed(() => {
     const formatted = chat.value.messages.map(msg => ({
       ...msg,
-      timeAgo: formatDistanceToNow(new Date(msg.created_at), { addSuffix: true })
+      timeAgo: relativeTime(msg.created_at)
     }))
     
     // Debug: Log messages with attachments

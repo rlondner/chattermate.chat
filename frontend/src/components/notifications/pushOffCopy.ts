@@ -16,7 +16,8 @@ limitations under the License.
 
 import type { PushOffReason } from '@/composables/usePushStatus'
 import type { BrowserKind } from '@/utils/browserKind'
-import { UNBLOCK_GUIDES } from './unblockSteps'
+import { i18n } from '@/i18n'
+import { unblockGuide } from './unblockSteps'
 
 export interface PushOffCopy {
   /** Panel line and banner heading */
@@ -32,44 +33,30 @@ export interface PushOffCopy {
   icon: string
 }
 
-export const PUSH_OFF_COPY: Record<PushOffReason, PushOffCopy> = {
-  off: {
-    title: 'Notifications are off on this device',
-    body: "You won't hear about new chats until you turn them on.",
-    bannerBody: "You won't hear about chats waiting for your team.",
-    short: 'Notifications are off',
-    action: 'Turn on',
-    icon: 'fa-solid fa-bell-slash',
-  },
-  blocked: {
-    title: 'Notifications are blocked in this browser',
-    body: UNBLOCK_GUIDES.chrome.summary,
-    short: 'Notifications are blocked',
-    action: 'Show me how',
-    icon: 'fa-solid fa-bell-slash',
-  },
-  install: {
-    title: 'Add ChatterMate to your Home Screen',
-    body: 'iPhone only sends notifications to installed apps. Tap Share, then Add to Home Screen.',
-    short: 'Add to Home Screen for notifications',
-    icon: 'fa-solid fa-mobile-screen',
-  },
-  failed: {
-    title: "Couldn't set up notifications",
-    body: "This device isn't receiving them yet.",
-    short: "Notifications aren't working",
-    action: 'Try again',
-    icon: 'fa-solid fa-triangle-exclamation',
-  },
+const ICONS: Record<PushOffReason, string> = {
+  off: 'fa-solid fa-bell-slash',
+  blocked: 'fa-solid fa-bell-slash',
+  install: 'fa-solid fa-mobile-screen',
+  failed: 'fa-solid fa-triangle-exclamation',
 }
 
-// Brave turns off the Google push service FCM relies on, so registration fails
-const BRAVE_FAILED_BODY = 'In Brave, turn on "Use Google services for push messaging" in Settings → Privacy, then try again.'
-
-/** The copy for this reason, with steps that match this browser's settings. */
+/** The copy for this reason, in the active language, with steps that match this browser's settings. */
 export function pushOffCopyFor(reason: PushOffReason, browser: BrowserKind): PushOffCopy {
-  const copy = PUSH_OFF_COPY[reason]
-  if (reason === 'blocked') return { ...copy, body: UNBLOCK_GUIDES[browser].summary }
-  if (reason === 'failed' && browser === 'brave') return { ...copy, body: BRAVE_FAILED_BODY, bannerBody: BRAVE_FAILED_BODY }
+  const { t, te } = i18n.global
+  const key = (field: string) => `notifications.pushOff.${reason}.${field}`
+  const copy: PushOffCopy = {
+    title: t(key('title')),
+    // Blocked has no fixed body: it is the steps for this browser
+    body: reason === 'blocked' ? unblockGuide(browser).summary : t(key('body')),
+    short: t(key('short')),
+    icon: ICONS[reason],
+  }
+  if (te(key('bannerBody'))) copy.bannerBody = t(key('bannerBody'))
+  if (te(key('action'))) copy.action = t(key('action'))
+  // Brave turns off the Google push service FCM relies on, so registration fails
+  if (reason === 'failed' && browser === 'brave') {
+    copy.body = t('notifications.pushOff.failed.brave')
+    copy.bannerBody = copy.body
+  }
   return copy
 }

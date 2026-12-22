@@ -24,6 +24,7 @@ import { apiErrorMessage } from '@/i18n/apiErrors'
  * template choice and variable filling can never diverge between them.
  */
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import channelsService, { type ChannelAccount } from '@/services/channels'
 import { peopleService } from '@/services/people'
@@ -34,6 +35,7 @@ import WhatsAppTemplateSelect, {
   type TemplateSelection,
 } from '@/components/conversations/WhatsAppTemplateSelect.vue'
 
+const { t } = useI18n()
 const props = defineProps<{
   accounts: ChannelAccount[]
   /** Pre-selected person (the People-drawer entry point). */
@@ -119,7 +121,7 @@ const pick = (person: PersonListItem) => {
   // would otherwise render "Sending to" followed by nothing.
   pickedPerson.value = {
     id: person.id,
-    label: person.name || person.email || person.phone || 'this person',
+    label: person.name || person.email || person.phone || t('inbox.whatsapp.thisPerson'),
   }
   pickedPhone = person.phone ?? null
   if (person.phone) to.value = person.phone
@@ -154,12 +156,12 @@ const send = async () => {
       customer_id: pickedPerson.value?.id,
       customer_name: name.value.trim() || undefined,
     })
-    toast.success('Message sent', {
-      description: 'The conversation is in your inbox; the AI answers when they reply.',
+    toast.success(t('inbox.whatsapp.messageSent'), {
+      description: t('inbox.whatsapp.messageSentHint'),
     })
     emit('started', result.session_id)
   } catch (error: any) {
-    toast.error('Could not start the conversation', {
+    toast.error(t('inbox.whatsapp.startFailed'), {
       description: apiErrorMessage(error, 'errors.fallback.tryAgain'),
       closeButton: true,
     })
@@ -172,15 +174,14 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
 </script>
 
 <template>
-  <BaseModal title="New WhatsApp conversation" width="560px" @close="emit('close')">
+  <BaseModal :title="t('inbox.whatsapp.newTitle')" width="560px" @close="emit('close')">
     <!-- Meta's opt-in policy is the operator's obligation; state it, don't police it -->
     <p class="nwc-intro">
-      Only message people who agreed to hear from you on WhatsApp — Meta blocks businesses
-      whose messages get reported.
+      {{ t('inbox.whatsapp.optInNotice') }}
     </p>
 
     <label v-if="accounts.length > 1" class="nwc-field">
-      <span class="nwc-label">From number</span>
+      <span class="nwc-label">{{ t('inbox.whatsapp.fromNumber') }}</span>
       <select v-model="accountId" class="nwc-input">
         <option v-for="account in accounts" :key="account.id" :value="account.id">
           {{ account.display_name || account.external_account_id }}
@@ -189,20 +190,20 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
     </label>
 
     <div class="nwc-field">
-      <span class="nwc-label">To</span>
+      <span class="nwc-label">{{ t('inbox.whatsapp.to') }}</span>
       <input
         v-model="to"
         class="nwc-input"
-        placeholder="+91 12345 67890"
+        :placeholder="t('inbox.whatsapp.phonePlaceholder')"
         autocomplete="off"
-        :aria-label="peopleAvailable ? 'Phone number or search People' : 'Phone number'"
+        :aria-label="peopleAvailable ? t('inbox.whatsapp.phoneOrSearch') : t('inbox.whatsapp.phone')"
       />
       <span v-if="pickedPerson" class="nwc-picked">
-        Sending to <strong>{{ pickedPerson.label }}</strong>
-        <button type="button" class="nwc-unpick" aria-label="Not this person" @click="unpick">×</button>
+        {{ t('inbox.whatsapp.sendingTo') }} <strong>{{ pickedPerson.label }}</strong>
+        <button type="button" class="nwc-unpick" :aria-label="t('inbox.whatsapp.notThisPerson')" @click="unpick">×</button>
       </span>
       <span v-else-if="to && !phoneLooksValid" class="nwc-hint">
-        International format with country code, e.g. +91…
+        {{ t('inbox.whatsapp.phoneFormat') }}
       </span>
       <!-- A plain list of buttons, deliberately NOT role="listbox". The
            children are real buttons: Tab reaches each one and Enter picks it.
@@ -211,7 +212,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
            worse than the honest markup, and the full combobox pattern
            (aria-expanded/controls/activedescendant plus arrow-key handling)
            is more than a field that degrades to a plain phone input needs. -->
-      <ul v-if="suggestions.length" class="nwc-suggestions" aria-label="Matching people">
+      <ul v-if="suggestions.length" class="nwc-suggestions" :aria-label="t('inbox.whatsapp.matchingPeople')">
         <li v-for="person in suggestions" :key="person.id">
           <button type="button" class="nwc-suggestion" @click="pick(person)">
             <span class="nwc-suggestion-name">{{ person.name || person.email }}</span>
@@ -222,25 +223,25 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
     </div>
 
     <label v-if="!pickedPerson" class="nwc-field">
-      <span class="nwc-label">Name (optional)</span>
-      <input v-model="name" class="nwc-input" placeholder="Priya" autocomplete="off" />
-      <span class="nwc-hint">Used only if this number isn't a person in People yet.</span>
+      <span class="nwc-label">{{ t('inbox.whatsapp.nameOptional') }}</span>
+      <input v-model="name" class="nwc-input" :placeholder="t('inbox.whatsapp.namePlaceholder')" autocomplete="off" />
+      <span class="nwc-hint">{{ t('inbox.whatsapp.nameHint') }}</span>
     </label>
 
     <div class="nwc-field">
-      <span class="nwc-label">Template</span>
+      <span class="nwc-label">{{ t('inbox.whatsapp.template') }}</span>
       <!-- Key: switching the sending number reloads that account's templates -->
       <WhatsAppTemplateSelect
         :key="accountId"
         v-model:selection="selection"
         :account-id="accountId"
         :categories="OUTBOUND_CATEGORIES"
-        empty-hint="Outbound conversations need an approved Utility or Authentication template. Create one from the WhatsApp card in Settings → Integrations."
+        :empty-hint="t('inbox.whatsapp.outboundEmptyHint')"
       />
     </div>
 
     <template #actions>
-      <button class="modal-btn" @click="emit('close')">Cancel</button>
+      <button class="modal-btn" @click="emit('close')">{{ t('common.cancel') }}</button>
       <button
         class="modal-btn modal-btn-primary"
         :disabled="!canSend"
@@ -248,7 +249,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
         @click="send"
       >
         <font-awesome-icon v-if="sending" icon="fa-solid fa-spinner" spin />
-        {{ sending ? 'Sending…' : 'Send and open conversation' }}
+        {{ sending ? t('inbox.whatsapp.sending') : t('inbox.whatsapp.sendAndOpen') }}
       </button>
     </template>
   </BaseModal>

@@ -17,12 +17,14 @@ limitations under the License.
 <script setup lang="ts">
 import { formatDate as formatLocaleDate } from '@/i18n/format'
 import { ref, computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { notificationService, type Notification } from '@/services/notification'
 import { getNotificationIcon } from './notificationIcons'
 import { conversationSessionUrl } from '@/pwa/pushContract'
 import PushOffNotice from './PushOffNotice.vue'
 
+const { t } = useI18n()
 const router = useRouter()
 
 const props = defineProps<{
@@ -36,14 +38,16 @@ const emit = defineEmits<{
 
 const notifications = ref<Notification[]>([])
 const isLoading = ref(false)
-const error = ref('')
+// Kept as a message key so the text follows a language switch
+const errorKey = ref('')
+const error = computed(() => (errorKey.value ? t(errorKey.value) : ''))
 
 const fetchNotifications = async () => {
     try {
         isLoading.value = true
         notifications.value = await notificationService.getNotifications()
     } catch (err) {
-        error.value = 'Failed to load notifications'
+        errorKey.value = 'notifications.list.loadFailed'
         console.error('Error fetching notifications:', err)
     } finally {
         isLoading.value = false
@@ -102,7 +106,7 @@ const markAllRead = async () => {
         emit('notification-read')
     } catch (err) {
         console.error('Error marking all notifications as read:', err)
-        error.value = 'Could not mark everything as read'
+        errorKey.value = 'notifications.list.markAllFailed'
     }
 }
 
@@ -116,7 +120,7 @@ const deleteNotification = async (id: number) => {
     } catch (err) {
         console.error('Error deleting notification:', err)
         notifications.value = previous
-        error.value = 'Could not delete that notification'
+        errorKey.value = 'notifications.list.deleteFailed'
     }
 }
 
@@ -129,7 +133,7 @@ const clearAll = async () => {
     } catch (err) {
         console.error('Error clearing notifications:', err)
         notifications.value = previous
-        error.value = 'Could not clear notifications'
+        errorKey.value = 'notifications.list.clearFailed'
     }
 }
 
@@ -140,19 +144,19 @@ const formatTime = (timestamp: string): string => {
 
     // Less than a minute
     if (diff < 60000) {
-        return 'just now'
+        return t('notifications.list.justNow')
     }
 
     // Less than an hour
     if (diff < 3600000) {
         const mins = Math.floor(diff / 60000)
-        return `${mins} min ago`
+        return t('notifications.list.minutesAgo', { n: mins })
     }
 
     // Less than a day
     if (diff < 86400000) {
         const hours = Math.floor(diff / 3600000)
-        return `${hours}h ago`
+        return t('notifications.list.hoursAgo', { n: hours })
     }
 
     // Show date
@@ -163,22 +167,22 @@ onMounted(fetchNotifications)
 </script>
 
 <template>
-    <div class="notification-drawer" :class="{ open: isOpen }" role="region" aria-label="Notifications">
+    <div class="notification-drawer" :class="{ open: isOpen }" role="region" :aria-label="t('notifications.title')">
         <div class="drawer-header">
-            <h3>Notifications</h3>
+            <h3>{{ t('notifications.title') }}</h3>
             <div class="header-actions">
                 <button
                     class="refresh-button"
                     @click="fetchNotifications"
                     :disabled="isLoading"
                     :class="{ 'loading': isLoading }"
-                    title="Refresh"
+                    :title="t('notifications.list.refresh')"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"/>
                     </svg>
                 </button>
-                <button class="close-button" @click="emit('close')" title="Close">&times;</button>
+                <button class="close-button" @click="emit('close')" :title="t('common.close')">×</button>
             </div>
         </div>
 
@@ -186,18 +190,18 @@ onMounted(fetchNotifications)
 
         <div class="drawer-filter">
             <div class="filter-tabs">
-                <button class="filter-tab" :class="{ active: activeFilter === 'all' }" @click="activeFilter = 'all'">All</button>
-                <button class="filter-tab" :class="{ active: activeFilter === 'unread' }" @click="activeFilter = 'unread'">Unread</button>
+                <button class="filter-tab" :class="{ active: activeFilter === 'all' }" @click="activeFilter = 'all'">{{ t('notifications.list.all') }}</button>
+                <button class="filter-tab" :class="{ active: activeFilter === 'unread' }" @click="activeFilter = 'unread'">{{ t('notifications.list.unread') }}</button>
             </div>
             <div class="filter-actions">
-                <button class="mark-all" :disabled="!hasUnread" @click="markAllRead">Mark all read</button>
-                <button class="mark-all" :disabled="!notifications.length" @click="clearAll">Clear all</button>
+                <button class="mark-all" :disabled="!hasUnread" @click="markAllRead">{{ t('notifications.list.markAllRead') }}</button>
+                <button class="mark-all" :disabled="!notifications.length" @click="clearAll">{{ t('notifications.list.clearAll') }}</button>
             </div>
         </div>
 
         <div class="drawer-content">
             <div v-if="isLoading" class="state-message">
-                Loading notifications...
+                {{ t('notifications.list.loading') }}
             </div>
 
             <div v-else-if="error" class="state-message">
@@ -205,8 +209,8 @@ onMounted(fetchNotifications)
             </div>
 
             <div v-else-if="!filteredNotifications.length" class="empty-state">
-                <div class="empty-title">You're all caught up</div>
-                <div class="empty-sub">No {{ activeFilter === 'unread' ? 'unread ' : '' }}notifications.</div>
+                <div class="empty-title">{{ t('notifications.list.caughtUp') }}</div>
+                <div class="empty-sub">{{ activeFilter === 'unread' ? t('notifications.list.noUnread') : t('notifications.list.none') }}</div>
             </div>
 
             <div v-else class="notifications">
@@ -229,10 +233,10 @@ onMounted(fetchNotifications)
                     <!-- .stop: the row itself deep-links to the conversation -->
                     <button
                         class="delete-notification"
-                        :aria-label="`Delete notification: ${notification.title}`"
-                        title="Delete"
+                        :aria-label="t('notifications.list.deleteLabel', { title: notification.title })"
+                        :title="t('common.delete')"
                         @click.stop="deleteNotification(notification.id)"
-                    >&times;</button>
+                    >×</button>
                 </div>
             </div>
         </div>

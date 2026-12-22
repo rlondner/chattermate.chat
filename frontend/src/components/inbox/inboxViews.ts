@@ -16,6 +16,7 @@ limitations under the License.
 
 import type { InboxCounts, InboxSort, InboxViewKey } from '@/types/chat'
 import { channelGlyph } from '@/utils/channelGlyphs'
+import { i18n } from '@/i18n'
 
 /**
  * Which slice of the inbox is listed: one of the saved views, optionally
@@ -82,28 +83,28 @@ export interface InboxViewGroup {
 
 interface ViewDef {
   view: InboxViewKey
-  label: string
-  title?: string
+  /** Message key (inbox.views.<view>.label / .title / .empty), resolved when the view is built */
   countKey: keyof Omit<InboxCounts, 'channels'> | null
   tone: ViewTone
-  empty: string
+  hasTitle?: boolean
 }
 
 const VIEW_DEFS: Record<InboxViewKey, ViewDef> = {
-  mine: { view: 'mine', label: 'Your inbox', countKey: 'assigned_to_me', tone: 'plain', empty: 'Nothing is assigned to you.' },
-  mentions: { view: 'mentions', label: 'Mentions', countKey: 'mentions', tone: 'plain', empty: 'Nobody has mentioned you in an open conversation.' },
-  waiting: { view: 'waiting', label: 'Waiting for a human', countKey: 'waiting_for_human', tone: 'waiting', empty: 'Nobody is waiting for a person.' },
-  open: { view: 'open', label: 'All open', countKey: 'open', tone: 'plain', empty: 'No open conversations.' },
-  ai: { view: 'ai', label: 'AI handling now', countKey: 'ai_handling', tone: 'ai', empty: 'The AI has no live conversations.' },
-  resolved_by_ai: { view: 'resolved_by_ai', label: 'Resolved by AI', title: 'Resolved by AI today', countKey: 'resolved_by_ai_today', tone: 'plain', empty: 'Nothing resolved by the AI yet today.' },
-  closed: { view: 'closed', label: 'Closed', countKey: null, tone: 'plain', empty: 'No closed conversations.' },
-  negative: { view: 'negative', label: 'Negative sentiment', countKey: 'negative', tone: 'plain', empty: 'No unhappy customers right now.' },
-  snoozed: { view: 'snoozed', label: 'Snoozed', countKey: 'snoozed', tone: 'plain', empty: 'Nothing is snoozed.' },
+  mine: { view: 'mine', countKey: 'assigned_to_me', tone: 'plain' },
+  mentions: { view: 'mentions', countKey: 'mentions', tone: 'plain' },
+  waiting: { view: 'waiting', countKey: 'waiting_for_human', tone: 'waiting' },
+  open: { view: 'open', countKey: 'open', tone: 'plain' },
+  ai: { view: 'ai', countKey: 'ai_handling', tone: 'ai' },
+  resolved_by_ai: { view: 'resolved_by_ai', hasTitle: true, countKey: 'resolved_by_ai_today', tone: 'plain' },
+  closed: { view: 'closed', countKey: null, tone: 'plain' },
+  negative: { view: 'negative', countKey: 'negative', tone: 'plain' },
+  snoozed: { view: 'snoozed', countKey: 'snoozed', tone: 'plain' },
 }
 
+// heading is a key under inbox.views.groups
 const GROUPS: Array<{ heading: string | null; views: InboxViewKey[] }> = [
   { heading: null, views: ['mine', 'mentions', 'waiting', 'open', 'snoozed'] },
-  { heading: 'AI agents', views: ['ai', 'resolved_by_ai', 'closed'] },
+  { heading: 'aiAgents', views: ['ai', 'resolved_by_ai', 'closed'] },
 ]
 // Snoozed shows once something is (snoozing is the enterprise module's)
 const SAVED_VIEWS: InboxViewKey[] = ['negative']
@@ -130,14 +131,16 @@ export const defaultSort = (selection: InboxSelection): InboxSort =>
 
 function viewItem(view: InboxViewKey, counts: InboxCounts | null): InboxViewItem {
   const def = VIEW_DEFS[view]
+  const { t } = i18n.global
+  const label = t(`inbox.views.${view}.label`)
   return {
     id: view,
-    label: def.label,
-    title: def.title ?? def.label,
+    label,
+    title: def.hasTitle ? t(`inbox.views.${view}.title`) : label,
     selection: { view, channel: null },
     count: def.countKey && counts ? counts[def.countKey] : null,
     tone: def.tone,
-    empty: def.empty,
+    empty: t(`inbox.views.${view}.empty`),
   }
 }
 
@@ -151,7 +154,7 @@ function channelItem(channel: string, count: number): InboxViewItem {
     count,
     tone: 'channel',
     color: glyph.color,
-    empty: `No open ${glyph.label} conversations.`,
+    empty: i18n.global.t('inbox.views.channelEmpty', { channel: glyph.label }),
   }
 }
 
@@ -171,11 +174,11 @@ export function inboxViewGroups(
 
   return [
     ...GROUPS.map(({ heading, views }) => ({
-      heading,
+      heading: heading && i18n.global.t(`inbox.views.groups.${heading}`),
       items: views.filter((v) => v !== 'snoozed' || counts?.snoozed || selected?.view === 'snoozed').map((v) => viewItem(v, counts)),
     })),
-    ...(channels.length ? [{ heading: 'Channels', items: channels }] : []),
-    { heading: 'Saved views', items: [...SAVED_VIEWS.map((v) => viewItem(v, counts)), ...presets] },
+    ...(channels.length ? [{ heading: i18n.global.t('inbox.views.groups.channels'), items: channels }] : []),
+    { heading: i18n.global.t('inbox.views.groups.saved'), items: [...SAVED_VIEWS.map((v) => viewItem(v, counts)), ...presets] },
   ]
 }
 

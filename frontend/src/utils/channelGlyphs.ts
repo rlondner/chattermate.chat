@@ -27,6 +27,8 @@ export interface ChannelGlyph {
   color: string
 }
 
+import { i18n } from '@/i18n'
+
 const BUBBLE = 'M5 19.5l1.2-3.6A7.5 7.5 0 1 1 9 18.6z'
 
 const CHANNELS: Record<string, ChannelGlyph> = {
@@ -43,10 +45,16 @@ const CHANNELS: Record<string, ChannelGlyph> = {
   api: { label: 'API', path: 'M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5', color: 'var(--channel-api)' },
 }
 
+/** Channels named by a common noun rather than a brand, resolved at call time. */
+const TRANSLATED_LABELS: Record<string, string> = { web: 'inbox.channel.web', email: 'inbox.channel.email' }
+
 /** A channel's glyph; one the inbox doesn't know is drawn as web chat with its own name. */
 export function channelGlyph(channel?: string | null): ChannelGlyph {
   const key = channel || 'web'
-  return CHANNELS[key] ?? { ...CHANNELS.web, label: key }
+  const glyph = CHANNELS[key] ?? { ...CHANNELS.web, label: key }
+  // Brand names stay as they are; only the generic channels have a translated name
+  const labelKey = TRANSLATED_LABELS[key]
+  return labelKey ? { ...glyph, label: i18n.global.t(labelKey) } : glyph
 }
 
 /** A channel's display name ("WhatsApp"). */

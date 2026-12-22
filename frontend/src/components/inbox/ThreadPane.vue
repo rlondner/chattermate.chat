@@ -22,6 +22,7 @@ import { apiErrorMessage } from '@/i18n/apiErrors'
  * the reply box once you hold it.
  */
 import { computed, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import type { ChatDetail, ConversationNote, Message } from '@/types/chat'
@@ -53,6 +54,7 @@ import { useComposerDrafts } from './composerDrafts'
 import { customerName } from './inboxPresentation'
 import { buildTimeline, canEditReply, faqEditorLink, handoverIndex, knowledgeDraft, type FaqDraft } from './threadContent'
 
+const { t } = useI18n()
 const props = defineProps<{
   chat: ChatDetail
   detailsOpen: boolean
@@ -129,16 +131,16 @@ const mayChangeHands = computed(() =>
   canManage && (!props.chat.user_id || props.chat.user_id === currentUserId || canManageAll)
 )
 const aiCapable = computed(() => props.chat.agent.ai_replies_enabled !== false)
-const agentName = computed(() => props.chat.agent.display_name || props.chat.agent.name || 'The AI')
+const agentName = computed(() => props.chat.agent.display_name || props.chat.agent.name || t('inbox.banner.theAi'))
 const name = computed(() => customerName(props.chat.customer))
 
 // ---- Assigning ----
 const assignees = computed<ActionMenuItem[] | null>(() => {
   if (!mayChangeHands.value || handler.value.kind === 'closed') return null
-  return props.teammates.map((t) => ({
-    id: t.id,
-    label: t.id === currentUserId ? `${t.full_name || t.email} (you)` : (t.full_name || t.email),
-    checked: props.chat.user_id === t.id,
+  return props.teammates.map((mate) => ({
+    id: mate.id,
+    label: mate.id === currentUserId ? t('inbox.shell.teammateYou', { name: mate.full_name || mate.email }) : (mate.full_name || mate.email),
+    checked: props.chat.user_id === mate.id,
   }))
 })
 
@@ -161,13 +163,13 @@ async function run(action: () => Promise<ChatDetail | null | void>, success?: st
 
 const assign = (userId: string) => {
   if (userId === props.chat.user_id) return
-  const teammate = props.teammates.find((t) => t.id === userId)
+  const teammate = props.teammates.find((mate) => mate.id === userId)
   void run(() => chatService.reassignChat(props.chat.session_id, userId),
-    `Assigned to ${teammate?.full_name || teammate?.email || 'your teammate'}`)
+    t('inbox.thread.assignedTo', { name: teammate?.full_name || teammate?.email || t('inbox.thread.yourTeammate') }))
 }
 
 const releaseToAi = () =>
-  run(() => chatService.releaseToAi(props.chat.session_id), `Handed back to ${agentName.value}`)
+  run(() => chatService.releaseToAi(props.chat.session_id), t('inbox.thread.handedBack', { agent: agentName.value }))
 
 // Taking a chat over silences the AI and tells the customer a person joined:
 // asked first, so a stray click on a busy inbox can't do it
@@ -189,8 +191,8 @@ watch(holdsIt, (holds) => { composerMode.value = holds ? 'reply' : 'note' })
 const { text: composerText, note: noteDraft } = useComposerDrafts(composerMode, newMessage, () => props.chat.session_id)
 const mentionables = computed(() =>
   props.teammates
-    .filter((t) => t.id !== currentUserId)
-    .map((t) => ({ id: t.id, name: t.full_name || t.email }))
+    .filter((mate) => mate.id !== currentUserId)
+    .map((mate) => ({ id: mate.id, name: mate.full_name || mate.email }))
 )
 
 async function addNote(body: string, mentions: string[]) {
@@ -222,7 +224,7 @@ const confirmingClose = ref(false)
 const requestClose = () => {
   if (canClose.value) confirmingClose.value = true
   // E on a chat that isn't yours to close: say so rather than do nothing
-  else toast.info(props.chat.status === 'closed' ? 'This conversation is already closed' : 'Only the person handling this chat can close it')
+  else toast.info(props.chat.status === 'closed' ? t('inbox.thread.alreadyClosed') : t('inbox.thread.onlyHolderCloses'))
 }
 // The reply goes now; closing still asks, as Close does. A reply that
 // didn't get there stays open to retry rather than close behind it.
@@ -236,7 +238,7 @@ const confirmClose = async () => {
   if (await endChat() && props.chat.session_id === sessionId) emit('closed', sessionId)
 }
 // Held by you again, so you can reply; the customer isn't told
-const reopen = () => run(() => chatService.reopenChat(props.chat.session_id), 'Chat reopened')
+const reopen = () => run(() => chatService.reopenChat(props.chat.session_id), t('inbox.thread.reopened'))
 
 // ---- Editing a reply you sent ----
 // Yours, for a few minutes, where the channel can change a sent message
@@ -270,17 +272,17 @@ async function refreshLinkedTicket() {
 const moreActions = computed<ActionMenuItem[]>(() => {
   const items: ActionMenuItem[] = []
   const open = handler.value.kind !== 'closed'
-  if (linkedTicketId.value) items.push({ id: 'view-ticket', label: 'View ticket' })
+  if (linkedTicketId.value) items.push({ id: 'view-ticket', label: t('inbox.thread.viewTicket') })
   else if (holdsIt.value && open) {
-    if (canUseNativeTickets) items.push({ id: 'create-ticket', label: 'Create ticket' })
-    if (jiraConnected.value) items.push({ id: 'create-jira', label: 'Create Jira ticket' })
+    if (canUseNativeTickets) items.push({ id: 'create-ticket', label: t('inbox.thread.createTicket') })
+    if (jiraConnected.value) items.push({ id: 'create-jira', label: t('inbox.thread.createJira') })
   }
-  if (canUseTemplates.value && open) items.push({ id: 'send-template', label: 'Send WhatsApp template' })
-  if (canManage && handler.value.kind === 'ai') items.push({ id: 'route-to-team', label: 'Hand to my team' })
+  if (canUseTemplates.value && open) items.push({ id: 'send-template', label: t('inbox.thread.sendTemplate') })
+  if (canManage && handler.value.kind === 'ai') items.push({ id: 'route-to-team', label: t('inbox.banner.handToTeam') })
   if (mayChangeHands.value && aiCapable.value && open && handler.value.kind !== 'ai') {
-    items.push({ id: 'release', label: 'Hand back to AI' })
+    items.push({ id: 'release', label: t('inbox.banner.handBack') })
   }
-  items.push({ id: 'refresh', label: 'Refresh conversation', separated: items.length > 0 })
+  items.push({ id: 'refresh', label: t('inbox.thread.refresh'), separated: items.length > 0 })
   return items
 })
 
@@ -301,7 +303,7 @@ const onTemplateSent = () => {
 }
 
 const onJiraCreated = (ticketKey: string) => {
-  newMessage.value = `Jira ticket created: ${ticketKey}`
+  newMessage.value = t('inbox.thread.jiraCreated', { key: ticketKey })
   showJiraModal.value = false
 }
 
@@ -361,7 +363,7 @@ defineExpose({ requestClose })
 </script>
 
 <template>
-  <section class="thread" :aria-label="`Conversation with ${name}`">
+  <section class="thread" :aria-label="t('inbox.row.conversationWith', { name })">
     <ThreadHeader
       :chat="chat"
       :current-user-id="currentUserId"
@@ -400,7 +402,7 @@ defineExpose({ requestClose })
       @chat-updated="onChatUpdated"
     />
 
-    <div ref="messagesContainer" class="messages" tabindex="0" aria-label="Messages">
+    <div ref="messagesContainer" class="messages" tabindex="0" :aria-label="t('inbox.thread.messages')">
       <template v-for="entry in timeline" :key="entry.key">
         <div v-if="entry.kind === 'day'" class="day" role="separator" :aria-label="entry.label">
           <span aria-hidden="true">{{ entry.label }}</span>
@@ -481,24 +483,24 @@ defineExpose({ requestClose })
       </template>
     </ThreadComposer>
 
-    <BaseModal v-if="confirmingClose" title="Close this conversation?" width="420px" @close="confirmingClose = false">
+    <BaseModal v-if="confirmingClose" :title="t('inbox.thread.closeTitle')" width="420px" @close="confirmingClose = false">
       <p class="confirm-text">
-        {{ name }} is told the conversation has ended{{ chat.channel === 'web' || !chat.channel ? ' and asked for a rating' : '' }}.
+        {{ chat.channel === 'web' || !chat.channel ? t('inbox.thread.closeTextRating', { name }) : t('inbox.thread.closeText', { name }) }}
       </p>
       <template #actions>
-        <button type="button" class="modal-btn" @click="confirmingClose = false">Cancel</button>
-        <button type="button" class="modal-btn primary" data-autofocus @click="confirmClose">Close conversation</button>
+        <button type="button" class="modal-btn" @click="confirmingClose = false">{{ t('common.cancel') }}</button>
+        <button type="button" class="modal-btn primary" data-autofocus @click="confirmClose">{{ t('inbox.header.closeConversation') }}</button>
       </template>
     </BaseModal>
 
-    <BaseModal v-if="confirmingTakeover" title="Take over this chat?" width="420px" @close="confirmingTakeover = false">
+    <BaseModal v-if="confirmingTakeover" :title="t('inbox.thread.takeoverTitle')" width="420px" @close="confirmingTakeover = false">
       <p class="confirm-text">
-        {{ aiCapable && handler.kind === 'ai' ? `${agentName} stops answering and you reply to ${name} instead.` : `You reply to ${name}.` }}
-        {{ aiCapable ? 'You can hand it back to the AI at any time.' : '' }}
+        {{ aiCapable && handler.kind === 'ai' ? t('inbox.thread.takeoverFromAi', { agent: agentName, name }) : t('inbox.thread.takeoverReply', { name }) }}
+        {{ aiCapable ? t('inbox.thread.takeoverHandBack') : '' }}
       </p>
       <template #actions>
-        <button type="button" class="modal-btn" @click="confirmingTakeover = false">Cancel</button>
-        <button type="button" class="modal-btn primary" data-autofocus @click="confirmTakeover">Take over chat</button>
+        <button type="button" class="modal-btn" @click="confirmingTakeover = false">{{ t('common.cancel') }}</button>
+        <button type="button" class="modal-btn primary" data-autofocus @click="confirmTakeover">{{ t('inbox.banner.takeOver') }}</button>
       </template>
     </BaseModal>
 

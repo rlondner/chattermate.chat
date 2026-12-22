@@ -15,6 +15,7 @@ limitations under the License.
 */
 
 import type { BrowserKind } from '@/utils/browserKind'
+import { i18n } from '@/i18n'
 
 /** One drawn picture of a browser screen, with the thing to tap ringed. */
 export type StepPicture =
@@ -44,67 +45,89 @@ export interface UnblockGuide {
   steps: UnblockStep[]
 }
 
-const RELOAD = "Reload this page if they don't turn on by themselves."
+/** What a step or summary says, as message keys; resolved when the guide is read so a language switch is followed. */
+interface GuideDef {
+  /** Browser name key, or a literal brand name when `brand` is set */
+  browser: string
+  brand?: boolean
+  summary: string
+  steps: Array<{ text: string; picture: StepPicture }>
+}
 
-const chromium = (browser: string, icon: string, control: 'toggle' | 'select'): UnblockGuide => ({
+const chromium = (browser: string, icon: string, control: 'toggle' | 'select'): GuideDef => ({
   browser,
-  summary: 'Click the icon left of the address bar and allow notifications.',
+  brand: true,
+  summary: 'notifications.unblock.chromium.summary',
   steps: [
-    { text: 'Click the icon left of the address bar.', picture: { kind: 'site-icon', icon } },
+    { text: 'notifications.unblock.chromium.icon', picture: { kind: 'site-icon', icon } },
     {
-      text: control === 'toggle' ? 'Turn on Notifications.' : 'Next to Notifications, choose Allow.',
+      text: control === 'toggle' ? 'notifications.unblock.chromium.toggle' : 'notifications.unblock.chromium.select',
       picture: { kind: 'site-setting', control, icon },
     },
-    { text: RELOAD, picture: { kind: 'reload', icon } },
+    { text: 'notifications.unblock.reloadIfNeeded', picture: { kind: 'reload', icon } },
   ],
 })
 
-export const UNBLOCK_GUIDES: Record<BrowserKind, UnblockGuide> = {
+const GUIDE_DEFS: Record<BrowserKind, GuideDef> = {
   chrome: chromium('Chrome', 'fa-solid fa-sliders', 'toggle'),
   brave: chromium('Brave', 'fa-solid fa-sliders', 'toggle'),
   edge: chromium('Edge', 'fa-solid fa-lock', 'select'),
   firefox: {
     browser: 'Firefox',
-    summary: 'Click the crossed-out bell in the address bar to unblock them.',
+    brand: true,
+    summary: 'notifications.unblock.firefox.summary',
     steps: [
-      { text: 'Click the crossed-out bell in the address bar.', picture: { kind: 'site-icon', icon: 'fa-solid fa-bell-slash' } },
-      { text: 'Click × next to Send notifications: Blocked.', picture: { kind: 'site-setting', control: 'clear', icon: 'fa-solid fa-bell-slash' } },
-      { text: 'Reload this page, then click Turn on.', picture: { kind: 'reload', icon: 'fa-solid fa-bell-slash' } },
+      { text: 'notifications.unblock.firefox.bell', picture: { kind: 'site-icon', icon: 'fa-solid fa-bell-slash' } },
+      { text: 'notifications.unblock.firefox.clear', picture: { kind: 'site-setting', control: 'clear', icon: 'fa-solid fa-bell-slash' } },
+      { text: 'notifications.unblock.firefox.reload', picture: { kind: 'reload', icon: 'fa-solid fa-bell-slash' } },
     ],
   },
   safari: {
     browser: 'Safari',
-    summary: 'Allow them for this site in Safari → Settings → Websites.',
+    brand: true,
+    summary: 'notifications.unblock.safari.summary',
     steps: [
-      { text: 'In the menu bar, choose Safari → Settings.', picture: { kind: 'safari-menu' } },
-      { text: 'Open Websites → Notifications and set this site to Allow.', picture: { kind: 'safari-websites' } },
-      { text: 'Reload this page.', picture: { kind: 'reload' } },
+      { text: 'notifications.unblock.safari.menu', picture: { kind: 'safari-menu' } },
+      { text: 'notifications.unblock.safari.websites', picture: { kind: 'safari-websites' } },
+      { text: 'notifications.unblock.reloadPage', picture: { kind: 'reload' } },
     ],
   },
   android: {
     browser: 'Chrome',
-    summary: 'Tap the icon left of the address and allow notifications.',
+    brand: true,
+    summary: 'notifications.unblock.android.summary',
     steps: [
-      { text: 'Tap the icon left of the address.', picture: { kind: 'site-icon', icon: 'fa-solid fa-sliders', mobile: true } },
-      { text: 'Tap Permissions and turn on Notifications.', picture: { kind: 'site-setting', control: 'toggle', icon: 'fa-solid fa-sliders', mobile: true } },
-      { text: RELOAD, picture: { kind: 'reload', icon: 'fa-solid fa-sliders', mobile: true } },
+      { text: 'notifications.unblock.android.icon', picture: { kind: 'site-icon', icon: 'fa-solid fa-sliders', mobile: true } },
+      { text: 'notifications.unblock.android.permissions', picture: { kind: 'site-setting', control: 'toggle', icon: 'fa-solid fa-sliders', mobile: true } },
+      { text: 'notifications.unblock.reloadIfNeeded', picture: { kind: 'reload', icon: 'fa-solid fa-sliders', mobile: true } },
     ],
   },
   'ios-app': {
-    browser: 'the iPhone app',
-    summary: 'Turn them on in iPhone Settings → Apps → ChatterMate.',
+    browser: 'notifications.unblock.ios.browser',
+    summary: 'notifications.unblock.ios.summary',
     steps: [
-      { text: 'Open Settings, tap Apps, then ChatterMate.', picture: { kind: 'ios-settings', screen: 'apps' } },
-      { text: 'Tap Notifications, turn on Allow Notifications, then come back.', picture: { kind: 'ios-settings', screen: 'toggle' } },
+      { text: 'notifications.unblock.ios.apps', picture: { kind: 'ios-settings', screen: 'apps' } },
+      { text: 'notifications.unblock.ios.allow', picture: { kind: 'ios-settings', screen: 'toggle' } },
     ],
   },
   other: {
-    browser: 'your browser',
-    summary: "Allow notifications for this site in your browser's settings.",
+    browser: 'notifications.unblock.other.browser',
+    summary: 'notifications.unblock.other.summary',
     steps: [
-      { text: "Open this site's settings, usually from the icon left of the address bar.", picture: { kind: 'site-icon', icon: 'fa-solid fa-lock' } },
-      { text: 'Allow notifications.', picture: { kind: 'site-setting', control: 'select' } },
-      { text: 'Reload this page.', picture: { kind: 'reload' } },
+      { text: 'notifications.unblock.other.settings', picture: { kind: 'site-icon', icon: 'fa-solid fa-lock' } },
+      { text: 'notifications.unblock.other.allow', picture: { kind: 'site-setting', control: 'select' } },
+      { text: 'notifications.unblock.reloadPage', picture: { kind: 'reload' } },
     ],
   },
+}
+
+/** The guide for a browser, in the active language; read at call time, never cached. */
+export function unblockGuide(browser: BrowserKind): UnblockGuide {
+  const { t } = i18n.global
+  const def = GUIDE_DEFS[browser]
+  return {
+    browser: def.brand ? def.browser : t(def.browser),
+    summary: t(def.summary),
+    steps: def.steps.map((step) => ({ text: t(step.text), picture: step.picture })),
+  }
 }

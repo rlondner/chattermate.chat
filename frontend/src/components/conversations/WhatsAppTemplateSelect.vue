@@ -25,6 +25,7 @@ import { apiErrorMessage } from '@/i18n/apiErrors'
  * for the split. The parent owns the send; this owns what to send.
  */
 import { ref, computed, watch, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import channelsService, {
   type TemplateComponent,
   type WhatsAppTemplate,
@@ -48,6 +49,7 @@ export interface TemplateSelection {
   complete: boolean
 }
 
+const { t } = useI18n()
 const props = defineProps<{
   accountId: string
   /** Restrict to these categories (e.g. outbound = UTILITY/AUTHENTICATION). */
@@ -81,7 +83,7 @@ const preview = computed(() =>
 // {{n}} — naming it "Variable 1" would tell the agent nothing.
 const isAuthSelected = computed(() => !!selected.value && isAuthentication(selected.value))
 const fieldLabel = (index: number) =>
-  isAuthSelected.value ? 'Verification code' : `Variable ${index}`
+  isAuthSelected.value ? t('inbox.whatsapp.verificationCode') : t('inbox.whatsapp.variable', { index })
 
 const select = (template: WhatsAppTemplate) => {
   // Re-clicking the current choice must not wipe what has been typed into it.
@@ -119,7 +121,7 @@ onMounted(async () => {
 <template>
   <div v-if="loading" class="tps-skeleton" aria-live="polite" aria-busy="true">
     <div v-for="n in 3" :key="n" class="tps-skeleton-row"></div>
-    <span class="tps-visually-hidden">Loading templates</span>
+    <span class="tps-visually-hidden">{{ t('inbox.whatsapp.loadingTemplates') }}</span>
   </div>
 
   <div v-else-if="loadError" class="tps-empty">
@@ -128,14 +130,14 @@ onMounted(async () => {
   </div>
 
   <div v-else-if="sendable.length === 0" class="tps-empty">
-    <p>No approved templates yet.</p>
+    <p>{{ t('inbox.whatsapp.noTemplates') }}</p>
     <p class="tps-empty-hint">
-      {{ emptyHint || 'Create one from the WhatsApp card in Settings → Integrations. Meta reviews each template before it can be sent.' }}
+      {{ emptyHint || t('inbox.whatsapp.noTemplatesHint') }}
     </p>
   </div>
 
   <div v-else class="tps-body">
-    <ul class="tps-list" aria-label="Approved templates">
+    <ul class="tps-list" :aria-label="t('inbox.whatsapp.approvedTemplates')">
       <!-- Keyed and compared on name+language: one name can have a row per
            language, and keying on the name alone gave Vue duplicate keys and
            lit every sibling up as selected at once. -->
@@ -165,13 +167,13 @@ onMounted(async () => {
           v-model="values[index]"
           type="text"
           class="tps-input"
-          :placeholder="isAuthSelected ? 'The passcode to send' : `Value for {{${index}}}`"
+          :placeholder="isAuthSelected ? t('inbox.whatsapp.passcodePlaceholder') : t('inbox.whatsapp.valueFor', { index: `{{${index}}}` })"
         />
       </label>
     </div>
 
     <div v-if="selected" class="tps-result">
-      <span class="tps-field-label">Preview</span>
+      <span class="tps-field-label">{{ t('inbox.whatsapp.preview') }}</span>
       <p class="tps-result-text">{{ preview }}</p>
     </div>
   </div>

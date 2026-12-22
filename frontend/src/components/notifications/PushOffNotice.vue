@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts" name="PushOffNotice">
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { usePushStatus } from '@/composables/usePushStatus'
 import { detectBrowser } from '@/utils/browserKind'
 import { pushOffCopyFor } from './pushOffCopy'
@@ -28,6 +29,7 @@ import UnblockGuide from './UnblockGuide.vue'
  * - strip: one slim line above the inbox list, shown while push is off (no
  *   dismiss): the inbox is where a missed notification costs a waiting chat
  */
+const { t } = useI18n()
 const props = defineProps<{
   variant: 'panel' | 'banner' | 'strip'
 }>()
@@ -77,7 +79,7 @@ const visible = computed(() =>
 
     <div class="push-off-actions">
       <button v-if="variant === 'banner'" type="button" class="push-off-dismiss" @click="snoozeLanding">
-        Not now
+        {{ t('notifications.prompt.notNow') }}
       </button>
       <button v-if="copy.action" type="button" class="push-off-cta" :disabled="busy" @click="onAction">
         {{ copy.action }}

@@ -1,0 +1,127 @@
+{
+  "title": "Notifications",
+  "toast": {
+    "open": "Open",
+    "knowledgeDone": "Knowledge Processing Complete",
+    "knowledgeFailed": "Knowledge Processing Failed",
+    "system": "System Notification",
+    "newChat": "New Chat Message",
+    "new": "New Notification",
+    "enableFailed": "Couldn't enable notifications. Refresh and try again."
+  },
+  "list": {
+    "loadFailed": "Failed to load notifications",
+    "markAllFailed": "Could not mark everything as read",
+    "deleteFailed": "Could not delete that notification",
+    "clearFailed": "Could not clear notifications",
+    "justNow": "just now",
+    "minutesAgo": "{n} min ago",
+    "hoursAgo": "{n}h ago",
+    "refresh": "Refresh",
+    "all": "All",
+    "unread": "Unread",
+    "markAllRead": "Mark all read",
+    "clearAll": "Clear all",
+    "loading": "Loading notifications...",
+    "caughtUp": "You're all caught up",
+    "noUnread": "No unread notifications.",
+    "none": "No notifications.",
+    "deleteLabel": "Delete notification: {title}"
+  },
+  "prompt": {
+    "label": "Enable notifications",
+    "installTitle": "Install to get notifications",
+    "installBody": "Add ChatterMate to your Home Screen first — on iPhone, push notifications only work from an installed app. Tap the share icon, then \"Add to Home Screen\".",
+    "gotIt": "Got it",
+    "title": "Get notified when a customer needs you",
+    "body": "We'll ping you the moment the AI hands a chat over to you — so nobody waits.",
+    "enable": "Enable notifications",
+    "notNow": "Not now"
+  },
+  "pushOff": {
+    "off": {
+      "title": "Notifications are off on this device",
+      "body": "You won't hear about new chats until you turn them on.",
+      "bannerBody": "You won't hear about chats waiting for your team.",
+      "short": "Notifications are off",
+      "action": "Turn on"
+    },
+    "blocked": {
+      "title": "Notifications are blocked in this browser",
+      "short": "Notifications are blocked",
+      "action": "Show me how"
+    },
+    "install": {
+      "title": "Add ChatterMate to your Home Screen",
+      "body": "iPhone only sends notifications to installed apps. Tap Share, then Add to Home Screen.",
+      "short": "Add to Home Screen for notifications"
+    },
+    "failed": {
+      "title": "Couldn't set up notifications",
+      "body": "This device isn't receiving them yet.",
+      "short": "Notifications aren't working",
+      "action": "Try again",
+      "brave": "In Brave, turn on \"Use Google services for push messaging\" in Settings → Privacy, then try again."
+    }
+  },
+  "unblock": {
+    "title": "Turn notifications back on",
+    "intro": "In {browser}:",
+    "done": "Done",
+    "reload": "Reload page",
+    "reloadIfNeeded": "Reload this page if they don't turn on by themselves.",
+    "reloadPage": "Reload this page.",
+    "chromium": {
+      "summary": "Click the icon left of the address bar and allow notifications.",
+      "icon": "Click the icon left of the address bar.",
+      "toggle": "Turn on Notifications.",
+      "select": "Next to Notifications, choose Allow."
+    },
+    "firefox": {
+      "summary": "Click the crossed-out bell in the address bar to unblock them.",
+      "bell": "Click the crossed-out bell in the address bar.",
+      "clear": "Click × next to Send notifications: Blocked.",
+      "reload": "Reload this page, then click Turn on."
+    },
+    "safari": {
+      "summary": "Allow them for this site in Safari → Settings → Websites.",
+      "menu": "In the menu bar, choose Safari → Settings.",
+      "websites": "Open Websites → Notifications and set this site to Allow."
+    },
+    "android": {
+      "summary": "Tap the icon left of the address and allow notifications.",
+      "icon": "Tap the icon left of the address.",
+      "permissions": "Tap Permissions and turn on Notifications."
+    },
+    "ios": {
+      "browser": "the iPhone app",
+      "summary": "Turn them on in iPhone Settings → Apps → ChatterMate.",
+      "apps": "Open Settings, tap Apps, then ChatterMate.",
+      "allow": "Tap Notifications, turn on Allow Notifications, then come back."
+    },
+    "other": {
+      "browser": "your browser",
+      "summary": "Allow notifications for this site in your browser's settings.",
+      "settings": "Open this site's settings, usually from the icon left of the address bar.",
+      "allow": "Allow notifications."
+    },
+    "picture": {
+      "permissions": "Permissions",
+      "sendNotifications": "Send notifications",
+      "blocked": "Blocked",
+      "allow": "Allow",
+      "file": "File",
+      "view": "View",
+      "aboutSafari": "About Safari",
+      "settings": "Settings…",
+      "general": "General",
+      "privacy": "Privacy",
+      "websites": "Websites",
+      "camera": "Camera",
+      "microphone": "Microphone",
+      "apps": "Apps",
+      "calendar": "Calendar",
+      "allowNotifications": "Allow Notifications"
+    }
+  }
+}

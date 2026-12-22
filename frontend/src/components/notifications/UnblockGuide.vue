@@ -15,23 +15,27 @@ limitations under the License.
 -->
 
 <script setup lang="ts" name="UnblockGuide">
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
 import type { BrowserKind } from '@/utils/browserKind'
 import UnblockStepPicture from './UnblockStepPicture.vue'
-import { UNBLOCK_GUIDES } from './unblockSteps'
+import { unblockGuide } from './unblockSteps'
 
 /** Step by step, with pictures: unblocking notifications in this browser. */
 const props = defineProps<{ browser: BrowserKind }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
 
-const guide = UNBLOCK_GUIDES[props.browser]
+const { t } = useI18n()
+// A computed so the guide follows a language switch
+const guide = computed(() => unblockGuide(props.browser))
 const reload = () => window.location.reload()
 </script>
 
 <template>
   <Teleport to="body">
-    <BaseModal class="ug-modal" title="Turn notifications back on" width="460px" @close="emit('close')">
-      <p class="ug-intro">In {{ guide.browser }}:</p>
+    <BaseModal class="ug-modal" :title="t('notifications.unblock.title')" width="460px" @close="emit('close')">
+      <p class="ug-intro">{{ t('notifications.unblock.intro', { browser: guide.browser }) }}</p>
       <ol class="ug-steps">
         <li v-for="(step, index) in guide.steps" :key="index" class="ug-step">
           <div class="ug-step-text">
@@ -43,9 +47,9 @@ const reload = () => window.location.reload()
       </ol>
 
       <template #actions>
-        <button type="button" class="ug-secondary" @click="emit('close')">Done</button>
+        <button type="button" class="ug-secondary" @click="emit('close')">{{ t('notifications.unblock.done') }}</button>
         <button v-if="browser !== 'ios-app'" type="button" class="ug-primary" data-autofocus @click="reload">
-          Reload page
+          {{ t('notifications.unblock.reload') }}
         </button>
       </template>
     </BaseModal>

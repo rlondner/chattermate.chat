@@ -21,8 +21,10 @@ limitations under the License.
  * saves. A refused save leaves the text here to try again.
  */
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 
+const { t } = useI18n()
 const props = defineProps<{
   text: string
   save: (text: string) => Promise<void>
@@ -75,13 +77,13 @@ function onKeydown(event: KeyboardEvent) {
       class="editor-text"
       :rows="rows"
       maxlength="4000"
-      aria-label="Edit your reply"
+      :aria-label="t('inbox.editor.label')"
       @keydown="onKeydown"
     ></textarea>
     <span class="editor-actions">
-      <span class="editor-hint">Enter to save · Esc to cancel</span>
-      <button type="button" class="editor-btn" @click="emit('done')">Cancel</button>
-      <button type="submit" class="editor-btn primary" :disabled="saving || !changed">{{ saving ? 'Saving…' : 'Save' }}</button>
+      <span class="editor-hint">{{ t('inbox.editor.hint') }}</span>
+      <button type="button" class="editor-btn" @click="emit('done')">{{ t('common.cancel') }}</button>
+      <button type="submit" class="editor-btn primary" :disabled="saving || !changed">{{ saving ? t('inbox.editor.saving') : t('common.save') }}</button>
     </span>
   </form>
 </template>

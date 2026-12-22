@@ -7,6 +7,9 @@ import enAuth from '@/locales/en/auth.json'
 import enSetup from '@/locales/en/setup.json'
 import enUser from '@/locales/en/user.json'
 import enWordpress from '@/locales/en/wordpress.json'
+import enInbox from '@/locales/en/inbox.json'
+import enNotifications from '@/locales/en/notifications.json'
+import enPwa from '@/locales/en/pwa.json'
 import { normalizeLocale, resolveLocale, type Locale } from './locale'
 import { primevueEn, primevueFr } from './primevue-fr'
 
@@ -25,6 +28,9 @@ const en = {
   setup: enSetup,
   user: enUser,
   wordpress: enWordpress,
+  inbox: enInbox,
+  notifications: enNotifications,
+  pwa: enPwa,
 }
 type Messages = typeof en
 
@@ -35,6 +41,8 @@ export const i18n = createI18n<[Messages], Locale, false>({
   missingWarn: verbose,
   fallbackWarn: verbose,
   messages: { en, fr: {} as Messages },
+  // French treats 0 and 1 as singular ("0 non lu"); vue-i18n's default makes 0 plural
+  pluralRules: { fr: (choice: number, choicesLength: number) => (choicesLength === 2 ? (choice >= 2 ? 1 : 0) : choice ? Math.min(choice, 2) : 0) },
 })
 
 /** Reactive PrimeVue locale; hand it to PrimeVue's config when that is installed. */

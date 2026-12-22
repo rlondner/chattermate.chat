@@ -16,11 +16,13 @@ limitations under the License.
 
 <script setup lang="ts" name="EnablePushPrompt">
 import { ref, onMounted, watch, onBeforeUnmount } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { isShopifyEmbedded } from '@/pwa/register'
 import { usePWAInstall } from '@/composables/usePWAInstall'
 import { navIconSvg } from '@/components/layout/navIcons'
 import { setFloatingPromptOpen, usePushStatus } from '@/composables/usePushStatus'
 
+const { t } = useI18n()
 const emit = defineEmits<{
   // Parent (DashboardLayout) owns the notifications composable instance and
   // performs the actual permission request from this user gesture.
@@ -74,27 +76,26 @@ const enable = () => {
 
 <template>
   <Transition name="push-prompt">
-    <div v-if="visible" class="push-prompt" role="dialog" aria-label="Enable notifications">
+    <div v-if="visible" class="push-prompt" role="dialog" :aria-label="t('notifications.prompt.label')">
       <div class="bell-tile" aria-hidden="true" v-html="navIconSvg('bell', 28)"></div>
 
       <template v-if="needsInstallFirst">
-        <div class="prompt-title">Install to get notifications</div>
+        <div class="prompt-title">{{ t('notifications.prompt.installTitle') }}</div>
         <div class="prompt-body">
-          Add ChatterMate to your Home Screen first — on iPhone, push notifications only work
-          from an installed app. Tap the share icon, then "Add to Home Screen".
+          {{ t('notifications.prompt.installBody') }}
         </div>
-        <button type="button" class="secondary-btn" @click="snooze">Got it</button>
+        <button type="button" class="secondary-btn" @click="snooze">{{ t('notifications.prompt.gotIt') }}</button>
       </template>
 
       <template v-else>
-        <div class="prompt-title">Get notified when a customer needs you</div>
+        <div class="prompt-title">{{ t('notifications.prompt.title') }}</div>
         <div class="prompt-body">
-          We'll ping you the moment the AI hands a chat over to you — so nobody waits.
+          {{ t('notifications.prompt.body') }}
         </div>
         <button type="button" class="primary-btn" @click="enable">
-          Enable notifications
+          {{ t('notifications.prompt.enable') }}
         </button>
-        <button type="button" class="secondary-btn" @click="snooze">Not now</button>
+        <button type="button" class="secondary-btn" @click="snooze">{{ t('notifications.prompt.notNow') }}</button>
       </template>
     </div>
   </Transition>

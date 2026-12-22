@@ -17,6 +17,7 @@ limitations under the License.
 <script setup lang="ts">
 import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import channelsService, { type WhatsAppTemplate } from '@/services/channels'
 import { DEFAULT_LANGUAGE } from '@/utils/whatsappLanguages'
@@ -25,6 +26,7 @@ import WhatsAppTemplateSelect, {
   type TemplateSelection,
 } from '@/components/conversations/WhatsAppTemplateSelect.vue'
 
+const { t } = useI18n()
 const props = defineProps<{
   accountId: string
   sessionId: string
@@ -51,10 +53,10 @@ const send = async () => {
       language: template.language || DEFAULT_LANGUAGE,
       components,
     })
-    toast.success('Template sent', { description: 'The customer can reply for the next 24 hours.' })
+    toast.success(t('inbox.whatsapp.templateSent'), { description: t('inbox.whatsapp.templateSentHint') })
     emit('sent', template)
   } catch (error: any) {
-    toast.error('Could not send template', {
+    toast.error(t('inbox.whatsapp.templateSendFailed'), {
       description: apiErrorMessage(error, 'errors.fallback.tryAgain'),
       closeButton: true,
     })
@@ -65,15 +67,15 @@ const send = async () => {
 </script>
 
 <template>
-  <BaseModal title="Send a template" @close="emit('close')">
+  <BaseModal :title="t('inbox.whatsapp.sendTemplateTitle')" @close="emit('close')">
     <p class="tpl-intro">
-      This conversation is outside WhatsApp's 24-hour window. An approved template reopens it.
+      {{ t('inbox.whatsapp.outsideWindow') }}
     </p>
 
     <WhatsAppTemplateSelect v-model:selection="selection" :account-id="accountId" />
 
     <template #actions>
-      <button class="modal-btn" @click="emit('close')">Cancel</button>
+      <button class="modal-btn" @click="emit('close')">{{ t('common.cancel') }}</button>
       <button
         class="modal-btn modal-btn-primary"
         :disabled="!canSend"
@@ -81,7 +83,7 @@ const send = async () => {
         @click="send"
       >
         <font-awesome-icon v-if="sending" icon="fa-solid fa-spinner" spin />
-        {{ sending ? 'Sending…' : 'Send template' }}
+        {{ sending ? t('inbox.whatsapp.sending') : t('inbox.whatsapp.sendTemplate') }}
       </button>
     </template>
   </BaseModal>

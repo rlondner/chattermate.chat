@@ -24,6 +24,7 @@ import { apiErrorMessage } from '@/i18n/apiErrors'
  * drawer (InboxShell).
  */
 import { computed, nextTick, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import type { ChatDetail, CustomerInfo } from '@/types/chat'
 import { chatService } from '@/services/chat'
@@ -39,6 +40,7 @@ import LinkedTicketCard from '@/components/tickets/LinkedTicketCard.vue'
 import DetailsFacts from './DetailsFacts.vue'
 import { avatarTone, customerName, transferReasonLabel, type DetailsFact } from './inboxPresentation'
 
+const { t } = useI18n()
 const props = defineProps<{
   chat: ChatDetail
   /** Drawn over the thread (below 1440px), with its own close button */
@@ -96,7 +98,7 @@ async function saveName() {
     emit('customer-renamed', sessionId, await chatService.renameCustomer(sessionId, fullName))
     editingName.value = false
   } catch (error: any) {
-    toast.error('Could not save the name', {
+    toast.error(t('inbox.details.nameSaveFailed'), {
       description: apiErrorMessage(error, 'errors.fallback.tryAgain'),
     })
   } finally {
@@ -106,7 +108,7 @@ async function saveName() {
 
 const customerFacts = computed(() => {
   const facts: DetailsFact[] = []
-  if (props.chat.customer.phone) facts.push({ label: 'Phone', value: props.chat.customer.phone })
+  if (props.chat.customer.phone) facts.push({ label: t('inbox.details.phone'), value: props.chat.customer.phone })
   const metaData = props.chat.customer.meta_data
   if (metaData && typeof metaData === 'object') {
     for (const [key, value] of Object.entries(metaData)) {
@@ -120,26 +122,38 @@ const customerFacts = computed(() => {
   return facts
 })
 
-const STATUS_LABELS: Record<string, string> = { ai: 'AI answering', waiting: 'Waiting for a human', human: 'With a person', closed: 'Closed', paused: 'AI paused' }
+const STATUS_KEYS: Record<string, string> = {
+  ai: 'inbox.details.statusAi',
+  waiting: 'inbox.details.statusWaiting',
+  human: 'inbox.details.statusHuman',
+  closed: 'inbox.details.statusClosed',
+  paused: 'inbox.details.statusPaused',
+}
+const SENTIMENT_KEYS: Record<string, string> = {
+  positive: 'inbox.details.sentimentPositive',
+  neutral: 'inbox.details.sentimentNeutral',
+  negative: 'inbox.details.sentimentNegative',
+}
 
 const conversationFacts = computed(() => {
   const handler = chatHandler(props.chat, currentUserId)
   const facts: DetailsFact[] = [
-    { label: 'Status', value: STATUS_LABELS[handler.kind], tone: handler.kind },
-    { label: 'AI agent', value: props.chat.agent.display_name || props.chat.agent.name },
+    { label: t('inbox.details.status'), value: t(STATUS_KEYS[handler.kind]), tone: handler.kind },
+    { label: t('inbox.details.aiAgent'), value: props.chat.agent.display_name || props.chat.agent.name },
   ]
-  if (handler.kind === 'human') facts.push({ label: 'Handled by', value: handler.label })
-  facts.push({ label: 'Channel', value: channelLabel(props.chat.channel) })
+  if (handler.kind === 'human') facts.push({ label: t('inbox.details.handledBy'), value: handler.label })
+  facts.push({ label: t('inbox.details.channel'), value: channelLabel(props.chat.channel) })
   const reason = transferReasonLabel(props.chat.transfer_reason)
-  if (reason) facts.push({ label: 'Handover', value: reason })
+  if (reason) facts.push({ label: t('inbox.details.handover'), value: reason })
   if (props.chat.sentiment_label) {
     const label = props.chat.sentiment_label
-    facts.push({ label: 'Sentiment', value: label.charAt(0).toUpperCase() + label.slice(1), tone: label })
+    const sentimentKey = SENTIMENT_KEYS[label]
+    facts.push({ label: t('inbox.details.sentiment'), value: sentimentKey ? t(sentimentKey) : label.charAt(0).toUpperCase() + label.slice(1), tone: label })
   }
   const started = formatShortDate(props.chat.created_at)
-  if (started) facts.push({ label: 'Started', value: started })
+  if (started) facts.push({ label: t('inbox.details.started'), value: started })
   const imported = formatShortDate(props.chat.imported_at)
-  if (imported) facts.push({ label: 'Imported', value: imported })
+  if (imported) facts.push({ label: t('inbox.details.imported'), value: imported })
   return facts
 })
 
@@ -153,12 +167,12 @@ function jumpToHandover() {
 </script>
 
 <template>
-  <aside id="inbox-details" class="details" :class="{ overlay }" aria-label="Customer and conversation details">
+  <aside id="inbox-details" class="details" :class="{ overlay }" :aria-label="t('inbox.details.label')">
     <div class="customer">
       <div class="identity">
         <span class="avatar" :style="{ background: avatarTone(chat.session_id) }" aria-hidden="true">{{ getInitials(name) }}</span>
         <form v-if="editingName" class="name-edit" @submit.prevent="saveName" @keydown.esc.stop="editingName = false">
-          <label class="sr-only" for="details-customer-name">Customer name</label>
+          <label class="sr-only" for="details-customer-name">{{ t('inbox.details.customerName') }}</label>
           <input
             id="details-customer-name"
             ref="nameInput"
@@ -168,9 +182,9 @@ function jumpToHandover() {
             autocomplete="off"
           />
           <div class="name-actions">
-            <button type="button" class="name-btn" @click="editingName = false">Cancel</button>
+            <button type="button" class="name-btn" @click="editingName = false">{{ t('common.cancel') }}</button>
             <button type="submit" class="name-btn primary" :disabled="savingName || !nameDraft.trim()">
-              {{ savingName ? 'Saving…' : 'Save' }}
+              {{ savingName ? t('inbox.editor.saving') : t('common.save') }}
             </button>
           </div>
         </form>
@@ -182,10 +196,10 @@ function jumpToHandover() {
           v-if="!editingName"
           type="button"
           class="name-edit-link"
-          aria-label="Edit customer name"
+          :aria-label="t('inbox.details.editName')"
           @click="startNameEdit"
-        >Edit</button>
-        <button v-if="overlay" type="button" class="icon-btn" aria-label="Close details" @click="emit('close')">
+        >{{ t('common.edit') }}</button>
+        <button v-if="overlay" type="button" class="icon-btn" :aria-label="t('inbox.details.close')" @click="emit('close')">
           <span aria-hidden="true" v-html="navIconSvg('close', 16)"></span>
         </button>
       </div>
@@ -202,13 +216,13 @@ function jumpToHandover() {
           aria-controls="details-conversation"
           @click="conversationOpen = !conversationOpen"
         >
-          Conversation
+          {{ t('inbox.details.conversation') }}
           <span class="chevron" :class="{ open: conversationOpen }" aria-hidden="true" v-html="navIconSvg('chevronDown', 12)"></span>
         </button>
       </h3>
       <div v-show="conversationOpen" id="details-conversation" class="section-body">
         <DetailsFacts :facts="conversationFacts" />
-        <button v-if="hasHandover" type="button" class="link-btn" @click="jumpToHandover">Jump to handover summary</button>
+        <button v-if="hasHandover" type="button" class="link-btn" @click="jumpToHandover">{{ t('inbox.details.jumpToHandover') }}</button>
       </div>
     </section>
 

@@ -18,10 +18,11 @@ import type { CustomerInfo, TransferReason } from '@/types/chat'
 import { chatHandler, type HandlerCandidate } from '@/utils/chatState'
 import { WAITING_LATE_MINUTES, elapsedLabel, minutesSince } from './inboxTime'
 import { formatDate as formatLocaleDate } from '@/i18n/format'
+import { i18n } from '@/i18n'
 
 /** Who the conversation is with, by the best thing we know about them. */
 export function customerName(customer?: Partial<CustomerInfo> | null): string {
-  return customer?.full_name || customer?.email || customer?.phone || 'Visitor'
+  return customer?.full_name || customer?.email || customer?.phone || i18n.global.t('inbox.visitor')
 }
 
 /** A details panel row (DetailsFacts) */
@@ -56,10 +57,11 @@ export interface RowCandidate extends HandlerCandidate {
  * bad mood is neutral with a face.
  */
 export function rowChips(conv: RowCandidate, currentUserId: string | null, now: Date = new Date()): RowChip[] {
+  const { t } = i18n.global
   const handler = chatHandler(conv, currentUserId, now)
   const chips: RowChip[] = []
   if (handler.kind === 'ai') {
-    chips.push({ kind: 'ai', text: `AI · ${conv.agent?.display_name || conv.agent?.name || 'Agent'}` })
+    chips.push({ kind: 'ai', text: t('inbox.chips.ai', { name: conv.agent?.display_name || conv.agent?.name || t('inbox.chips.agentFallback') }) })
   } else if (handler.kind === 'human') {
     chips.push({ kind: 'person', text: handler.label })
   } else if (handler.kind === 'waiting') {
@@ -67,21 +69,21 @@ export function rowChips(conv: RowCandidate, currentUserId: string | null, now: 
     const minutes = since ? minutesSince(since, now) : 0
     const late = minutes >= WAITING_LATE_MINUTES
     const waited = since ? elapsedLabel(since, now) : ''
-    chips.push({ kind: 'waiting', late, text: [`Waiting ${waited}`.trim(), late ? 'late' : ''].filter(Boolean).join(' · ') })
+    chips.push({ kind: 'waiting', late, text: [waited ? t('inbox.chips.waitingFor', { time: waited }) : t('inbox.chips.waiting'), late ? t('inbox.chips.late') : ''].filter(Boolean).join(' · ') })
   } else if (handler.kind === 'paused') {
     chips.push({ kind: 'paused', text: handler.label })
   } else {
-    chips.push({ kind: 'closed', text: 'Closed' })
+    chips.push({ kind: 'closed', text: t('inbox.chips.closed') })
   }
-  if (conv.imported_at) chips.push({ kind: 'imported', text: 'Imported' })
-  if (conv.sentiment_label === 'negative') chips.push({ kind: 'negative', text: 'Negative' })
+  if (conv.imported_at) chips.push({ kind: 'imported', text: t('inbox.chips.imported') })
+  if (conv.sentiment_label === 'negative') chips.push({ kind: 'negative', text: t('inbox.chips.negative') })
   if (conv.snoozed_until && new Date(conv.snoozed_until) > now) {
     const until = new Date(conv.snoozed_until)
     const sameDay = until.toDateString() === now.toDateString()
     const when = formatLocaleDate(until, sameDay
       ? { hour: '2-digit', minute: '2-digit' }
       : { weekday: 'short', hour: '2-digit', minute: '2-digit' })
-    chips.push({ kind: 'snoozed', text: `Snoozed · ${when}` })
+    chips.push({ kind: 'snoozed', text: t('inbox.chips.snoozed', { when }) })
   }
   return chips
 }
@@ -96,21 +98,22 @@ export function avatarTone(seed: string): string {
 }
 
 const TRANSFER_REASONS: Record<TransferReason, string> = {
-  UNABLE_TO_ANSWER: "Couldn't answer",
-  NEED_MORE_INFO: 'Needed more information',
-  KNOWLEDGE_GAP: 'No answer in knowledge',
-  NEED_TO_CALL: 'Wants a call',
-  NEED_TO_EMAIL: 'Wants an email',
-  NEED_TO_MEET: 'Wants a meeting',
-  FRUSTRATED: 'Customer is frustrated',
-  REPEAT_INSTRUCTIONS: 'Kept repeating themselves',
-  DIRECT_REQUEST: 'Asked for a person',
-  HIGH_PRIORITY_ISSUE: 'High-priority issue',
-  COMPLIANCE_ISSUE: 'Compliance issue',
+  UNABLE_TO_ANSWER: 'inbox.transferReason.unableToAnswer',
+  NEED_MORE_INFO: 'inbox.transferReason.needMoreInfo',
+  KNOWLEDGE_GAP: 'inbox.transferReason.knowledgeGap',
+  NEED_TO_CALL: 'inbox.transferReason.needToCall',
+  NEED_TO_EMAIL: 'inbox.transferReason.needToEmail',
+  NEED_TO_MEET: 'inbox.transferReason.needToMeet',
+  FRUSTRATED: 'inbox.transferReason.frustrated',
+  REPEAT_INSTRUCTIONS: 'inbox.transferReason.repeatInstructions',
+  DIRECT_REQUEST: 'inbox.transferReason.directRequest',
+  HIGH_PRIORITY_ISSUE: 'inbox.transferReason.highPriority',
+  COMPLIANCE_ISSUE: 'inbox.transferReason.compliance',
 }
 
 /** Why it was handed over, in words; an unknown reason is shown as stored. */
 export function transferReasonLabel(reason?: string | null): string | null {
   if (!reason) return null
-  return TRANSFER_REASONS[reason as TransferReason] ?? reason
+  const key = TRANSFER_REASONS[reason as TransferReason]
+  return key ? i18n.global.t(key) : reason
 }

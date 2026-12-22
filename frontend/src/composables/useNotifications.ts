@@ -18,6 +18,7 @@ import { computed, onMounted } from 'vue'
 import { useRouter, type Router } from 'vue-router'
 import { onMessage, type MessagePayload } from 'firebase/messaging'
 import { toast } from 'vue-sonner'
+import { i18n } from '@/i18n'
 import {
   requestNotificationPermission,
   refreshFCMToken,
@@ -57,7 +58,7 @@ const sessionAction = (payload: MessagePayload) => {
   const sessionId = payload.data?.session_id
   if (!sessionId) return undefined
   return {
-    label: 'Open',
+    label: i18n.global.t('notifications.toast.open'),
     onClick: () => router?.push(conversationSessionUrl(sessionId))
   }
 }
@@ -79,7 +80,7 @@ const handleNewNotification = (payload: MessagePayload) => {
   // Handle different notification types
   switch (notifType) {
     case NotificationType.KNOWLEDGE_PROCESSED:
-      toast.success(title || 'Knowledge Processing Complete', {
+      toast.success(title || i18n.global.t('notifications.toast.knowledgeDone'), {
         description: body,
         duration: 5000,
         position: 'top-right'
@@ -89,7 +90,7 @@ const handleNewNotification = (payload: MessagePayload) => {
       break
 
     case NotificationType.KNOWLEDGE_FAILED:
-      toast.error(title || 'Knowledge Processing Failed', {
+      toast.error(title || i18n.global.t('notifications.toast.knowledgeFailed'), {
         description: body,
         duration: 8000,
         position: 'top-right'
@@ -97,7 +98,7 @@ const handleNewNotification = (payload: MessagePayload) => {
       break
 
     case NotificationType.SYSTEM:
-      toast(title || 'System Notification', {
+      toast(title || i18n.global.t('notifications.toast.system'), {
         description: body,
         duration: 5000,
         position: 'top-right',
@@ -107,7 +108,7 @@ const handleNewNotification = (payload: MessagePayload) => {
 
     case NotificationType.CHAT:
       if (isShowing(payload.data?.session_id)) break
-      toast(title || 'New Chat Message', {
+      toast(title || i18n.global.t('notifications.toast.newChat'), {
         description: body,
         duration: 5000,
         position: 'top-right',
@@ -116,7 +117,7 @@ const handleNewNotification = (payload: MessagePayload) => {
       break
 
     default:
-      toast(title || 'New Notification', {
+      toast(title || i18n.global.t('notifications.toast.new'), {
         description: body,
         duration: 5000,
         position: 'top-right'
@@ -185,7 +186,7 @@ const enable = async (): Promise<boolean> => {
     await startListening()
   } else if (hasPermission.value) {
     // Permission granted but token registration failed — surface it
-    toast.error("Couldn't enable notifications. Refresh and try again.")
+    toast.error(i18n.global.t('notifications.toast.enableFailed'))
   }
   return granted
 }

@@ -1,0 +1,376 @@
+{
+  "status": {
+    "sent": "Sent",
+    "delivered": "Delivered",
+    "read": "Read"
+  },
+  "choices": {
+    "offered": "Choices offered",
+    "asList": "Choices offered (sent as a numbered list)"
+  },
+  "feedback": {
+    "helpful": "Visitor found this helpful",
+    "notHelpful": "Visitor found this not helpful"
+  },
+  "whatsapp": {
+    "templateSent": "Template sent",
+    "templateSentHint": "The customer can reply for the next 24 hours.",
+    "templateSendFailed": "Could not send template",
+    "sendTemplateTitle": "Send a template",
+    "outsideWindow": "This conversation is outside WhatsApp's 24-hour window. An approved template reopens it.",
+    "sending": "Sending…",
+    "sendTemplate": "Send template",
+    "thisPerson": "this person",
+    "messageSent": "Message sent",
+    "messageSentHint": "The conversation is in your inbox; the AI answers when they reply.",
+    "startFailed": "Could not start the conversation",
+    "newTitle": "New WhatsApp conversation",
+    "optInNotice": "Only message people who agreed to hear from you on WhatsApp — Meta blocks businesses whose messages get reported.",
+    "fromNumber": "From number",
+    "to": "To",
+    "phoneOrSearch": "Phone number or search People",
+    "phone": "Phone number",
+    "sendingTo": "Sending to",
+    "notThisPerson": "Not this person",
+    "phoneFormat": "International format with country code, e.g. +91…",
+    "matchingPeople": "Matching people",
+    "nameOptional": "Name (optional)",
+    "nameHint": "Used only if this number isn't a person in People yet.",
+    "template": "Template",
+    "outboundEmptyHint": "Outbound conversations need an approved Utility or Authentication template. Create one from the WhatsApp card in Settings → Integrations.",
+    "sendAndOpen": "Send and open conversation",
+    "verificationCode": "Verification code",
+    "variable": "Variable {index}",
+    "loadingTemplates": "Loading templates",
+    "noTemplates": "No approved templates yet.",
+    "noTemplatesHint": "Create one from the WhatsApp card in Settings → Integrations. Meta reviews each template before it can be sent.",
+    "approvedTemplates": "Approved templates",
+    "passcodePlaceholder": "The passcode to send",
+    "valueFor": "Value for {index}",
+    "preview": "Preview",
+    "phonePlaceholder": "+91 12345 67890",
+    "namePlaceholder": "Priya"
+  },
+  "visitor": "Visitor",
+  "time": {
+    "now": "now",
+    "minutesShort": "{n}m",
+    "hoursShort": "{n}h",
+    "daysShort": "{n}d",
+    "minutes": "{n} minute | {n} minutes",
+    "hours": "{n} hour | {n} hours",
+    "tomorrowAt": "{time} tomorrow",
+    "onDate": "{time} on {date}",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "justNow": "just now"
+  },
+  "chips": {
+    "ai": "AI · {name}",
+    "agentFallback": "Agent",
+    "waiting": "Waiting",
+    "waitingFor": "Waiting {time}",
+    "late": "late",
+    "closed": "Closed",
+    "imported": "Imported",
+    "negative": "Negative",
+    "snoozed": "Snoozed · {when}"
+  },
+  "transferReason": {
+    "unableToAnswer": "Couldn't answer",
+    "needMoreInfo": "Needed more information",
+    "knowledgeGap": "No answer in knowledge",
+    "needToCall": "Wants a call",
+    "needToEmail": "Wants an email",
+    "needToMeet": "Wants a meeting",
+    "frustrated": "Customer is frustrated",
+    "repeatInstructions": "Kept repeating themselves",
+    "directRequest": "Asked for a person",
+    "highPriority": "High-priority issue",
+    "compliance": "Compliance issue"
+  },
+  "handler": {
+    "ai": "AI",
+    "waiting": "Waiting for human",
+    "closed": "Closed",
+    "paused": "AI paused",
+    "you": "You",
+    "someone": "Another agent"
+  },
+  "channel": {
+    "web": "Web chat",
+    "email": "Email"
+  },
+  "views": {
+    "channelEmpty": "No open {channel} conversations.",
+    "groups": {
+      "aiAgents": "AI agents",
+      "channels": "Channels",
+      "saved": "Saved views"
+    },
+    "mine": {
+      "label": "Your inbox",
+      "empty": "Nothing is assigned to you."
+    },
+    "mentions": {
+      "label": "Mentions",
+      "empty": "Nobody has mentioned you in an open conversation."
+    },
+    "waiting": {
+      "label": "Waiting for a human",
+      "empty": "Nobody is waiting for a person."
+    },
+    "open": {
+      "label": "All open",
+      "empty": "No open conversations."
+    },
+    "ai": {
+      "label": "AI handling now",
+      "empty": "The AI has no live conversations."
+    },
+    "resolved_by_ai": {
+      "label": "Resolved by AI",
+      "title": "Resolved by AI today",
+      "empty": "Nothing resolved by the AI yet today."
+    },
+    "closed": {
+      "label": "Closed",
+      "empty": "No closed conversations."
+    },
+    "negative": {
+      "label": "Negative sentiment",
+      "empty": "No unhappy customers right now."
+    },
+    "snoozed": {
+      "label": "Snoozed",
+      "empty": "Nothing is snoozed."
+    },
+    "label": "Inbox views",
+    "hide": "Hide views",
+    "onlineGoOffline": "You're online. Go offline",
+    "offlineGoOnline": "You're offline. Go online",
+    "online": "You're online",
+    "offline": "You're offline",
+    "itemWithCount": "{label}, {count}"
+  },
+  "row": {
+    "unread": "{count} unread",
+    "conversationWith": "Conversation with {name}"
+  },
+  "handover": {
+    "handedOver": "{agent} handed over",
+    "summary": "Handover summary",
+    "updatedNow": "updated just now",
+    "teamOnly": "only your team sees this",
+    "addToKnowledge": "Add the answer to knowledge"
+  },
+  "filters": {
+    "label": "Filters",
+    "labelActive": "Filters, {count} on",
+    "aiAgent": "AI agent",
+    "anyAgent": "Any agent",
+    "assignedTo": "Assigned to",
+    "anyone": "Anyone",
+    "clear": "Clear filters"
+  },
+  "title": "Inbox",
+  "list": {
+    "openNavigation": "Open navigation",
+    "sort": "Sort",
+    "sortNewest": "Newest",
+    "sortWaiting": "Waiting longest",
+    "showViews": "Show views",
+    "view": "View",
+    "newConversation": "New conversation",
+    "searchPlaceholder": "Search customers, orders or messages",
+    "searchTitle": "Search by name, email, phone or order number",
+    "searchLabel": "Search conversations",
+    "retry": "Try again",
+    "loading": "Loading conversations…",
+    "noMatch": "No conversations match “{query}”.",
+    "loadingMore": "Loading more…",
+    "hintMove": "move",
+    "hintClose": "close",
+    "hintShortcuts": "shortcuts",
+    "loadFailed": "Conversations could not be loaded."
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "next": "Next conversation",
+    "previous": "Previous conversation",
+    "close": "Close the conversation",
+    "search": "Search",
+    "closeDetails": "Close the details panel",
+    "help": "Show these shortcuts",
+    "note": "They work whenever you aren't typing in a box."
+  },
+  "shell": {
+    "teammateYou": "{name} (you)",
+    "loadingConversation": "Loading the conversation…",
+    "pickConversation": "Pick a conversation to read it here."
+  },
+  "banner": {
+    "theAi": "The AI",
+    "paused": "{agent} is paused.",
+    "pausedUntil": "{agent} is paused until {time}.",
+    "pausedUntilHandBack": "{agent} is paused until you hand it back.",
+    "minePaused": "{agent} is paused while you handle this chat",
+    "mineHandling": "You are handling this chat",
+    "teamAnswering": "Your team is answering from {channel}.",
+    "waitingFor": "{name} has been waiting {duration}.",
+    "handedOver": "{agent} handed this over.",
+    "nobody": "Nobody has picked it up yet.",
+    "assignTo": "Assign to…",
+    "aiAnswering": "{agent} is answering this chat",
+    "humanHandling": "{who} is handling this chat",
+    "closed": "This conversation is closed",
+    "reopen": "Reopen",
+    "handBack": "Hand back to AI",
+    "takeOver": "Take over chat",
+    "handToTeam": "Hand to my team"
+  },
+  "header": {
+    "unassigned": "Unassigned",
+    "assigneeChange": "Assignee: {name}. Change assignee",
+    "assignee": "Assignee: {name}",
+    "back": "Back to conversations",
+    "closeConversation": "Close conversation",
+    "close": "Close",
+    "moreActions": "More actions",
+    "detailsPanel": "Details panel"
+  },
+  "note": {
+    "aiAuthor": "{name} (AI)",
+    "aiAgent": "AI agent",
+    "teammate": "A teammate",
+    "ariaLabel": "Note from {author}, only your team sees this",
+    "label": "Note · only your team sees this"
+  },
+  "blocked": {
+    "metaBlocking": "Meta is blocking WhatsApp replies from {names}.",
+    "testNumbers": "Meta test numbers can't message your customers: {names}.",
+    "connectOwn": "Connect your own WhatsApp number to reply to everyone.",
+    "howToFix": "How to fix",
+    "fixTitle": "Fix WhatsApp replies"
+  },
+  "editor": {
+    "label": "Edit your reply",
+    "hint": "Enter to save · Esc to cancel",
+    "saving": "Saving…"
+  },
+  "details": {
+    "nameSaveFailed": "Could not save the name",
+    "phone": "Phone",
+    "statusAi": "AI answering",
+    "statusWaiting": "Waiting for a human",
+    "statusHuman": "With a person",
+    "statusClosed": "Closed",
+    "statusPaused": "AI paused",
+    "sentimentPositive": "Positive",
+    "sentimentNeutral": "Neutral",
+    "sentimentNegative": "Negative",
+    "status": "Status",
+    "aiAgent": "AI agent",
+    "handledBy": "Handled by",
+    "channel": "Channel",
+    "handover": "Handover",
+    "sentiment": "Sentiment",
+    "started": "Started",
+    "imported": "Imported",
+    "label": "Customer and conversation details",
+    "customerName": "Customer name",
+    "editName": "Edit customer name",
+    "close": "Close details",
+    "conversation": "Conversation",
+    "jumpToHandover": "Jump to handover summary"
+  },
+  "message": {
+    "yourTeam": "Your team",
+    "teammate": "Teammate",
+    "earlierInThread": "Earlier in the thread · {name}",
+    "fromAuthor": "From {name}",
+    "aiWho": "{name} · AI",
+    "viewProduct": "View",
+    "buttonReply": "Button reply",
+    "sentByApp": "Sent by {app}",
+    "anApp": "an app",
+    "sentFromPhone": "Sent from the WhatsApp app",
+    "journeyStep": "Journey step",
+    "shownBySite": "Shown by the site",
+    "sending": "Sending…",
+    "notSent": "Not sent",
+    "retry": "Retry",
+    "notDelivered": "Not delivered",
+    "blockedReply": "Not delivered: Meta blocked this reply",
+    "howToFix": "How to fix",
+    "correct": "Correct this answer",
+    "edited": "Edited",
+    "whyNotDelivered": "Why it wasn't delivered"
+  },
+  "chatActions": {
+    "handedToTeam": "Chat handed to your team",
+    "handedToTeamHint": "The AI has stopped replying. Anyone can now take it over.",
+    "handOverFailed": "Failed to hand this chat over"
+  },
+  "chat": {
+    "replyNotSent": "Reply not sent",
+    "caption": {
+      "ai": "This chat is being handled by AI",
+      "waiting": "This chat is waiting for someone to pick it up",
+      "paused": "Your team is answering this chat from WhatsApp",
+      "closed": "This chat has been closed",
+      "human": "This chat is being handled by {who}"
+    },
+    "notDelivered": "Message not delivered",
+    "takenOver": "Chat taken over successfully",
+    "takenOverHint": "You can now send messages in this chat",
+    "takeOverFailed": "Failed to take over chat",
+    "closed": "Chat closed",
+    "closedRating": "Customer will be asked for feedback",
+    "stillOpen": "The chat is still open"
+  },
+  "thread": {
+    "assignedTo": "Assigned to {name}",
+    "yourTeammate": "your teammate",
+    "handedBack": "Handed back to {agent}",
+    "alreadyClosed": "This conversation is already closed",
+    "onlyHolderCloses": "Only the person handling this chat can close it",
+    "reopened": "Chat reopened",
+    "viewTicket": "View ticket",
+    "createTicket": "Create ticket",
+    "createJira": "Create Jira ticket",
+    "sendTemplate": "Send WhatsApp template",
+    "refresh": "Refresh conversation",
+    "jiraCreated": "Jira ticket created: {key}",
+    "messages": "Messages",
+    "closeTitle": "Close this conversation?",
+    "closeText": "{name} is told the conversation has ended.",
+    "closeTextRating": "{name} is told the conversation has ended and asked for a rating.",
+    "takeoverTitle": "Take over this chat?",
+    "takeoverFromAi": "{agent} stops answering and you reply to {name} instead.",
+    "takeoverReply": "You reply to {name}.",
+    "takeoverHandBack": "You can hand it back to the AI at any time."
+  },
+  "composer": {
+    "windowClosed": "This customer's 24-hour window has closed. Send an approved template to reopen it.",
+    "resize": "Resize the message box",
+    "resizeHint": "Drag to resize · double-click to reset",
+    "messageType": "Message type",
+    "takeOverToReply": "Take the chat over to reply",
+    "reply": "Reply",
+    "note": "Note",
+    "noteCaption": "Only your team sees notes · {'@'} to mention",
+    "replyCaption": "The customer sees this",
+    "notePlaceholder": "Write a note for your team",
+    "replyPlaceholder": "Type a message or paste a screenshot",
+    "noteLabel": "Note for your team",
+    "replyLabel": "Reply to the customer",
+    "mention": "Mention a teammate",
+    "newLine": "new line",
+    "addNote": "Add note",
+    "send": "Send",
+    "moreSend": "More send options",
+    "sendAndClose": "Send and close",
+    "shiftEnter": "Shift ↵"
+  }
+}

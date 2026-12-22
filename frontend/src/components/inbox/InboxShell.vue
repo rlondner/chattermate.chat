@@ -22,6 +22,7 @@ limitations under the License.
  * time, driven by the URL (?session=, ?info=1) so the back button walks them.
  */
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import type { ChatDetail, CustomerInfo } from '@/types/chat'
 import { listTeammates, type Teammate } from '@/services/users'
@@ -51,6 +52,7 @@ const VIEWS_HIDDEN_KEY = 'cm-inbox-views-hidden'
 /** Remembers that you closed the details panel (wide screens) */
 const DETAILS_HIDDEN_KEY = 'cm-inbox-details-hidden'
 
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { isMobile, isTablet, isBelowWide } = useBreakpoint()
@@ -218,9 +220,9 @@ function refreshThread() {
 const teammates = ref<Teammate[]>([])
 const agents = ref<Array<{ id: string; name: string; display_name: string | null }>>([])
 const filterAgents = computed(() => agents.value.map((a) => ({ id: a.id, label: a.display_name || a.name })))
-const filterTeammates = computed(() => teammates.value.map((t) => ({
-  id: t.id,
-  label: t.id === currentUserId ? `${t.full_name || t.email} (you)` : (t.full_name || t.email),
+const filterTeammates = computed(() => teammates.value.map((mate) => ({
+  id: mate.id,
+  label: mate.id === currentUserId ? t('inbox.shell.teammateYou', { name: mate.full_name || mate.email }) : (mate.full_name || mate.email),
 })))
 const whatsappAccounts = ref<ChannelAccount[]>([])
 const startingConversation = ref(false)
@@ -233,7 +235,7 @@ function onConversationStarted(sessionId: string) {
 
 onMounted(async () => {
   // /users/teammates: /users needs manage_users, which an agent doesn't have
-  listTeammates().then((t) => { teammates.value = t }).catch(() => {})
+  listTeammates().then((list) => { teammates.value = list }).catch(() => {})
   // The roster, not the full agent list: filtering needs names, and that needs manage_agents
   agentService.getAgentRoster().then((a) => { agents.value = a }).catch(() => {})
   await loadWhatsAppAccounts()
@@ -374,7 +376,7 @@ useInboxShortcuts({
         @back="backToList"
       />
       <div v-else class="thread-empty">
-        <p>{{ thread.loadingChat.value ? 'Loading the conversation…' : 'Pick a conversation to read it here.' }}</p>
+        <p>{{ thread.loadingChat.value ? t('inbox.shell.loadingConversation') : t('inbox.shell.pickConversation') }}</p>
       </div>
     </div>
 

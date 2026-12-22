@@ -25,16 +25,15 @@ limitations under the License.
               <font-awesome-icon icon="fa-solid fa-chart-line" class="locked-icon" />
             </div>
           </div>
-          <h2>Analytics Dashboard</h2>
+          <h2>{{ t('analytics.lock.title') }}</h2>
           <div class="locked-badge">
             <font-awesome-icon icon="fa-solid fa-lock" class="badge-icon" />
-            <span>Premium Feature</span>
+            <span>{{ t('analytics.lock.badge') }}</span>
           </div>
         </div>
         
         <p class="locked-description">
-          Unlock powerful analytics and insights to track your team's performance, 
-          customer satisfaction, and conversation trends with detailed reports and visualizations.
+          {{ t('analytics.lock.description') }}
         </p>
         
         <div class="locked-features">
@@ -43,8 +42,8 @@ limitations under the License.
               <font-awesome-icon icon="fa-solid fa-chart-bar" class="feature-icon" />
             </div>
             <div class="feature-content">
-              <span class="feature-title">Real-time Analytics</span>
-              <span class="feature-desc">Live conversation metrics and performance tracking</span>
+              <span class="feature-title">{{ t('analytics.lock.realtimeTitle') }}</span>
+              <span class="feature-desc">{{ t('analytics.lock.realtimeDesc') }}</span>
             </div>
           </div>
           <div class="feature-item">
@@ -52,8 +51,8 @@ limitations under the License.
               <font-awesome-icon icon="fa-solid fa-users" class="feature-icon" />
             </div>
             <div class="feature-content">
-              <span class="feature-title">Agent Performance</span>
-              <span class="feature-desc">Individual and team performance insights</span>
+              <span class="feature-title">{{ t('analytics.lock.performanceTitle') }}</span>
+              <span class="feature-desc">{{ t('analytics.lock.performanceDesc') }}</span>
             </div>
           </div>
           <div class="feature-item">
@@ -61,8 +60,8 @@ limitations under the License.
               <font-awesome-icon icon="fa-solid fa-heart" class="feature-icon" />
             </div>
             <div class="feature-content">
-              <span class="feature-title">Customer Satisfaction</span>
-              <span class="feature-desc">Rating trends and satisfaction metrics</span>
+              <span class="feature-title">{{ t('analytics.lock.satisfactionTitle') }}</span>
+              <span class="feature-desc">{{ t('analytics.lock.satisfactionDesc') }}</span>
             </div>
           </div>
           <div class="feature-item">
@@ -70,8 +69,8 @@ limitations under the License.
               <font-awesome-icon icon="fa-solid fa-file-export" class="feature-icon" />
             </div>
             <div class="feature-content">
-              <span class="feature-title">Advanced Reports</span>
-              <span class="feature-desc">Detailed insights and export capabilities</span>
+              <span class="feature-title">{{ t('analytics.lock.reportsTitle') }}</span>
+              <span class="feature-desc">{{ t('analytics.lock.reportsDesc') }}</span>
             </div>
           </div>
         </div>
@@ -91,12 +90,12 @@ limitations under the License.
       <div class="analytics-header">
         <div class="time-range-selector">
           <button 
-            v-for="range in ['24h', '7d', '30d', '90d']" 
+            v-for="range in TIME_RANGES" 
             :key="range"
             :class="{ active: timeRange === range }"
             @click="handleTimeRangeChange(range)"
           >
-            {{ range }}
+            {{ t(`analytics.ranges.${RANGE_KEYS[range]}`) }}
           </button>
         </div>
       </div>
@@ -107,25 +106,25 @@ limitations under the License.
           :class="{ active: activeTab === 'overview' }"
           @click="activeTab = 'overview'"
         >
-          Overview
+          {{ t('analytics.tabs.overview') }}
         </button>
         <button 
           :class="{ active: activeTab === 'agent-performance' }"
           @click="activeTab = 'agent-performance'"
         >
-          Agent Performance
+          {{ t('analytics.tabs.agentPerformance') }}
         </button>
         <button
           :class="{ active: activeTab === 'customers' }"
           @click="activeTab = 'customers'"
         >
-          Customers
+          {{ t('analytics.tabs.customers') }}
         </button>
         <button
           :class="{ active: activeTab === 'sentiment' }"
           @click="activeTab = 'sentiment'"
         >
-          Sentiment
+          {{ t('analytics.tabs.sentiment') }}
         </button>
       </div>
     </div>
@@ -137,126 +136,105 @@ limitations under the License.
       </div>
 
       <div v-else-if="isLoading" class="loading-state">
-        Loading analytics data...
+        {{ t('analytics.loading') }}
       </div>
 
       <div v-else class="analytics-grid">
         <!-- Overview Cards -->
         <div class="metrics-overview">
           <div class="metric-card">
-            <h3>Total Conversations</h3>
+            <h3>{{ t('analytics.overview.totalConversations') }}</h3>
             <div class="metric-value">
-              {{ analyticsData?.conversations?.total || 0 }}
+              {{ formatNumber(analyticsData?.conversations?.total || 0) }}
               <span class="change" :class="{ positive: (analyticsData?.conversations?.change || 0) >= 0 }">
-                {{ (analyticsData?.conversations?.change || 0) >= 0 ? '+' : '' }}{{ (analyticsData?.conversations?.change || 0).toFixed(1) }}%
+                {{ formatChange(analyticsData?.conversations?.change) }}
                 <i :class="analyticsData?.conversations?.trend === 'up' ? 'trend-up' : 'trend-down'"></i>
               </span>
             </div>
           </div>
           <div class="metric-card">
-            <h3>AI Chat Closures</h3>
+            <h3>{{ t('analytics.overview.aiClosures') }}</h3>
             <div class="metric-value">
-              {{ analyticsData?.aiClosures?.total || 0 }}
+              {{ formatNumber(analyticsData?.aiClosures?.total || 0) }}
               <span class="change" :class="{ positive: (analyticsData?.aiClosures?.change || 0) >= 0 }">
-                {{ (analyticsData?.aiClosures?.change || 0) >= 0 ? '+' : '' }}{{ (analyticsData?.aiClosures?.change || 0).toFixed(1) }}%
+                {{ formatChange(analyticsData?.aiClosures?.change) }}
                 <i :class="analyticsData?.aiClosures?.trend === 'up' ? 'trend-up' : 'trend-down'"></i>
               </span>
             </div>
           </div>
           <div class="metric-card">
-            <h3>Human Transfers</h3>
+            <h3>{{ t('analytics.overview.humanTransfers') }}</h3>
             <div class="metric-value">
-              {{ analyticsData?.transfers?.total || 0 }}
+              {{ formatNumber(analyticsData?.transfers?.total || 0) }}
               <span class="change" :class="{ positive: (analyticsData?.transfers?.change || 0) >= 0 }">
-                {{ (analyticsData?.transfers?.change || 0) >= 0 ? '+' : '' }}{{ (analyticsData?.transfers?.change || 0).toFixed(1) }}%
+                {{ formatChange(analyticsData?.transfers?.change) }}
                 <i :class="analyticsData?.transfers?.trend === 'up' ? 'trend-up' : 'trend-down'"></i>
               </span>
             </div>
           </div>
           <div class="metric-card">
-            <h3>Bot Rating</h3>
+            <h3>{{ t('analytics.overview.botRating') }}</h3>
             <div class="metric-value">
-              {{ (analyticsData?.ratings?.bot_avg || 0).toFixed(1) }}
+              {{ formatOneDecimal(analyticsData?.ratings?.bot_avg || 0) }}
               <span class="change" :class="{ positive: (analyticsData?.ratings?.bot_change || 0) >= 0 }">
-                {{ (analyticsData?.ratings?.bot_change || 0) >= 0 ? '+' : '' }}{{ (analyticsData?.ratings?.bot_change || 0).toFixed(1) }}%
+                {{ formatChange(analyticsData?.ratings?.bot_change) }}
                 <i :class="analyticsData?.ratings?.bot_trend === 'up' ? 'trend-up' : 'trend-down'"></i>
               </span>
             </div>
-            <div class="rating-count">{{ analyticsData?.ratings?.bot_count || 0 }} ratings</div>
+            <div class="rating-count">{{ ratingsLabel(analyticsData?.ratings?.bot_count || 0) }}</div>
           </div>
           <div class="metric-card">
-            <h3>Human Rating</h3>
+            <h3>{{ t('analytics.overview.humanRating') }}</h3>
             <div class="metric-value">
-              {{ (analyticsData?.ratings?.human_avg || 0).toFixed(1) }}
+              {{ formatOneDecimal(analyticsData?.ratings?.human_avg || 0) }}
               <span class="change" :class="{ positive: (analyticsData?.ratings?.human_change || 0) >= 0 }">
-                {{ (analyticsData?.ratings?.human_change || 0) >= 0 ? '+' : '' }}{{ (analyticsData?.ratings?.human_change || 0).toFixed(1) }}%
+                {{ formatChange(analyticsData?.ratings?.human_change) }}
                 <i :class="analyticsData?.ratings?.human_trend === 'up' ? 'trend-up' : 'trend-down'"></i>
               </span>
             </div>
-            <div class="rating-count">{{ analyticsData?.ratings?.human_count || 0 }} ratings</div>
+            <div class="rating-count">{{ ratingsLabel(analyticsData?.ratings?.human_count || 0) }}</div>
           </div>
         </div>
 
         <!-- Charts -->
         <div class="charts-grid">
           <div class="chart-container">
-            <h3>Conversations Over Time</h3>
+            <h3>{{ t('analytics.overview.conversationsOverTime') }}</h3>
             <div v-if="!hasData(analyticsData?.conversations)" class="no-data">
-              No conversation data available
+              {{ t('analytics.overview.noConversationData') }}
             </div>
             <apexchart
               v-else
               type="area"
               height="300"
-              :options="getChartOptions('Conversations', '#C9F24E')"
-              :series="[{
-                name: 'Conversations',
-                data: getChartData(analyticsData?.conversations)
-              }]"
+              :options="conversationsOptions"
+              :series="conversationsSeries"
             />
           </div>
           <div class="chart-container">
-            <h3>AI Closures vs Human Transfers</h3>
+            <h3>{{ t('analytics.overview.closuresVsTransfers') }}</h3>
             <div v-if="!hasData(analyticsData?.aiClosures) && !hasData(analyticsData?.transfers)" class="no-data">
-              No closure/transfer data available
+              {{ t('analytics.overview.noClosureData') }}
             </div>
             <apexchart
               v-else
               type="area"
               height="300"
-              :options="getComparisonChartOptions()"
-              :series="[
-                {
-                  name: 'AI Closures',
-                  data: getChartData(analyticsData?.aiClosures)
-                },
-                {
-                  name: 'Human Transfers',
-                  data: getChartData(analyticsData?.transfers)
-                }
-              ]"
+              :options="comparisonOptions"
+              :series="comparisonSeries"
             />
           </div>
           <div class="chart-container">
-            <h3>Rating Comparison</h3>
+            <h3>{{ t('analytics.overview.ratingComparison') }}</h3>
             <div v-if="!hasData(analyticsData?.ratings)" class="no-data">
-              No rating data available
+              {{ t('analytics.overview.noRatingData') }}
             </div>
             <apexchart
               v-else
               type="line"
               height="300"
-              :options="getRatingChartOptions()"
-              :series="[
-                {
-                  name: 'Bot Rating',
-                  data: getChartData(analyticsData?.ratings?.bot)
-                },
-                {
-                  name: 'Human Rating',
-                  data: getChartData(analyticsData?.ratings?.human)
-                }
-              ]"
+              :options="ratingOptions"
+              :series="ratingSeries"
             />
           </div>
         </div>
@@ -283,8 +261,9 @@ limitations under the License.
 
 <script setup lang="ts">
 import { apiErrorMessage } from '@/i18n/apiErrors'
+import { formatDate, formatNumber } from '@/i18n/format'
 import { ref, computed } from 'vue'
-import VueApexCharts from 'vue3-apexcharts'
+import { useI18n } from 'vue-i18n'
 import api from '@/services/api'
 import AgentPerformance from './AgentPerformance.vue'
 import CustomerAnalytics from './CustomerAnalytics.vue'
@@ -293,7 +272,15 @@ import { useSubscriptionStorage } from '@/utils/storage'
 import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
 import { useUpgradePlan } from '@/composables/useUpgradePlan'
 
-const { upgradeText: lockUpgradeText } = useUpgradePlan('analytics')
+const { t, locale } = useI18n()
+const { planName } = useUpgradePlan('analytics')
+const lockUpgradeText = computed(() =>
+  planName.value ? t('analytics.lock.upgradeTo', { plan: planName.value }) : t('analytics.lock.upgradeGeneric'),
+)
+
+// Raw period ids go to the API; only their labels are translated.
+const TIME_RANGES = ['24h', '7d', '30d', '90d']
+const RANGE_KEYS: Record<string, string> = { '24h': 'h24', '7d': 'd7', '30d': 'd30', '90d': 'd90' }
 
 interface AnalyticsMetric {
   data: number[]
@@ -327,7 +314,12 @@ interface AnalyticsData {
 const timeRange = ref('7d')
 const activeTab = ref('overview')
 const isLoading = ref(true)
-const error = ref<string | null>(null)
+// Keep the failure itself, not its text, so the message follows a language switch.
+const loadError = ref<unknown>(null)
+const hasLoadError = ref(false)
+const error = computed(() =>
+  hasLoadError.value ? apiErrorMessage(loadError.value, 'errors.fallback.fetchAnalytics') : null,
+)
 const analyticsData = ref<AnalyticsData | null>(null)
 
 // Subscription and analytics feature checking
@@ -384,7 +376,28 @@ const getChartData = (metric: AnalyticsMetric | undefined) => {
   }))
 }
 
-const getChartOptions = (name: string, color: string) => ({
+/** "+12.5%" / "+12,5 %": signed percentage in the active language. */
+const formatChange = (value: number | undefined): string =>
+  formatNumber((value || 0) / 100, {
+    style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'always',
+  })
+const formatOneDecimal = (value: number): string =>
+  formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const ratingsLabel = (count: number): string =>
+  t('analytics.overview.ratings', { count: formatNumber(count) }, count)
+
+// Time axis labels come from Intl so month names follow the interface language.
+const axisLabel = (value: number | string): string =>
+  timeRange.value === '24h'
+    ? formatDate(Number(value), 'time')
+    : formatDate(Number(value), { day: 'numeric', month: 'short' })
+
+const baseOptions = (color: string) => {
+  // Reading the language and period here makes every computed built on this
+  // object new when either changes, which is what makes the chart redraw.
+  void locale.value
+  void timeRange.value
+  return {
   chart: {
     type: 'area',
     toolbar: {
@@ -435,12 +448,7 @@ const getChartOptions = (name: string, color: string) => ({
   xaxis: {
     type: 'datetime',
     labels: {
-      datetimeFormatter: {
-        year: 'yyyy',
-        month: 'MMM \'yy',
-        day: 'dd MMM',
-        hour: 'HH:mm'
-      }
+      formatter: axisLabel
     },
     tooltip: {
       enabled: false
@@ -448,12 +456,12 @@ const getChartOptions = (name: string, color: string) => ({
   },
   yaxis: {
     labels: {
-      formatter: (value: number) => Math.round(value)
+      formatter: (value: number) => formatNumber(Math.round(value))
     }
   },
   tooltip: {
     x: {
-      format: 'dd MMM yyyy HH:mm'
+      formatter: (value: number) => formatDate(value, 'dateTime')
     }
   },
   markers: {
@@ -463,10 +471,19 @@ const getChartOptions = (name: string, color: string) => ({
       size: 6
     }
   }
-})
+}
+}
 
-const getRatingChartOptions = () => ({
-  ...getChartOptions('Ratings', '#10B981'),
+// Chart configs are computeds: they read the active language (series names,
+// axis and tooltip formatters), so a language switch redraws the charts.
+const conversationsOptions = computed(() => baseOptions('#C9F24E'))
+const conversationsSeries = computed(() => [{
+  name: t('analytics.series.conversations'),
+  data: getChartData(analyticsData.value?.conversations),
+}])
+
+const ratingOptions = computed(() => ({
+  ...baseOptions('#10B981'),
   colors: ['#C9F24E', '#5FE3D6'],
   stroke: {
     curve: 'smooth',
@@ -484,7 +501,7 @@ const getRatingChartOptions = () => ({
     max: 5,
     tickAmount: 5,
     labels: {
-      formatter: (value: number) => value.toFixed(1)
+      formatter: (value: number) => formatOneDecimal(value)
     }
   },
   legend: {
@@ -492,10 +509,14 @@ const getRatingChartOptions = () => ({
     position: 'top',
     horizontalAlign: 'right'
   }
-})
+}))
+const ratingSeries = computed(() => [
+  { name: t('analytics.series.botRating'), data: getChartData(analyticsData.value?.ratings?.bot) },
+  { name: t('analytics.series.humanRating'), data: getChartData(analyticsData.value?.ratings?.human) },
+])
 
-const getComparisonChartOptions = () => ({
-  ...getChartOptions('Closures & Transfers', '#10B981'),
+const comparisonOptions = computed(() => ({
+  ...baseOptions('#10B981'),
   colors: ['#5FE3D6', '#C9F24E'],
   stroke: {
     curve: 'smooth',
@@ -515,7 +536,11 @@ const getComparisonChartOptions = () => ({
     position: 'top',
     horizontalAlign: 'right'
   }
-})
+}))
+const comparisonSeries = computed(() => [
+  { name: t('analytics.series.aiClosures'), data: getChartData(analyticsData.value?.aiClosures) },
+  { name: t('analytics.series.humanTransfers'), data: getChartData(analyticsData.value?.transfers) },
+])
 
 const fetchAnalytics = async () => {
   // Don't fetch if analytics is locked
@@ -526,13 +551,14 @@ const fetchAnalytics = async () => {
 
   try {
     isLoading.value = true
-    error.value = null
+    hasLoadError.value = false
     const response = await api.get('/analytics', {
       params: { time_range: timeRange.value }
     })
     analyticsData.value = response.data
   } catch (err: any) {
-    error.value = apiErrorMessage(err, 'errors.fallback.fetchAnalytics')
+    loadError.value = err
+    hasLoadError.value = true
   } finally {
     isLoading.value = false
   }

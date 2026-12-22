@@ -20,6 +20,8 @@ import enHumanAgents from '@/locales/en/humanAgents.json'
 import enWorkflow from '@/locales/en/workflow.json'
 import enKnowledge from '@/locales/en/knowledge.json'
 import enFaq from '@/locales/en/faq.json'
+import enAnalytics from '@/locales/en/analytics.json'
+import enPeople from '@/locales/en/people.json'
 import { normalizeLocale, resolveLocale, type Locale } from './locale'
 import { primevueEn, primevueFr } from './primevue-fr'
 
@@ -51,6 +53,8 @@ const en = {
   workflow: enWorkflow,
   knowledge: enKnowledge,
   faq: enFaq,
+  analytics: enAnalytics,
+  people: enPeople,
 }
 type Messages = typeof en
 

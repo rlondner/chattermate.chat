@@ -15,8 +15,9 @@ limitations under the License.
 -->
 <script setup lang="ts">
 import { apiErrorMessage } from '@/i18n/apiErrors'
-import { formatDate as formatLocaleDate } from '@/i18n/format'
+import { formatDate as formatLocaleDate, formatNumber } from '@/i18n/format'
 import { ref, onMounted, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { peopleService, type PersonCrmStatus } from '@/services/people'
@@ -25,6 +26,8 @@ import PersonJourneys from './PersonJourneys.vue'
 import NewWhatsAppConversation from '@/components/conversations/NewWhatsAppConversation.vue'
 import type { PersonDetail } from '@/types/people'
 import { permissionChecks } from '@/utils/permissions'
+
+const { t, te } = useI18n()
 
 const PROVIDER_LABELS: Record<string, string> = { hubspot: 'HubSpot', pipedrive: 'Pipedrive' }
 const providerLabel = (p: string) => PROVIDER_LABELS[p] || p
@@ -60,7 +63,7 @@ async function saveEdit() {
     editing.value = false
     emit('updated')
   } catch (error: any) {
-    toast.error('Could not save', {
+    toast.error(t('people.drawer.toast.saveFailed'), {
       description: apiErrorMessage(error, 'errors.fallback.tryAgain'),
     })
   } finally {
@@ -96,9 +99,9 @@ async function syncNow() {
   syncing.value = true
   try {
     crm.value = await peopleService.syncToCrm(props.customerId)
-    toast.success('Synced to CRM')
+    toast.success(t('people.drawer.toast.synced'))
   } catch (error: any) {
-    toast.error('Could not sync', {
+    toast.error(t('people.drawer.toast.syncFailed'), {
       description: apiErrorMessage(error, 'errors.fallback.tryAgain'),
     })
   } finally {
@@ -114,7 +117,7 @@ function goToIntegrations() {
 async function load() {
   loading.value = true
   try { person.value = await peopleService.getPerson(props.customerId) }
-  catch { toast.error('Failed to load person') }
+  catch { toast.error(t('people.drawer.toast.loadFailed')) }
   finally { loading.value = false }
 }
 
@@ -122,10 +125,10 @@ async function markCustomer() {
   marking.value = true
   try {
     person.value = await peopleService.markAsCustomer(props.customerId)
-    toast.success('Marked as customer')
+    toast.success(t('people.drawer.toast.marked'))
     emit('updated', 'customer')
   } catch (error: any) {
-    toast.error('Failed to mark as customer', {
+    toast.error(t('people.drawer.toast.markFailed'), {
       description: error?.response?.data?.detail ? apiErrorMessage(error, 'errors.fallback.tryAgain') : undefined,
     })
   } finally {
@@ -145,7 +148,7 @@ async function loadWhatsAppAccounts() {
 }
 
 const whatsappDisabledReason = computed(() => {
-  if (!whatsappAccounts.value.length) return 'Connect WhatsApp in Settings → Integrations first'
+  if (!whatsappAccounts.value.length) return t('people.drawer.whatsappDisabled')
   return ''
 })
 
@@ -155,10 +158,20 @@ function onConversationStarted(sessionId: string) {
   router.push({ path: '/conversations', query: { session: sessionId } })
 }
 
-function stageLabel(s?: string) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : '' }
+const LEAD_STAGES = ['visitor', 'lead', 'customer']
+// The stored stage stays raw (CSS class, API); only its label is translated.
+function stageLabel(s?: string) {
+  if (!s) return ''
+  return LEAD_STAGES.includes(s) && te(`people.stage.${s}`) ? t(`people.stage.${s}`) : s.charAt(0).toUpperCase() + s.slice(1)
+}
+const SESSION_STATUSES = ['open', 'transferred', 'closed']
+function statusLabel(s?: string | null) {
+  if (!s) return ''
+  return SESSION_STATUSES.includes(s) && te(`people.drawer.status.${s}`) ? t(`people.drawer.status.${s}`) : s
+}
 function fmt(d?: string | null) {
-  if (!d) return ''
-  try { return formatLocaleDate(d, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) } catch { return '' }
+  if (!d) return '—'
+  return formatLocaleDate(d, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) || '—'
 }
 
 onMounted(() => { load(); loadWhatsAppAccounts(); loadCrm() })
@@ -169,51 +182,51 @@ onMounted(() => { load(); loadWhatsAppAccounts(); loadCrm() })
     <aside class="pdd">
       <div class="pdd-head">
         <div class="pdd-head-main" v-if="person">
-          <div class="pdd-name">{{ person.name || (person.is_anonymous ? 'Anonymous visitor' : (person.email || '—')) }}</div>
+          <div class="pdd-name">{{ person.name || (person.is_anonymous ? t('people.anonymousVisitor') : (person.email || '—')) }}</div>
           <div class="pdd-email">
-            {{ person.is_anonymous ? 'anonymous' : (person.email || '') }}
+            {{ person.is_anonymous ? t('people.anonymousLabel') : (person.email || '') }}
             <span v-if="person.phone" class="pdd-phone">{{ person.phone }}</span>
           </div>
         </div>
-        <button class="pdd-close" @click="emit('close')">✕</button>
+        <button class="pdd-close" :aria-label="t('people.drawer.close')" @click="emit('close')">✕</button>
       </div>
 
-      <div v-if="loading" class="pdd-loading">Loading…</div>
+      <div v-if="loading" class="pdd-loading">{{ t('people.drawer.loading') }}</div>
 
       <div v-else-if="person" class="pdd-body">
         <div class="pdd-stagerow">
           <span class="pdd-badge" :class="person.lead_stage">{{ stageLabel(person.lead_stage) }}</span>
-          <span v-if="person.qualified" class="pdd-star" title="Qualified">★ Qualified</span>
+          <span v-if="person.qualified" :title="t('people.qualified')" class="pdd-star">{{ t('people.drawer.qualifiedBadge') }}</span>
         </div>
 
         <!-- CRM sync -->
         <div class="pdd-sync">
           <!-- No CRM connected for the org -->
           <template v-if="!crmConnected">
-            <span class="pdd-sync-text">No CRM connected.</span>
-            <button class="pdd-sync-btn" @click="goToIntegrations">Connect</button>
+            <span class="pdd-sync-text">{{ t('people.drawer.noCrm') }}</span>
+            <button class="pdd-sync-btn" @click="goToIntegrations">{{ t('people.drawer.connect') }}</button>
           </template>
           <!-- Already synced -->
           <template v-else-if="crmSynced.length">
             <span class="pdd-sync-text">
-              Synced to {{ syncedSummary }}
+              {{ t('people.drawer.syncedTo', { providers: syncedSummary }) }}
               <span v-if="crmSynced[0].synced_at" class="pdd-sync-when"> · {{ fmt(crmSynced[0].synced_at) }}</span>
-              <a v-if="crmSynced[0].record_url" :href="crmSynced[0].record_url" target="_blank" rel="noopener" class="pdd-sync-link">View in CRM ↗</a>
+              <a v-if="crmSynced[0].record_url" :href="crmSynced[0].record_url" target="_blank" rel="noopener" class="pdd-sync-link">{{ t('people.drawer.viewInCrm') }}</a>
             </span>
             <button class="pdd-sync-btn" :disabled="syncing || !canSync" @click="syncNow">
-              {{ syncing ? 'Syncing…' : 'Re-sync' }}
+              {{ syncing ? t('people.drawer.syncing') : t('people.drawer.resync') }}
             </button>
           </template>
           <!-- Connected but not yet synced -->
           <template v-else>
-            <span class="pdd-sync-text">Not synced to {{ connectedSummary }} yet.</span>
+            <span class="pdd-sync-text">{{ t('people.drawer.notSynced', { providers: connectedSummary }) }}</span>
             <button
               class="pdd-sync-btn primary"
               :disabled="syncing || !canSync"
-              :title="canSync ? '' : 'Add an email first — CRM sync dedupes by email'"
+              :title="canSync ? '' : t('people.drawer.needEmail')"
               @click="syncNow"
             >
-              {{ syncing ? 'Syncing…' : 'Sync now' }}
+              {{ syncing ? t('people.drawer.syncing') : t('people.drawer.syncNow') }}
             </button>
           </template>
         </div>
@@ -222,13 +235,13 @@ onMounted(() => { load(); loadWhatsAppAccounts(); loadCrm() })
           v-if="canEditPeople && person.lead_stage !== 'customer'"
           class="pdd-mark"
           :disabled="marking || !person.identified"
-          :title="person.identified ? '' : 'Add an email or phone first — this person is anonymous'"
+          :title="person.identified ? '' : t('people.drawer.needIdentity')"
           @click="markCustomer"
         >
-          {{ marking ? 'Marking…' : 'Mark as customer' }}
+          {{ marking ? t('people.drawer.marking') : t('people.drawer.markCustomer') }}
         </button>
         <p v-if="!person.identified" class="pdd-identify-hint">
-          Anonymous visitor — add a name or phone below to identify them.
+          {{ t('people.drawer.identifyHint') }}
         </p>
 
         <button
@@ -238,47 +251,47 @@ onMounted(() => { load(); loadWhatsAppAccounts(); loadCrm() })
           @click="showNewConversation = true"
         >
           <font-awesome-icon :icon="['fab', 'whatsapp']" />
-          Message on WhatsApp
+          {{ t('people.drawer.whatsapp') }}
         </button>
 
         <!-- Contact edit: the one place a wrong phone can be corrected -->
         <div class="pdd-section-title">
-          CONTACT
+          {{ t('people.drawer.sectionContact') }}
           <button
             v-if="canEditPeople && !editing"
             type="button"
             class="pdd-edit-link"
             @click="startEdit"
-          >Edit</button>
+          >{{ t('people.drawer.edit') }}</button>
         </div>
         <div v-if="editing" class="pdd-edit">
           <label class="pdd-edit-field">
-            <span>Name</span>
-            <input v-model="editName" placeholder="Priya" autocomplete="off" />
+            <span>{{ t('people.drawer.name') }}</span>
+            <input v-model="editName" :placeholder="t('people.drawer.namePlaceholder')" autocomplete="off" />
           </label>
           <label class="pdd-edit-field">
-            <span>Phone</span>
-            <input v-model="editPhone" placeholder="+91 12345 67890" autocomplete="off" />
+            <span>{{ t('people.drawer.phone') }}</span>
+            <input v-model="editPhone" :placeholder="t('people.drawer.phonePlaceholder')" autocomplete="off" />
           </label>
           <div class="pdd-edit-actions">
-            <button type="button" class="pdd-edit-btn" @click="editing = false">Cancel</button>
+            <button type="button" class="pdd-edit-btn" @click="editing = false">{{ t('people.drawer.cancel') }}</button>
             <button type="button" class="pdd-edit-btn primary" :disabled="saving" @click="saveEdit">
-              {{ saving ? 'Saving…' : 'Save' }}
+              {{ saving ? t('people.drawer.saving') : t('people.drawer.save') }}
             </button>
           </div>
         </div>
         <div v-else class="pdd-attrs">
-          <div class="pdd-attr"><span class="pdd-attr-k">Phone</span><span class="pdd-attr-v">{{ person.phone || '—' }}</span></div>
+          <div class="pdd-attr"><span class="pdd-attr-k">{{ t('people.drawer.phone') }}</span><span class="pdd-attr-v">{{ person.phone || '—' }}</span></div>
         </div>
 
         <!-- AI qualification summary -->
         <template v-if="person.summary">
-          <div class="pdd-section-title">AI SUMMARY</div>
+          <div class="pdd-section-title">{{ t('people.drawer.sectionSummary') }}</div>
           <div class="pdd-summary">{{ person.summary }}</div>
         </template>
 
         <!-- Lifecycle -->
-        <div class="pdd-section-title">LIFECYCLE</div>
+        <div class="pdd-section-title">{{ t('people.drawer.sectionLifecycle') }}</div>
         <div class="pdd-timeline">
           <div v-for="(t, i) in person.timeline" :key="i" class="pdd-tl">
             <span class="pdd-tl-dot" :class="t.stage"></span>
@@ -291,28 +304,28 @@ onMounted(() => { load(); loadWhatsAppAccounts(); loadCrm() })
         <PersonJourneys :customer-id="person.id" />
 
         <!-- Captured attributes -->
-        <div class="pdd-section-title">CAPTURED ATTRIBUTES</div>
+        <div class="pdd-section-title">{{ t('people.drawer.sectionAttributes') }}</div>
         <div v-if="attrEntries.length" class="pdd-attrs">
           <div v-for="[k, v] in attrEntries" :key="k" class="pdd-attr">
             <span class="pdd-attr-k">{{ k }}</span>
             <span class="pdd-attr-v">{{ v }}</span>
           </div>
         </div>
-        <div v-else class="pdd-none">No attributes captured yet.</div>
+        <div v-else class="pdd-none">{{ t('people.drawer.noAttributes') }}</div>
 
         <!-- Conversations -->
-        <div class="pdd-section-title">CONVERSATIONS <span class="pdd-count">{{ person.conversations.length }}</span></div>
+        <div class="pdd-section-title">{{ t('people.drawer.sectionConversations') }} <span class="pdd-count">{{ formatNumber(person.conversations.length) }}</span></div>
         <div v-if="person.conversations.length" class="pdd-convos">
           <div v-for="c in person.conversations" :key="c.session_id" class="pdd-convo">
             <div class="pdd-convo-top">
-              <span class="pdd-agent">{{ c.agent_name || 'Agent' }}</span>
-              <span class="pdd-status">{{ c.status }}</span>
+              <span class="pdd-agent">{{ c.agent_name || t('people.drawer.agentFallback') }}</span>
+              <span class="pdd-status">{{ statusLabel(c.status) }}</span>
             </div>
             <div class="pdd-snippet">{{ c.last_message || '—' }}</div>
             <div class="pdd-convo-date">{{ fmt(c.created_at) }}</div>
           </div>
         </div>
-        <div v-else class="pdd-none">No conversations yet.</div>
+        <div v-else class="pdd-none">{{ t('people.drawer.noConversations') }}</div>
       </div>
     </aside>
 

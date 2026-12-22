@@ -16,11 +16,13 @@ limitations under the License.
 <script setup lang="ts">
 /** One person's journeys: each step, when they reached it and how it ended. */
 import { computed, onMounted, ref } from 'vue'
-import { format } from 'date-fns'
+import { useI18n } from 'vue-i18n'
+import { formatDate } from '@/i18n/format'
 import { journeysService } from '@/services/journeys'
 import { useFeatureLock } from '@/composables/useFeatureLock'
 import type { PersonJourney } from '@/types/journeys'
 
+const { t, te } = useI18n()
 const props = defineProps<{ customerId: string }>()
 const journeys = ref<PersonJourney[]>([])
 const { isLocked } = useFeatureLock()
@@ -35,24 +37,28 @@ onMounted(async () => {
   }
 })
 
-const when = (value: string | null) => (value ? format(new Date(value), 'd MMM, HH:mm') : '')
-const statusLabel = { active: 'In progress', finished: 'Finished', dismissed: 'Dismissed' } as const
+const when = (value: string | null) =>
+  value ? formatDate(value, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''
+// The stored status stays raw (CSS class); only its label is translated.
+const JOURNEY_STATUSES = ['active', 'finished', 'dismissed']
+const statusLabel = (status: string) =>
+  JOURNEY_STATUSES.includes(status) && te(`people.journeys.status.${status}`) ? t(`people.journeys.status.${status}`) : status
 
 function outcome(step: PersonJourney['steps'][number]): string {
-  if (step.done_at) return step.done_by?.startsWith('action:') ? `done · ${step.done_by.slice(7)}` : 'done'
-  if (step.skipped_at) return 'skipped'
-  if (step.reached_at) return 'on this step'
+  if (step.done_at) return step.done_by?.startsWith('action:') ? t('people.journeys.doneBy', { action: step.done_by.slice(7) }) : t('people.journeys.done')
+  if (step.skipped_at) return t('people.journeys.skipped')
+  if (step.reached_at) return t('people.journeys.current')
   return ''
 }
 </script>
 
 <template>
   <section v-if="!locked && journeys.length" aria-labelledby="person-journeys-title">
-    <div id="person-journeys-title" class="pj-title">JOURNEYS</div>
+    <div id="person-journeys-title" class="pj-title">{{ t('people.journeys.title') }}</div>
     <div v-for="journey in journeys" :key="journey.journey_id" class="pj" role="group" :aria-label="journey.journey_name">
       <div class="pj-top">
         <span class="pj-name">{{ journey.journey_name }}</span>
-        <span class="pj-status" :class="journey.status">{{ statusLabel[journey.status] }}</span>
+        <span class="pj-status" :class="journey.status">{{ statusLabel(journey.status) }}</span>
       </div>
       <ol class="pj-steps">
         <li v-for="step in journey.steps" :key="step.step_id" :class="{ reached: !!step.reached_at, current: step.step_id === journey.current_step_id }">
@@ -61,7 +67,7 @@ function outcome(step: PersonJourney['steps'][number]): string {
           <span class="pj-time">{{ when(step.done_at || step.skipped_at || step.reached_at) }}</span>
         </li>
       </ol>
-      <p v-if="journey.goal_at" class="pj-goal">Goal reached {{ when(journey.goal_at) }}</p>
+      <p v-if="journey.goal_at" class="pj-goal">{{ t('people.journeys.goalReached', { when: when(journey.goal_at) }) }}</p>
     </div>
   </section>
 </template>

@@ -21,7 +21,7 @@ limitations under the License.
     </div>
 
     <div v-else-if="isLoading" class="loading-state">
-      Loading agent performance data...
+      {{ t('analytics.agents.loading') }}
     </div>
 
     <div v-else class="agent-performance-tabs">
@@ -30,13 +30,13 @@ limitations under the License.
           :class="{ active: activeTab === 'bot' }"
           @click="activeTab = 'bot'"
         >
-          Bot Agents
+          {{ t('analytics.agents.botTab') }}
         </button>
         <button 
           :class="{ active: activeTab === 'human' }"
           @click="activeTab = 'human'"
         >
-          Human Agents
+          {{ t('analytics.agents.humanTab') }}
         </button>
       </div>
 
@@ -44,34 +44,34 @@ limitations under the License.
         <!-- Bot Agents Tab -->
         <div v-if="activeTab === 'bot'" class="agents-table-container">
           <div v-if="!performanceData?.bot_agents?.length" class="no-data">
-            No bot agent data available
+            {{ t('analytics.agents.noBot') }}
           </div>
           <table v-else class="agents-table">
             <thead>
               <tr>
-                <th>Agent Name</th>
-                <th>Total Chats</th>
-                <th>Closed Chats</th>
-                <th>Closure Rate</th>
-                <th>Avg. Rating</th>
-                <th>Rating Count</th>
+                <th>{{ t('analytics.agents.name') }}</th>
+                <th>{{ t('analytics.agents.totalChats') }}</th>
+                <th>{{ t('analytics.agents.closedChats') }}</th>
+                <th>{{ t('analytics.agents.closureRate') }}</th>
+                <th>{{ t('analytics.agents.avgRating') }}</th>
+                <th>{{ t('analytics.agents.ratingCount') }}</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="agent in performanceData.bot_agents" :key="agent.id">
                 <td>{{ agent.name }}</td>
-                <td>{{ agent.total_chats }}</td>
-                <td>{{ agent.closed_chats }}</td>
-                <td>{{ calculateClosureRate(agent.closed_chats, agent.total_chats) }}%</td>
+                <td>{{ formatNumber(agent.total_chats) }}</td>
+                <td>{{ formatNumber(agent.closed_chats) }}</td>
+                <td>{{ calculateClosureRate(agent.closed_chats, agent.total_chats) }}</td>
                 <td>
                   <div class="rating-display">
                     <span class="stars">
                       <font-awesome-icon v-for="n in 5" :key="n" :class="{ filled: n <= Math.round(agent.avg_rating) }" icon="fa-solid fa-star" />
                     </span>
-                    <span class="rating-value">{{ agent.avg_rating.toFixed(1) }}</span>
+                    <span class="rating-value">{{ formatNumber(agent.avg_rating, ONE_DECIMAL) }}</span>
                   </div>
                 </td>
-                <td>{{ agent.rating_count }}</td>
+                <td>{{ formatNumber(agent.rating_count) }}</td>
               </tr>
             </tbody>
           </table>
@@ -80,34 +80,34 @@ limitations under the License.
         <!-- Human Agents Tab -->
         <div v-if="activeTab === 'human'" class="agents-table-container">
           <div v-if="!performanceData?.human_agents?.length" class="no-data">
-            No human agent data available
+            {{ t('analytics.agents.noHuman') }}
           </div>
           <table v-else class="agents-table">
             <thead>
               <tr>
-                <th>Agent Name</th>
-                <th>Total Chats</th>
-                <th>Closed Chats</th>
-                <th>Closure Rate</th>
-                <th>Avg. Rating</th>
-                <th>Rating Count</th>
+                <th>{{ t('analytics.agents.name') }}</th>
+                <th>{{ t('analytics.agents.totalChats') }}</th>
+                <th>{{ t('analytics.agents.closedChats') }}</th>
+                <th>{{ t('analytics.agents.closureRate') }}</th>
+                <th>{{ t('analytics.agents.avgRating') }}</th>
+                <th>{{ t('analytics.agents.ratingCount') }}</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="agent in performanceData.human_agents" :key="agent.id">
                 <td>{{ agent.name }}</td>
-                <td>{{ agent.total_chats }}</td>
-                <td>{{ agent.closed_chats }}</td>
-                <td>{{ calculateClosureRate(agent.closed_chats, agent.total_chats) }}%</td>
+                <td>{{ formatNumber(agent.total_chats) }}</td>
+                <td>{{ formatNumber(agent.closed_chats) }}</td>
+                <td>{{ calculateClosureRate(agent.closed_chats, agent.total_chats) }}</td>
                 <td>
                   <div class="rating-display">
                     <span class="stars">
                       <font-awesome-icon v-for="n in 5" :key="n" :class="{ filled: n <= Math.round(agent.avg_rating) }" icon="fa-solid fa-star" />
                     </span>
-                    <span class="rating-value">{{ agent.avg_rating.toFixed(1) }}</span>
+                    <span class="rating-value">{{ formatNumber(agent.avg_rating, ONE_DECIMAL) }}</span>
                   </div>
                 </td>
-                <td>{{ agent.rating_count }}</td>
+                <td>{{ formatNumber(agent.rating_count) }}</td>
               </tr>
             </tbody>
           </table>
@@ -119,7 +119,9 @@ limitations under the License.
 
 <script setup lang="ts">
 import { apiErrorMessage } from '@/i18n/apiErrors'
-import { ref, onMounted, watch } from 'vue'
+import { formatNumber } from '@/i18n/format'
+import { ref, onMounted, watch, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import api from '@/services/api'
 
 interface AgentData {
@@ -145,26 +147,34 @@ const emit = defineEmits<{
   (e: 'time-range-change', range: string): void
 }>()
 
+const { t } = useI18n()
+const ONE_DECIMAL = { minimumFractionDigits: 1, maximumFractionDigits: 1 }
 const isLoading = ref(true)
-const error = ref<string | null>(null)
+// The failure is kept, not its text, so the message follows a language switch.
+const loadError = ref<unknown>(null)
+const hasLoadError = ref(false)
+const error = computed(() =>
+  hasLoadError.value ? apiErrorMessage(loadError.value, 'errors.fallback.fetchAgentPerformance') : null,
+)
 const activeTab = ref('bot')
 const performanceData = ref<PerformanceData | null>(null)
 
 const calculateClosureRate = (closed: number, total: number): string => {
-  if (!total) return '0.0'
-  return ((closed / total) * 100).toFixed(1)
+  const rate = total ? closed / total : 0
+  return formatNumber(rate, { style: 'percent', ...ONE_DECIMAL })
 }
 
 const fetchPerformanceData = async () => {
   try {
     isLoading.value = true
-    error.value = null
+    hasLoadError.value = false
     const response = await api.get('/analytics/agent-performance', {
       params: { time_range: props.timeRange }
     })
     performanceData.value = response.data
   } catch (err: any) {
-    error.value = apiErrorMessage(err, 'errors.fallback.fetchAgentPerformance')
+    loadError.value = err
+    hasLoadError.value = true
   } finally {
     isLoading.value = false
   }

@@ -21,49 +21,49 @@ limitations under the License.
     </div>
 
     <div v-else-if="isLoading" class="loading-state">
-      Loading sentiment analytics data...
+      {{ t('analytics.sentiment.loading') }}
     </div>
 
     <div v-else-if="!sentimentData?.total_analyzed" class="no-data">
-      No sentiment data available for the selected period
+      {{ t('analytics.sentiment.empty') }}
     </div>
 
     <div v-else class="sentiment-analytics-content">
       <!-- Summary Cards -->
       <div class="metrics-overview">
         <div class="metric-card">
-          <h3>Messages Analyzed</h3>
-          <div class="metric-value">{{ sentimentData.total_analyzed }}</div>
+          <h3>{{ t('analytics.sentiment.messagesAnalyzed') }}</h3>
+          <div class="metric-value">{{ formatNumber(sentimentData.total_analyzed) }}</div>
         </div>
         <div class="metric-card">
-          <h3>Average Sentiment</h3>
+          <h3>{{ t('analytics.sentiment.averageSentiment') }}</h3>
           <div class="metric-value">
-            {{ sentimentData.avg_score.toFixed(2) }}
+            {{ formatScore(sentimentData.avg_score) }}
             <span class="change" :class="{ positive: sentimentData.score_change >= 0 }">
-              {{ sentimentData.score_change >= 0 ? '+' : '' }}{{ sentimentData.score_change.toFixed(1) }}%
+              {{ formatChange(sentimentData.score_change) }}
               <i :class="sentimentData.score_trend === 'up' ? 'trend-up' : 'trend-down'"></i>
             </span>
           </div>
           <div class="metric-sub">{{ scoreLabel(sentimentData.avg_score) }}</div>
         </div>
         <div class="metric-card">
-          <h3>Positive</h3>
-          <div class="metric-value positive-text">{{ sentimentData.distribution.positive }}</div>
-          <div class="metric-sub">{{ percentOf(sentimentData.distribution.positive) }}% of total</div>
+          <h3>{{ t('analytics.sentiment.positive') }}</h3>
+          <div class="metric-value positive-text">{{ formatNumber(sentimentData.distribution.positive) }}</div>
+          <div class="metric-sub">{{ t('analytics.sentiment.ofTotal', { percent: percentOf(sentimentData.distribution.positive) }) }}</div>
         </div>
         <div class="metric-card">
-          <h3>Negative</h3>
-          <div class="metric-value negative-text">{{ sentimentData.distribution.negative }}</div>
-          <div class="metric-sub">{{ percentOf(sentimentData.distribution.negative) }}% of total</div>
+          <h3>{{ t('analytics.sentiment.negative') }}</h3>
+          <div class="metric-value negative-text">{{ formatNumber(sentimentData.distribution.negative) }}</div>
+          <div class="metric-sub">{{ t('analytics.sentiment.ofTotal', { percent: percentOf(sentimentData.distribution.negative) }) }}</div>
         </div>
       </div>
 
       <!-- Charts -->
       <div class="charts-grid">
         <div class="chart-container">
-          <h3>Sentiment Distribution</h3>
+          <h3>{{ t('analytics.sentiment.distribution') }}</h3>
           <div v-if="!hasDistribution" class="no-data">
-            No distribution data available
+            {{ t('analytics.sentiment.noDistribution') }}
           </div>
           <apexchart
             v-else
@@ -75,9 +75,9 @@ limitations under the License.
         </div>
 
         <div class="chart-container">
-          <h3>Sentiment Trend Over Time</h3>
+          <h3>{{ t('analytics.sentiment.trend') }}</h3>
           <div v-if="!sentimentData.trend?.data?.length" class="no-data">
-            No trend data available
+            {{ t('analytics.sentiment.noTrend') }}
           </div>
           <apexchart
             v-else
@@ -91,18 +91,18 @@ limitations under the License.
 
       <!-- Negative Sessions Needing Attention -->
       <div class="negative-sessions-section">
-        <h3>Sessions Needing Attention</h3>
+        <h3>{{ t('analytics.sentiment.needingAttention') }}</h3>
         <div v-if="!sentimentData.negative_sessions?.length" class="no-data small">
-          No negative sentiment sessions in this period 🎉
+          {{ t('analytics.sentiment.noNegative') }}
         </div>
         <table v-else class="sentiment-table">
           <thead>
             <tr>
-              <th>Session</th>
-              <th>Sentiment</th>
-              <th>Score</th>
-              <th>Status</th>
-              <th>Actions</th>
+              <th>{{ t('analytics.sentiment.session') }}</th>
+              <th>{{ t('analytics.sentiment.sentiment') }}</th>
+              <th>{{ t('analytics.sentiment.score') }}</th>
+              <th>{{ t('analytics.sentiment.status') }}</th>
+              <th>{{ t('analytics.sentiment.actions') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -111,21 +111,21 @@ limitations under the License.
                 <router-link
                   class="session-link"
                   :to="{ name: 'conversations', query: { session: session.session_id, status: session.status } }"
-                  title="Open conversation history"
+                  :title="t('analytics.sentiment.openHistory')"
                 >
                   {{ shortId(session.session_id) }}
                 </router-link>
               </td>
               <td>
                 <span class="sentiment-badge" :class="session.sentiment_label">
-                  {{ session.sentiment_label }}
+                  {{ sentimentLabel(session.sentiment_label) }}
                 </span>
               </td>
-              <td>{{ session.sentiment_score !== null ? session.sentiment_score.toFixed(2) : 'N/A' }}</td>
-              <td><span class="status-text">{{ session.status }}</span></td>
+              <td>{{ session.sentiment_score !== null ? formatScore(session.sentiment_score) : t('analytics.na') }}</td>
+              <td><span class="status-text">{{ statusLabel(session.status) }}</span></td>
               <td>
                 <button class="view-details-btn" @click="showSessionDetails(session.session_id)">
-                  View Details
+                  {{ t('analytics.sentiment.viewDetails') }}
                 </button>
               </td>
             </tr>
@@ -137,23 +137,23 @@ limitations under the License.
       <div v-if="selectedSession" class="session-details-modal" @click.self="selectedSession = null">
         <div class="modal-content">
           <div class="modal-header">
-            <h3>Session Sentiment Breakdown</h3>
-            <button class="close-btn" @click="selectedSession = null">&times;</button>
+            <h3>{{ t('analytics.sentiment.detailsTitle') }}</h3>
+            <button class="close-btn" :aria-label="t('analytics.sentiment.close')" @click="selectedSession = null">&times;</button>
           </div>
           <div class="modal-body">
             <div class="session-overall">
-              <span class="overall-label">Overall:</span>
+              <span class="overall-label">{{ t('analytics.sentiment.overall') }}</span>
               <span class="sentiment-badge" :class="selectedSession.overall_sentiment.label || 'neutral'">
-                {{ selectedSession.overall_sentiment.label || 'N/A' }}
+                {{ selectedSession.overall_sentiment.label ? sentimentLabel(selectedSession.overall_sentiment.label) : t('analytics.na') }}
               </span>
               <span v-if="selectedSession.overall_sentiment.score !== null" class="overall-score">
-                ({{ selectedSession.overall_sentiment.score.toFixed(2) }})
+                ({{ formatScore(selectedSession.overall_sentiment.score) }})
               </span>
             </div>
 
-            <div v-if="detailLoading" class="loading-state">Loading messages...</div>
+            <div v-if="detailLoading" class="loading-state">{{ t('analytics.sentiment.loadingMessages') }}</div>
             <div v-else-if="!selectedSession.messages?.length" class="no-data small">
-              No analyzed customer messages in this session
+              {{ t('analytics.sentiment.noMessages') }}
             </div>
             <div v-else class="message-list">
               <div
@@ -164,14 +164,14 @@ limitations under the License.
               >
                 <div class="message-header">
                   <span class="sentiment-badge" :class="msg.sentiment_label">
-                    {{ msg.sentiment_label }}
+                    {{ sentimentLabel(msg.sentiment_label) }}
                   </span>
                   <span class="message-score">
-                    {{ msg.sentiment_score !== null ? msg.sentiment_score.toFixed(2) : '' }}
+                    {{ msg.sentiment_score !== null ? formatScore(msg.sentiment_score) : '' }}
                   </span>
                   <span class="message-date">{{ formatDate(msg.created_at) }}</span>
                 </div>
-                <p class="message-text">{{ msg.message || 'No content' }}</p>
+                <p class="message-text">{{ msg.message || t('analytics.sentiment.noContent') }}</p>
               </div>
             </div>
           </div>
@@ -183,8 +183,9 @@ limitations under the License.
 
 <script setup lang="ts">
 import { apiErrorMessage } from '@/i18n/apiErrors'
-import { formatDate as formatLocaleDate } from '@/i18n/format'
+import { formatDate as formatLocaleDate, formatNumber } from '@/i18n/format'
 import { ref, computed, onMounted, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import api from '@/services/api'
 
 interface SentimentDistribution {
@@ -235,8 +236,11 @@ const props = defineProps<{
   timeRange: string
 }>()
 
+const { t, te, locale } = useI18n()
 const isLoading = ref(true)
-const error = ref<string | null>(null)
+// The failure is kept as a key plus the raw error, so the message follows a language switch.
+const loadError = ref<{ err: unknown; key: string } | null>(null)
+const error = computed(() => (loadError.value ? apiErrorMessage(loadError.value.err, loadError.value.key) : null))
 const sentimentData = ref<SentimentData | null>(null)
 
 const selectedSession = ref<SessionDetail | null>(null)
@@ -258,19 +262,32 @@ const distributionSeries = computed(() => {
   return [d.positive, d.neutral, d.negative]
 })
 
+const formatScore = (value: number): string =>
+  formatNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const formatChange = (value: number): string =>
+  formatNumber(value / 100, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'always' })
+
+// Backend values stay raw (CSS classes, lookups); only what is shown is translated.
+const SENTIMENTS = ['positive', 'neutral', 'negative']
+const STATUSES = ['open', 'transferred', 'closed']
+const sentimentLabel = (value: string): string =>
+  SENTIMENTS.includes(value) && te(`analytics.sentiment.${value}`) ? t(`analytics.sentiment.${value}`) : value
+const statusLabel = (value: string): string =>
+  STATUSES.includes(value) && te(`analytics.status.${value}`) ? t(`analytics.status.${value}`) : value
+
 const distributionOptions = computed(() => ({
   chart: { type: 'donut', toolbar: { show: false } },
-  labels: ['Positive', 'Neutral', 'Negative'],
+  labels: [t('analytics.sentiment.positive'), t('analytics.sentiment.neutral'), t('analytics.sentiment.negative')],
   colors: [COLOR_POSITIVE, COLOR_NEUTRAL, COLOR_NEGATIVE],
   legend: { position: 'bottom' },
-  dataLabels: { enabled: true, formatter: (val: number) => `${val.toFixed(0)}%` },
+  dataLabels: { enabled: true, formatter: (val: number) => formatNumber(val / 100, { style: 'percent', maximumFractionDigits: 0 }) },
   stroke: { width: 0 },
   plotOptions: {
     pie: {
       donut: {
         labels: {
           show: true,
-          total: { show: true, label: 'Total', formatter: () => `${sentimentData.value?.total_analyzed || 0}` }
+          total: { show: true, label: t('analytics.sentiment.total'), formatter: () => formatNumber(sentimentData.value?.total_analyzed || 0) }
         }
       }
     }
@@ -278,18 +295,21 @@ const distributionOptions = computed(() => ({
 }))
 
 const trendSeries = computed(() => {
-  const t = sentimentData.value?.trend
-  if (!t?.data) return []
+  const tr = sentimentData.value?.trend
+  if (!tr?.data) return []
   return [{
-    name: 'Avg Sentiment',
-    data: t.data.map((value, index) => ({
-      x: new Date(t.labels[index]).getTime(),
+    name: t('analytics.series.avgSentiment'),
+    data: tr.data.map((value, index) => ({
+      x: new Date(tr.labels[index]).getTime(),
       y: value
     }))
   }]
 })
 
-const trendOptions = computed(() => ({
+// Reading the language makes this object new after a switch, so the chart redraws its axis and tooltip text.
+const trendOptions = computed(() => {
+  void locale.value
+  return {
   chart: { type: 'area', toolbar: { show: false }, zoom: { enabled: false } },
   colors: ['#6366f1'],
   fill: {
@@ -298,48 +318,48 @@ const trendOptions = computed(() => ({
   },
   dataLabels: { enabled: false },
   stroke: { curve: 'smooth', width: 2 },
-  xaxis: { type: 'datetime' },
+  xaxis: { type: 'datetime', labels: { formatter: (val: number | string) => formatLocaleDate(Number(val), { day: 'numeric', month: 'short' }) } },
   yaxis: {
     min: -1,
     max: 1,
     tickAmount: 4,
-    labels: { formatter: (val: number) => val.toFixed(1) }
+    labels: { formatter: (val: number) => formatNumber(val, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }
   },
   annotations: {
     yaxis: [{ y: 0, borderColor: '#9ca3af', strokeDashArray: 4 }]
   },
-  tooltip: { x: { format: 'MMM dd, yyyy' } }
-}))
+  tooltip: { x: { formatter: (val: number) => formatLocaleDate(val, 'short') } }
+}
+})
 
 const percentOf = (count: number): string => {
   const total = sentimentData.value?.total_analyzed || 0
-  if (!total) return '0'
-  return ((count / total) * 100).toFixed(0)
+  return formatNumber(total ? count / total : 0, { style: 'percent', maximumFractionDigits: 0 })
 }
 
 const scoreLabel = (score: number): string => {
-  if (score > 0.1) return 'Positive'
-  if (score < -0.1) return 'Negative'
-  return 'Neutral'
+  if (score > 0.1) return t('analytics.sentiment.positive')
+  if (score < -0.1) return t('analytics.sentiment.negative')
+  return t('analytics.sentiment.neutral')
 }
 
 const shortId = (id: string): string => id.slice(0, 8)
 
 const formatDate = (dateString: string): string => {
-  if (!dateString) return 'N/A'
+  if (!dateString) return t('analytics.na')
   return formatLocaleDate(dateString, { year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
 }
 
 const fetchSentimentData = async () => {
   try {
     isLoading.value = true
-    error.value = null
+    loadError.value = null
     const response = await api.get('/analytics/sentiment', {
       params: { time_range: props.timeRange }
     })
     sentimentData.value = response.data
   } catch (err: any) {
-    error.value = apiErrorMessage(err, 'errors.fallback.fetchSentiment')
+    loadError.value = { err, key: 'errors.fallback.fetchSentiment' }
   } finally {
     isLoading.value = false
   }
@@ -356,7 +376,7 @@ const showSessionDetails = async (sessionId: string) => {
     const response = await api.get(`/analytics/session-sentiment/${sessionId}`)
     selectedSession.value = response.data
   } catch (err: any) {
-    error.value = apiErrorMessage(err, 'errors.fallback.fetchSessionSentiment')
+    loadError.value = { err, key: 'errors.fallback.fetchSessionSentiment' }
     selectedSession.value = null
   } finally {
     detailLoading.value = false

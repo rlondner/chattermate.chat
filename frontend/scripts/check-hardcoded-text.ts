@@ -43,6 +43,10 @@ const CONVERTED_AREAS = [
   'views/FaqView.vue',
   'components/knowledge',
   'components/faq',
+  'views/AnalyticsView.vue',
+  'views/PeopleView.vue',
+  'components/analytics',
+  'components/people',
 ]
 
 /** Words that may stay literal: brand and product names. */

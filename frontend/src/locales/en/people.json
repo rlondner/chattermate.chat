@@ -1,0 +1,125 @@
+{
+  "locked": {
+    "badge": "Pro feature",
+    "title": "People & Lead Management",
+    "description": "See every visitor, lead and customer your agents capture — deduplicated into one profile, with AI qualification summaries, lifecycle stages and captured contact details.",
+    "feature1": "Org-wide lead directory with stage filters & search",
+    "feature2": "AI-qualified lead summaries and captured attributes",
+    "feature3": "Automatic visitor → lead → customer lifecycle",
+    "cta": "See plans"
+  },
+  "title": "People",
+  "subtitle": "Every lead your agents capture, deduplicated into one profile.",
+  "kpi": {
+    "total": "TOTAL PEOPLE",
+    "newLeads": "NEW LEADS · 7D",
+    "customers": "CUSTOMERS",
+    "synced": "SYNCED TO CRM"
+  },
+  "tabs": {
+    "all": "All",
+    "visitors": "Visitors",
+    "leads": "Leads",
+    "customers": "Customers",
+    "anonymous": "Anonymous",
+    "signedIn": "Signed in"
+  },
+  "searchPlaceholder": "Search name, email or company…",
+  "columns": {
+    "person": "Person",
+    "stage": "Stage",
+    "source": "Source",
+    "captured": "Captured",
+    "activity": "Last activity",
+    "sync": "Sync"
+  },
+  "short": {
+    "person": "Person",
+    "stage": "Stage",
+    "source": "Source",
+    "captured": "Captured",
+    "activity": "Active",
+    "sync": "Sync"
+  },
+  "stage": {
+    "visitor": "Visitor",
+    "lead": "Lead",
+    "customer": "Customer"
+  },
+  "anonymousVisitor": "Anonymous visitor",
+  "anonymousLabel": "anonymous",
+  "qualified": "Qualified",
+  "synced": "Synced",
+  "emptyFilter": "No people match this filter.",
+  "emptySignedIn": "No signed-in users yet. They show here once your app identifies them to the chat.",
+  "loading": "Loading…",
+  "count": "{count} person | {count} people",
+  "page": "Page {page} / {total}",
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "toast": {
+    "loadFailed": "Failed to load people"
+  },
+  "drawer": {
+    "close": "Close",
+    "loading": "Loading…",
+    "qualifiedBadge": "★ Qualified",
+    "noCrm": "No CRM connected.",
+    "connect": "Connect",
+    "syncedTo": "Synced to {providers}",
+    "viewInCrm": "View in CRM ↗",
+    "resync": "Re-sync",
+    "syncing": "Syncing…",
+    "notSynced": "Not synced to {providers} yet.",
+    "syncNow": "Sync now",
+    "needEmail": "Add an email first — CRM sync dedupes by email",
+    "marking": "Marking…",
+    "markCustomer": "Mark as customer",
+    "needIdentity": "Add an email or phone first — this person is anonymous",
+    "identifyHint": "Anonymous visitor — add a name or phone below to identify them.",
+    "whatsapp": "Message on WhatsApp",
+    "whatsappDisabled": "Connect WhatsApp in Settings → Integrations first",
+    "sectionContact": "CONTACT",
+    "edit": "Edit",
+    "name": "Name",
+    "phone": "Phone",
+    "namePlaceholder": "Priya",
+    "phonePlaceholder": "+91 12345 67890",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "sectionSummary": "AI SUMMARY",
+    "sectionLifecycle": "LIFECYCLE",
+    "sectionAttributes": "CAPTURED ATTRIBUTES",
+    "noAttributes": "No attributes captured yet.",
+    "sectionConversations": "CONVERSATIONS",
+    "noConversations": "No conversations yet.",
+    "agentFallback": "Agent",
+    "status": {
+      "open": "open",
+      "transferred": "transferred",
+      "closed": "closed"
+    },
+    "toast": {
+      "loadFailed": "Failed to load person",
+      "saveFailed": "Could not save",
+      "synced": "Synced to CRM",
+      "syncFailed": "Could not sync",
+      "marked": "Marked as customer",
+      "markFailed": "Failed to mark as customer"
+    }
+  },
+  "journeys": {
+    "title": "JOURNEYS",
+    "status": {
+      "active": "In progress",
+      "finished": "Finished",
+      "dismissed": "Dismissed"
+    },
+    "done": "done",
+    "doneBy": "done · {action}",
+    "skipped": "skipped",
+    "current": "on this step",
+    "goalReached": "Goal reached {when}"
+  }
+}

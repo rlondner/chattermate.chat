@@ -14,8 +14,9 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 <script setup lang="ts">
-import { formatDate as formatLocaleDate } from '@/i18n/format'
+import { formatDate as formatLocaleDate, formatNumber } from '@/i18n/format'
 import { ref, onMounted, computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { peopleService } from '@/services/people'
 import type { PersonListItem, PeopleStats } from '@/types/people'
@@ -25,6 +26,7 @@ import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
 import { subscriptionStorage } from '@/utils/storage'
 import { getInitials } from '@/utils/text'
 
+const { t, te } = useI18n()
 const { hasEnterpriseModule } = useEnterpriseFeatures()
 
 // People / Lead Management is a Pro-plan feature. Locked where the enterprise
@@ -54,21 +56,20 @@ const selectedId = ref<string | null>(null)
 
 // One definition per column: `label` heads the desktop table, `short` labels
 // the same value inside the mobile card (which has no table header to name it).
-const COLUMNS = {
-  person: { label: 'Person', short: 'Person' },
-  stage: { label: 'Stage', short: 'Stage' },
-  source: { label: 'Source', short: 'Source' },
-  captured: { label: 'Captured', short: 'Captured' },
-  activity: { label: 'Last activity', short: 'Active' },
-  sync: { label: 'Sync', short: 'Sync' },
-} as const
+const COLUMN_IDS = ['person', 'stage', 'source', 'captured', 'activity', 'sync'] as const
+const COLUMNS = computed(() =>
+  Object.fromEntries(
+    COLUMN_IDS.map((id) => [id, { label: t(`people.columns.${id}`), short: t(`people.short.${id}`) }]),
+  ) as Record<(typeof COLUMN_IDS)[number], { label: string; short: string }>,
+)
 
-const STAGES = [
-  { value: 'all', label: 'All' },
-  { value: 'visitor', label: 'Visitors' },
-  { value: 'lead', label: 'Leads' },
-  { value: 'customer', label: 'Customers' },
-] as const
+// `value` is what the API filters on; only `label` is translated.
+const STAGES = computed(() => [
+  { value: 'all', label: t('people.tabs.all') },
+  { value: 'visitor', label: t('people.tabs.visitors') },
+  { value: 'lead', label: t('people.tabs.leads') },
+  { value: 'customer', label: t('people.tabs.customers') },
+] as const)
 
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 
@@ -86,7 +87,7 @@ async function loadList() {
     items.value = res.items
     total.value = res.total
   } catch {
-    toast.error('Failed to load people')
+    toast.error(t('people.toast.loadFailed'))
   } finally {
     loading.value = false
   }
@@ -108,10 +109,14 @@ function initials(p: PersonListItem): string {
   if (p.is_anonymous || !p.name) return ''
   return getInitials(p.name, '')
 }
-function stageLabel(s: string) { return s.charAt(0).toUpperCase() + s.slice(1) }
+const LEAD_STAGES = ['visitor', 'lead', 'customer']
+// The stored stage stays raw (CSS class, API); only its label is translated.
+function stageLabel(s: string) {
+  return LEAD_STAGES.includes(s) && te(`people.stage.${s}`) ? t(`people.stage.${s}`) : s.charAt(0).toUpperCase() + s.slice(1)
+}
 function fmtDate(d?: string | null) {
   if (!d) return '—'
-  try { return formatLocaleDate(d, { month: 'short', day: 'numeric' }) } catch { return '—' }
+  return formatLocaleDate(d, { month: 'short', day: 'numeric' }) || '—'
 }
 function sourceLabel(p: PersonListItem) {
   const s = p.source || {}
@@ -156,35 +161,34 @@ onMounted(() => {
           <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
         </svg>
       </div>
-      <div class="pv-locked-badge">Pro feature</div>
-      <h2 class="pv-locked-title">People &amp; Lead Management</h2>
+      <div class="pv-locked-badge">{{ t('people.locked.badge') }}</div>
+      <h2 class="pv-locked-title">{{ t('people.locked.title') }}</h2>
       <p class="pv-locked-desc">
-        See every visitor, lead and customer your agents capture — deduplicated into one
-        profile, with AI qualification summaries, lifecycle stages and captured contact details.
+        {{ t('people.locked.description') }}
       </p>
       <ul class="pv-locked-feats">
-        <li>Org-wide lead directory with stage filters &amp; search</li>
-        <li>AI-qualified lead summaries and captured attributes</li>
-        <li>Automatic visitor → lead → customer lifecycle</li>
+        <li>{{ t('people.locked.feature1') }}</li>
+        <li>{{ t('people.locked.feature2') }}</li>
+        <li>{{ t('people.locked.feature3') }}</li>
       </ul>
-      <button class="pv-locked-btn" @click="goToUpgrade">See plans</button>
+      <button class="pv-locked-btn" @click="goToUpgrade">{{ t('people.locked.cta') }}</button>
     </div>
   </div>
 
   <div v-else class="people-view">
     <div class="pv-header">
       <div>
-        <h1 class="pv-title">People</h1>
-        <p class="pv-sub">Every lead your agents capture, deduplicated into one profile.</p>
+        <h1 class="pv-title">{{ t('people.title') }}</h1>
+        <p class="pv-sub">{{ t('people.subtitle') }}</p>
       </div>
     </div>
 
     <!-- KPI strip -->
     <div class="pv-kpis" v-if="stats">
-      <div class="pv-kpi"><div class="pv-kpi-label">TOTAL PEOPLE</div><div class="pv-kpi-value">{{ stats.total_people }}</div></div>
-      <div class="pv-kpi"><div class="pv-kpi-label">NEW LEADS · 7D</div><div class="pv-kpi-value accent">{{ stats.new_leads_7d }}</div></div>
-      <div class="pv-kpi"><div class="pv-kpi-label">CUSTOMERS</div><div class="pv-kpi-value">{{ stats.customers }}</div></div>
-      <div class="pv-kpi"><div class="pv-kpi-label">SYNCED TO CRM</div><div class="pv-kpi-value muted">{{ stats.synced_to_crm }}</div></div>
+      <div class="pv-kpi"><div class="pv-kpi-label">{{ t('people.kpi.total') }}</div><div class="pv-kpi-value">{{ formatNumber(stats.total_people) }}</div></div>
+      <div class="pv-kpi"><div class="pv-kpi-label">{{ t('people.kpi.newLeads') }}</div><div class="pv-kpi-value accent">{{ formatNumber(stats.new_leads_7d) }}</div></div>
+      <div class="pv-kpi"><div class="pv-kpi-label">{{ t('people.kpi.customers') }}</div><div class="pv-kpi-value">{{ formatNumber(stats.customers) }}</div></div>
+      <div class="pv-kpi"><div class="pv-kpi-label">{{ t('people.kpi.synced') }}</div><div class="pv-kpi-value muted">{{ formatNumber(stats.synced_to_crm) }}</div></div>
     </div>
 
     <!-- toolbar -->
@@ -194,13 +198,13 @@ onMounted(() => {
         <!-- Anonymous sessions are a lead-capture funnel signal, not directory
              content — an explicit tab, never the default view. -->
         <button class="pv-tab pv-tab-anon" :class="{ on: view === 'anonymous' }" @click="showView('anonymous')">
-          Anonymous<span v-if="stats?.anonymous" class="pv-tab-count">{{ stats.anonymous }}</span>
+          {{ t('people.tabs.anonymous') }}<span v-if="stats?.anonymous" class="pv-tab-count">{{ formatNumber(stats.anonymous) }}</span>
         </button>
         <button class="pv-tab" :class="{ on: view === 'signed_in' }" @click="showView('signed_in')">
-          Signed in<span v-if="stats?.signed_in" class="pv-tab-count">{{ stats.signed_in }}</span>
+          {{ t('people.tabs.signedIn') }}<span v-if="stats?.signed_in" class="pv-tab-count">{{ formatNumber(stats.signed_in) }}</span>
         </button>
       </div>
-      <input class="pv-search" v-model="search" placeholder="Search name, email or company…" />
+      <input class="pv-search" v-model="search" :placeholder="t('people.searchPlaceholder')" />
     </div>
 
     <!-- table -->
@@ -212,9 +216,9 @@ onMounted(() => {
         <span class="pv-person rcards-primary">
           <span class="pv-avatar" :class="{ anon: p.is_anonymous }">{{ initials(p) }}</span>
           <span class="pv-person-text">
-            <span class="pv-name">{{ p.name || (p.is_anonymous ? 'Anonymous visitor' : (p.email || '—')) }}</span>
+            <span class="pv-name">{{ p.name || (p.is_anonymous ? t('people.anonymousVisitor') : (p.email || '—')) }}</span>
             <span class="pv-email">
-              {{ p.is_anonymous ? 'anonymous' : (p.email || '') }}
+              {{ p.is_anonymous ? t('people.anonymousLabel') : (p.email || '') }}
               <span v-if="p.phone" class="pv-phone">{{ p.phone }}</span>
               <span class="pv-id" :title="String(p.id)">{{ shortId(p) }}</span>
             </span>
@@ -222,7 +226,7 @@ onMounted(() => {
         </span>
         <span class="pv-stage rcards-badge">
           <span class="pv-badge" :class="p.lead_stage">{{ stageLabel(p.lead_stage) }}</span>
-          <span v-if="p.qualified" class="pv-star" title="Qualified">★</span>
+          <span v-if="p.qualified" :title="t('people.qualified')" class="pv-star">★</span>
         </span>
         <span class="pv-source rcards-meta" :title="sourceTitle(p)">
           <span class="rcards-label">{{ COLUMNS.source.short }}</span>
@@ -238,19 +242,19 @@ onMounted(() => {
         </span>
         <span class="pv-sync rcards-meta">
           <span class="rcards-label">{{ COLUMNS.sync.short }}</span>
-          <span class="rcards-value">{{ p.synced ? 'Synced' : '—' }}</span>
+          <span class="rcards-value">{{ p.synced ? t('people.synced') : '—' }}</span>
         </span>
       </button>
       <div v-if="!loading && items.length === 0" class="pv-empty">
-        {{ view === 'signed_in' ? 'No signed-in users yet. They show here once your app identifies them to the chat.' : 'No people match this filter.' }}
+        {{ view === 'signed_in' ? t('people.emptySignedIn') : t('people.emptyFilter') }}
       </div>
-      <div v-if="loading" class="pv-empty">Loading…</div>
+      <div v-if="loading" class="pv-empty">{{ t('people.loading') }}</div>
       <div class="pv-foot">
-        <span>{{ total }} people</span>
+        <span>{{ t('people.count', { count: formatNumber(total) }, total) }}</span>
         <span class="pv-pager">
-          <button :disabled="page <= 1" @click="prevPage">‹</button>
-          <span>Page {{ page }} / {{ totalPages }}</span>
-          <button :disabled="page >= totalPages" @click="nextPage">›</button>
+          <button :disabled="page <= 1" :aria-label="t('people.previousPage')" @click="prevPage">‹</button>
+          <span>{{ t('people.page', { page: formatNumber(page), total: formatNumber(totalPages) }) }}</span>
+          <button :disabled="page >= totalPages" :aria-label="t('people.nextPage')" @click="nextPage">›</button>
         </span>
       </div>
     </div>

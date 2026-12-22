@@ -1,0 +1,125 @@
+{
+  "locked": {
+    "badge": "Fonctionnalité Pro",
+    "title": "Contacts et gestion des leads",
+    "description": "Retrouvez chaque visiteur, lead et client capturé par vos agents, regroupés dans un profil unique, avec des synthèses de qualification par l’IA, des étapes de cycle de vie et les coordonnées recueillies.",
+    "feature1": "Annuaire des leads de l’organisation avec filtres par étape et recherche",
+    "feature2": "Synthèses de leads qualifiés par l’IA et attributs recueillis",
+    "feature3": "Cycle de vie automatique : visiteur → lead → client",
+    "cta": "Voir les offres"
+  },
+  "title": "Contacts",
+  "subtitle": "Tous les leads captés par vos agents, regroupés dans un profil unique.",
+  "kpi": {
+    "total": "TOTAL DES CONTACTS",
+    "newLeads": "NOUVEAUX LEADS · 7 J",
+    "customers": "CLIENTS",
+    "synced": "SYNCHRONISÉS AVEC LE CRM"
+  },
+  "tabs": {
+    "all": "Tous",
+    "visitors": "Visiteurs",
+    "leads": "Leads",
+    "customers": "Clients",
+    "anonymous": "Anonymes",
+    "signedIn": "Connectés"
+  },
+  "searchPlaceholder": "Rechercher un nom, un e-mail ou une société…",
+  "columns": {
+    "person": "Contact",
+    "stage": "Étape",
+    "source": "Source",
+    "captured": "Capturé le",
+    "activity": "Dernière activité",
+    "sync": "Synchro"
+  },
+  "short": {
+    "person": "Contact",
+    "stage": "Étape",
+    "source": "Source",
+    "captured": "Capturé",
+    "activity": "Actif",
+    "sync": "Synchro"
+  },
+  "stage": {
+    "visitor": "Visiteur",
+    "lead": "Lead",
+    "customer": "Client"
+  },
+  "anonymousVisitor": "Visiteur anonyme",
+  "anonymousLabel": "anonyme",
+  "qualified": "Qualifié",
+  "synced": "Synchronisé",
+  "emptyFilter": "Aucun contact ne correspond à ce filtre.",
+  "emptySignedIn": "Aucun utilisateur connecté pour l’instant. Ils apparaîtront ici dès que votre application les identifiera auprès du chat.",
+  "loading": "Chargement…",
+  "count": "{count} contact | {count} contacts",
+  "page": "Page {page} / {total}",
+  "previousPage": "Page précédente",
+  "nextPage": "Page suivante",
+  "toast": {
+    "loadFailed": "Impossible de charger les contacts"
+  },
+  "drawer": {
+    "close": "Fermer",
+    "loading": "Chargement…",
+    "qualifiedBadge": "★ Qualifié",
+    "noCrm": "Aucun CRM connecté.",
+    "connect": "Connecter",
+    "syncedTo": "Synchronisé avec {providers}",
+    "viewInCrm": "Voir dans le CRM ↗",
+    "resync": "Resynchroniser",
+    "syncing": "Synchronisation…",
+    "notSynced": "Pas encore synchronisé avec {providers}.",
+    "syncNow": "Synchroniser maintenant",
+    "needEmail": "Ajoutez d’abord un e-mail : la synchronisation avec le CRM dédoublonne par e-mail",
+    "marking": "Mise à jour…",
+    "markCustomer": "Marquer comme client",
+    "needIdentity": "Ajoutez d’abord un e-mail ou un numéro de téléphone : ce contact est anonyme",
+    "identifyHint": "Visiteur anonyme : ajoutez un nom ou un téléphone ci-dessous pour l’identifier.",
+    "whatsapp": "Envoyer un message sur WhatsApp",
+    "whatsappDisabled": "Connectez d’abord WhatsApp dans Paramètres → Intégrations",
+    "sectionContact": "COORDONNÉES",
+    "edit": "Modifier",
+    "name": "Nom",
+    "phone": "Téléphone",
+    "namePlaceholder": "Priya",
+    "phonePlaceholder": "+91 12345 67890",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "sectionSummary": "SYNTHÈSE IA",
+    "sectionLifecycle": "CYCLE DE VIE",
+    "sectionAttributes": "ATTRIBUTS RECUEILLIS",
+    "noAttributes": "Aucun attribut recueilli pour l’instant.",
+    "sectionConversations": "CONVERSATIONS",
+    "noConversations": "Aucune conversation pour l’instant.",
+    "agentFallback": "Agent",
+    "status": {
+      "open": "ouverte",
+      "transferred": "transférée",
+      "closed": "clôturée"
+    },
+    "toast": {
+      "loadFailed": "Impossible de charger ce contact",
+      "saveFailed": "Impossible d’enregistrer",
+      "synced": "Synchronisé avec le CRM",
+      "syncFailed": "Impossible de synchroniser",
+      "marked": "Marqué comme client",
+      "markFailed": "Impossible de marquer ce contact comme client"
+    }
+  },
+  "journeys": {
+    "title": "PARCOURS",
+    "status": {
+      "active": "En cours",
+      "finished": "Terminé",
+      "dismissed": "Abandonné"
+    },
+    "done": "terminée",
+    "doneBy": "terminée · {action}",
+    "skipped": "ignorée",
+    "current": "étape en cours",
+    "goalReached": "Objectif atteint {when}"
+  }
+}

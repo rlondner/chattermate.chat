@@ -21,34 +21,34 @@ limitations under the License.
     </div>
 
     <div v-else-if="isLoading" class="loading-state">
-      Loading customer analytics data...
+      {{ t('analytics.customers.loading') }}
     </div>
 
     <div v-else class="customer-analytics-content">
       <!-- Customer Table -->
       <div class="customers-table-container">
         <div v-if="!customerData?.customers?.length" class="no-data">
-          No customer data available
+          {{ t('analytics.customers.empty') }}
         </div>
         <table v-else class="customers-table">
           <thead>
             <tr>
-              <th>Customer</th>
-              <th>Total Chats</th>
-              <th>Last Interaction</th>
-              <th>Avg. Rating</th>
-              <th>Actions</th>
+              <th>{{ t('analytics.customers.customer') }}</th>
+              <th>{{ t('analytics.customers.totalChats') }}</th>
+              <th>{{ t('analytics.customers.lastInteraction') }}</th>
+              <th>{{ t('analytics.customers.avgRating') }}</th>
+              <th>{{ t('analytics.customers.actions') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="customer in paginatedCustomers" :key="customer.id">
               <td>
                 <div class="customer-info">
-                  <span class="customer-name">{{ customer.full_name || 'Anonymous' }}</span>
+                  <span class="customer-name">{{ customer.full_name || t('analytics.customers.anonymous') }}</span>
                   <span class="customer-email">{{ customer.email }}</span>
                 </div>
               </td>
-              <td>{{ customer.total_chats }}</td>
+              <td>{{ formatNumber(customer.total_chats) }}</td>
               <td>{{ formatDate(customer.last_interaction) }}</td>
               <td>
                 <div class="rating-display">
@@ -58,7 +58,7 @@ limitations under the License.
                       <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                     </svg>
                   </span>
-                  <span class="rating-value">{{ customer.avg_rating.toFixed(1) }}</span>
+                  <span class="rating-value">{{ formatNumber(customer.avg_rating, ONE_DECIMAL) }}</span>
                 </div>
               </td>
               <td>
@@ -66,7 +66,7 @@ limitations under the License.
                   class="view-details-btn"
                   @click="showCustomerDetails(customer)"
                 >
-                  View Details
+                  {{ t('analytics.customers.viewDetails') }}
                 </button>
               </td>
             </tr>
@@ -76,7 +76,7 @@ limitations under the License.
         <!-- Pagination Controls -->
         <div v-if="customerData?.customers?.length" class="pagination-controls">
           <div class="pagination-summary">
-            <span class="total-items">{{ customerData.pagination.total_count }} customers</span>
+            <span class="total-items">{{ t('analytics.customers.count', { count: formatNumber(customerData.pagination.total_count) }, customerData.pagination.total_count) }}</span>
           </div>
           
           <div class="pagination-buttons">
@@ -84,7 +84,7 @@ limitations under the License.
               class="pagination-btn first-page" 
               :disabled="currentPage === 1"
               @click="goToPage(1)"
-              title="First Page"
+              :title="t('analytics.customers.firstPage')"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="11 17 6 12 11 7"></polyline>
@@ -96,7 +96,7 @@ limitations under the License.
               class="pagination-btn" 
               :disabled="currentPage === 1"
               @click="goToPage(currentPage - 1)"
-              title="Previous Page"
+              :title="t('analytics.customers.previousPage')"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="15 18 9 12 15 6"></polyline>
@@ -113,8 +113,8 @@ limitations under the License.
                   :max="totalPages"
                   @change="handlePageInputChange($event)"
                 />
-                <span class="page-separator">of</span>
-                <span class="total-pages">{{ totalPages }}</span>
+                <span class="page-separator">{{ t('analytics.customers.pageOf') }}</span>
+                <span class="total-pages">{{ formatNumber(totalPages) }}</span>
               </div>
             </div>
             
@@ -122,7 +122,7 @@ limitations under the License.
               class="pagination-btn" 
               :disabled="currentPage === totalPages"
               @click="goToPage(currentPage + 1)"
-              title="Next Page"
+              :title="t('analytics.customers.nextPage')"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="9 18 15 12 9 6"></polyline>
@@ -133,7 +133,7 @@ limitations under the License.
               class="pagination-btn last-page" 
               :disabled="currentPage === totalPages"
               @click="goToPage(totalPages)"
-              title="Last Page"
+              :title="t('analytics.customers.lastPage')"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="13 17 18 12 13 7"></polyline>
@@ -148,10 +148,7 @@ limitations under the License.
               :value="itemsPerPage" 
               @change="handlePageSizeChange($event)"
             >
-              <option value="5">5 per page</option>
-              <option value="10">10 per page</option>
-              <option value="25">25 per page</option>
-              <option value="50">50 per page</option>
+              <option v-for="size in PAGE_SIZES" :key="size" :value="size">{{ t('analytics.customers.perPage', { count: formatNumber(size) }) }}</option>
             </select>
             <svg class="dropdown-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="6 9 12 15 18 9"></polyline>
@@ -164,20 +161,20 @@ limitations under the License.
       <div v-if="selectedCustomer" class="customer-details-modal">
         <div class="modal-content">
           <div class="modal-header">
-            <h3>Customer Details</h3>
-            <button class="close-btn" @click="selectedCustomer = null">&times;</button>
+            <h3>{{ t('analytics.customers.detailsTitle') }}</h3>
+            <button class="close-btn" :aria-label="t('analytics.customers.close')" @click="selectedCustomer = null">&times;</button>
           </div>
           <div class="modal-body">
             <div class="customer-profile">
-              <h4>{{ selectedCustomer.full_name || 'Anonymous' }}</h4>
+              <h4>{{ selectedCustomer.full_name || t('analytics.customers.anonymous') }}</h4>
               <p class="customer-email">{{ selectedCustomer.email }}</p>
               <div class="customer-stats">
                 <div class="stat-item">
-                  <span class="stat-label">Total Chats:</span>
-                  <span class="stat-value">{{ selectedCustomer.total_chats }}</span>
+                  <span class="stat-label">{{ t('analytics.customers.totalChatsLabel') }}</span>
+                  <span class="stat-value">{{ formatNumber(selectedCustomer.total_chats) }}</span>
                 </div>
                 <div class="stat-item">
-                  <span class="stat-label">Average Rating:</span>
+                  <span class="stat-label">{{ t('analytics.customers.averageRating') }}</span>
                   <div class="rating-display">
                     <span class="stars">
                       <svg v-for="n in 5" :key="n" class="star-icon" :class="{ filled: n <= Math.round(selectedCustomer.avg_rating) }"
@@ -185,20 +182,20 @@ limitations under the License.
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                       </svg>
                     </span>
-                    <span class="rating-value">{{ selectedCustomer.avg_rating.toFixed(1) }}</span>
+                    <span class="rating-value">{{ formatNumber(selectedCustomer.avg_rating, ONE_DECIMAL) }}</span>
                   </div>
                 </div>
                 <div class="stat-item">
-                  <span class="stat-label">Last Interaction:</span>
+                  <span class="stat-label">{{ t('analytics.customers.lastInteractionLabel') }}</span>
                   <span class="stat-value">{{ formatDate(selectedCustomer.last_interaction) }}</span>
                 </div>
               </div>
             </div>
 
             <div class="feedback-section">
-              <h4>Interaction History & Feedback</h4>
+              <h4>{{ t('analytics.customers.historyTitle') }}</h4>
               <div v-if="!selectedCustomer.feedback || !selectedCustomer.feedback.length" class="no-data">
-                No feedback or rating history available
+                {{ t('analytics.customers.noHistory') }}
               </div>
               <div v-else class="feedback-list">
                 <div v-for="(item, index) in selectedCustomer.feedback" :key="index" class="feedback-item">
@@ -206,7 +203,7 @@ limitations under the License.
                     <div class="feedback-date-agent">
                       <span class="feedback-date">{{ formatDate(item.created_at) }}</span>
                       <span class="agent-info">
-                        Handled by: <span class="agent-name">{{ item.agent_name || 'AI Bot' }}</span>
+                        {{ t('analytics.customers.handledBy') }} <span class="agent-name">{{ item.agent_name || t('analytics.customers.aiBot') }}</span>
                       </span>
                     </div>
                     <div class="rating-display">
@@ -216,15 +213,15 @@ limitations under the License.
                           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                         </svg>
                       </span>
-                      <span class="rating-value">{{ item.rating.toFixed(1) }}</span>
+                      <span class="rating-value">{{ formatNumber(item.rating, ONE_DECIMAL) }}</span>
                     </div>
                   </div>
                   <div v-if="item.feedback" class="feedback-content">
-                    <h5 class="feedback-label">Customer Feedback:</h5>
+                    <h5 class="feedback-label">{{ t('analytics.customers.feedbackLabel') }}</h5>
                     <p class="feedback-text">{{ item.feedback }}</p>
                   </div>
                   <div v-else class="feedback-content no-comment">
-                    <p class="feedback-text">No comment provided</p>
+                    <p class="feedback-text">{{ t('analytics.customers.noComment') }}</p>
                   </div>
                 </div>
               </div>
@@ -238,8 +235,9 @@ limitations under the License.
 
 <script setup lang="ts">
 import { apiErrorMessage } from '@/i18n/apiErrors'
-import { formatDate as formatLocaleDate } from '@/i18n/format'
+import { formatDate as formatLocaleDate, formatNumber } from '@/i18n/format'
 import { ref, onMounted, watch, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import api from '@/services/api'
 
 interface CustomerFeedback {
@@ -277,8 +275,13 @@ const props = defineProps<{
   timeRange: string
 }>()
 
+const { t } = useI18n()
+const ONE_DECIMAL = { minimumFractionDigits: 1, maximumFractionDigits: 1 }
+const PAGE_SIZES = [5, 10, 25, 50]
 const isLoading = ref(true)
-const error = ref<string | null>(null)
+// The failure is kept as a key plus the raw error, so the message follows a language switch.
+const loadError = ref<{ err: unknown; key: string } | null>(null)
+const error = computed(() => (loadError.value ? apiErrorMessage(loadError.value.err, loadError.value.key) : null))
 const customerData = ref<CustomerAnalyticsData | null>(null)
 const selectedCustomer = ref<CustomerData | null>(null)
 
@@ -298,14 +301,14 @@ const paginatedCustomers = computed(() => {
 })
 
 const formatDate = (dateString: string): string => {
-  if (!dateString) return 'N/A'
+  if (!dateString) return t('analytics.na')
   return formatLocaleDate(dateString, { year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
 }
 
 const fetchCustomerData = async (page = currentPage.value) => {
   try {
     isLoading.value = true
-    error.value = null
+    loadError.value = null
     const response = await api.get('/analytics/customer-analytics', {
       params: { 
         time_range: props.timeRange,
@@ -316,7 +319,7 @@ const fetchCustomerData = async (page = currentPage.value) => {
     customerData.value = response.data
     currentPage.value = response.data.pagination.page
   } catch (err: any) {
-    error.value = apiErrorMessage(err, 'errors.fallback.fetchCustomerAnalytics')
+    loadError.value = { err, key: 'errors.fallback.fetchCustomerAnalytics' }
   } finally {
     isLoading.value = false
   }
@@ -332,7 +335,7 @@ const showCustomerDetails = async (customer: CustomerData) => {
       feedback: response.data.feedback
     }
   } catch (err: any) {
-    error.value = apiErrorMessage(err, 'errors.fallback.fetchCustomerDetails')
+    loadError.value = { err, key: 'errors.fallback.fetchCustomerDetails' }
   }
 }
 

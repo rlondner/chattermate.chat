@@ -22,6 +22,7 @@ from app.models.agent import Agent
 from uuid import UUID
 from app.core.logger import get_logger
 from app.models.schemas.jira import AgentWithJiraConfig
+from app.models.schemas.agent_customization import CustomizationResponse
 import json
 
 logger = get_logger(__name__)
@@ -101,7 +102,8 @@ class JiraRepository:
                 knowledge=[],  # Empty list as default
                 jira_enabled=False,
                 jira_project_key=None,
-                jira_issue_type_id=None
+                jira_issue_type_id=None,
+                customization=CustomizationResponse.model_validate(agent.customization) if agent.customization else None,
             )
             
             # Add Jira configuration if it exists

@@ -384,10 +384,34 @@ class TestJiraRepository:
     def test_get_agent_with_jira_config_knowledge_field_default(self, jira_repo, test_agent, test_agent_jira_config):
         """Test that knowledge field is set to empty list by default"""
         result = jira_repo.get_agent_with_jira_config(str(test_agent.id))
-        
+
         assert result is not None
         assert result.knowledge == []
         assert isinstance(result.knowledge, list)
+
+    def test_get_agent_with_jira_config_carries_the_bots_language(self, jira_repo, test_agent, db):
+        """chat_agent.py reads self.agent_data.customization.language to steer the AI's
+        reply language and localize the end-of-chat rating message - this must survive
+        the real ORM -> Pydantic conversion this repository does, not just a mock."""
+        from app.models.agent import AgentCustomization, BotLanguage
+
+        customization = AgentCustomization(agent_id=test_agent.id, language=BotLanguage.FR)
+        db.add(customization)
+        db.commit()
+
+        result = jira_repo.get_agent_with_jira_config(str(test_agent.id))
+
+        assert result is not None
+        assert result.customization is not None
+        assert result.customization.language == BotLanguage.FR
+
+    def test_get_agent_with_jira_config_customization_is_none_when_uncustomized(self, jira_repo, test_agent):
+        """An agent with no AgentCustomization row should not error, and should leave
+        customization unset so language-steering code safely falls back to English."""
+        result = jira_repo.get_agent_with_jira_config(str(test_agent.id))
+
+        assert result is not None
+        assert result.customization is None
 
 
 class TestJiraRepositoryErrorHandling:

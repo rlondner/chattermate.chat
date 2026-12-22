@@ -17,6 +17,7 @@ limitations under the License.
 from pydantic import BaseModel
 from typing import Optional, List, Any
 from app.models.schemas.agent import AgentResponse
+from app.models.schemas.agent_customization import CustomizationResponse
 
 class AgentWithJiraConfig(AgentResponse):
     """Model for agent data with Jira configuration."""
@@ -27,6 +28,13 @@ class AgentWithJiraConfig(AgentResponse):
     jira_issue_type_id: Optional[str] = None
     groups: List[Any] = []
     organization: Optional[Any] = None
-    
+    # Needed by chat_agent.py to read the bot's configured language (and any
+    # other customization-derived behavior). AgentResponse itself has no
+    # customization field - only AgentWithCustomizationResponse does - so this
+    # repository's manual field-by-field construction must set it explicitly;
+    # it silently stayed None otherwise (JiraRepository.get_agent_with_jira_config
+    # does not read the ORM relationship on its own).
+    customization: Optional[CustomizationResponse] = None
+
     class Config:
         arbitrary_types_allowed = True 

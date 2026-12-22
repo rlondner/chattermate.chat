@@ -21,6 +21,7 @@ import { permissionChecks } from '@/utils/permissions'
 import { canAccessPath } from '@/router/routePermissions'
 import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
 import { pageTitle, type PagePath } from '@/router/pageTitles'
+import { i18n } from '@/i18n'
 
 // Re-exported so nav consumers keep a single import site
 export { NAV_ICONS, navIconSvg } from './navIcons'
@@ -37,17 +38,21 @@ export interface NavItem {
   placement?: 'nav' | 'account'
 }
 
+export type NavSectionId = 'workspace' | 'settings' | 'account'
+
 export interface NavGroup {
+  /** Stable identity, whatever the language; `section` is the translated heading. */
+  id: NavSectionId
   section: string
   items: NavItem[]
 }
 
 /** Sidebar section names; also the first crumb of the header breadcrumb. */
 export const NAV_SECTIONS = {
-  workspace: 'Workspace',
-  settings: 'Settings',
-  account: 'Account',
-} as const
+  get workspace() { return i18n.global.t('nav.sections.workspace') },
+  get settings() { return i18n.global.t('nav.sections.settings') },
+  get account() { return i18n.global.t('nav.sections.account') },
+}
 
 // Bottom-nav primary slots, in display order (remaining links go to the More sheet)
 export const PRIMARY_NAV_PATHS = ['/conversations', '/people', '/ai-agents', '/analytics']
@@ -75,6 +80,7 @@ export function useNavItems() {
   const navGroups = computed<NavGroup[]>(() =>
     [
       {
+        id: 'workspace' as const,
         section: NAV_SECTIONS.workspace,
         items: [
           link('/ai-agents', 'agents', canAccessPath('/ai-agents')),
@@ -88,6 +94,7 @@ export function useNavItems() {
         ],
       },
       {
+        id: 'settings' as const,
         section: NAV_SECTIONS.settings,
         items: [
           link('/settings/organization', 'org', canAccessPath('/settings/organization')),

@@ -1,0 +1,68 @@
+{
+  "pages": {
+    "aiAgents": "AI Agents",
+    "humanAgents": "Human Agents",
+    "inbox": "Inbox",
+    "tickets": "Tickets",
+    "ticket": "Ticket",
+    "people": "People",
+    "knowledge": "Knowledge",
+    "helpCenter": "Help center",
+    "analytics": "Analytics",
+    "organization": "Organization",
+    "subscription": "Subscription",
+    "ticketing": "Ticketing",
+    "savedReplies": "Saved replies",
+    "integrations": "Integrations",
+    "appIntegrations": "App Integrations",
+    "widgetApps": "Widget Apps",
+    "aiConfig": "AI Configuration",
+    "userSettings": "User Settings",
+    "accessTokens": "CLI & API tokens"
+  },
+  "sections": {
+    "workspace": "Workspace",
+    "settings": "Settings",
+    "account": "Account"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "label": "Theme",
+    "action": "Theme: {mode}. Switch to {next}"
+  },
+  "header": {
+    "openMenu": "Open menu",
+    "breadcrumb": "Breadcrumb",
+    "status": "Status: {status}. {action}",
+    "goOnline": "Go online",
+    "goOffline": "Go offline",
+    "notifications": "Notifications",
+    "notificationsUnread": "Notifications, {count} unread",
+    "pushOff": "{label}, off on this device"
+  },
+  "sidebar": {
+    "mainNavigation": "Main navigation",
+    "expand": "Expand sidebar",
+    "collapse": "Collapse sidebar",
+    "waitingForHuman": "waiting for a human",
+    "open": "open"
+  },
+  "bottomNav": {
+    "primary": "Primary",
+    "more": "More"
+  },
+  "more": {
+    "receivingChats": "Receiving new chats",
+    "notReceivingChats": "Not receiving new chats",
+    "notifications": "Notifications",
+    "pushOff": "Off on this device"
+  },
+  "account": {
+    "menu": "Account menu: {name}, {status}",
+    "youreOnline": "You're online",
+    "youreOffline": "You're offline",
+    "logout": "Log out"
+  }
+}

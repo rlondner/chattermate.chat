@@ -18,6 +18,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createRouter, createWebHistory } from 'vue-router'
 import BottomNav from '@/components/layout/BottomNav.vue'
+import { i18n } from '@/i18n'
 
 // Nav visibility comes from the real permission checks reading the cached
 // user, so give this spec a user who holds everything.
@@ -46,7 +47,7 @@ const mountNav = async (props = {}, path = '/conversations') => {
   const router = makeRouter()
   await router.push(path)
   await router.isReady()
-  return mount(BottomNav, { props, global: { plugins: [router] } })
+  return mount(BottomNav, { props, global: { plugins: [router, i18n] } })
 }
 
 describe('BottomNav', () => {

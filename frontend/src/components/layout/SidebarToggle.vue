@@ -15,7 +15,10 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { navIconSvg } from './navIcons'
+
+const { t } = useI18n()
 
 defineProps<{
     isCollapsed: boolean
@@ -30,7 +33,7 @@ defineEmits<{
     <button
         type="button"
         class="toggle-btn"
-        :aria-label="isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+        :aria-label="isCollapsed ? t('nav.sidebar.expand') : t('nav.sidebar.collapse')"
         :aria-expanded="!isCollapsed"
         @click="$emit('toggle')"
         v-html="navIconSvg('panelLeft', 16)"

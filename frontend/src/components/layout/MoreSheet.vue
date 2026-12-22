@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts" name="MoreSheet">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useNavItems, navIconSvg, formatBadgeCount } from './navItems'
 import InstallPrompt from '@/components/pwa/InstallPrompt.vue'
@@ -40,10 +41,11 @@ const emit = defineEmits<{
 }>()
 
 const router = useRouter()
+const { t } = useI18n()
 const { moreNavGroups } = useNavItems()
 
 const themeLabel = computed(() =>
-    props.themeMode === 'dark' ? 'Dark' : props.themeMode === 'light' ? 'Light' : 'System'
+    t(props.themeMode === 'dark' ? 'nav.theme.dark' : props.themeMode === 'light' ? 'nav.theme.light' : 'nav.theme.system')
 )
 
 const themeIconName = computed(() =>
@@ -64,7 +66,7 @@ const navigate = (to?: string) => {
         <Transition name="more-sheet">
             <div v-if="open" class="more-sheet-root">
                 <div class="more-scrim" @click="emit('close')"></div>
-                <div class="more-sheet" role="dialog" aria-label="More">
+                <div class="more-sheet" role="dialog" :aria-label="t('nav.bottomNav.more')">
                     <div class="drag-handle" aria-hidden="true"></div>
 
                     <!-- Availability -->
@@ -77,8 +79,8 @@ const navigate = (to?: string) => {
                     >
                         <span class="availability-dot" :class="{ online: isOnline }"></span>
                         <span class="availability-text">
-                            <span class="availability-title">{{ isOnline ? "You're online" : "You're offline" }}</span>
-                            <span class="availability-sub">{{ isOnline ? 'Receiving new chats' : 'Not receiving new chats' }}</span>
+                            <span class="availability-title">{{ isOnline ? t('nav.account.youreOnline') : t('nav.account.youreOffline') }}</span>
+                            <span class="availability-sub">{{ isOnline ? t('nav.more.receivingChats') : t('nav.more.notReceivingChats') }}</span>
                         </span>
                         <span class="toggle-track" :class="{ on: isOnline }">
                             <span class="toggle-knob"></span>
@@ -88,7 +90,7 @@ const navigate = (to?: string) => {
                     <!-- Theme -->
                     <button type="button" class="sheet-row standalone" @click="emit('toggle-theme')">
                         <span class="row-icon theme-icon" aria-hidden="true" v-html="navIconSvg(themeIconName, 20)"></span>
-                        <span class="row-label">Theme</span>
+                        <span class="row-label">{{ t('nav.theme.label') }}</span>
                         <span class="row-value">{{ themeLabel }}</span>
                     </button>
 
@@ -113,8 +115,8 @@ const navigate = (to?: string) => {
                     <!-- Notifications -->
                     <button type="button" class="sheet-row standalone" @click="emit('notifications')">
                         <span class="row-icon" v-html="navIconSvg('bell', 20)"></span>
-                        <span class="row-label">Notifications</span>
-                        <span v-if="pushOff" class="row-push-off">Off on this device</span>
+                        <span class="row-label">{{ t('nav.more.notifications') }}</span>
+                        <span v-if="pushOff" class="row-push-off">{{ t('nav.more.pushOff') }}</span>
                         <span v-if="unreadCount" class="row-badge">{{ badgeText }}</span>
                     </button>
 
@@ -126,7 +128,7 @@ const navigate = (to?: string) => {
                     <!-- Logout -->
                     <button type="button" class="logout-row" @click="emit('logout')">
                         <span class="row-icon" v-html="navIconSvg('logout', 19)"></span>
-                        Log out
+                        {{ t('nav.account.logout') }}
                     </button>
                 </div>
             </div>

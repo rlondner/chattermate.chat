@@ -51,8 +51,8 @@ const myAvatar = useMyAvatar(() => props.user?.profile_pic)
 const avatarSrc = computed(() => (myAvatar.failed.value ? userAvatar : myAvatar.src.value ?? userAvatar))
 
 const name = computed(() => props.user?.full_name || props.user?.email || '')
-const statusText = computed(() => (props.isOnline ? 'Online' : 'Offline'))
-const triggerLabel = computed(() => `Account menu: ${name.value}, ${statusText.value.toLowerCase()}`)
+const statusText = computed(() => (props.isOnline ? t('common.online') : t('common.offline')))
+const triggerLabel = computed(() => t('nav.account.menu', { name: name.value, status: statusText.value.toLowerCase() }))
 
 const { open, openMenu, close, onTriggerKeydown, onMenuKeydown } = useMenu(root, trigger, menu)
 
@@ -99,8 +99,8 @@ const pick = (action: 'toggle-status' | 'logout' | 'navigate') => {
                 @click="pick('toggle-status')"
             >
                 <span class="row-dot" :class="{ online: isOnline }" aria-hidden="true"></span>
-                <span class="row-label">{{ isOnline ? "You're online" : "You're offline" }}</span>
-                <span class="row-hint">{{ isOnline ? 'Go offline' : 'Go online' }}</span>
+                <span class="row-label">{{ isOnline ? t('nav.account.youreOnline') : t('nav.account.youreOffline') }}</span>
+                <span class="row-hint">{{ isOnline ? t('nav.header.goOffline') : t('nav.header.goOnline') }}</span>
             </button>
             <div class="menu-divider" role="separator"></div>
             <router-link
@@ -123,7 +123,7 @@ const pick = (action: 'toggle-status' | 'logout' | 'navigate') => {
             <div class="menu-divider" role="separator"></div>
             <button type="button" class="menu-row" role="menuitem" tabindex="-1" @click="pick('logout')">
                 <span class="row-icon" aria-hidden="true" v-html="navIconSvg('logout', 16)"></span>
-                <span class="row-label">Log out</span>
+                <span class="row-label">{{ t('nav.account.logout') }}</span>
             </button>
         </div>
     </div>

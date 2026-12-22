@@ -1,6 +1,7 @@
 import { createI18n } from 'vue-i18n'
 import { reactive } from 'vue'
-import en from '@/locales/en/common.json'
+import enCommon from '@/locales/en/common.json'
+import enNav from '@/locales/en/nav.json'
 import { normalizeLocale, resolveLocale, type Locale } from './locale'
 import { primevueEn, primevueFr } from './primevue-fr'
 
@@ -9,13 +10,18 @@ export const LOCALE_STORAGE_KEY = 'cm-locale'
 const verbose = import.meta.env.DEV || import.meta.env.MODE === 'test'
 
 // English is eager (source of truth and fallback); French loads on demand.
-export const i18n = createI18n<[{ common: typeof en }], Locale, false>({
+// Each area adds its message file here and nothing else: the French loader
+// below merges every locales/fr/*.json by file name.
+const en = { common: enCommon, nav: enNav }
+type Messages = typeof en
+
+export const i18n = createI18n<[Messages], Locale, false>({
   legacy: false,
   locale: 'en',
   fallbackLocale: 'en',
   missingWarn: verbose,
   fallbackWarn: verbose,
-  messages: { en: { common: en }, fr: { common: {} as typeof en } },
+  messages: { en, fr: {} as Messages },
 })
 
 /** Reactive PrimeVue locale; hand it to PrimeVue's config when that is installed. */

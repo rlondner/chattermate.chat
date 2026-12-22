@@ -23,6 +23,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { sendHeartbeat, updateUserStatus } from '@/services/users'
 import { resetHeartbeat } from '@/composables/usePresenceHeartbeat'
 import { toast } from 'vue-sonner'
+import { i18n } from '@/i18n'
 
 vi.mock('@/composables/useAuth', () => ({
   useAuth: () => ({
@@ -115,7 +116,7 @@ const mountAt = async (path: string, props: Record<string, unknown> = {}) => {
   const wrapper = mount(DashboardLayout, {
     props,
     global: {
-      plugins: [router],
+      plugins: [router, i18n],
       stubs: { AppSidebar: true, NotificationList: true, FailedSourceNotice: true, PushOffNotice: true }
     }
   })

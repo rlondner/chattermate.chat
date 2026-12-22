@@ -14,8 +14,9 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import { describe, it, expect } from 'vitest'
-import { APP_NAME, documentTitle, pageTitle, routePageTitle } from '@/router/pageTitles'
+import { describe, it, expect, afterEach } from 'vitest'
+import { APP_NAME, PAGE_TITLES, documentTitle, pageTitle, routePageTitle, type PagePath } from '@/router/pageTitles'
+import { applyLocale } from '@/i18n'
 import { formatBadgeCount } from '@/utils/badgeCount'
 import { ICON_VERSION, versionedIcon } from '@/config/appIcons'
 
@@ -40,6 +41,45 @@ describe('page titles', () => {
     expect(documentTitle('Inbox', 0)).toBe(`Inbox · ${APP_NAME}`)
     expect(documentTitle('Inbox', 250)).toBe(`(99+) Inbox · ${APP_NAME}`)
     expect(documentTitle(undefined, 3)).toBe(APP_NAME)
+  })
+})
+
+describe('page titles per language', () => {
+  afterEach(() => applyLocale('en'))
+
+  const paths = Object.keys(PAGE_TITLES) as PagePath[]
+
+  it('reads Inbox in English and Boîte de réception in French', async () => {
+    expect(pageTitle('/conversations')).toBe('Inbox')
+    await applyLocale('fr')
+    expect(pageTitle('/conversations')).toBe('Boîte de réception')
+  })
+
+  it('changes mid-session, without re-importing the module', async () => {
+    const before = paths.map((p) => pageTitle(p))
+    await applyLocale('fr')
+    const after = paths.map((p) => pageTitle(p))
+    expect(after).not.toEqual(before)
+    expect(routePageTitle(routeAt('/analytics'))).toBe('Analyses')
+    expect(routePageTitle(routeAt('/tickets/:id'))).toBe('Ticket')
+    await applyLocale('en')
+    expect(paths.map((p) => pageTitle(p))).toEqual(before)
+  })
+
+  it('never shows a raw key or blank in either language', async () => {
+    for (const locale of ['en', 'fr'] as const) {
+      await applyLocale(locale)
+      for (const path of paths) {
+        const title = pageTitle(path)
+        expect(title, `${locale} ${path}`).toBeTruthy()
+        expect(title, `${locale} ${path}`).not.toMatch(/^nav\./)
+      }
+    }
+  })
+
+  it('keeps the app name untranslated in the tab title', async () => {
+    await applyLocale('fr')
+    expect(documentTitle(pageTitle('/conversations'), 3)).toBe('(3) Boîte de réception · ChatterMate')
   })
 })
 

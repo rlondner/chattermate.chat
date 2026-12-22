@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts" name="AppSidebar">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { useNavItems, navIconSvg, navItemCovers, NAV_SECTIONS, type NavItem } from './navItems'
 import { useSettingsGroup } from './useSettingsGroup'
@@ -47,16 +48,17 @@ const emit = defineEmits<{
 }>()
 
 const route = useRoute()
+const { t } = useI18n()
 const { sidebarGroups, accountItems } = useNavItems()
 const { hasEnterpriseModule, enterpriseComponent, moduleImports } = useEnterpriseFeatures()
 // Plan / trial card with the upgrade button (enterprise only; empty in OSS)
 const SidebarPlanCard = enterpriseComponent(moduleImports.sidebarPlanCard)
 
 const workspaceGroups = computed(() =>
-    sidebarGroups.value.filter((group) => group.section !== NAV_SECTIONS.settings)
+    sidebarGroups.value.filter((group) => group.id !== 'settings')
 )
 const settingsItems = computed<NavItem[]>(
-    () => sidebarGroups.value.find((group) => group.section === NAV_SECTIONS.settings)?.items ?? []
+    () => sidebarGroups.value.find((group) => group.id === 'settings')?.items ?? []
 )
 
 const settingsGroup = useSettingsGroup(settingsItems)
@@ -72,8 +74,8 @@ interface Badge {
 }
 
 const badges = computed<Record<string, Badge>>(() => ({
-    '/conversations': { count: props.inboxCount, tone: 'accent', hint: 'waiting for a human' },
-    '/tickets': { count: props.ticketsCount, tone: 'neutral', hint: 'open' },
+    '/conversations': { count: props.inboxCount, tone: 'accent', hint: t('nav.sidebar.waitingForHuman') },
+    '/tickets': { count: props.ticketsCount, tone: 'neutral', hint: t('nav.sidebar.open') },
 }))
 
 // On the rail there is no room for the group: open the sidebar with it shown
@@ -97,7 +99,7 @@ const onSettingsClick = () => {
             <SidebarToggle :isCollapsed="isCollapsed" @toggle="emit('toggle')" />
         </div>
 
-        <nav class="sidebar-nav" aria-label="Main navigation">
+        <nav class="sidebar-nav" :aria-label="t('nav.sidebar.mainNavigation')">
             <section v-for="group in workspaceGroups" :key="group.section" class="nav-group">
                 <h2 v-if="!isCollapsed" class="nav-section nav-section-heading">{{ group.section }}</h2>
                 <SidebarNavLink

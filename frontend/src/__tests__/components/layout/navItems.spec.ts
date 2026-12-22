@@ -32,7 +32,7 @@ vi.mock('@/composables/useEnterpriseFeatures', () => ({
 }))
 
 import { useNavItems, navItemCovers, PRIMARY_NAV_PATHS } from '@/components/layout/navItems'
-import { PAGE_TITLES } from '@/router/pageTitles'
+import { PAGE_TITLES, pageTitle } from '@/router/pageTitles'
 import { userWithPermissions, HUMAN_AGENT_PERMISSIONS } from '../../fixtures/permissions'
 
 const ALL_PERMISSIONS = [
@@ -199,7 +199,7 @@ describe('useNavItems', () => {
   it('labels every link with its page title', () => {
     const { navGroups } = useNavItems()
     navGroups.value.flatMap((g) => g.items).forEach((item) => {
-      expect(item.label).toBe(PAGE_TITLES[item.to as keyof typeof PAGE_TITLES])
+      expect(item.label).toBe(pageTitle(item.to as keyof typeof PAGE_TITLES))
     })
   })
 

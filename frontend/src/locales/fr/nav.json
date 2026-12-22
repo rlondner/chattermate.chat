@@ -1,0 +1,68 @@
+{
+  "pages": {
+    "aiAgents": "Agents IA",
+    "humanAgents": "Agents humains",
+    "inbox": "Boîte de réception",
+    "tickets": "Tickets",
+    "ticket": "Ticket",
+    "people": "Contacts",
+    "knowledge": "Base de connaissances",
+    "helpCenter": "Centre d'aide",
+    "analytics": "Analyses",
+    "organization": "Organisation",
+    "subscription": "Abonnement",
+    "ticketing": "Gestion des tickets",
+    "savedReplies": "Réponses enregistrées",
+    "integrations": "Intégrations",
+    "appIntegrations": "Intégrations d'applications",
+    "widgetApps": "Applications Widget",
+    "aiConfig": "Configuration de l'IA",
+    "userSettings": "Paramètres utilisateur",
+    "accessTokens": "Jetons CLI et API"
+  },
+  "sections": {
+    "workspace": "Espace de travail",
+    "settings": "Paramètres",
+    "account": "Compte"
+  },
+  "theme": {
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système",
+    "label": "Thème",
+    "action": "Thème : {mode}. Passer à {next}"
+  },
+  "header": {
+    "openMenu": "Ouvrir le menu",
+    "breadcrumb": "Fil d'Ariane",
+    "status": "Statut : {status}. {action}",
+    "goOnline": "Passer en ligne",
+    "goOffline": "Passer hors ligne",
+    "notifications": "Notifications",
+    "notificationsUnread": "Notifications, {count} non lue | Notifications, {count} non lues",
+    "pushOff": "{label}, désactivées sur cet appareil"
+  },
+  "sidebar": {
+    "mainNavigation": "Navigation principale",
+    "expand": "Développer la barre latérale",
+    "collapse": "Réduire la barre latérale",
+    "waitingForHuman": "en attente d'un humain",
+    "open": "ouverts"
+  },
+  "bottomNav": {
+    "primary": "Principale",
+    "more": "Plus"
+  },
+  "more": {
+    "receivingChats": "Vous recevez les nouvelles conversations",
+    "notReceivingChats": "Vous ne recevez pas les nouvelles conversations",
+    "notifications": "Notifications",
+    "pushOff": "Désactivées sur cet appareil"
+  },
+  "account": {
+    "menu": "Menu du compte : {name}, {status}",
+    "youreOnline": "Vous êtes en ligne",
+    "youreOffline": "Vous êtes hors ligne",
+    "logout": "Se déconnecter"
+  }
+}

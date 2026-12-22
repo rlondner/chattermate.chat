@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts" name="BottomNav">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { useNavItems, navIconSvg, formatBadgeCount } from './navItems'
 
@@ -31,6 +32,7 @@ const emit = defineEmits<{
 }>()
 
 const route = useRoute()
+const { t } = useI18n()
 const { primaryNavItems, moreNavItems } = useNavItems()
 
 const isActive = (path?: string) => !!path && route.path.startsWith(path)
@@ -44,7 +46,7 @@ const badgeText = computed(() => formatBadgeCount(props.unreadCount))
 </script>
 
 <template>
-    <nav class="bottom-nav" aria-label="Primary">
+    <nav class="bottom-nav" :aria-label="t('nav.bottomNav.primary')">
         <router-link
             v-for="item in primaryNavItems"
             :key="item.to"
@@ -60,11 +62,11 @@ const badgeText = computed(() => formatBadgeCount(props.unreadCount))
             type="button"
             class="bottom-nav-item"
             :class="{ active: moreActive }"
-            aria-label="More"
+            :aria-label="t('nav.bottomNav.more')"
             @click="emit('more')"
         >
             <span class="bottom-nav-icon" v-html="navIconSvg('more', 24)"></span>
-            <span class="bottom-nav-label">More</span>
+            <span class="bottom-nav-label">{{ t('nav.bottomNav.more') }}</span>
             <span v-if="unreadCount" class="bottom-nav-badge">{{ badgeText }}</span>
             <span v-else-if="pushOff" class="bottom-nav-dot" aria-hidden="true"></span>
         </button>

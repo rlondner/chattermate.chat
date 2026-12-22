@@ -16,51 +16,61 @@ limitations under the License.
 
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { formatBadgeCount } from '@/utils/badgeCount'
+import { i18n } from '@/i18n'
 
 export const APP_NAME = 'ChatterMate'
 
 /**
- * The name of every dashboard page, keyed by its route path pattern.
+ * The message key of every dashboard page's name, keyed by its route path pattern.
+ * Keys, not text: the name is resolved when asked for (see `pageTitle`), so a
+ * language switch applies without a reload.
  *
  * One source for the sidebar label, the header breadcrumb and the browser tab
  * title, so the three cannot disagree. A path missing here (login, setup, the
  * Shopify views) gets the plain app name in the tab and no breadcrumb.
  */
 export const PAGE_TITLES = {
-  '/ai-agents': 'AI Agents',
-  '/human-agents': 'Human Agents',
-  '/conversations': 'Inbox',
-  '/tickets': 'Tickets',
-  '/tickets/:id': 'Ticket',
-  '/people': 'People',
-  '/knowledge': 'Knowledge',
-  '/faq': 'Help center',
-  '/analytics': 'Analytics',
-  '/settings/organization': 'Organization',
-  '/settings/subscription': 'Subscription',
-  '/settings/subscription/setup/:planId': 'Subscription',
-  '/settings/ticketing': 'Ticketing',
-  '/settings/saved-replies': 'Saved replies',
-  '/settings/integrations': 'Integrations',
-  '/settings/app-integrations': 'App Integrations',
-  '/settings/widget-apps': 'Widget Apps',
-  '/settings/ai-config': 'AI Configuration',
-  '/settings/user': 'User Settings',
-  '/settings/access-tokens': 'CLI & API tokens',
+  '/ai-agents': 'nav.pages.aiAgents',
+  '/human-agents': 'nav.pages.humanAgents',
+  '/conversations': 'nav.pages.inbox',
+  '/tickets': 'nav.pages.tickets',
+  '/tickets/:id': 'nav.pages.ticket',
+  '/people': 'nav.pages.people',
+  '/knowledge': 'nav.pages.knowledge',
+  '/faq': 'nav.pages.helpCenter',
+  '/analytics': 'nav.pages.analytics',
+  '/settings/organization': 'nav.pages.organization',
+  '/settings/subscription': 'nav.pages.subscription',
+  '/settings/subscription/setup/:planId': 'nav.pages.subscription',
+  '/settings/ticketing': 'nav.pages.ticketing',
+  '/settings/saved-replies': 'nav.pages.savedReplies',
+  '/settings/integrations': 'nav.pages.integrations',
+  '/settings/app-integrations': 'nav.pages.appIntegrations',
+  '/settings/widget-apps': 'nav.pages.widgetApps',
+  '/settings/ai-config': 'nav.pages.aiConfig',
+  '/settings/user': 'nav.pages.userSettings',
+  '/settings/access-tokens': 'nav.pages.accessTokens',
 } as const satisfies Readonly<Record<string, string>>
 
 /** A route path pattern that has a page title. */
 export type PagePath = keyof typeof PAGE_TITLES
 
-const TITLE_BY_PATH: Readonly<Record<string, string>> = PAGE_TITLES
+type PageTitleKey = (typeof PAGE_TITLES)[PagePath]
 
-/** A titled page's name. Typed, so a nav link to an untitled page fails the build. */
-export const pageTitle = (path: PagePath): string => PAGE_TITLES[path]
+const TITLE_KEY_BY_PATH: Readonly<Record<string, PageTitleKey>> = PAGE_TITLES
+
+// Resolved at call time against the current locale; reading the locale inside a
+// computed or watchEffect makes that effect re-run when the language changes.
+const translate = (key: PageTitleKey): string => i18n.global.t(key)
+
+/** A titled page's name in the current language. Typed, so a nav link to an untitled page fails the build. */
+export const pageTitle = (path: PagePath): string => translate(PAGE_TITLES[path])
 
 /** The current page's name, from the deepest matched route record. */
 export function routePageTitle(route: Pick<RouteLocationNormalizedLoaded, 'matched'>): string | undefined {
   const record = route.matched[route.matched.length - 1]
-  return record ? TITLE_BY_PATH[record.path] : undefined
+  const key = record ? TITLE_KEY_BY_PATH[record.path] : undefined
+  return key ? translate(key) : undefined
 }
 
 /**

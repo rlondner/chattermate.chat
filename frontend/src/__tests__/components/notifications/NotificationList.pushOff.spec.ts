@@ -18,6 +18,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import NotificationList from '@/components/notifications/NotificationList.vue'
 import MoreSheet from '@/components/layout/MoreSheet.vue'
+import { i18n } from '@/i18n'
 
 vi.mock('vue-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('vue-router')>()),
@@ -49,7 +50,7 @@ describe('push-off mark in the More sheet', () => {
   const mountSheet = (pushOff: boolean) =>
     mount(MoreSheet, {
       props: { open: true, pushOff },
-      global: { stubs: { teleport: true, InstallPrompt: true } },
+      global: { plugins: [i18n], stubs: { teleport: true, InstallPrompt: true } },
     })
 
   it('says notifications are off on this device beside the Notifications row', () => {

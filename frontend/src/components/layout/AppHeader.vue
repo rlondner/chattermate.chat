@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts" name="AppHeader">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { navIconSvg, formatBadgeCount } from './navItems'
 import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
 import type { ThemeMode } from '@/composables/useTheme'
@@ -46,18 +47,25 @@ const SupportChatButton = enterpriseComponent(moduleImports.supportChatButton)
 // Always-on offer pill: survives the promo strip being dismissed
 const PromoHeaderPill = enterpriseComponent(moduleImports.promoHeaderPill)
 
-const THEME_NEXT: Record<ThemeMode, string> = { dark: 'Light', light: 'System', system: 'Dark' }
+const { t } = useI18n()
+
+const THEME_NEXT: Record<ThemeMode, ThemeMode> = { dark: 'light', light: 'system', system: 'dark' }
 const THEME_ICON: Record<ThemeMode, string> = { dark: 'moon', light: 'sun', system: 'monitor' }
 const themeLabel = computed(
-    () => `Theme: ${props.themeMode[0].toUpperCase()}${props.themeMode.slice(1)}. Switch to ${THEME_NEXT[props.themeMode]}`
+    () => t('nav.theme.action', {
+        mode: t(`nav.theme.${props.themeMode}`),
+        next: t(`nav.theme.${THEME_NEXT[props.themeMode]}`),
+    })
 )
 
-const statusLabel = computed(() => (props.isOnline ? 'Online' : 'Offline'))
-const statusAction = computed(() => (props.isOnline ? 'Go offline' : 'Go online'))
+const statusLabel = computed(() => (props.isOnline ? t('common.online') : t('common.offline')))
+const statusAction = computed(() => (props.isOnline ? t('nav.header.goOffline') : t('nav.header.goOnline')))
 const badgeText = computed(() => formatBadgeCount(props.unreadCount))
 const bellLabel = computed(() => {
-    const label = props.unreadCount ? `Notifications, ${props.unreadCount} unread` : 'Notifications'
-    return props.pushOff ? `${label}, off on this device` : label
+    const label = props.unreadCount
+        ? t('nav.header.notificationsUnread', { count: props.unreadCount }, props.unreadCount)
+        : t('nav.header.notifications')
+    return props.pushOff ? t('nav.header.pushOff', { label }) : label
 })
 </script>
 
@@ -69,14 +77,14 @@ const bellLabel = computed(() => {
                 <button
                     type="button"
                     class="hamburger-menu"
-                    aria-label="Open menu"
+                    :aria-label="t('nav.header.openMenu')"
                     @click="emit('toggle-sidebar')"
                 >
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <path d="M3 12H21M3 6H21M3 18H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
                     </svg>
                 </button>
-                <nav v-if="pageTitle" class="breadcrumb" aria-label="Breadcrumb">
+                <nav v-if="pageTitle" class="breadcrumb" :aria-label="t('nav.header.breadcrumb')">
                     <template v-if="section">
                         <span class="crumb">{{ section }}</span>
                         <span class="crumb-sep" aria-hidden="true" v-html="navIconSvg('chevronRight', 14)"></span>
@@ -91,7 +99,7 @@ const bellLabel = computed(() => {
                     class="status-pill"
                     :class="{ online: isOnline }"
                     :aria-pressed="isOnline"
-                    :aria-label="`Status: ${statusLabel}. ${statusAction}`"
+                    :aria-label="t('nav.header.status', { status: statusLabel, action: statusAction })"
                     :title="statusAction"
                     :disabled="statusUpdating"
                     @click="emit('toggle-status')"

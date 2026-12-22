@@ -17,6 +17,7 @@ limitations under the License.
 import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import AppHeader from '@/components/layout/AppHeader.vue'
+import { i18n } from '@/i18n'
 
 const enterprise = vi.hoisted(() => ({ hasEnterpriseModule: false }))
 vi.mock('@/composables/useEnterpriseFeatures', () => ({
@@ -29,6 +30,7 @@ vi.mock('@/composables/useEnterpriseFeatures', () => ({
 
 const mountHeader = (props: Record<string, unknown> = {}) =>
   mount(AppHeader, {
+    global: { plugins: [i18n] },
     props: {
       pageTitle: 'Analytics',
       section: 'Workspace',

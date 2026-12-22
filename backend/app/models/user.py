@@ -14,7 +14,8 @@ See the License for the specific language governing permissions and
 limitations under the License.
 """
 
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey, func, Table, Text
+import enum
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey, func, Table, Text, Enum as SQLEnum
 from sqlalchemy.orm import relationship
 from sqlalchemy.dialects.postgresql import UUID
 import uuid
@@ -58,6 +59,12 @@ class UserGroup(Base):
             "agents": [{"id": str(agent.id), "name": agent.name} for agent in self.agents]
         }
 
+class UiLanguage(str, enum.Enum):
+    """Language of the admin dashboard, chosen per user."""
+    EN = "EN"
+    FR = "FR"
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -67,6 +74,8 @@ class User(Base):
     hashed_password = Column(String)
     is_active = Column(Boolean, default=True)
     profile_pic = Column(String, nullable=True)
+    # Null until they choose, so the dashboard can fall back to the browser's language
+    language = Column(SQLEnum(UiLanguage), nullable=True)
     is_online = Column(Boolean, default=False)
     # Set where presence is meant (sign-in, status, heartbeat), not on every row
     # write, or an admin edit would make a departed agent routable again

@@ -878,6 +878,8 @@ async def update_user(
         # nothing. Resetting someone else's password has its own endpoint below.
         fields.pop('password', None)
         fields.pop('current_password', None)
+        # The dashboard language is the person's own choice, made through /me
+        fields.pop('language', None)
 
         # The toggles describe a chat scope, not a column. They resolve against
         # whichever role the user is ending up with — the one just picked, or

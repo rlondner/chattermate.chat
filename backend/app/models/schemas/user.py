@@ -23,6 +23,7 @@ from app.core.s3 import sign_s3_url_stable
 from app.core.security import validate_password_strength
 
 from app.models.schemas.role import RoleResponse
+from app.models.user import UiLanguage
 
 
 
@@ -68,6 +69,7 @@ class UserUpdate(ChatScopeFields):
     role_id: Optional[int] = None
     profile_pic: Optional[str] = None
     is_online: Optional[bool] = None
+    language: Optional[UiLanguage] = None
 
 class TeammateResponse(BaseModel):
     """A colleague as the inbox needs them: enough to pick one and render them.
@@ -121,6 +123,7 @@ class UserResponse(UserBase):
     last_seen: Optional[datetime] = None
     profile_pic: Optional[str] = None
     is_active: Optional[bool] = None
+    language: Optional[UiLanguage] = None
     groups: Optional[List[UserGroupResponse]] = None    
     role: Optional[RoleResponse] = None
 

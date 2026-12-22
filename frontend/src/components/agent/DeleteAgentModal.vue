@@ -19,14 +19,16 @@ limitations under the License.
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { toast } from 'vue-sonner'
+import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
 import { resolveUploadUrl } from '@/config/api'
 import { agentService, type AgentRemovalImpact } from '@/services/agent'
 import type { Agent } from '@/types/agent'
-import { apiErrorMessage } from '@/utils/apiError'
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { removalConsequences } from '@/utils/agentRemoval'
 import { resolveOrbStyle } from '@/utils/orb'
 
+const { t } = useI18n()
 const props = defineProps<{ agent: Agent }>()
 
 const emit = defineEmits<{
@@ -59,10 +61,10 @@ const confirmDelete = async () => {
   deleting.value = true
   try {
     await agentService.deleteAgent(props.agent.id)
-    toast.success(`${agentName.value} deleted`)
+    toast.success(t('agents.delete.deleted', { name: agentName.value }))
     emit('deleted', props.agent)
   } catch (error) {
-    toast.error(apiErrorMessage(error, 'Could not delete the agent'))
+    toast.error(apiErrorMessage(error, 'errors.fallback.deleteAgent'))
   } finally {
     deleting.value = false
   }
@@ -70,7 +72,7 @@ const confirmDelete = async () => {
 </script>
 
 <template>
-  <BaseModal title="Delete this agent?" width="460px" @close="emit('close')">
+  <BaseModal :title="t('agents.delete.title')" width="460px" @close="emit('close')">
     <div class="dam-agent">
       <div class="dam-orb" :style="orbStyle">
         <img v-if="agent.customization?.photo_url" :src="photoUrl" :alt="agentName" />
@@ -82,8 +84,8 @@ const confirmDelete = async () => {
     </div>
 
     <div class="dam-section">
-      <h4 class="dam-heading">What goes with it</h4>
-      <div v-if="loading" class="dam-skeleton" aria-busy="true" aria-label="Loading"></div>
+      <h4 class="dam-heading">{{ t('agents.delete.goesHeading') }}</h4>
+      <div v-if="loading" class="dam-skeleton" aria-busy="true" :aria-label="t('agents.delete.loading')"></div>
       <ul v-else-if="consequences.length" class="dam-rows" data-testid="agent-removal-impact">
         <li v-for="row in consequences" :key="row.text" class="dam-row dam-row-goes">
           <span class="dam-icon"><font-awesome-icon :icon="row.icon" /></span>
@@ -92,29 +94,29 @@ const confirmDelete = async () => {
       </ul>
       <p v-else-if="loadFailed" class="dam-row dam-row-goes">
         <span class="dam-icon"><font-awesome-icon icon="fa-solid fa-triangle-exclamation" /></span>
-        <span>Its widgets and workflows are deleted with it, and any channel it answers is left without an agent.</span>
+        <span>{{ t('agents.delete.loadFailed') }}</span>
       </p>
       <p v-else class="dam-row dam-row-quiet">
         <span class="dam-icon"><font-awesome-icon icon="fa-solid fa-circle-minus" /></span>
-        <span>Nothing else is set up on this agent.</span>
+        <span>{{ t('agents.delete.nothingElse') }}</span>
       </p>
     </div>
 
     <div class="dam-section">
-      <h4 class="dam-heading">What stays</h4>
+      <h4 class="dam-heading">{{ t('agents.delete.staysHeading') }}</h4>
       <p class="dam-row dam-row-stays">
         <span class="dam-icon"><font-awesome-icon icon="fa-solid fa-inbox" /></span>
-        <span>Past conversations, tickets and leads stay in your inbox.</span>
+        <span>{{ t('agents.delete.stays') }}</span>
       </p>
     </div>
 
     <p class="dam-final">
       <font-awesome-icon icon="fa-solid fa-triangle-exclamation" />
-      This can't be undone.
+      {{ t('agents.delete.final') }}
     </p>
 
     <template #actions>
-      <button type="button" class="dam-btn" @click="emit('close')">Cancel</button>
+      <button type="button" class="dam-btn" @click="emit('close')">{{ t('common.cancel') }}</button>
       <button
         type="button"
         class="dam-btn dam-btn-danger"
@@ -122,7 +124,7 @@ const confirmDelete = async () => {
         @click="confirmDelete"
       >
         <font-awesome-icon v-if="!deleting" icon="fa-solid fa-trash-can" />
-        {{ deleting ? 'Deleting…' : 'Delete agent' }}
+        {{ deleting ? t('agents.delete.deleting') : t('agents.delete.confirm') }}
       </button>
     </template>
   </BaseModal>

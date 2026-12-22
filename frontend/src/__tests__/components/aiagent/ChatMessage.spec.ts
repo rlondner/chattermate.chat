@@ -19,6 +19,10 @@ import { mount, VueWrapper } from '@vue/test-utils'
 import ChatMessage from '../../../components/aiagent/ChatMessage.vue'
 import robotIcon from '@/assets/robot.png'
 import userIcon from '@/assets/user.png'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 describe('ChatMessage', () => {
   let wrapper: VueWrapper

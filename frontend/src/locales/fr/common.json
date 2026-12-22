@@ -14,5 +14,6 @@
   "offline": "Hors ligne",
   "language": "Langue",
   "english": "English",
-  "french": "Français"
+  "french": "Français",
+  "copyFailed": "Échec de la copie dans le presse-papiers"
 }

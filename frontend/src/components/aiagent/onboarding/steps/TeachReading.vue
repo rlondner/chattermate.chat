@@ -16,7 +16,9 @@ limitations under the License.
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 
+const { t } = useI18n()
 const props = defineProps<{
   /** Pages stored so far by what is still being read. */
   pages: number
@@ -29,14 +31,14 @@ const props = defineProps<{
 }>()
 
 const title = computed(() => {
-  if (props.pages) return `${props.pages} ${props.pages === 1 ? 'page' : 'pages'} learned`
-  return props.documents ? 'Reading your document…' : 'Reading your website…'
+  if (props.pages) return t('aiSetup.onboarding.reading.pages', { count: props.pages }, props.pages)
+  return props.documents ? t('aiSetup.onboarding.reading.readingDoc') : t('aiSetup.onboarding.reading.readingSite')
 })
 
 const detail = computed(() => {
-  if (props.pages || props.canTry) return 'You can try your agent now. It keeps reading the rest.'
-  if (props.slow) return 'This is taking longer than usual. You can carry on; it keeps reading.'
-  return 'This usually takes a minute or two. You can try your agent once the first page is in.'
+  if (props.pages || props.canTry) return t('aiSetup.onboarding.reading.canTry')
+  if (props.slow) return t('aiSetup.onboarding.reading.slow')
+  return t('aiSetup.onboarding.reading.usually')
 })
 </script>
 

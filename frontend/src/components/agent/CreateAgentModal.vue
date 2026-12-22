@@ -15,9 +15,11 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import type { Agent } from '@/types/agent'
 import { useAgentCreate } from '@/composables/useAgentCreate'
 
+const { t } = useI18n()
 const {
     agentName,
     useWorkflow,
@@ -44,28 +46,28 @@ const handleCreateAgent = async () => {
     <div class="modal-overlay">
         <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="create-agent-title">
             <div class="modal-header">
-                <h3 id="create-agent-title">Create New Agent</h3>
-                <button type="button" class="close-button" aria-label="Close" @click="$emit('close')">&times;</button>
+                <h3 id="create-agent-title">{{ t('agents.create.title') }}</h3>
+                <button type="button" class="close-button" :aria-label="t('common.close')" @click="$emit('close')">&times;</button>
             </div>
             <div class="modal-body">
                 <form @submit.prevent="handleCreateAgent">
                     <div class="form-group">
-                        <label for="agent-name">Agent Name</label>
+                        <label for="agent-name">{{ t('agents.create.name') }}</label>
                         <input 
                             id="agent-name" 
                             type="text" 
                             v-model="agentName" 
-                            placeholder="e.g., Customer Support Bot"
+                            :placeholder="t('agents.create.namePlaceholder')"
                             :disabled="isCreating"
                             required
                         >
                         <div class="help-text">
-                            Enter a name for your agent. This will be displayed to users.
+                            {{ t('agents.create.nameHelp') }}
                         </div>
                     </div>
                     
                     <div class="form-group mode-selection">
-                        <label>Agent Mode</label>
+                        <label>{{ t('agents.create.mode') }}</label>
                         <div class="mode-options">
                             <div 
                                 class="mode-option" 
@@ -79,8 +81,8 @@ const handleCreateAgent = async () => {
                                     </svg>
                                 </div>
                                 <div class="mode-details">
-                                    <h4>AI Automode</h4>
-                                    <p>Let the AI respond naturally based on instructions</p>
+                                    <h4>{{ t('agents.create.autoTitle') }}</h4>
+                                    <p>{{ t('agents.create.autoDesc') }}</p>
                                 </div>
                             </div>
                             
@@ -98,8 +100,8 @@ const handleCreateAgent = async () => {
                                     </svg>
                                 </div>
                                 <div class="mode-details">
-                                    <h4>Workflow Builder</h4>
-                                    <p>Create custom conversation flows with drag-and-drop</p>
+                                    <h4>{{ t('agents.create.workflowTitle') }}</h4>
+                                    <p>{{ t('agents.create.workflowDesc') }}</p>
                                 </div>
                             </div>
                         </div>
@@ -116,14 +118,14 @@ const handleCreateAgent = async () => {
                             @click="$emit('close')"
                             :disabled="isCreating"
                         >
-                            Cancel
+                            {{ t('common.cancel') }}
                         </button>
                         <button 
                             type="submit" 
                             class="create-button"
                             :disabled="isCreating"
                         >
-                            {{ isCreating ? 'Creating...' : 'Create Agent' }}
+                            {{ isCreating ? t('agents.create.creating') : t('agents.create.submit') }}
                         </button>
                     </div>
                 </form>

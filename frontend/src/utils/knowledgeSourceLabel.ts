@@ -14,13 +14,16 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { i18n } from '@/i18n'
+
+
 /**
  * What a knowledge source is called on screen. Most sources are named by
  * their URL or file; a source read through an app's API is named
  * `<app>:<id>` (the backend's key for it), which reads as an address.
  */
 const APP_SOURCES: Record<string, (id: string) => string> = {
-  shopify: (domain) => `Your Shopify store (${domain})`,
+  shopify: (domain) => i18n.global.t('agents.knowledge.shopifyStore', { domain }),
 }
 
 export const sourceLabel = (name: string): string => {

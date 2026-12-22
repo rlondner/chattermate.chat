@@ -1,0 +1,213 @@
+{
+  "launcher": {
+    "sectionHint": "Le bouton de chat sur lequel les visiteurs cliquent pour ouvrir le widget.",
+    "downgraded": "Votre logo et l'animation premium sont désactivés avec votre offre actuelle.",
+    "color": "Couleur",
+    "size": "Taille",
+    "shape": "Forme",
+    "icon": "Icône",
+    "background": "Arrière-plan",
+    "animation": "Animation",
+    "yourLogo": "Votre logo",
+    "yourLogoPremium": "Votre logo, premium",
+    "logoUpsell": "Votre propre logo est réservé aux offres payantes.",
+    "uploadAria": "Téléverser le logo",
+    "replace": "Remplacer",
+    "remove": "Retirer",
+    "upload": "Téléverser un logo",
+    "uploadHint": "PNG, WebP ou JPEG, jusqu'à 1 Mo.",
+    "noneNeedsTransparent": "« Aucun » nécessite un PNG ou un WebP transparent.",
+    "premiumLabel": "{label}, premium",
+    "animationUpsell": "{label} est réservée aux offres payantes.",
+    "previewRegion": "Aperçu du lanceur",
+    "closeChat": "Fermer le chat",
+    "openChat": "Ouvrir le chat",
+    "errors": {
+      "fileType": "Utilisez un fichier PNG, WebP ou JPEG.",
+      "tooLarge": "Ce fichier dépasse 1 Mo. Essayez-en un plus petit.",
+      "unreadable": "Ce fichier n'est pas une image lisible.",
+      "tooSmall": "Cette image est trop petite. Utilisez-en une d'au moins {min} px de large et de haut."
+    },
+    "options": {
+      "size": {
+        "sm": "Petite",
+        "md": "Moyenne",
+        "lg": "Grande"
+      },
+      "shape": {
+        "bubble": "Bulle",
+        "circle": "Cercle"
+      },
+      "icon": {
+        "dots": "Points",
+        "chat": "Chat",
+        "headset": "Casque",
+        "help": "Aide",
+        "sparkle": "Étincelle"
+      },
+      "animation": {
+        "none": "Aucune",
+        "classic": "Classique",
+        "bounce": "Rebond",
+        "swoosh": "Balayage",
+        "glow": "Halo"
+      },
+      "background": {
+        "white": "Blanc",
+        "brand": "Couleur de la marque",
+        "none": "Aucun"
+      }
+    },
+    "hiddenNote": "Le lanceur est masqué. Vous utilisez votre propre bouton.",
+    "phoneOnlyNote": "Sur ordinateur, la barre de recherche remplace le lanceur. Ces réglages s'appliquent sur téléphone."
+  },
+  "styles": {
+    "CHATBOT": {
+      "label": "Classique",
+      "description": "Le style d'origine : clair, neutre et simple."
+    },
+    "ASK_ANYTHING": {
+      "label": "Ask Anything",
+      "description": "Style moderne d'assistant IA pour les questions générales."
+    },
+    "GLASS": {
+      "label": "Verre",
+      "description": "Verre dépoli sombre avec lueur douce et bulles arrondies."
+    },
+    "TERMINAL": {
+      "label": "Terminal",
+      "description": "Style développeur à chasse fixe, coins carrés."
+    },
+    "PLAYFUL": {
+      "label": "Ludique",
+      "description": "Clair, convivial et très arrondi, aux accents chauds."
+    },
+    "CALM_MINT": {
+      "label": "Menthe calme",
+      "description": "Bleu-vert sombre épuré aux bordures discrètes."
+    },
+    "AURORA": {
+      "label": "Aurora",
+      "description": "Le nouveau « posez-moi une question » : sombre, avec un avatar en orbe aurore lumineux."
+    },
+    "SUNRISE": {
+      "label": "Sunrise",
+      "description": "Lumineux, chaleureux et aéré : un thème clair avec un doux accent corail."
+    }
+  },
+  "modes": {
+    "floating": {
+      "label": "Bulle flottante",
+      "description": "Lanceur classique dans un coin, qui ouvre une fenêtre de chat."
+    },
+    "sidebarRight": {
+      "label": "Volet droit",
+      "description": "Panneau pleine hauteur qui glisse depuis le bord droit."
+    },
+    "sidebarLeft": {
+      "label": "Volet gauche",
+      "description": "Panneau pleine hauteur qui glisse depuis le bord gauche."
+    },
+    "searchBar": {
+      "label": "Barre de recherche",
+      "description": "Une barre « Posez une question » qui ouvre le panneau Ask AI."
+    }
+  },
+  "sections": {
+    "design": "Design",
+    "launcher": "Lanceur",
+    "placement": "Emplacement",
+    "messages": "Messages",
+    "behaviour": "Comportement"
+  },
+  "style": "Style",
+  "styleHint": "Choisissez le style qui convient à votre boutique.",
+  "colors": "Couleurs",
+  "brandColor": "Couleur de la marque",
+  "background": "Arrière-plan",
+  "textColor": "Couleur du texte",
+  "typography": "Typographie",
+  "searchFonts": "Rechercher une police...",
+  "fontSystem": "Système",
+  "launcherColor": "Couleur du lanceur",
+  "hideLauncher": "Masquer le lanceur : j'utiliserai mon propre bouton",
+  "hideLauncherDesc": "Ouvrez le chat depuis n'importe quel élément avec {attr}, ou appelez {call}.",
+  "placementHint": "Comment le widget s'affiche sur votre site : prévisualisez-le directement dessus. Les options définies dans le snippet d'intégration ont priorité sur celles-ci.",
+  "needsAskDesign": "Disponible avec le design Ask Anything ou Aurora",
+  "needsAskDesignNote": "Nécessite le design Ask Anything ou Aurora.",
+  "side": "Côté",
+  "left": "Gauche",
+  "right": "Droite",
+  "window": "Fenêtre",
+  "windowCustom": "Personnalisée",
+  "windows": {
+    "compact": "Compacte",
+    "standard": "Standard",
+    "large": "Grande"
+  },
+  "windowWidth": "Largeur de la fenêtre (px)",
+  "windowHeight": "Hauteur de la fenêtre (px)",
+  "drawerWidth": "Largeur du volet (px)",
+  "searchBarText": "Texte de la barre de recherche",
+  "bottomOffset": "Décalage du bas (px)",
+  "sideOffset": "Décalage latéral (px)",
+  "welcomeHeading": "Message d'accueil et actions rapides",
+  "welcomeSubtext": "Affichés {strong} : une bulle de bienvenue et des boutons d'action en un clic. Les boutons disparaissent après le premier message du visiteur.",
+  "welcomeSubtextStrong": "dans le chat à son ouverture",
+  "welcomeTitle": "Titre d'accueil",
+  "leaveEmptyShow": "Laissez vide pour afficher « {text} ».",
+  "welcomeSubtitle": "Sous-titre d'accueil",
+  "leaveEmptyNoSubtitle": "Laissez vide pour ne pas afficher de sous-titre.",
+  "welcomeMessage": "Message d'accueil",
+  "welcomeMessageHint": "Laissez vide pour que la première réponse de l'agent accueille le visiteur.",
+  "quickActions": "Actions rapides",
+  "loadDefaults": "Charger les valeurs par défaut",
+  "premium": "Premium",
+  "showOnPages": "Afficher sur les pages",
+  "addQuickAction": "Ajouter une action rapide",
+  "pageRulesUpgrade": "Passez à une offre supérieure pour afficher une action rapide uniquement sur certaines pages, comme vos pages produit.",
+  "pageRulesUpgradeAria": "Passer à une offre supérieure pour afficher des actions rapides sur certaines pages",
+  "upgrade": "Mettre à niveau",
+  "everyPage": "Toutes les pages",
+  "showOnEveryPage": "Afficher sur toutes les pages",
+  "save": "Enregistrer",
+  "cancel": "Annuler",
+  "edit": "Modifier",
+  "remove": "Retirer",
+  "notShownOnPlan": "Non affichée avec votre offre",
+  "shownOn": "Affichée sur {match}",
+  "notShownSr": "(non affichée avec votre offre)",
+  "noQuickActions": "Aucune action rapide pour le moment. Ajoutez-en une ci-dessus.",
+  "greetings": "Messages d'accueil",
+  "greetingsSubtext": "Messages proactifs que l'agent affiche {strong} avant qu'un visiteur n'ouvre le widget.",
+  "greetingsSubtextStrong": "au-dessus du lanceur de chat",
+  "addMessage": "Ajouter un message",
+  "noMessages": "Aucun message pour le moment. Ajoutez votre premier message ci-dessus.",
+  "showCitations": "Afficher les citations",
+  "showCitationsDesc": "Affiche les sources de chaque réponse.",
+  "followUps": "Suggérer des questions de suivi",
+  "followUpsDesc": "Affiche jusqu'à trois questions à poser ensuite sous une réponse.",
+  "chatbotLanguage": "Langue du chatbot",
+  "chatbotLanguageDesc": "La langue utilisée par le widget et ses réponses IA. La langue du tableau de bord se règle séparément.",
+  "collectEmail": "Recueillir l'e-mail avant le chat",
+  "collectEmailDesc": "Les visiteurs indiquent leur e-mail avant de pouvoir discuter.",
+  "showDisclaimer": "Afficher l'avertissement IA",
+  "showDisclaimerDesc": "Affiche « {text} » sous le chat pendant que l'IA répond.",
+  "saved": "Personnalisation enregistrée !",
+  "saveFailed": "Échec de l'enregistrement de la personnalisation. Veuillez réessayer.",
+  "saving": "Enregistrement...",
+  "saveChanges": "Enregistrer les modifications",
+  "summary": {
+    "hidden": "Masqué",
+    "windowOf": "Fenêtre {label}",
+    "allOff": "Tout désactivé",
+    "greetings": "{count} message d'accueil | {count} messages d'accueil",
+    "quickActions": "{count} action rapide | {count} actions rapides",
+    "behaviour": {
+      "show_citations": "Citations",
+      "collect_email": "E-mail d'abord",
+      "show_ai_disclaimer": "Avertissement IA"
+    }
+  },
+  "everyPageOrExample": "Toutes les pages, ou p. ex. /products/*"
+}

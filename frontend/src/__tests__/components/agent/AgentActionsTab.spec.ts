@@ -34,6 +34,10 @@ vi.mock('vue-sonner', () => ({ toast }))
 import AgentActionsTab from '@/components/agent/actions/AgentActionsTab.vue'
 import ActionEditor from '@/components/agent/actions/ActionEditor.vue'
 import { parseParameters } from '@/components/agent/actions/actionPolicies'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const action = (overrides: Record<string, unknown> = {}) => ({
   id: 'a1',

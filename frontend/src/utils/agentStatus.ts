@@ -16,5 +16,7 @@ limitations under the License.
 
 /** Toasts for the agent's Online/Offline switch. Offline stops the AI: every
  *  chat waits for the team until the agent is back online. */
-export const AGENT_ONLINE_TOAST = 'Agent is online.'
-export const AGENT_OFFLINE_TOAST = 'Agent is offline. Chats now wait for your team.'
+import { i18n } from '@/i18n'
+
+export const agentStatusToast = (active: boolean): string =>
+  i18n.global.t(active ? 'agents.list.toast.online' : 'agents.list.toast.offline')

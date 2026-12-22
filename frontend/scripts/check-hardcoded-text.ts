@@ -32,6 +32,10 @@ const CONVERTED_AREAS = [
   'views/TicketDetailView.vue',
   'views/settings/TicketingSettings.vue',
   'components/tickets',
+  'views/AIAgentView.vue',
+  'components/agent',
+  'components/aiagent',
+  'components/ai',
 ]
 
 /** Words that may stay literal: brand and product names. */

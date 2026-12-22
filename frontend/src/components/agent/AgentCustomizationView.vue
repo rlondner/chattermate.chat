@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts">
 import { ref, watch, onMounted, computed, onUnmounted, nextTick } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { AgentWithCustomization, AgentCustomization, ChatStyle } from '@/types/agent'
 import { agentService } from '@/services/agent'
 import WebFont from 'webfontloader'
@@ -36,6 +37,7 @@ import { useFeatureLock } from '@/composables/useFeatureLock'
 import UpgradeCard from './UpgradeCard.vue'
 import { COPY_EN } from '@/webclient/copy'
 
+const { t } = useI18n()
 const props = withDefaults(defineProps<{
     agent: AgentWithCustomization
     /** The host page has its own save (the Shopify app's title-bar Save). */
@@ -51,6 +53,11 @@ const emit = defineEmits<{
     (e: 'preview-mode', mode: 'chat' | 'launcher'): void
 }>()
 
+// Examples shown in the message boxes: customer-facing copy, so they stay as they are in every dashboard language
+const EXAMPLE_SUBTITLE = 'e.g., How can we help?'
+const EXAMPLE_WELCOME_MESSAGE = 'e.g., Hey! 👋 I can track orders, handle returns, or connect you with a human. What can I help with?'
+const EXAMPLE_QUICK_ACTION = 'Track my order'
+const EXAMPLE_GREETING = '👋 Hi! Need help?'
 // Predefined chat initiation messages
 const DEFAULT_CHAT_INITIATIONS = [
     "👋 Hi! Need help? Ask me anything!",
@@ -133,48 +140,16 @@ const customization = ref<AgentCustomization>({
 })
 
 // The chat styles, the original looks first (all on every plan)
-const chatStyleOptions = [
-    {
-        value: 'CHATBOT' as ChatStyle,
-        label: 'Classic',
-        description: 'The original look: light, neutral and simple.',
-    },
-    {
-        value: 'ASK_ANYTHING' as ChatStyle,
-        label: 'Ask Anything',
-        description: 'Modern AI assistant style for general queries.',
-    },
-    {
-        value: 'GLASS' as ChatStyle,
-        label: 'Glass',
-        description: 'Frosted dark glass with soft glow and rounded bubbles.',
-    },
-    {
-        value: 'TERMINAL' as ChatStyle,
-        label: 'Terminal',
-        description: 'Monospace developer style, square corners.',
-    },
-    {
-        value: 'PLAYFUL' as ChatStyle,
-        label: 'Playful',
-        description: 'Light, friendly and very rounded with warm accents.',
-    },
-    {
-        value: 'CALM_MINT' as ChatStyle,
-        label: 'Calm Mint',
-        description: 'Clean dark-teal with subtle borders.',
-    },
-    {
-        value: 'AURORA' as ChatStyle,
-        label: 'Aurora',
-        description: 'The new ask-me-anything — dark, with a glowing aurora orb avatar.',
-    },
-    {
-        value: 'SUNRISE' as ChatStyle,
-        label: 'Sunrise',
-        description: 'Bright, warm and airy — a light theme with a soft coral accent.',
-    },
-]
+const chatStyleOptions = computed(() => ([
+    { value: 'CHATBOT' as ChatStyle, label: t('agentCustomization.styles.CHATBOT.label'), description: t('agentCustomization.styles.CHATBOT.description') },
+    { value: 'ASK_ANYTHING' as ChatStyle, label: t('agentCustomization.styles.ASK_ANYTHING.label'), description: t('agentCustomization.styles.ASK_ANYTHING.description') },
+    { value: 'GLASS' as ChatStyle, label: t('agentCustomization.styles.GLASS.label'), description: t('agentCustomization.styles.GLASS.description') },
+    { value: 'TERMINAL' as ChatStyle, label: t('agentCustomization.styles.TERMINAL.label'), description: t('agentCustomization.styles.TERMINAL.description') },
+    { value: 'PLAYFUL' as ChatStyle, label: t('agentCustomization.styles.PLAYFUL.label'), description: t('agentCustomization.styles.PLAYFUL.description') },
+    { value: 'CALM_MINT' as ChatStyle, label: t('agentCustomization.styles.CALM_MINT.label'), description: t('agentCustomization.styles.CALM_MINT.description') },
+    { value: 'AURORA' as ChatStyle, label: t('agentCustomization.styles.AURORA.label'), description: t('agentCustomization.styles.AURORA.description') },
+    { value: 'SUNRISE' as ChatStyle, label: t('agentCustomization.styles.SUNRISE.label'), description: t('agentCustomization.styles.SUNRISE.description') },
+]))
 
 
 
@@ -204,12 +179,12 @@ const followUps = computed<boolean>({
 // ---- Widget placement (stored in customization_metadata.widget_display) ----
 // The embed loader reads these as site-wide defaults; options set in the install
 // snippet (window.chattermateConfig / ChatterMate.init) override them per page.
-const displayModeOptions = [
-    { value: 'floating', label: 'Floating bubble', description: 'Classic corner launcher opening a chat window.' },
-    { value: 'sidebar-right', label: 'Right drawer', description: 'Full-height panel sliding in from the right edge.' },
-    { value: 'sidebar-left', label: 'Left drawer', description: 'Full-height panel sliding in from the left edge.' },
-    { value: 'search-bar', label: 'Search bar', description: 'An "Ask anything" bar that opens the Ask AI panel.', askAiOnly: true },
-]
+const displayModeOptions = computed(() => ([
+    { value: 'floating', label: t('agentCustomization.modes.floating.label'), description: t('agentCustomization.modes.floating.description') },
+    { value: 'sidebar-right', label: t('agentCustomization.modes.sidebarRight.label'), description: t('agentCustomization.modes.sidebarRight.description') },
+    { value: 'sidebar-left', label: t('agentCustomization.modes.sidebarLeft.label'), description: t('agentCustomization.modes.sidebarLeft.description') },
+    { value: 'search-bar', label: t('agentCustomization.modes.searchBar.label'), description: t('agentCustomization.modes.searchBar.description'), askAiOnly: true },
+]))
 
 // The search bar opens the Ask AI answer panel, which is what the Ask Anything and
 // Aurora designs are; offering it with a chat-bubble design would promise a surface
@@ -303,9 +278,9 @@ const isLauncherLogoLocked = computed(() => {
 const launcher = useLauncherSettings(customization, () => props.agent.id, () => isLauncherLogoLocked.value)
 
 const launcherHiddenNote = computed(() =>
-    widgetDisplay.value.launcher === false ? "The launcher is hidden. You're using your own button." : null)
+    widgetDisplay.value.launcher === false ? t('agentCustomization.launcher.hiddenNote') : null)
 const launcherPhoneOnlyNote = computed(() =>
-    activeDisplayMode.value === 'search-bar' ? 'On desktop the search bar replaces the launcher. These apply on phones.' : null)
+    activeDisplayMode.value === 'search-bar' ? t('agentCustomization.launcher.phoneOnlyNote') : null)
 
 const launcherPreviewProps = computed<LauncherPreview>(() => launcherPreview(
     launcher, customization.value, widgetDisplay.value, WINDOW_STANDARD, isChatInitiationsLocked.value))
@@ -325,47 +300,53 @@ const toggleSection = (section: SectionId) => {
     }
 }
 
-const BEHAVIOUR_SWITCHES: { key: keyof AgentCustomization; label: string }[] = [
-    { key: 'show_citations', label: 'Citations' },
-    { key: 'collect_email', label: 'Email first' },
-    { key: 'show_ai_disclaimer', label: 'AI disclaimer' },
+const BEHAVIOUR_SWITCHES: { key: 'show_citations' | 'collect_email' | 'show_ai_disclaimer' }[] = [
+    { key: 'show_citations' },
+    { key: 'collect_email' },
+    { key: 'show_ai_disclaimer' },
 ]
 
-const countOf = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`
 
 const sectionSummaries = computed<Record<SectionId, string>>(() => {
     const c = customization.value
-    const style = chatStyleOptions.find((option) => option.value === c.chat_style)?.label ?? c.chat_style ?? ''
+    const style = chatStyleOptions.value.find((option) => option.value === c.chat_style)?.label ?? c.chat_style ?? ''
     const font = (c.font_family ?? '').split(',')[0]
-    const mode = displayModeOptions.find((option) => option.value === activeDisplayMode.value)?.label ?? ''
-    const windowLabel = WINDOW_PRESETS.find((preset) => preset.value === windowSize.active.value)?.label ?? 'Custom'
-    const switchedOn = BEHAVIOUR_SWITCHES.filter((option) => c[option.key]).map((option) => option.label)
+    const mode = displayModeOptions.value.find((option) => option.value === activeDisplayMode.value)?.label ?? ''
+    const windowKey = WINDOW_PRESETS.find((preset) => preset.value === windowSize.active.value)?.value ?? 'custom'
+    const greetingCount = isChatInitiationsLocked.value ? 0 : c.chat_initiation_messages?.length ?? 0
+    const quickCount = isQuickActionsLocked.value ? 0 : c.quick_actions?.length ?? 0
+    const switchedOn = BEHAVIOUR_SWITCHES.filter((option) => c[option.key]).map((option) => t(`agentCustomization.summary.behaviour.${option.key}`))
     return {
         design: [style, font].filter(Boolean).join(' · '),
-        launcher: widgetDisplay.value.launcher === false ? 'Hidden' : launcherSummary(launcher.allowed.value),
-        placement: [mode, widgetDisplay.value.side === 'left' ? 'Left' : 'Right',
-            isSidebarMode.value ? null : `${windowLabel} window`].filter(Boolean).join(' · '),
+        launcher: widgetDisplay.value.launcher === false ? t('agentCustomization.summary.hidden') : launcherSummary(launcher.allowed.value),
+        placement: [mode, widgetDisplay.value.side === 'left' ? t('agentCustomization.left') : t('agentCustomization.right'),
+            isSidebarMode.value ? null : t('agentCustomization.summary.windowOf', { label: windowLabel(windowKey) })].filter(Boolean).join(' · '),
         // What visitors get: saved ones the plan leaves out don't count
-        messages: [countOf(isChatInitiationsLocked.value ? 0 : c.chat_initiation_messages?.length ?? 0, 'greeting'),
-            countOf(isQuickActionsLocked.value ? 0 : c.quick_actions?.length ?? 0, 'quick action')].join(' · '),
-        behaviour: switchedOn.length ? switchedOn.join(' · ') : 'All off',
+        messages: [t('agentCustomization.summary.greetings', { count: greetingCount }, greetingCount),
+            t('agentCustomization.summary.quickActions', { count: quickCount }, quickCount)].join(' · '),
+        behaviour: switchedOn.length ? switchedOn.join(' · ') : t('agentCustomization.summary.allOff'),
     }
 })
 
 // Brand color swatch presets (design grid)
+/** A window preset's label in the active language ('custom' for no preset). */
+const windowLabel = (value: string) =>
+    value === 'custom' ? t('agentCustomization.windowCustom') : t(`agentCustomization.windows.${value}`)
 const accentSwatchColors = ['#C9F24E', '#9D8CFF', '#5FE3D6', '#FF8A73', '#6EA8FF', '#F34611']
 
 // Font picker chip presets (design typography picker)
-const fontPresets = [
+const fontPresets = computed(() => [
     { value: 'Instrument Sans, sans-serif', label: 'Instrument Sans' },
     { value: 'Space Grotesk, sans-serif', label: 'Space Grotesk' },
     { value: 'JetBrains Mono, monospace', label: 'JetBrains Mono' },
-    { value: 'system-ui, sans-serif', label: 'System' },
-]
+    { value: 'system-ui, sans-serif', label: t('agentCustomization.fontSystem') },
+])
 
 // Save state management
 const isSaving = ref(false)
-const saveMessage = ref<{ type: 'success' | 'error', text: string } | null>(null)
+// A success is a key (a language switch re-translates it); an error is the text of the failure
+const saveMessage = ref<{ type: 'success' | 'error', key?: string, text?: string } | null>(null)
+const saveMessageText = computed(() => saveMessage.value ? (saveMessage.value.key ? t(saveMessage.value.key) : saveMessage.value.text ?? '') : '')
 
 /** Saves the customization. True when it saved. */
 const handleSave = async (): Promise<boolean> => {
@@ -385,7 +366,7 @@ const handleSave = async (): Promise<boolean> => {
         emit('preview', customization.value)
         
         // Show success message
-        saveMessage.value = { type: 'success', text: 'Customization saved successfully!' }
+        saveMessage.value = { type: 'success', key: 'agentCustomization.saved' }
         
         // Auto-hide success message after 3 seconds
         setTimeout(() => {
@@ -396,7 +377,7 @@ const handleSave = async (): Promise<boolean> => {
         console.error('Failed to update customization:', error)
         saveMessage.value = { 
             type: 'error', 
-            text: error instanceof Error ? error.message : 'Failed to save customization. Please try again.' 
+            text: error instanceof Error ? error.message : t('agentCustomization.saveFailed')
         }
         return false
     } finally {
@@ -661,12 +642,12 @@ const loadDefaultQuickActions = () => {
 <template>
     <div class="customization-form">
         <div class="form-content">
-            <CustomizationSection id="design" title="Design" :summary="sectionSummaries.design"
+            <CustomizationSection id="design" :title="t('agentCustomization.sections.design')" :summary="sectionSummaries.design"
                 :open="openSection === 'design'" @toggle="toggleSection('design')">
                 <!-- Chat design Section -->
                 <div class="subsection">
-                    <h4 class="subsection-heading">Style</h4>
-                    <p class="section-subtext">Pick the look that fits your store.</p>
+                    <h4 class="subsection-heading">{{ t('agentCustomization.style') }}</h4>
+                    <p class="section-subtext">{{ t('agentCustomization.styleHint') }}</p>
 
                     <div class="chat-style-grid">
                         <button
@@ -693,20 +674,20 @@ const loadDefaultQuickActions = () => {
 
                 <!-- Colors + typography -->
                 <div class="subsection">
-                    <h4 class="subsection-heading">Colors</h4>
-                    <span class="color-label">Brand color</span>
-                    <ColorSwatchPicker v-model="customization.accent_color" :swatches="accentSwatchColors" label="Brand color" />
+                    <h4 class="subsection-heading">{{ t('agentCustomization.colors') }}</h4>
+                    <span class="color-label">{{ t('agentCustomization.brandColor') }}</span>
+                    <ColorSwatchPicker v-model="customization.accent_color" :swatches="accentSwatchColors" :label="t('agentCustomization.brandColor')" />
 
                     <div class="aux-color-row">
                         <label class="aux-color">
-                            <span class="aux-color-label">Background</span>
+                            <span class="aux-color-label">{{ t('agentCustomization.background') }}</span>
                             <span class="aux-color-input">
                                 <input type="color" v-model="customization.chat_background_color">
                                 <span class="aux-color-value">{{ customization.chat_background_color }}</span>
                             </span>
                         </label>
                         <label class="aux-color">
-                            <span class="aux-color-label">Text color</span>
+                            <span class="aux-color-label">{{ t('agentCustomization.textColor') }}</span>
                             <span class="aux-color-input">
                                 <input type="color" v-model="customization.chat_text_color">
                                 <span class="aux-color-value">{{ customization.chat_text_color }}</span>
@@ -714,12 +695,12 @@ const loadDefaultQuickActions = () => {
                         </label>
                     </div>
 
-                    <h4 class="subsection-heading">Typography</h4>
+                    <h4 class="subsection-heading">{{ t('agentCustomization.typography') }}</h4>
                     <div class="font-picker">
                         <div class="font-dropdown" :class="{ 'active': showFontDropdown }">
                             <input type="text" :value="showFontDropdown ? fontSearch : customization.font_family"
                                 @input="e => fontSearch = (e.target as HTMLInputElement).value"
-                                placeholder="Search fonts..." class="font-search"
+                                :placeholder="t('agentCustomization.searchFonts')" class="font-search"
                                 :style="!showFontDropdown ? { fontFamily: customization.font_family } : {}"
                                 :disabled="isLoadingFonts" @focus="showFontDropdown = true">
                             <div v-if="showFontDropdown" class="font-options">
@@ -744,7 +725,7 @@ const loadDefaultQuickActions = () => {
                 </div>
             </CustomizationSection>
 
-            <CustomizationSection id="launcher" title="Launcher" :summary="sectionSummaries.launcher"
+            <CustomizationSection id="launcher" :title="t('agentCustomization.sections.launcher')" :summary="sectionSummaries.launcher"
                 :open="openSection === 'launcher'" @toggle="toggleSection('launcher')">
                 <LauncherSection
                     :settings="launcher"
@@ -756,25 +737,25 @@ const loadDefaultQuickActions = () => {
                     @upgrade="handleUpgrade"
                 >
                     <template #color>
-                        <ColorSwatchPicker v-model="customization.chat_bubble_color" :swatches="LAUNCHER_SWATCHES" label="Launcher color" />
+                        <ColorSwatchPicker v-model="customization.chat_bubble_color" :swatches="LAUNCHER_SWATCHES" :label="t('agentCustomization.launcherColor')" />
                     </template>
                     <label class="citations-toggle">
                         <input type="checkbox" :checked="widgetDisplay.launcher === false"
                             @change="setDisplay('launcher', ($event.target as HTMLInputElement).checked ? false : null)">
                         <span class="citations-toggle-track"><span class="citations-toggle-thumb"></span></span>
                         <span class="citations-toggle-text">
-                            <span class="citations-toggle-title">Hide launcher — I'll use my own button</span>
-                            <span class="citations-toggle-desc">Open the chat from any element with <code>data-chattermate-open</code>, or call <code>ChatterMate.open()</code>.</span>
+                            <span class="citations-toggle-title">{{ t('agentCustomization.hideLauncher') }}</span>
+                            <span class="citations-toggle-desc"><i18n-t keypath="agentCustomization.hideLauncherDesc" scope="global"><template #attr><code>data-chattermate-open</code></template><template #call><code>ChatterMate.open()</code></template></i18n-t></span>
                         </span>
                     </label>
                 </LauncherSection>
             </CustomizationSection>
 
-            <CustomizationSection id="placement" title="Placement" :summary="sectionSummaries.placement"
+            <CustomizationSection id="placement" :title="t('agentCustomization.sections.placement')" :summary="sectionSummaries.placement"
                 :open="openSection === 'placement'" @toggle="toggleSection('placement')">
                 <!-- Widget placement Section -->
                 <div class="subsection">
-                    <p class="section-subtext">How the widget sits on your site — preview it there. Options set in the embed snippet override these.</p>
+                    <p class="section-subtext">{{ t('agentCustomization.placementHint') }}</p>
 
                     <div class="chat-style-grid">
                         <button
@@ -784,7 +765,7 @@ const loadDefaultQuickActions = () => {
                             class="chat-style-card"
                             :class="{ 'active': activeDisplayMode === option.value, 'locked': !isModeAvailable(option) }"
                             :disabled="!isModeAvailable(option)"
-                            :title="isModeAvailable(option) ? undefined : 'Available with the Ask Anything or Aurora design'"
+                            :title="isModeAvailable(option) ? undefined : t('agentCustomization.needsAskDesign')"
                             @click="setDisplay('mode', option.value)"
                         >
                             <div class="chat-style-thumb placement-thumb">
@@ -796,68 +777,68 @@ const loadDefaultQuickActions = () => {
                             </div>
                             <div class="chat-style-desc">
                                 {{ option.description }}
-                                <template v-if="!isModeAvailable(option)"><br>Needs the Ask Anything or Aurora design.</template>
+                                <template v-if="!isModeAvailable(option)"><br>{{ t('agentCustomization.needsAskDesignNote') }}</template>
                             </div>
                         </button>
                     </div>
 
                     <div v-if="!isSidebarMode" class="placement-side-row">
-                        <span class="placement-label">Side</span>
+                        <span class="placement-label">{{ t('agentCustomization.side') }}</span>
                         <div class="placement-side-chips">
                             <button type="button" class="font-chip" :class="{ 'active': (widgetDisplay.side ?? 'right') === 'left' }"
-                                @click="setDisplay('side', 'left')">Left</button>
+                                @click="setDisplay('side', 'left')">{{ t('agentCustomization.left') }}</button>
                             <button type="button" class="font-chip" :class="{ 'active': (widgetDisplay.side ?? 'right') === 'right' }"
-                                @click="setDisplay('side', 'right')">Right</button>
+                                @click="setDisplay('side', 'right')">{{ t('agentCustomization.right') }}</button>
                         </div>
                     </div>
 
                     <div v-if="activeDisplayMode === 'floating' && !isAskAiTheme" class="placement-side-row">
-                        <span id="window-size" class="placement-label">Window</span>
+                        <span id="window-size" class="placement-label">{{ t('agentCustomization.window') }}</span>
                         <div class="placement-side-chips window-chips" role="radiogroup" aria-labelledby="window-size">
                             <button v-for="preset in WINDOW_PRESETS" :key="preset.value" type="button" role="radio"
                                 class="font-chip chip-tick" :class="{ 'active': windowSize.active.value === preset.value }"
                                 :aria-checked="windowSize.active.value === preset.value"
-                                @click="pickWindowPreset(preset)">{{ preset.label }}</button>
+                                @click="pickWindowPreset(preset)">{{ windowLabel(preset.value) }}</button>
                             <button type="button" role="radio" class="font-chip chip-tick"
                                 :class="{ 'active': windowSize.active.value === 'custom' }"
                                 :aria-checked="windowSize.active.value === 'custom'"
-                                @click="pickCustomWindow">Custom</button>
+                                @click="pickCustomWindow">{{ t('agentCustomization.windowCustom') }}</button>
                         </div>
                     </div>
 
                     <div class="placement-fields">
                         <label v-if="showWindowFields" class="placement-field">
-                            <span>Window width (px)</span>
+                            <span>{{ t('agentCustomization.windowWidth') }}</span>
                             <input type="number" class="text-input" :value="widgetDisplay.width" placeholder="400"
                                 :min="PLACEMENT_BOUNDS.width[0]" :max="PLACEMENT_BOUNDS.width[1]"
                                 @change="setDisplayNumber('width', $event)">
                         </label>
                         <label v-if="showWindowFields" class="placement-field">
-                            <span>Window height (px)</span>
+                            <span>{{ t('agentCustomization.windowHeight') }}</span>
                             <input type="number" class="text-input" :value="widgetDisplay.height" placeholder="560"
                                 :min="PLACEMENT_BOUNDS.height[0]" :max="PLACEMENT_BOUNDS.height[1]"
                                 @change="setDisplayNumber('height', $event)">
                         </label>
                         <label v-if="isSidebarMode" class="placement-field">
-                            <span>Drawer width (px)</span>
+                            <span>{{ t('agentCustomization.drawerWidth') }}</span>
                             <input type="number" class="text-input" :value="widgetDisplay.sidebar_width" placeholder="420"
                                 :min="PLACEMENT_BOUNDS.sidebar_width[0]" :max="PLACEMENT_BOUNDS.sidebar_width[1]"
                                 @change="setDisplayNumber('sidebar_width', $event)">
                         </label>
                         <label v-if="activeDisplayMode === 'search-bar'" class="placement-field placement-field-wide">
-                            <span>Search bar text</span>
+                            <span>{{ t('agentCustomization.searchBarText') }}</span>
                             <input type="text" class="text-input" maxlength="80" :value="widgetDisplay.search_placeholder"
                                 placeholder="Ask anything..."
                                 @change="setDisplay('search_placeholder', ($event.target as HTMLInputElement).value)">
                         </label>
                         <label class="placement-field">
-                            <span>Bottom offset (px)</span>
+                            <span>{{ t('agentCustomization.bottomOffset') }}</span>
                             <input type="number" class="text-input" :value="widgetDisplay.offset_bottom" placeholder="20"
                                 :min="PLACEMENT_BOUNDS.offset_bottom[0]" :max="PLACEMENT_BOUNDS.offset_bottom[1]"
                                 @change="setDisplayNumber('offset_bottom', $event)">
                         </label>
                         <label class="placement-field">
-                            <span>Side offset (px)</span>
+                            <span>{{ t('agentCustomization.sideOffset') }}</span>
                             <input type="number" class="text-input" :value="widgetDisplay.offset_side" placeholder="20"
                                 :min="PLACEMENT_BOUNDS.offset_side[0]" :max="PLACEMENT_BOUNDS.offset_side[1]"
                                 @change="setDisplayNumber('offset_side', $event)">
@@ -867,17 +848,17 @@ const loadDefaultQuickActions = () => {
                 </div>
             </CustomizationSection>
 
-            <CustomizationSection id="messages" title="Messages" :summary="sectionSummaries.messages"
+            <CustomizationSection id="messages" :title="t('agentCustomization.sections.messages')" :summary="sectionSummaries.messages"
                 :open="openSection === 'messages'" @toggle="toggleSection('messages')">
                 <!-- Welcome message + quick actions Section -->
                 <div class="subsection">
-                    <h4 class="subsection-heading">Welcome message &amp; quick actions</h4>
+                    <h4 class="subsection-heading">{{ t('agentCustomization.welcomeHeading') }}</h4>
                     <p class="section-subtext">
-                        Shown <strong>inside the chat when it opens</strong> — a greeting bubble and one-tap action buttons. The buttons disappear after the visitor's first message.
+                        <i18n-t keypath="agentCustomization.welcomeSubtext" scope="global"><template #strong><strong>{{ t('agentCustomization.welcomeSubtextStrong') }}</strong></template></i18n-t>
                     </p>
 
                     <div class="form-group">
-                        <label for="welcome-title">Welcome title</label>
+                        <label for="welcome-title">{{ t('agentCustomization.welcomeTitle') }}</label>
                         <input
                             id="welcome-title"
                             type="text"
@@ -886,41 +867,41 @@ const loadDefaultQuickActions = () => {
                             class="text-input"
                             maxlength="100"
                         >
-                        <small class="input-hint">Leave empty to show "{{ welcomeTitleDefault }}".</small>
+                        <small class="input-hint">{{ t('agentCustomization.leaveEmptyShow', { text: welcomeTitleDefault }) }}</small>
                     </div>
 
                     <div class="form-group">
-                        <label for="welcome-subtitle">Welcome subtitle</label>
+                        <label for="welcome-subtitle">{{ t('agentCustomization.welcomeSubtitle') }}</label>
                         <input
                             id="welcome-subtitle"
                             type="text"
                             v-model="customization.welcome_subtitle"
-                            :placeholder="welcomeSubtitleDefault || 'e.g., How can we help?'"
+                            :placeholder="welcomeSubtitleDefault || EXAMPLE_SUBTITLE"
                             class="text-input"
                             maxlength="250"
                         >
-                        <small class="input-hint">{{ welcomeSubtitleDefault ? `Leave empty to show "${welcomeSubtitleDefault}".` : 'Leave empty to show no subtitle.' }}</small>
+                        <small class="input-hint">{{ welcomeSubtitleDefault ? t('agentCustomization.leaveEmptyShow', { text: welcomeSubtitleDefault }) : t('agentCustomization.leaveEmptyNoSubtitle') }}</small>
                     </div>
 
                     <div class="form-group">
-                        <label for="welcome-message">Welcome message</label>
+                        <label for="welcome-message">{{ t('agentCustomization.welcomeMessage') }}</label>
                         <textarea
                             id="welcome-message"
                             v-model="customization.welcome_message"
-                            placeholder="e.g., Hey! 👋 I can track orders, handle returns, or connect you with a human. What can I help with?"
+                            :placeholder="EXAMPLE_WELCOME_MESSAGE"
                             class="text-textarea"
                             rows="3"
                             maxlength="300"
                         ></textarea>
-                        <small class="input-hint">Leave empty to let the agent's first reply greet the visitor.</small>
+                        <small class="input-hint">{{ t('agentCustomization.welcomeMessageHint') }}</small>
                     </div>
 
                     <div class="section-head-row">
-                        <h4 class="subsection-heading">Quick actions</h4>
-                        <button v-if="!isQuickActionsLocked" type="button" class="load-defaults-link" @click="loadDefaultQuickActions">Load defaults</button>
+                        <h4 class="subsection-heading">{{ t('agentCustomization.quickActions') }}</h4>
+                        <button v-if="!isQuickActionsLocked" type="button" class="load-defaults-link" @click="loadDefaultQuickActions">{{ t('agentCustomization.loadDefaults') }}</button>
                         <div v-else class="premium-badge-small">
                             <font-awesome-icon icon="fa-solid fa-crown" />
-                            <span>Premium</span>
+                            <span>{{ t('agentCustomization.premium') }}</span>
                         </div>
                     </div>
 
@@ -931,7 +912,7 @@ const loadDefaultQuickActions = () => {
                             <input
                                 type="text"
                                 v-model="newQuickAction"
-                                placeholder="Track my order"
+                                :placeholder="EXAMPLE_QUICK_ACTION"
                                 class="init-input"
                                 maxlength="60"
                                 @keyup.enter="addQuickAction"
@@ -940,8 +921,8 @@ const loadDefaultQuickActions = () => {
                                 v-if="!isPageRulesLocked"
                                 type="text"
                                 v-model="newQuickActionMatch"
-                                placeholder="Every page, or e.g. /products/*"
-                                aria-label="Show on pages"
+                                :placeholder="t('agentCustomization.everyPageOrExample')"
+                                :aria-label="t('agentCustomization.showOnPages')"
                                 class="init-input init-input--match"
                                 maxlength="200"
                                 @keyup.enter="addQuickAction"
@@ -951,13 +932,13 @@ const loadDefaultQuickActions = () => {
                                 class="init-add-btn"
                                 @click="addQuickAction"
                                 :disabled="!newQuickAction.trim()"
-                                title="Add quick action"
+                                :title="t('agentCustomization.addQuickAction')"
                             >+</button>
                         </div>
                         <div v-if="isPageRulesLocked" class="page-rules-locked" data-testid="page-rules-locked">
                             <font-awesome-icon icon="fa-solid fa-lock" class="page-rules-locked__icon" />
-                            <span>Upgrade to show a quick action only on some pages, like your product pages.</span>
-                            <button type="button" class="page-rules-locked__upgrade" aria-label="Upgrade to show quick actions on some pages" @click="handleUpgrade">Upgrade</button>
+                            <span>{{ t('agentCustomization.pageRulesUpgrade') }}</span>
+                            <button type="button" class="page-rules-locked__upgrade" :aria-label="t('agentCustomization.pageRulesUpgradeAria')" @click="handleUpgrade">{{ t('agentCustomization.upgrade') }}</button>
                         </div>
 
                         <div v-if="customization.quick_actions && customization.quick_actions.length > 0" class="init-list">
@@ -980,8 +961,8 @@ const loadDefaultQuickActions = () => {
                                         type="text"
                                         v-model="editingQuickActionMatch"
                                         class="init-edit-input init-input--match"
-                                        placeholder="Every page"
-                                        aria-label="Show on pages"
+                                        :placeholder="t('agentCustomization.everyPage')"
+                                        :aria-label="t('agentCustomization.showOnPages')"
                                         maxlength="200"
                                         @keyup.enter="saveEditQuickAction"
                                         @keyup.esc="cancelEditQuickAction"
@@ -992,11 +973,11 @@ const loadDefaultQuickActions = () => {
                                         class="page-rules-locked__upgrade"
                                         data-testid="quick-action-every-page"
                                         @click="editingQuickActionMatch = ''"
-                                    >Show on every page</button>
-                                    <button type="button" class="init-icon-btn save" @click="saveEditQuickAction" title="Save">
+                                    >{{ t('agentCustomization.showOnEveryPage') }}</button>
+                                    <button type="button" class="init-icon-btn save" @click="saveEditQuickAction" :title="t('agentCustomization.save')">
                                         <font-awesome-icon icon="fa-solid fa-check" />
                                     </button>
-                                    <button type="button" class="init-icon-btn cancel" @click="cancelEditQuickAction" title="Cancel">
+                                    <button type="button" class="init-icon-btn cancel" @click="cancelEditQuickAction" :title="t('agentCustomization.cancel')">
                                         <font-awesome-icon icon="fa-solid fa-times" />
                                     </button>
                                 </div>
@@ -1007,18 +988,18 @@ const loadDefaultQuickActions = () => {
                                         v-if="actionMatch(action)"
                                         class="init-match"
                                         :class="{ 'init-match--off': isPageRulesLocked }"
-                                        :title="isPageRulesLocked ? 'Not shown on your plan' : `Shown on ${actionMatch(action)}`"
-                                    ><font-awesome-icon v-if="isPageRulesLocked" icon="fa-solid fa-lock" aria-hidden="true" /> {{ actionMatch(action) }}<span v-if="isPageRulesLocked" class="sr-only"> (not shown on your plan)</span></span>
-                                    <button type="button" class="init-icon-btn edit" @click="startEditQuickAction(index)" title="Edit">
+                                        :title="isPageRulesLocked ? t('agentCustomization.notShownOnPlan') : t('agentCustomization.shownOn', { match: actionMatch(action) })"
+                                    ><font-awesome-icon v-if="isPageRulesLocked" icon="fa-solid fa-lock" aria-hidden="true" /> {{ actionMatch(action) }}<span v-if="isPageRulesLocked" class="sr-only"> {{ t('agentCustomization.notShownSr') }}</span></span>
+                                    <button type="button" class="init-icon-btn edit" @click="startEditQuickAction(index)" :title="t('agentCustomization.edit')">
                                         <font-awesome-icon icon="fa-solid fa-pen" />
                                     </button>
-                                    <button type="button" class="init-remove" @click="removeQuickAction(index)" title="Remove">✕</button>
+                                    <button type="button" class="init-remove" @click="removeQuickAction(index)" :title="t('agentCustomization.remove')">✕</button>
                                 </template>
                             </div>
                         </div>
                         <div v-else class="init-empty">
                             <span class="init-empty-icon">ⓘ</span>
-                            <span>No quick actions yet. Add one above.</span>
+                            <span>{{ t('agentCustomization.noQuickActions') }}</span>
                         </div>
                     </template>
                 </div>
@@ -1026,20 +1007,20 @@ const loadDefaultQuickActions = () => {
                 <!-- Greeting messages Section -->
                 <div class="subsection chat-initiation-section" :class="{ 'locked': isChatInitiationsLocked }">
                     <div class="section-head-row">
-                        <h4 class="subsection-heading">Greeting messages</h4>
+                        <h4 class="subsection-heading">{{ t('agentCustomization.greetings') }}</h4>
                         <button
                             v-if="!isChatInitiationsLocked"
                             type="button"
                             class="load-defaults-link"
                             @click="loadDefaultInitiations"
-                        >Load defaults</button>
+                        >{{ t('agentCustomization.loadDefaults') }}</button>
                         <div v-if="isChatInitiationsLocked" class="premium-badge-small">
                             <font-awesome-icon icon="fa-solid fa-crown" />
-                            <span>Premium</span>
+                            <span>{{ t('agentCustomization.premium') }}</span>
                         </div>
                     </div>
                     <p class="section-subtext">
-                        Proactive nudges the agent shows <strong>above the chat launcher</strong> — before a visitor opens the widget.
+                        <i18n-t keypath="agentCustomization.greetingsSubtext" scope="global"><template #strong><strong>{{ t('agentCustomization.greetingsSubtextStrong') }}</strong></template></i18n-t>
                     </p>
 
                     <!-- Locked State -->
@@ -1052,7 +1033,7 @@ const loadDefaultQuickActions = () => {
                             <input
                                 type="text"
                                 v-model="newInitiationMessage"
-                                placeholder="👋 Hi! Need help?"
+                                :placeholder="EXAMPLE_GREETING"
                                 class="init-input"
                                 maxlength="100"
                                 @keyup.enter="addInitiationMessage"
@@ -1062,7 +1043,7 @@ const loadDefaultQuickActions = () => {
                                 class="init-add-btn"
                                 @click="addInitiationMessage"
                                 :disabled="!newInitiationMessage.trim()"
-                                title="Add message"
+                                :title="t('agentCustomization.addMessage')"
                             >+</button>
                         </div>
 
@@ -1083,10 +1064,10 @@ const loadDefaultQuickActions = () => {
                                         @keyup.esc="cancelEditInitiationMessage"
                                         ref="editInput"
                                     >
-                                    <button type="button" class="init-icon-btn save" @click="saveEditInitiationMessage" title="Save">
+                                    <button type="button" class="init-icon-btn save" @click="saveEditInitiationMessage" :title="t('agentCustomization.save')">
                                         <font-awesome-icon icon="fa-solid fa-check" />
                                     </button>
-                                    <button type="button" class="init-icon-btn cancel" @click="cancelEditInitiationMessage" title="Cancel">
+                                    <button type="button" class="init-icon-btn cancel" @click="cancelEditInitiationMessage" :title="t('agentCustomization.cancel')">
                                         <font-awesome-icon icon="fa-solid fa-times" />
                                     </button>
                                 </div>
@@ -1097,7 +1078,7 @@ const loadDefaultQuickActions = () => {
                                         type="button"
                                         class="init-icon-btn edit"
                                         @click="startEditInitiationMessage(index)"
-                                        title="Edit"
+                                        :title="t('agentCustomization.edit')"
                                     >
                                         <font-awesome-icon icon="fa-solid fa-pen" />
                                     </button>
@@ -1105,7 +1086,7 @@ const loadDefaultQuickActions = () => {
                                         type="button"
                                         class="init-remove"
                                         @click="removeInitiationMessage(index)"
-                                        title="Remove"
+                                        :title="t('agentCustomization.remove')"
                                     >✕</button>
                                 </template>
                             </div>
@@ -1113,7 +1094,7 @@ const loadDefaultQuickActions = () => {
 
                         <div v-else-if="customization.chat_initiation_messages && customization.chat_initiation_messages.length === 0" class="init-empty">
                             <span class="init-empty-icon">ⓘ</span>
-                            <span>No messages yet. Add your first message above.</span>
+                            <span>{{ t('agentCustomization.noMessages') }}</span>
                         </div>
                     </div>
                 </div>
@@ -1121,25 +1102,25 @@ const loadDefaultQuickActions = () => {
 
             </CustomizationSection>
 
-            <CustomizationSection id="behaviour" title="Behaviour" :summary="sectionSummaries.behaviour"
+            <CustomizationSection id="behaviour" :title="t('agentCustomization.sections.behaviour')" :summary="sectionSummaries.behaviour"
                 :open="openSection === 'behaviour'" @toggle="toggleSection('behaviour')">
                 <div class="subsection">
                     <label class="citations-toggle">
                         <input type="checkbox" v-model="customization.show_citations">
                         <span class="citations-toggle-track"><span class="citations-toggle-thumb"></span></span>
                         <span class="citations-toggle-text">
-                            <span class="citations-toggle-title">Show citations</span>
-                            <span class="citations-toggle-desc">Shows the sources behind each answer.</span>
+                            <span class="citations-toggle-title">{{ t('agentCustomization.showCitations') }}</span>
+                            <span class="citations-toggle-desc">{{ t('agentCustomization.showCitationsDesc') }}</span>
                         </span>
                     </label>
 
                     <!-- Locked like the greeting messages; the saved switch stays as it was -->
                     <div v-if="isFollowUpsLocked" class="citations-toggle follow-ups-locked" data-testid="follow-ups-locked">
                         <div class="follow-ups-locked__head">
-                            <span class="citations-toggle-title">Suggest follow-up questions</span>
+                            <span class="citations-toggle-title">{{ t('agentCustomization.followUps') }}</span>
                             <div class="premium-badge-small">
                                 <font-awesome-icon icon="fa-solid fa-crown" />
-                                <span>Premium</span>
+                                <span>{{ t('agentCustomization.premium') }}</span>
                             </div>
                         </div>
                         <UpgradeCard gate="follow-ups" lock @upgrade="handleUpgrade" />
@@ -1148,8 +1129,8 @@ const loadDefaultQuickActions = () => {
                         <input type="checkbox" v-model="followUps">
                         <span class="citations-toggle-track"><span class="citations-toggle-thumb"></span></span>
                         <span class="citations-toggle-text">
-                            <span class="citations-toggle-title">Suggest follow-up questions</span>
-                            <span class="citations-toggle-desc">Shows up to three questions to ask next under an answer.</span>
+                            <span class="citations-toggle-title">{{ t('agentCustomization.followUps') }}</span>
+                            <span class="citations-toggle-desc">{{ t('agentCustomization.followUpsDesc') }}</span>
                         </span>
                     </label>
 
@@ -1159,8 +1140,8 @@ const loadDefaultQuickActions = () => {
                             <option value="FR">French</option>
                         </select>
                         <span class="citations-toggle-text">
-                            <span class="citations-toggle-title">Chatbot language</span>
-                            <span class="citations-toggle-desc">What language the widget and its AI replies use. The dashboard stays in English.</span>
+                            <span class="citations-toggle-title">{{ t('agentCustomization.chatbotLanguage') }}</span>
+                            <span class="citations-toggle-desc">{{ t('agentCustomization.chatbotLanguageDesc') }}</span>
                         </span>
                     </label>
 
@@ -1168,8 +1149,8 @@ const loadDefaultQuickActions = () => {
                         <input type="checkbox" v-model="customization.collect_email">
                         <span class="citations-toggle-track"><span class="citations-toggle-thumb"></span></span>
                         <span class="citations-toggle-text">
-                            <span class="citations-toggle-title">Collect email before chat</span>
-                            <span class="citations-toggle-desc">Visitors give their email before they can chat.</span>
+                            <span class="citations-toggle-title">{{ t('agentCustomization.collectEmail') }}</span>
+                            <span class="citations-toggle-desc">{{ t('agentCustomization.collectEmailDesc') }}</span>
                         </span>
                     </label>
 
@@ -1177,8 +1158,8 @@ const loadDefaultQuickActions = () => {
                         <input type="checkbox" v-model="customization.show_ai_disclaimer">
                         <span class="citations-toggle-track"><span class="citations-toggle-thumb"></span></span>
                         <span class="citations-toggle-text">
-                            <span class="citations-toggle-title">Show AI disclaimer</span>
-                            <span class="citations-toggle-desc">Shows “{{ AI_DISCLAIMER_TEXT_EN }}” under the chat while the AI answers.</span>
+                            <span class="citations-toggle-title">{{ t('agentCustomization.showDisclaimer') }}</span>
+                            <span class="citations-toggle-desc">{{ t('agentCustomization.showDisclaimerDesc', { text: AI_DISCLAIMER_TEXT_EN }) }}</span>
                         </span>
                     </label>
                 </div>
@@ -1193,18 +1174,18 @@ const loadDefaultQuickActions = () => {
                     :icon="saveMessage.type === 'success' ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-exclamation'" 
                     class="message-icon"
                 />
-                <span>{{ saveMessage.text }}</span>
+                <span>{{ saveMessageText }}</span>
             </div>
             
             <div class="button-actions">
-                <button class="cancel-button" @click="emit('cancel')" :disabled="isSaving">Cancel</button>
+                <button class="cancel-button" @click="emit('cancel')" :disabled="isSaving">{{ t('common.cancel') }}</button>
                 <button class="save-button" @click="handleSave" :disabled="isSaving">
                     <font-awesome-icon 
                         v-if="isSaving" 
                         icon="fa-solid fa-spinner" 
                         class="spinner"
                     />
-                    <span>{{ isSaving ? 'Saving...' : 'Save Changes' }}</span>
+                    <span>{{ isSaving ? t('agentCustomization.saving') : t('agentCustomization.saveChanges') }}</span>
                 </button>
             </div>
         </div>

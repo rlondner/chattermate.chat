@@ -162,7 +162,22 @@
     "loadDomains": "Impossible de charger les domaines autorisés.",
     "saveDomains": "Impossible d'enregistrer les domaines autorisés.",
     "notSentHint": "Vérifiez votre connexion, puis utilisez « Réessayer » sur le message.",
-    "resetPassword": "Impossible de réinitialiser le mot de passe"
+    "resetPassword": "Impossible de réinitialiser le mot de passe",
+    "deleteAgent": "Impossible de supprimer l'agent",
+    "duplicateAgent": "Échec de la duplication de l'agent",
+    "couldntLoadActions": "Impossible de charger les actions.",
+    "saveAction": "Impossible d'enregistrer l'action.",
+    "updateAction": "Impossible de mettre à jour l'action.",
+    "deleteAction": "Impossible de supprimer l'action.",
+    "loadActionPreview": "Impossible de charger l'aperçu.",
+    "couldntLoadJourneys": "Impossible de charger les parcours.",
+    "saveJourney": "Impossible d'enregistrer le parcours.",
+    "addTemplate": "Impossible d'ajouter ce modèle.",
+    "changeJourney": "Impossible de modifier le parcours.",
+    "reorderJourneys": "Impossible de réordonner les parcours.",
+    "deleteJourney": "Impossible de supprimer le parcours.",
+    "loadFunnel": "Impossible de charger l'entonnoir.",
+    "loadStuck": "Impossible de charger les utilisateurs de cette étape."
   },
   "ticket": {
     "failedToLoadTickets": "Impossible de charger les tickets",

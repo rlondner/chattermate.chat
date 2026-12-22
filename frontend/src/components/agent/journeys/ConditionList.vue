@@ -15,8 +15,11 @@ limitations under the License.
 -->
 <script setup lang="ts">
 /** An editable list of conditions (triggers, done-when, audience rules). */
+import { useI18n } from 'vue-i18n'
 import type { Condition, ConditionKind } from '@/types/journeys'
-import { CONDITION_KINDS, OPERATORS, conditionSource } from './journeyModel'
+import { CONDITION_KINDS, OPERATORS, conditionKindLabel, conditionSource, operatorLabel } from './journeyModel'
+
+const { t } = useI18n()
 
 const model = defineModel<Condition[]>({ required: true })
 const props = defineProps<{
@@ -60,28 +63,28 @@ function remove(index: number) {
 <template>
   <div class="conditions" role="group" :aria-label="label">
     <template v-for="(condition, index) in model" :key="index">
-      <div v-if="index > 0" class="joiner">{{ joiner }}</div>
+      <div v-if="index > 0" class="joiner">{{ t(`agentActions.journeys.conditions.${joiner}`) }}</div>
       <div class="row" :class="{ field: isField(condition) }">
-        <select :id="`${idPrefix}-kind-${index}`" class="input" :value="condition.kind" aria-label="Kind"
+        <select :id="`${idPrefix}-kind-${index}`" class="input" :value="condition.kind" :aria-label="t('agentActions.journeys.conditions.kind')"
           @change="setKind(index, ($event.target as HTMLSelectElement).value as ConditionKind)">
-          <option v-for="kind in kindOptions()" :key="kind.value" :value="kind.value">{{ kind.label }}</option>
+          <option v-for="kind in kindOptions()" :key="kind.value" :value="kind.value">{{ conditionKindLabel(kind.value) }}</option>
         </select>
         <select v-if="picksAction(condition)" :id="`${idPrefix}-value-${index}`" class="input mono" :value="condition.value"
-          aria-label="Action" @change="update(index, { value: ($event.target as HTMLSelectElement).value })">
-          <option value="" disabled>Pick an action</option>
+          :aria-label="t('agentActions.journeys.conditions.action')" @change="update(index, { value: ($event.target as HTMLSelectElement).value })">
+          <option value="" disabled>{{ t('agentActions.journeys.conditions.pickAction') }}</option>
           <option v-for="name in actionNames" :key="name" :value="name">{{ name }}</option>
         </select>
         <input v-else :id="`${idPrefix}-value-${index}`" class="input mono" :value="condition.value" :placeholder="placeholder(condition.kind)"
-          aria-label="Value" :aria-describedby="`${idPrefix}-source-${index}`" @input="update(index, { value: ($event.target as HTMLInputElement).value.trim() })" />
+          :aria-label="t('agentActions.journeys.conditions.value')" :aria-describedby="`${idPrefix}-source-${index}`" @input="update(index, { value: ($event.target as HTMLInputElement).value.trim() })" />
         <template v-if="isField(condition)">
-          <select class="input op" :value="condition.op ?? 'exists'" aria-label="Comparison"
+          <select class="input op" :value="condition.op ?? 'exists'" :aria-label="t('agentActions.journeys.conditions.comparison')"
             @change="update(index, { op: ($event.target as HTMLSelectElement).value as Condition['op'] })">
-            <option v-for="op in OPERATORS" :key="op.value" :value="op.value">{{ op.label }}</option>
+            <option v-for="op in OPERATORS" :key="op.value" :value="op.value">{{ operatorLabel(op.value) }}</option>
           </select>
           <input v-if="condition.op && condition.op !== 'exists'" class="input mono operand" :value="condition.operand ?? ''"
-            aria-label="Compared with" @input="update(index, { operand: ($event.target as HTMLInputElement).value })" />
+            :aria-label="t('agentActions.journeys.conditions.comparedWith')" @input="update(index, { operand: ($event.target as HTMLInputElement).value })" />
         </template>
-        <button type="button" class="remove" :aria-label="`Remove condition ${index + 1}`" @click="remove(index)">✕</button>
+        <button type="button" class="remove" :aria-label="t('agentActions.journeys.conditions.remove', { n: index + 1 })" @click="remove(index)">✕</button>
       </div>
       <p :id="`${idPrefix}-source-${index}`" class="source">
         {{ conditionSource(condition.kind, condition.value).text }}

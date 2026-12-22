@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const getProgress = vi.fn()
 const getAgentById = vi.fn()

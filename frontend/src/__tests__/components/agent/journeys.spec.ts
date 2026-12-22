@@ -34,6 +34,10 @@ import JourneyEditor from '@/components/agent/journeys/JourneyEditor.vue'
 import {
   audienceSummary, blankJourney, conditionSource, formatDuration, journeyProblems, renderPreview, startSummary, stepProblems, unknownVariables,
 } from '@/components/agent/journeys/journeyModel'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const journey = (overrides: Record<string, unknown> = {}) => ({
   ...blankJourney(), id: 'j1', agent_id: 'a1', version: 1, created_at: null, updated_at: null,

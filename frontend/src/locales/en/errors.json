@@ -162,7 +162,22 @@
     "loadDomains": "Couldn’t load the allowed domains.",
     "saveDomains": "Couldn’t save the allowed domains.",
     "notSentHint": "Check your connection, then use Retry on the message.",
-    "resetPassword": "Failed to reset password"
+    "resetPassword": "Failed to reset password",
+    "deleteAgent": "Could not delete the agent",
+    "duplicateAgent": "Failed to duplicate the agent",
+    "couldntLoadActions": "Couldn't load actions.",
+    "saveAction": "Couldn't save the action.",
+    "updateAction": "Couldn't update the action.",
+    "deleteAction": "Couldn't delete the action.",
+    "loadActionPreview": "Couldn't load the preview.",
+    "couldntLoadJourneys": "Couldn't load journeys.",
+    "saveJourney": "Couldn't save the journey.",
+    "addTemplate": "Couldn't add that template.",
+    "changeJourney": "Couldn't change the journey.",
+    "reorderJourneys": "Couldn't reorder journeys.",
+    "deleteJourney": "Couldn't delete the journey.",
+    "loadFunnel": "Couldn't load the funnel.",
+    "loadStuck": "Couldn't load the users on this step."
   },
   "ticket": {
     "failedToLoadTickets": "Failed to load tickets",

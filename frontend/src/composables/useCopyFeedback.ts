@@ -16,6 +16,7 @@ limitations under the License.
 
 import { onBeforeUnmount, ref } from 'vue'
 import { toast } from 'vue-sonner'
+import { i18n } from '@/i18n'
 
 export const COPIED_FOR_MS = 2000
 
@@ -33,7 +34,7 @@ export function useCopyFeedback(copiedForMs: number = COPIED_FOR_MS) {
       await navigator.clipboard.writeText(text)
     } catch (err) {
       console.error('Failed to copy:', err)
-      toast.error('Failed to copy to clipboard')
+      toast.error(i18n.global.t('common.copyFailed'))
       return false
     }
     copied.value = true

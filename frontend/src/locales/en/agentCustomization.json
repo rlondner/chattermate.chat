@@ -1,0 +1,213 @@
+{
+  "launcher": {
+    "sectionHint": "The chat button visitors click to open the widget.",
+    "downgraded": "Your logo and premium animation are off on your current plan.",
+    "color": "Color",
+    "size": "Size",
+    "shape": "Shape",
+    "icon": "Icon",
+    "background": "Background",
+    "animation": "Animation",
+    "yourLogo": "Your logo",
+    "yourLogoPremium": "Your logo, premium",
+    "logoUpsell": "Your own logo is on paid plans.",
+    "uploadAria": "Upload logo",
+    "replace": "Replace",
+    "remove": "Remove",
+    "upload": "Upload logo",
+    "uploadHint": "PNG, WebP or JPEG, up to 1 MB.",
+    "noneNeedsTransparent": "None needs a transparent PNG or WebP.",
+    "premiumLabel": "{label}, premium",
+    "animationUpsell": "{label} is on paid plans.",
+    "previewRegion": "Launcher preview",
+    "closeChat": "Close chat",
+    "openChat": "Open chat",
+    "errors": {
+      "fileType": "Use a PNG, WebP or JPEG file.",
+      "tooLarge": "That file is over 1 MB. Try a smaller one.",
+      "unreadable": "That file isn't an image we can read.",
+      "tooSmall": "That image is too small. Use one at least {min} px wide and tall."
+    },
+    "options": {
+      "size": {
+        "sm": "Small",
+        "md": "Medium",
+        "lg": "Large"
+      },
+      "shape": {
+        "bubble": "Bubble",
+        "circle": "Circle"
+      },
+      "icon": {
+        "dots": "Dots",
+        "chat": "Chat",
+        "headset": "Headset",
+        "help": "Help",
+        "sparkle": "Sparkle"
+      },
+      "animation": {
+        "none": "None",
+        "classic": "Classic",
+        "bounce": "Bounce",
+        "swoosh": "Swoosh",
+        "glow": "Glow"
+      },
+      "background": {
+        "white": "White",
+        "brand": "Brand color",
+        "none": "None"
+      }
+    },
+    "hiddenNote": "The launcher is hidden. You're using your own button.",
+    "phoneOnlyNote": "On desktop the search bar replaces the launcher. These apply on phones."
+  },
+  "styles": {
+    "CHATBOT": {
+      "label": "Classic",
+      "description": "The original look: light, neutral and simple."
+    },
+    "ASK_ANYTHING": {
+      "label": "Ask Anything",
+      "description": "Modern AI assistant style for general queries."
+    },
+    "GLASS": {
+      "label": "Glass",
+      "description": "Frosted dark glass with soft glow and rounded bubbles."
+    },
+    "TERMINAL": {
+      "label": "Terminal",
+      "description": "Monospace developer style, square corners."
+    },
+    "PLAYFUL": {
+      "label": "Playful",
+      "description": "Light, friendly and very rounded with warm accents."
+    },
+    "CALM_MINT": {
+      "label": "Calm Mint",
+      "description": "Clean dark-teal with subtle borders."
+    },
+    "AURORA": {
+      "label": "Aurora",
+      "description": "The new ask-me-anything — dark, with a glowing aurora orb avatar."
+    },
+    "SUNRISE": {
+      "label": "Sunrise",
+      "description": "Bright, warm and airy — a light theme with a soft coral accent."
+    }
+  },
+  "modes": {
+    "floating": {
+      "label": "Floating bubble",
+      "description": "Classic corner launcher opening a chat window."
+    },
+    "sidebarRight": {
+      "label": "Right drawer",
+      "description": "Full-height panel sliding in from the right edge."
+    },
+    "sidebarLeft": {
+      "label": "Left drawer",
+      "description": "Full-height panel sliding in from the left edge."
+    },
+    "searchBar": {
+      "label": "Search bar",
+      "description": "An \"Ask anything\" bar that opens the Ask AI panel."
+    }
+  },
+  "sections": {
+    "design": "Design",
+    "launcher": "Launcher",
+    "placement": "Placement",
+    "messages": "Messages",
+    "behaviour": "Behaviour"
+  },
+  "style": "Style",
+  "styleHint": "Pick the look that fits your store.",
+  "colors": "Colors",
+  "brandColor": "Brand color",
+  "background": "Background",
+  "textColor": "Text color",
+  "typography": "Typography",
+  "searchFonts": "Search fonts...",
+  "fontSystem": "System",
+  "launcherColor": "Launcher color",
+  "hideLauncher": "Hide launcher — I'll use my own button",
+  "hideLauncherDesc": "Open the chat from any element with {attr}, or call {call}.",
+  "placementHint": "How the widget sits on your site — preview it there. Options set in the embed snippet override these.",
+  "needsAskDesign": "Available with the Ask Anything or Aurora design",
+  "needsAskDesignNote": "Needs the Ask Anything or Aurora design.",
+  "side": "Side",
+  "left": "Left",
+  "right": "Right",
+  "window": "Window",
+  "windowCustom": "Custom",
+  "windows": {
+    "compact": "Compact",
+    "standard": "Standard",
+    "large": "Large"
+  },
+  "windowWidth": "Window width (px)",
+  "windowHeight": "Window height (px)",
+  "drawerWidth": "Drawer width (px)",
+  "searchBarText": "Search bar text",
+  "bottomOffset": "Bottom offset (px)",
+  "sideOffset": "Side offset (px)",
+  "welcomeHeading": "Welcome message & quick actions",
+  "welcomeSubtext": "Shown {strong} — a greeting bubble and one-tap action buttons. The buttons disappear after the visitor's first message.",
+  "welcomeSubtextStrong": "inside the chat when it opens",
+  "welcomeTitle": "Welcome title",
+  "leaveEmptyShow": "Leave empty to show \"{text}\".",
+  "welcomeSubtitle": "Welcome subtitle",
+  "leaveEmptyNoSubtitle": "Leave empty to show no subtitle.",
+  "welcomeMessage": "Welcome message",
+  "welcomeMessageHint": "Leave empty to let the agent's first reply greet the visitor.",
+  "quickActions": "Quick actions",
+  "loadDefaults": "Load defaults",
+  "premium": "Premium",
+  "showOnPages": "Show on pages",
+  "addQuickAction": "Add quick action",
+  "pageRulesUpgrade": "Upgrade to show a quick action only on some pages, like your product pages.",
+  "pageRulesUpgradeAria": "Upgrade to show quick actions on some pages",
+  "upgrade": "Upgrade",
+  "everyPage": "Every page",
+  "showOnEveryPage": "Show on every page",
+  "save": "Save",
+  "cancel": "Cancel",
+  "edit": "Edit",
+  "remove": "Remove",
+  "notShownOnPlan": "Not shown on your plan",
+  "shownOn": "Shown on {match}",
+  "notShownSr": "(not shown on your plan)",
+  "noQuickActions": "No quick actions yet. Add one above.",
+  "greetings": "Greeting messages",
+  "greetingsSubtext": "Proactive nudges the agent shows {strong} — before a visitor opens the widget.",
+  "greetingsSubtextStrong": "above the chat launcher",
+  "addMessage": "Add message",
+  "noMessages": "No messages yet. Add your first message above.",
+  "showCitations": "Show citations",
+  "showCitationsDesc": "Shows the sources behind each answer.",
+  "followUps": "Suggest follow-up questions",
+  "followUpsDesc": "Shows up to three questions to ask next under an answer.",
+  "chatbotLanguage": "Chatbot language",
+  "chatbotLanguageDesc": "What language the widget and its AI replies use. The dashboard language is set separately.",
+  "collectEmail": "Collect email before chat",
+  "collectEmailDesc": "Visitors give their email before they can chat.",
+  "showDisclaimer": "Show AI disclaimer",
+  "showDisclaimerDesc": "Shows “{text}” under the chat while the AI answers.",
+  "saved": "Customization saved successfully!",
+  "saveFailed": "Failed to save customization. Please try again.",
+  "saving": "Saving...",
+  "saveChanges": "Save Changes",
+  "summary": {
+    "hidden": "Hidden",
+    "windowOf": "{label} window",
+    "allOff": "All off",
+    "greetings": "{count} greeting | {count} greetings",
+    "quickActions": "{count} quick action | {count} quick actions",
+    "behaviour": {
+      "show_citations": "Citations",
+      "collect_email": "Email first",
+      "show_ai_disclaimer": "AI disclaimer"
+    }
+  },
+  "everyPageOrExample": "Every page, or e.g. /products/*"
+}

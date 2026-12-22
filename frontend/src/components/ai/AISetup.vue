@@ -15,6 +15,7 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { formatNumber } from '@/i18n/format'
 import { useAISetup } from '@/composables/useAISetup'
 import { computed, ref, watch, onMounted } from 'vue'
@@ -24,6 +25,7 @@ import { planDisplayName, planShortName } from '@/utils/planDisplay'
 import { useUpgradePlan } from '@/composables/useUpgradePlan'
 import { aiSetupSubtitle } from './aiSetupSubtitle'
 
+const { t } = useI18n()
 const { upgradeText: lockUpgradeText } = useUpgradePlan('custom_models')
 
 const emit = defineEmits<{
@@ -110,7 +112,7 @@ const modelOptions = computed(() => {
   if (!provider) return []
   const options = [...provider.models]
   if (provider.custom_allowed) {
-    options.push({ value: CUSTOM_MODEL, label: 'Custom model ID…' })
+    options.push({ value: CUSTOM_MODEL, label: t('aiSetup.setup.customModelOption') })
   }
   return options
 })
@@ -152,15 +154,15 @@ watch(
 const currentPlan = computed(() => currentSubscription.value?.plan)
 
 const repliesPerMonth = (maxMessages?: number | null) =>
-  maxMessages ? `${formatNumber(maxMessages)} AI replies a month` : 'unlimited AI replies'
+  maxMessages ? t('aiSetup.setup.repliesMonth', { count: formatNumber(maxMessages) }) : t('aiSetup.setup.unlimitedLower')
 
 // Dynamic message limits based on current plan
 const currentPlanMessageLimit = computed(() => {
   const plan = currentPlan.value
-  return plan?.max_messages ? repliesPerMonth(plan.max_messages) : 'Unlimited AI replies'
+  return plan?.max_messages ? repliesPerMonth(plan.max_messages) : t('aiSetup.setup.unlimited')
 })
 
-const currentPlanName = computed(() => planDisplayName(currentPlan.value) || 'Current Plan')
+const currentPlanName = computed(() => planDisplayName(currentPlan.value) || t('aiSetup.setup.currentPlan'))
 
 // Check available plans and upgrade options
 const availablePlans = computed(() => {
@@ -261,7 +263,7 @@ const nextUpgradePlan = computed(() => {
 const rateLimitText = computed(() => {
   // Default rate limit - this could be made dynamic in the future
   const rateLimit = 100
-  return `${rateLimit} messages a minute`
+  return t('aiSetup.setup.rateLimitValue', { count: formatNumber(rateLimit) })
 })
 
 const nextPlanName = computed(() => planShortName(planDisplayName(nextUpgradePlan.value)))
@@ -353,12 +355,12 @@ const setupChatterMateAI = async () => {
 
 // Button text based on whether we're creating or updating
 const submitButtonText = computed(() => {
-  if (isLoading.value) return 'Saving...'
-  return hasExistingConfig.value ? 'Update Configuration' : 'Save Configuration'
+  if (isLoading.value) return t('aiSetup.setup.saving')
+  return hasExistingConfig.value ? t('aiSetup.setup.update') : t('aiSetup.setup.save')
 })
 
 const chatterMateButtonText = computed(() => {
-  return hasExistingConfig.value ? 'Switch to ChatterMate AI' : 'Use ChatterMate AI'
+  return hasExistingConfig.value ? t('aiSetup.setup.switchCm') : t('aiSetup.setup.useCm')
 })
 
 /** The saved setup already runs on ChatterMate AI: nothing to switch to. */
@@ -380,7 +382,7 @@ const subtitle = computed(() =>
       </div>
 
       <header class="page-header">
-        <h1 class="page-title">AI Configuration</h1>
+        <h1 class="page-title">{{ t('aiSetup.setup.title') }}</h1>
         <p class="page-subtitle">{{ subtitle }}</p>
       </header>
 
@@ -402,7 +404,7 @@ const subtitle = computed(() =>
                 <circle cx="12" cy="12" r="8"></circle>
               </svg>
             </span>
-            <span class="tab-label">ChatterMate AI</span>
+            <span class="tab-label">{{ t('aiSetup.setup.tabCm') }}</span>
           </div>
           <div
             class="tab"
@@ -423,7 +425,7 @@ const subtitle = computed(() =>
                 <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
               </svg>
             </span>
-            <span class="tab-label">Advanced — Bring Your Own Model</span>
+            <span class="tab-label">{{ t('aiSetup.setup.tabByom') }}</span>
             <span v-if="hasEnterpriseModule && isCustomModelsLocked" class="lock-icon">
               <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
@@ -440,10 +442,10 @@ const subtitle = computed(() =>
               <div class="provider-header">
                 <span v-if="usingChatterMate" class="active-pill">
                   <span class="active-dot"></span>
-                  <span class="active-text">ACTIVE</span>
+                  <span class="active-text">{{ t('aiSetup.setup.active') }}</span>
                 </span>
-                <h4>ChatterMate AI</h4>
-                <p class="provider-tagline">Zero setup. Managed models, ready instantly — this is the default.</p>
+                <h4>{{ t('aiSetup.setup.tabCm') }}</h4>
+                <p class="provider-tagline">{{ t('aiSetup.setup.tagline') }}</p>
               </div>
 
               <div class="plan-table">
@@ -453,7 +455,7 @@ const subtitle = computed(() =>
                 </div>
                 <div class="plan-divider"></div>
                 <div class="plan-row rate-limit-row">
-                  <div class="plan-cell plan-label">Rate limit</div>
+                  <div class="plan-cell plan-label">{{ t('aiSetup.setup.rateLimit') }}</div>
                   <div class="plan-cell rate-limit-value">{{ rateLimitText }}</div>
                 </div>
               </div>
@@ -461,10 +463,10 @@ const subtitle = computed(() =>
               <!-- The next plan up, when there is one (hosted editions only) -->
               <div v-if="hasEnterpriseModule && canUpgrade && nextUpgradePlan" class="more-replies">
                 <p class="more-replies-text">
-                  Need more? {{ nextPlanName }} gives you {{ nextPlanReplies }}.
+                  {{ t('aiSetup.setup.needMore', { plan: nextPlanName, replies: nextPlanReplies }) }}
                 </p>
                 <button type="button" class="btn btn-secondary" @click="handleUpgrade">
-                  Upgrade to {{ nextPlanName }}
+                  {{ t('aiSetup.setup.upgradeTo', { plan: nextPlanName }) }}
                 </button>
               </div>
 
@@ -488,20 +490,19 @@ const subtitle = computed(() =>
                       </svg>
                     </div>
                   </div>
-                  <h3>Bring Your Own Model</h3>
+                  <h3>{{ t('aiSetup.setup.lockedTitle') }}</h3>
                   <div class="locked-badge">
                     <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="badge-icon">
                       <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                       <circle cx="12" cy="7" r="4"></circle>
                       <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                     </svg>
-                    <span>Premium Feature</span>
+                    <span>{{ t('aiSetup.setup.premium') }}</span>
                   </div>
                 </div>
                 
                 <p class="locked-description">
-                  Unlock the ability to use your own AI models from providers like OpenAI, Groq, and more. 
-                  Configure custom API keys and select from a wide range of models to power your agents.
+                  {{ t('aiSetup.setup.lockedDesc') }}
                 </p>
                 
                 <div class="locked-features">
@@ -512,8 +513,8 @@ const subtitle = computed(() =>
                       </svg>
                     </div>
                     <div class="feature-content">
-                      <span class="feature-title">Multiple AI Providers</span>
-                      <span class="feature-desc">Support for OpenAI, Groq, and other leading AI providers</span>
+                      <span class="feature-title">{{ t('aiSetup.setup.f1') }}</span>
+                      <span class="feature-desc">{{ t('aiSetup.setup.f1d') }}</span>
                     </div>
                   </div>
                   <div class="feature-item">
@@ -525,8 +526,8 @@ const subtitle = computed(() =>
                       </svg>
                     </div>
                     <div class="feature-content">
-                      <span class="feature-title">Custom API Keys</span>
-                      <span class="feature-desc">Use your own API keys for full control and cost management</span>
+                      <span class="feature-title">{{ t('aiSetup.setup.f2') }}</span>
+                      <span class="feature-desc">{{ t('aiSetup.setup.f2d') }}</span>
                     </div>
                   </div>
                   <div class="feature-item">
@@ -540,8 +541,8 @@ const subtitle = computed(() =>
                       </svg>
                     </div>
                     <div class="feature-content">
-                      <span class="feature-title">Model Selection</span>
-                      <span class="feature-desc">Choose from the latest and most powerful AI models</span>
+                      <span class="feature-title">{{ t('aiSetup.setup.f3') }}</span>
+                      <span class="feature-desc">{{ t('aiSetup.setup.f3d') }}</span>
                     </div>
                   </div>
                   <div class="feature-item">
@@ -553,8 +554,8 @@ const subtitle = computed(() =>
                       </svg>
                     </div>
                     <div class="feature-content">
-                      <span class="feature-title">Advanced Configuration</span>
-                      <span class="feature-desc">Fine-tune model parameters and settings for optimal performance</span>
+                      <span class="feature-title">{{ t('aiSetup.setup.f4') }}</span>
+                      <span class="feature-desc">{{ t('aiSetup.setup.f4d') }}</span>
                     </div>
                   </div>
                 </div>
@@ -577,13 +578,13 @@ const subtitle = computed(() =>
             <!-- Custom Models Form (when unlocked) -->
             <div v-else>
               <form @submit.prevent="handleSubmit" class="setup-form">
-                <h4 class="setup-title">Bring your own model</h4>
+                <h4 class="setup-title">{{ t('aiSetup.setup.byomTitle') }}</h4>
                 <p class="setup-description">
-                  {{ hasExistingConfig ? 'Update your AI provider settings' : 'Connect a provider with your own API key. Full control, your rates.' }}
+                  {{ hasExistingConfig ? t('aiSetup.setup.byomUpdate') : t('aiSetup.setup.byomConnect') }}
                 </p>
 
                 <div class="form-group">
-                  <label>AI Provider</label>
+                  <label>{{ t('aiSetup.setup.provider') }}</label>
                   <div class="provider-grid" role="radiogroup">
                     <button
                       v-for="provider in providers"
@@ -604,7 +605,7 @@ const subtitle = computed(() =>
                 </div>
 
                 <div v-if="selectedProvider?.requires_base_url" class="form-group">
-                  <label for="baseUrl">{{ selectedProvider?.base_url_label || 'Base URL' }}</label>
+                  <label for="baseUrl">{{ selectedProvider?.base_url_label || t('aiSetup.setup.baseUrl') }}</label>
                   <input
                     id="baseUrl"
                     type="text"
@@ -614,12 +615,12 @@ const subtitle = computed(() =>
                     class="form-control form-control-mono"
                   />
                   <p class="key-hint">
-                    {{ selectedProvider?.base_url_hint || 'The endpoint for your provider.' }}
+                    {{ selectedProvider?.base_url_hint || t('aiSetup.setup.baseUrlHint') }}
                   </p>
                 </div>
 
                 <div class="form-group">
-                  <label for="model">{{ selectedProvider?.model_name_label || 'Model Name' }}</label>
+                  <label for="model">{{ selectedProvider?.model_name_label || t('aiSetup.setup.modelName') }}</label>
                   <select
                     id="model"
                     v-model="modelDropdown"
@@ -627,7 +628,7 @@ const subtitle = computed(() =>
                     class="form-control"
                     :disabled="!setupConfig.provider || modelOptions.length === 0"
                   >
-                    <option value="" disabled>Select Model</option>
+                    <option value="" disabled>{{ t('aiSetup.setup.selectModel') }}</option>
                     <option
                       v-for="model in modelOptions"
                       :key="model.value"
@@ -642,19 +643,19 @@ const subtitle = computed(() =>
                     type="text"
                     v-model="setupConfig.model"
                     required
-                    placeholder="Enter the exact model ID (e.g. gpt-6-luna)"
+                    :placeholder="t('aiSetup.setup.customModelPlaceholder')"
                     class="form-control form-control-mono custom-model-input"
                   />
                   <p v-if="useCustomModel" class="key-hint">
-                    Enter any model ID your provider supports — we'll validate it with your API key.
+                    {{ t('aiSetup.setup.customModelHint') }}
                   </p>
                   <p v-if="useCustomModel" class="model-warning">
-                    ⚠️ Custom models aren't verified by ChatterMate. Smaller or older models may not reliably support tool calling and structured output, which can affect knowledge search, lead capture, and ending chats. Prefer a larger, tool-calling-capable model.
+                    {{ t('aiSetup.setup.customModelWarning') }}
                   </p>
                 </div>
 
                 <div v-if="showApiKey" class="form-group">
-                  <label for="apiKey">API Key</label>
+                  <label for="apiKey">{{ t('aiSetup.setup.apiKey') }}</label>
                   <input
                     id="apiKey"
                     type="password"
@@ -664,12 +665,12 @@ const subtitle = computed(() =>
                     class="form-control form-control-mono"
                   />
                   <p class="key-hint">
-                    Your API key will be encrypted and stored securely.<template v-if="selectedProvider?.api_key_url">&nbsp;&nbsp;<a
+                    {{ t('aiSetup.setup.keyHint') }}<template v-if="selectedProvider?.api_key_url">&nbsp;&nbsp;<a
                       :href="selectedProvider.api_key_url"
                       target="_blank"
                       rel="noopener noreferrer"
                       class="key-help-link"
-                    >Get your {{ selectedProvider.label }} API key ↗</a></template>
+                    >{{ t('aiSetup.setup.getKey', { provider: selectedProvider.label }) }}</a></template>
                   </p>
                 </div>
 

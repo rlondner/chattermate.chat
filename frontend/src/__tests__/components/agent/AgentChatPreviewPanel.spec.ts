@@ -41,6 +41,10 @@ vi.mock('@/composables/useFeatureLock', () => ({
 
 import AgentChatPreviewPanel from '@/components/agent/AgentChatPreviewPanel.vue'
 import { PREVIEW_SAMPLE_COPY } from '@/webclient/copy'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const LOOK = { chat_style: 'SUNRISE', chat_background_color: '#ffffff' }
 

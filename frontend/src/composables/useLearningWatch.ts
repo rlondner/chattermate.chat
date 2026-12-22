@@ -16,6 +16,7 @@ limitations under the License.
 
 import { computed, onBeforeUnmount, watch, type Ref } from 'vue'
 import { knowledgeService } from '@/services/knowledge'
+import { i18n } from '@/i18n'
 import type { QueueItem } from '@/types/knowledge'
 
 export const LEARNING_POLL_MS = 5000
@@ -36,8 +37,9 @@ export const READY_PAGES = 3
  *  searchable as soon as it is stored. */
 export const learnedSoFar = (item: Pick<QueueItem, 'pages_learned'>) => {
   const pages = item.pages_learned ?? 0
-  if (!pages) return 'learning…'
-  return `${pages} ${pages === 1 ? 'page' : 'pages'} so far`
+  const { t } = i18n.global
+  if (!pages) return t('agents.knowledge.learning')
+  return t('agents.knowledge.pagesSoFar', { count: pages }, pages)
 }
 
 /** Pages stored so far by the sources still being read. */

@@ -25,9 +25,9 @@ const { domains, draft, loaded, loading, saving, error, add, remove } = useWidge
 
 <template>
   <div class="allowed-domains">
-    <h4 class="allowed-domains-title">Allowed domains</h4>
+    <h4 class="allowed-domains-title">{{ $t('agents.domains.title') }}</h4>
     <p class="allowed-domains-description">
-      Leave this empty to show the widget on any site, including localhost. Add domains to show it only there.
+      {{ $t('agents.domains.description') }}
     </p>
 
     <form class="allowed-domains-form" @submit.prevent="add">
@@ -35,27 +35,27 @@ const { domains, draft, loaded, loading, saving, error, add, remove } = useWidge
         v-model="draft"
         class="allowed-domains-input"
         type="text"
-        placeholder="example.com"
-        aria-label="Domain to allow"
+        :placeholder="$t('agents.domains.placeholder')"
+        :aria-label="$t('agents.domains.inputLabel')"
         :disabled="!loaded || saving"
       >
       <button class="allowed-domains-add" type="submit" :disabled="!loaded || saving || !draft.trim()">
-        Add
+        {{ $t('agents.domains.add') }}
       </button>
     </form>
     <p class="allowed-domains-hint">
-      example.com also covers www.example.com. *.example.com covers its subdomains, not example.com itself.
+      {{ $t('agents.domains.hint') }}
     </p>
 
     <p v-if="error" class="allowed-domains-error" role="alert">{{ error }}</p>
 
-    <ul v-if="domains.length" class="allowed-domains-list" aria-label="Allowed domains">
+    <ul v-if="domains.length" class="allowed-domains-list" :aria-label="$t('agents.domains.title')">
       <li v-for="domain in domains" :key="domain" class="allowed-domains-chip">
         <span class="allowed-domains-name">{{ domain }}</span>
         <button
           class="allowed-domains-remove"
           type="button"
-          :aria-label="`Remove ${domain}`"
+          :aria-label="$t('agents.domains.remove', { domain })"
           :disabled="saving"
           @click="remove(domain)"
         >
@@ -63,7 +63,7 @@ const { domains, draft, loaded, loading, saving, error, add, remove } = useWidge
         </button>
       </li>
     </ul>
-    <p v-else-if="loaded" class="allowed-domains-empty">Any site can show this widget.</p>
+    <p v-else-if="loaded" class="allowed-domains-empty">{{ $t('agents.domains.empty') }}</p>
   </div>
 </template>
 

@@ -16,7 +16,7 @@ limitations under the License.
 
 import { computed, ref } from 'vue'
 import { agentActionsService } from '@/services/agentActions'
-import { apiErrorMessage } from '@/utils/apiError'
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import type { AgentAction, AgentActionInput } from '@/types/agentActions'
 
 /** State and calls for one agent's declared actions. */
@@ -37,7 +37,7 @@ export function useAgentActions(agentId: () => string) {
       actions.value = result.actions
       cap.value = result.cap
     } catch (error) {
-      loadError.value = apiErrorMessage(error, "Couldn't load actions.")
+      loadError.value = apiErrorMessage(error, 'errors.fallback.couldntLoadActions')
     } finally {
       loading.value = false
     }
@@ -56,7 +56,7 @@ export function useAgentActions(agentId: () => string) {
       actions.value = [...actions.value, saved]
       return saved
     } catch (error) {
-      throw new Error(apiErrorMessage(error, "Couldn't save the action."))
+      throw new Error(apiErrorMessage(error, 'errors.fallback.saveAction'))
     } finally {
       saving.value = false
     }
@@ -67,7 +67,7 @@ export function useAgentActions(agentId: () => string) {
       const saved = await agentActionsService.setEnabled(agentId(), actionId, enabled)
       actions.value = actions.value.map((a) => (a.id === saved.id ? saved : a))
     } catch (error) {
-      throw new Error(apiErrorMessage(error, "Couldn't update the action."))
+      throw new Error(apiErrorMessage(error, 'errors.fallback.updateAction'))
     }
   }
 
@@ -76,7 +76,7 @@ export function useAgentActions(agentId: () => string) {
       await agentActionsService.remove(agentId(), actionId)
       actions.value = actions.value.filter((a) => a.id !== actionId)
     } catch (error) {
-      throw new Error(apiErrorMessage(error, "Couldn't delete the action."))
+      throw new Error(apiErrorMessage(error, 'errors.fallback.deleteAction'))
     }
   }
 

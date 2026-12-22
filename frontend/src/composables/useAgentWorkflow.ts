@@ -15,6 +15,7 @@ limitations under the License.
 */
 
 import { apiErrorMessage } from '@/i18n/apiErrors'
+import { i18n } from '@/i18n'
 import { ref, computed } from 'vue'
 import { toast } from 'vue-sonner'
 import { workflowService } from '@/services/workflow'
@@ -39,7 +40,7 @@ export function useAgentWorkflow(agentId: string) {
       // Don't show error toast for 404 - it means agent doesn't have a workflow yet (normal state)
       if (error.response?.status !== 404) {
         workflowError.value = apiErrorMessage(error, 'errors.fallback.fetchWorkflow')
-        toast.error('Failed to fetch workflow', {
+        toast.error(i18n.global.t('agentTools.workflowTab.toast.fetchFailed'), {
           duration: 4000,
           closeButton: true
         })
@@ -67,7 +68,7 @@ export function useAgentWorkflow(agentId: string) {
       const newWorkflow = await workflowService.createWorkflow(workflowData)
       workflow.value = newWorkflow
       
-      toast.success('Workflow created successfully', {
+      toast.success(i18n.global.t('agentTools.workflowTab.toast.created'), {
         duration: 4000,
         closeButton: true
       })
@@ -76,7 +77,7 @@ export function useAgentWorkflow(agentId: string) {
     } catch (error: any) {
       console.error('Error creating workflow:', error)
       workflowError.value = apiErrorMessage(error, 'errors.fallback.createWorkflow')
-      toast.error('Failed to create workflow', {
+      toast.error(i18n.global.t('agentTools.workflowTab.toast.createFailed'), {
         duration: 4000,
         closeButton: true
       })
@@ -94,7 +95,7 @@ export function useAgentWorkflow(agentId: string) {
       const updatedWorkflow = await workflowService.updateWorkflow(workflowId, data)
       workflow.value = updatedWorkflow
       
-      toast.success('Workflow updated successfully', {
+      toast.success(i18n.global.t('agentTools.workflowTab.toast.updated'), {
         duration: 4000,
         closeButton: true
       })
@@ -103,7 +104,7 @@ export function useAgentWorkflow(agentId: string) {
     } catch (error: any) {
       console.error('Error updating workflow:', error)
       workflowError.value = apiErrorMessage(error, 'errors.fallback.updateWorkflow')
-      toast.error('Failed to update workflow', {
+      toast.error(i18n.global.t('agentTools.workflowTab.toast.updateFailed'), {
         duration: 4000,
         closeButton: true
       })
@@ -121,14 +122,14 @@ export function useAgentWorkflow(agentId: string) {
       await workflowService.deleteWorkflow(workflowId)
       workflow.value = null
       
-      toast.success('Workflow deleted successfully', {
+      toast.success(i18n.global.t('agentTools.workflowTab.toast.deleted'), {
         duration: 4000,
         closeButton: true
       })
     } catch (error: any) {
       console.error('Error deleting workflow:', error)
       workflowError.value = apiErrorMessage(error, 'errors.fallback.deleteWorkflow')
-      toast.error('Failed to delete workflow', {
+      toast.error(i18n.global.t('agentTools.workflowTab.toast.deleteFailed'), {
         duration: 4000,
         closeButton: true
       })

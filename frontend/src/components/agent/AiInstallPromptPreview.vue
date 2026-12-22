@@ -23,7 +23,7 @@ defineProps<{ prompt: string }>()
   <details v-if="prompt" class="prompt-preview">
     <summary class="prompt-summary">
       <font-awesome-icon icon="fa-solid fa-chevron-right" class="chevron" aria-hidden="true" />
-      What gets copied
+      {{ $t('agents.installPrompt.whatCopied') }}
     </summary>
     <pre class="prompt-text">{{ prompt }}</pre>
   </details>

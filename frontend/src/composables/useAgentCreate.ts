@@ -15,7 +15,8 @@ limitations under the License.
 */
 
 import { apiErrorMessage } from '@/i18n/apiErrors'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { i18n } from '@/i18n'
 import type { Agent } from '@/types/agent'
 import { agentService } from '@/services/agent'
 
@@ -23,11 +24,16 @@ export function useAgentCreate() {
   const agentName = ref('')
   const useWorkflow = ref(false)
   const isCreating = ref(false)
-  const error = ref('')
+  // The validation problem is kept as a key (a language switch re-translates it); API text is shown as received
+  const problem = ref<{ key: string } | { text: string } | null>(null)
+  const error = computed(() => {
+    if (!problem.value) return ''
+    return 'key' in problem.value ? i18n.global.t(problem.value.key) : problem.value.text
+  })
 
   const validateForm = () => {
     if (!agentName.value.trim()) {
-      error.value = 'Agent name is required'
+      problem.value = { key: 'agents.create.nameRequired' }
       return false
     }
     return true
@@ -38,7 +44,7 @@ export function useAgentCreate() {
     
     try {
       isCreating.value = true
-      error.value = ''
+      problem.value = null
       const newAgent = await agentService.createAgent({
         name: agentName.value.trim(),
         display_name: agentName.value.trim(),
@@ -50,7 +56,7 @@ export function useAgentCreate() {
       
       return newAgent
     } catch (err: any) {
-      error.value = apiErrorMessage(err, 'errors.fallback.createAgent')
+      problem.value = { text: apiErrorMessage(err, 'errors.fallback.createAgent') }
       return null
     } finally {
       isCreating.value = false

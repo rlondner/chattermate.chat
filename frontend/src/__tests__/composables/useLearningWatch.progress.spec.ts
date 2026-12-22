@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { READY_PAGES, learnedSoFar, pagesLearnedSoFar, readyToTry } from '@/composables/useLearningWatch'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 describe('progress while a site is learned page by page', () => {
   it.each([

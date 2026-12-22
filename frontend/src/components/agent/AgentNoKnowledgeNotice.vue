@@ -61,8 +61,8 @@ watch(() => props.tab, check)
 
 <template>
   <div v-if="bare && tab !== 'knowledge'" class="no-kb" role="status">
-    <span>This agent has no knowledge linked, so it can only give general answers.</span>
-    <button class="no-kb__action" type="button" @click="$emit('open-knowledge')">Add knowledge</button>
+    <span>{{ $t('agents.noKnowledge.message') }}</span>
+    <button class="no-kb__action" type="button" @click="$emit('open-knowledge')">{{ $t('agents.noKnowledge.action') }}</button>
   </div>
 </template>
 

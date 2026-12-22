@@ -12,6 +12,10 @@ vi.mock('@/services/knowledge', () => ({
 }))
 
 import { useKnowledgeManagement } from '@/composables/useKnowledgeManagement'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const setup = () => useKnowledgeManagement('agent-1', 'org-1')
 

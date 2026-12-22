@@ -17,6 +17,7 @@ limitations under the License.
 /** The agent's Journeys tab: the list, the template gallery, the editor and the funnel. */
 import { computed, onMounted, ref } from 'vue'
 import { toast } from 'vue-sonner'
+import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
 import ToggleSwitch from '@/components/common/ToggleSwitch.vue'
 import { useAgentActions } from '@/composables/useAgentActions'
@@ -29,6 +30,7 @@ import JourneyFunnel from './JourneyFunnel.vue'
 import TemplateGallery from './TemplateGallery.vue'
 import { audienceSummary, startSummary } from './journeyModel'
 
+const { t } = useI18n()
 const props = defineProps<{ agentId: string }>()
 
 type View = { kind: 'list' } | { kind: 'gallery' } | { kind: 'edit'; journey: Journey | null; stepId?: string } | { kind: 'funnel'; journey: Journey }
@@ -68,12 +70,12 @@ async function run<T>(work: () => Promise<T>, success?: string): Promise<T | und
 }
 
 async function handleSave(input: JourneyInput) {
-  const saved = await run(() => save(input, editing.value?.id), 'Journey saved')
+  const saved = await run(() => save(input, editing.value?.id), t('agentActions.journeys.tab.saved'))
   if (saved) view.value = { kind: 'edit', journey: saved, stepId: currentStepId.value }
 }
 
 async function useTemplate(key: string) {
-  const made = await run(() => fromTemplate(key), 'Added as a draft')
+  const made = await run(() => fromTemplate(key), t('agentActions.journeys.tab.addedDraft'))
   if (made) view.value = { kind: 'edit', journey: made }
 }
 
@@ -82,41 +84,41 @@ const toggleLive = (journey: Journey, live: boolean) => run(() => setStatus(jour
 async function confirmDelete() {
   const journey = pendingDelete.value
   pendingDelete.value = null
-  if (journey) await run(() => remove(journey.id), `Deleted ${journey.name}`)
+  if (journey) await run(() => remove(journey.id), t('agentActions.journeys.tab.deleted', { name: journey.name }))
 }
 
-const statusLabel = (journey: Journey) => ({ live: 'Live', paused: 'Paused', draft: 'Draft' })[journey.status]
+const statusLabel = (journey: Journey) => t(`agentActions.journeys.tab.status.${journey.status}`)
 </script>
 
 <template>
-  <section class="agent-tab journeys-tab" aria-label="Journeys">
+  <section class="agent-tab journeys-tab" :aria-label="t('agentActions.journeys.tab.title')">
     <template v-if="view.kind === 'list'">
       <div class="tab-head">
         <div>
-          <h3 class="tab-title">Journeys</h3>
-          <p class="tab-sub">Guide users through your app one step at a time. The agent watches where they are and helps them finish each step.</p>
+          <h3 class="tab-title">{{ t('agentActions.journeys.tab.title') }}</h3>
+          <p class="tab-sub">{{ t('agentActions.journeys.tab.subtitle') }}</p>
         </div>
         <div v-if="canManage" class="row">
-          <button type="button" class="btn" @click="view = { kind: 'gallery' }">Templates</button>
-          <button type="button" class="btn accent" @click="view = { kind: 'edit', journey: null }">New journey</button>
+          <button type="button" class="btn" @click="view = { kind: 'gallery' }">{{ t('agentActions.journeys.tab.templates') }}</button>
+          <button type="button" class="btn accent" @click="view = { kind: 'edit', journey: null }">{{ t('agentActions.journeys.tab.new') }}</button>
         </div>
       </div>
 
-      <p v-if="loading" class="state">Loading journeys…</p>
-      <div v-else-if="loadError" class="state error">{{ loadError }} <button type="button" class="link" @click="load">Try again</button></div>
+      <p v-if="loading" class="state">{{ t('agentActions.journeys.tab.loading') }}</p>
+      <div v-else-if="loadError" class="state error">{{ loadError }} <button type="button" class="link" @click="load">{{ t('agentActions.journeys.tab.retry') }}</button></div>
       <div v-else-if="!journeys.length" class="empty">
-        <h4>No journeys yet</h4>
-        <p>Start from a template or build one from scratch.</p>
-        <p class="hint">{{ actions.length }} actions declared · {{ contextKeys.length }} context fields seen</p>
+        <h4>{{ t('agentActions.journeys.tab.emptyTitle') }}</h4>
+        <p>{{ t('agentActions.journeys.tab.emptyBody') }}</p>
+        <p class="hint">{{ t('agentActions.journeys.tab.declared', { actions: t('agentActions.journeys.tab.actionsDeclared', { count: actions.length }, actions.length), fields: t('agentActions.journeys.tab.fieldsSeen', { count: contextKeys.length }, contextKeys.length) }) }}</p>
         <div class="row">
-          <button v-if="canManage" type="button" class="btn accent" @click="view = { kind: 'gallery' }">See {{ templates.length }} templates</button>
-          <button v-if="canManage" type="button" class="link" @click="view = { kind: 'edit', journey: null }">start a blank journey</button>
+          <button v-if="canManage" type="button" class="btn accent" @click="view = { kind: 'gallery' }">{{ t('agentActions.journeys.tab.seeTemplates', { count: templates.length }, templates.length) }}</button>
+          <button v-if="canManage" type="button" class="link" @click="view = { kind: 'edit', journey: null }">{{ t('agentActions.journeys.tab.startBlank') }}</button>
         </div>
       </div>
-      <div v-else class="table" role="table" aria-label="Journeys">
+      <div v-else class="table" role="table" :aria-label="t('agentActions.journeys.tab.title')">
         <div class="trow head" role="row">
-          <span role="columnheader">Journey</span><span role="columnheader">Status</span><span role="columnheader">Audience</span>
-          <span role="columnheader">Starts when</span><span role="columnheader">Steps</span><span role="columnheader"><span class="sr-only">Actions</span></span>
+          <span role="columnheader">{{ t('agentActions.journeys.tab.cols.journey') }}</span><span role="columnheader">{{ t('agentActions.journeys.tab.cols.status') }}</span><span role="columnheader">{{ t('agentActions.journeys.tab.cols.audience') }}</span>
+          <span role="columnheader">{{ t('agentActions.journeys.tab.cols.starts') }}</span><span role="columnheader">{{ t('agentActions.journeys.tab.cols.steps') }}</span><span role="columnheader"><span class="sr-only">{{ t('agentActions.journeys.tab.cols.actions') }}</span></span>
         </div>
         <div v-for="(journey, i) in journeys" :key="journey.id" class="trow" role="row">
           <span role="cell">
@@ -124,7 +126,7 @@ const statusLabel = (journey: Journey) => ({ live: 'Live', paused: 'Paused', dra
             <span class="key">{{ journey.key }}</span>
           </span>
           <span role="cell" class="status">
-            <ToggleSwitch :model-value="journey.status === 'live'" :label="`${journey.name} live`"
+            <ToggleSwitch :model-value="journey.status === 'live'" :label="t('agentActions.journeys.tab.liveLabel', { name: journey.name })"
               :disabled="!canManage || saving" @update:model-value="toggleLive(journey, $event)" />
             <span class="pill" :class="journey.status">{{ statusLabel(journey) }}</span>
           </span>
@@ -132,16 +134,16 @@ const statusLabel = (journey: Journey) => ({ live: 'Live', paused: 'Paused', dra
           <span role="cell" class="muted">{{ startSummary(journey.definition) }}</span>
           <span role="cell">{{ journey.definition.steps.length }}</span>
           <span role="cell" class="tools">
-            <button type="button" class="link" @click="view = { kind: 'funnel', journey }">Funnel</button>
+            <button type="button" class="link" @click="view = { kind: 'funnel', journey }">{{ t('agentActions.journeys.tab.funnel') }}</button>
             <template v-if="canManage">
-              <button type="button" :aria-label="`Move ${journey.name} up`" :disabled="i === 0" @click="run(() => move(journey.id, -1))">↑</button>
-              <button type="button" :aria-label="`Move ${journey.name} down`" :disabled="i === journeys.length - 1" @click="run(() => move(journey.id, 1))">↓</button>
-              <button type="button" :aria-label="`Delete ${journey.name}`" @click="pendingDelete = journey">✕</button>
+              <button type="button" :aria-label="t('agentActions.journeys.tab.moveUp', { name: journey.name })" :disabled="i === 0" @click="run(() => move(journey.id, -1))">↑</button>
+              <button type="button" :aria-label="t('agentActions.journeys.tab.moveDown', { name: journey.name })" :disabled="i === journeys.length - 1" @click="run(() => move(journey.id, 1))">↓</button>
+              <button type="button" :aria-label="t('agentActions.journeys.tab.deleteAria', { name: journey.name })" @click="pendingDelete = journey">✕</button>
             </template>
           </span>
         </div>
       </div>
-      <p v-if="journeys.length" class="hint">A user is in one journey at a time. If several match, the higher one wins.</p>
+      <p v-if="journeys.length" class="hint">{{ t('agentActions.journeys.tab.oneAtATime') }}</p>
     </template>
 
     <TemplateGallery v-else-if="view.kind === 'gallery'" :templates="templates" :busy="saving"
@@ -154,11 +156,11 @@ const statusLabel = (journey: Journey) => ({ live: 'Live', paused: 'Paused', dra
     <JourneyFunnel v-else-if="view.kind === 'funnel'" :agent-id="agentId" :journey="view.journey"
       @back="view = { kind: 'list' }" @open-step="view = { kind: 'edit', journey: view.journey, stepId: $event }" />
 
-    <BaseModal v-if="pendingDelete" title="Delete journey?" @close="pendingDelete = null">
-      <p class="modal-text">{{ pendingDelete.name }} stops for every user, and its funnel is lost.</p>
+    <BaseModal v-if="pendingDelete" :title="t('agentActions.journeys.tab.deleteTitle')" @close="pendingDelete = null">
+      <p class="modal-text">{{ t('agentActions.journeys.tab.deleteBody', { name: pendingDelete.name }) }}</p>
       <template #actions>
-        <button type="button" class="btn ghost" @click="pendingDelete = null">Cancel</button>
-        <button type="button" class="btn danger" @click="confirmDelete">Delete</button>
+        <button type="button" class="btn ghost" @click="pendingDelete = null">{{ t('agentActions.journeys.tab.cancel') }}</button>
+        <button type="button" class="btn danger" @click="confirmDelete">{{ t('agentActions.journeys.tab.delete') }}</button>
       </template>
     </BaseModal>
   </section>

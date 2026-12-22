@@ -16,7 +16,9 @@ limitations under the License.
 
 <script setup lang="ts">
 import { nextTick, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 
+const { t } = useI18n()
 defineProps<{ name: string; disabled?: boolean }>()
 const emit = defineEmits<{ (e: 'remove'): void }>()
 
@@ -44,12 +46,12 @@ const confirm = () => {
 </script>
 
 <template>
-  <span v-if="confirming" class="confirm" role="group" :aria-label="`Remove ${name}?`" @keydown.esc="keep">
-    <span class="question" aria-hidden="true">Remove?</span>
-    <button type="button" class="choice danger" :disabled="disabled" @click="confirm">Remove</button>
-    <button ref="keepButton" type="button" class="choice" @click="keep">Keep</button>
+  <span v-if="confirming" class="confirm" role="group" :aria-label="t('aiSetup.onboarding.sourceRemove.confirmAria', { name: name })" @keydown.esc="keep">
+    <span class="question" aria-hidden="true">{{ t('aiSetup.onboarding.sourceRemove.question') }}</span>
+    <button type="button" class="choice danger" :disabled="disabled" @click="confirm">{{ t('aiSetup.onboarding.sourceRemove.remove') }}</button>
+    <button ref="keepButton" type="button" class="choice" @click="keep">{{ t('aiSetup.onboarding.sourceRemove.keep') }}</button>
   </span>
-  <button v-else ref="trigger" type="button" class="source-remove" :disabled="disabled" :aria-label="`Remove ${name}`" @click="ask">
+  <button v-else ref="trigger" type="button" class="source-remove" :disabled="disabled" :aria-label="t('aiSetup.onboarding.sourceRemove.removeAria', { name: name })" @click="ask">
     <font-awesome-icon icon="fa-solid fa-xmark" aria-hidden="true" />
   </button>
 </template>

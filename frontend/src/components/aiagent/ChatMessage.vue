@@ -15,9 +15,11 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import robotIcon from '@/assets/robot.png'
 import userIcon from '@/assets/user.png'
 
+const { t } = useI18n()
 defineProps<{
     role: 'user' | 'bot' | 'error' | 'agent'
     content: string
@@ -31,10 +33,10 @@ defineProps<{
     <div class="message" :class="role">
         <div class="avatar" :class="role">
             <template v-if="role === 'user'">
-                <img :src="userIcon" alt="User" class="user-icon" />
+                <img :src="userIcon" :alt="t('aiSetup.chat.user')" class="user-icon" />
             </template>
             <template v-else-if="role === 'bot'">
-                <img :src="avatar || robotIcon" :alt="agent || 'AI Assistant'" class="robot-icon" />
+                <img :src="avatar || robotIcon" :alt="agent || t('aiSetup.chat.assistant')" class="robot-icon" />
             </template>
             <template v-else>
                 ⚠️

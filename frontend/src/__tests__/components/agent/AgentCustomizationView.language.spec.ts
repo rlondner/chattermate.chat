@@ -31,6 +31,10 @@ vi.mock('@/composables/useEnterpriseFeatures', async () => {
 })
 
 import AgentCustomizationView from '@/components/agent/AgentCustomizationView.vue'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const agentWith = (language?: string) => ({
   id: 'a1', name: 'Sales Guide', display_name: 'GlideAgent', description: null,

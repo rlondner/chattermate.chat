@@ -17,8 +17,10 @@ limitations under the License.
 <script setup lang="ts">
 import { formatDate as formatLocaleDate } from '@/i18n/format'
 import { computed, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { knowledgeService } from '@/services/knowledge'
 
+const { t } = useI18n()
 const props = defineProps<{
   agentId: string
   organizationId: string
@@ -55,7 +57,7 @@ const add = async () => {
   const text = content.value.trim()
   // Say why rather than leave the button dead with no reason given.
   if (text.length < MIN_LENGTH) {
-    error.value = 'Add a few sentences so it has something to answer from.'
+    error.value = t('aiSetup.onboarding.fallback.tooShort')
     return
   }
   saving.value = true
@@ -64,7 +66,7 @@ const add = async () => {
     content.value = ''
     emit('added')
   } catch (err: any) {
-    error.value = err?.message || 'Could not add that text'
+    error.value = err?.message || t('aiSetup.onboarding.fallback.addFailed')
   } finally {
     saving.value = false
   }
@@ -83,16 +85,16 @@ const cancel = () => {
       v-model="content"
       class="text-area"
       rows="6"
-      aria-label="Text about your business"
-      placeholder="Paste what customers ask about: what you sell, prices, delivery, opening hours…"
+      :aria-label="t('aiSetup.onboarding.fallback.aria')"
+      :placeholder="t('aiSetup.onboarding.fallback.placeholder')"
       :disabled="saving"
     ></textarea>
     <p v-if="error" class="step-error" role="alert">{{ error }}</p>
     <div class="fallback-actions">
       <button type="button" class="btn-soft" :disabled="!hasText || saving" @click="add">
-        {{ saving ? 'Adding…' : 'Add this text' }}
+        {{ saving ? t('aiSetup.onboarding.fallback.adding') : t('aiSetup.onboarding.fallback.add') }}
       </button>
-      <button type="button" class="btn-text" :disabled="saving" @click="cancel">Cancel</button>
+      <button type="button" class="btn-text" :disabled="saving" @click="cancel">{{ t('aiSetup.onboarding.fallback.cancel') }}</button>
     </div>
   </div>
 </template>

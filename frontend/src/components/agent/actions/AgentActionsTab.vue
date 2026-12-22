@@ -16,15 +16,17 @@ limitations under the License.
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { formatDistanceToNow } from 'date-fns'
+import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
 import ToggleSwitch from '@/components/common/ToggleSwitch.vue'
+import { formatRelative } from '@/i18n/format'
 import { useAgentActions } from '@/composables/useAgentActions'
 import { permissionChecks } from '@/utils/permissions'
 import type { AgentAction, AgentActionInput } from '@/types/agentActions'
 import ActionEditor from './ActionEditor.vue'
 import ActionPolicyBadge from './ActionPolicyBadge.vue'
 
+const { t } = useI18n()
 const props = defineProps<{ agentId: string }>()
 
 const { actions, cap, atCap, loading, saving, loadError, load, save, setEnabled, remove } = useAgentActions(() => props.agentId)
@@ -41,14 +43,14 @@ const REGISTER_EXAMPLE = `ChatterMate.registerActions({
 })`
 
 function seenLabel(action: AgentAction): string {
-  if (!action.last_registered_at) return 'Not registered'
-  return formatDistanceToNow(new Date(action.last_registered_at), { addSuffix: true })
+  if (!action.last_registered_at) return t('agentActions.tab.notRegistered')
+  return formatRelative(action.last_registered_at)
 }
 
 async function handleSave(input: AgentActionInput) {
   try {
     const saved = await save(input, editingAction.value?.id)
-    toast.success(`Saved ${saved.name}`)
+    toast.success(t('agentActions.tab.saved', { name: saved.name }))
     editing.value = saved
   } catch (error) {
     toast.error((error as Error).message)
@@ -70,7 +72,7 @@ async function confirmDelete() {
   try {
     await remove(action.id)
     if (editingAction.value?.id === action.id) editing.value = null
-    toast.success(`Deleted ${action.name}`)
+    toast.success(t('agentActions.tab.deleted', { name: action.name }))
   } catch (error) {
     toast.error((error as Error).message)
   }
@@ -80,38 +82,38 @@ onMounted(load)
 </script>
 
 <template>
-  <section class="agent-tab actions-tab" aria-label="Actions">
+  <section class="agent-tab actions-tab" :aria-label="t('agentActions.tab.title')">
     <div class="tab-head">
       <div>
-        <h3 class="tab-title">Actions</h3>
-        <p class="tab-sub">Things this agent can do in your app for the signed-in user. Your page supplies the code for each one.</p>
+        <h3 class="tab-title">{{ t('agentActions.tab.title') }}</h3>
+        <p class="tab-sub">{{ t('agentActions.tab.subtitle') }}</p>
       </div>
       <button v-if="canManage" class="btn accent" :disabled="atCap || loading" @click="editing = 'new'">
-        <font-awesome-icon icon="fa-solid fa-plus" /> New action
+        <font-awesome-icon icon="fa-solid fa-plus" /> {{ t('agentActions.tab.new') }}
       </button>
     </div>
 
-    <p v-if="loading" class="state">Loading actions…</p>
+    <p v-if="loading" class="state">{{ t('agentActions.tab.loading') }}</p>
     <div v-else-if="loadError" class="state error">
-      {{ loadError }} <button class="link" @click="load">Try again</button>
+      {{ loadError }} <button class="link" @click="load">{{ t('agentActions.tab.retry') }}</button>
     </div>
 
     <div v-else class="actions-grid" :class="{ editing: editing }">
       <section>
         <div v-if="actions.length === 0" class="empty">
-          <h4>No actions yet</h4>
-          <p>Add an action, then register its code on your page:</p>
+          <h4>{{ t('agentActions.tab.emptyTitle') }}</h4>
+          <p>{{ t('agentActions.tab.emptyBody') }}</p>
           <pre class="code">{{ REGISTER_EXAMPLE }}</pre>
         </div>
 
-        <div v-else class="table" role="table" aria-label="Actions">
+        <div v-else class="table" role="table" :aria-label="t('agentActions.tab.title')">
           <div class="row head" role="row">
-            <span role="columnheader">Name</span>
-            <span role="columnheader">Label</span>
-            <span role="columnheader">Asks first</span>
-            <span role="columnheader">Seen</span>
-            <span role="columnheader">On</span>
-            <span role="columnheader"><span class="sr-only">Delete</span></span>
+            <span role="columnheader">{{ t('agentActions.tab.cols.name') }}</span>
+            <span role="columnheader">{{ t('agentActions.tab.cols.label') }}</span>
+            <span role="columnheader">{{ t('agentActions.tab.cols.asks') }}</span>
+            <span role="columnheader">{{ t('agentActions.tab.cols.seen') }}</span>
+            <span role="columnheader">{{ t('agentActions.tab.cols.on') }}</span>
+            <span role="columnheader"><span class="sr-only">{{ t('agentActions.tab.cols.delete') }}</span></span>
           </div>
           <div
             v-for="action in actions"
@@ -130,22 +132,22 @@ onMounted(load)
             <span role="cell" @click.stop>
               <ToggleSwitch
                 :model-value="action.enabled"
-                :label="`Turn ${action.name} ${action.enabled ? 'off' : 'on'}`"
+                :label="action.enabled ? t('agentActions.tab.turnOff', { name: action.name }) : t('agentActions.tab.turnOn', { name: action.name })"
                 :disabled="saving || !canManage"
                 @update:model-value="toggleEnabled(action, $event)"
               />
             </span>
             <span role="cell" @click.stop>
-              <button v-if="canManage" class="icon-btn" :aria-label="`Delete ${action.name}`" @click="pendingDelete = action">
+              <button v-if="canManage" class="icon-btn" :aria-label="t('agentActions.tab.deleteAria', { name: action.name })" @click="pendingDelete = action">
                 <font-awesome-icon icon="fa-solid fa-trash" />
               </button>
             </span>
           </div>
         </div>
         <p class="foot">
-          {{ actions.length }} of {{ cap }} actions.
-          <template v-if="atCap">Upgrade to add more.</template>
-          “Seen” is the last time a page registered code for the action. Actions only run on your allowed domains.
+          {{ t('agentActions.tab.count', { count: actions.length, cap }) }}
+          <template v-if="atCap">{{ t('agentActions.tab.upgrade') }}</template>
+          {{ t('agentActions.tab.footNote') }}
         </p>
       </section>
 
@@ -160,13 +162,15 @@ onMounted(load)
       />
     </div>
 
-    <BaseModal v-if="pendingDelete" title="Delete action?" @close="pendingDelete = null">
+    <BaseModal v-if="pendingDelete" :title="t('agentActions.tab.deleteTitle')" @close="pendingDelete = null">
       <p class="modal-text">
-        <span class="mono">{{ pendingDelete.name }}</span> will stop working on every page right away.
+        <i18n-t keypath="agentActions.tab.deleteBody" scope="global">
+          <template #name><span class="mono">{{ pendingDelete.name }}</span></template>
+        </i18n-t>
       </p>
       <template #actions>
-        <button class="btn ghost" @click="pendingDelete = null">Cancel</button>
-        <button class="btn danger" @click="confirmDelete">Delete</button>
+        <button class="btn ghost" @click="pendingDelete = null">{{ t('agentActions.tab.cancel') }}</button>
+        <button class="btn danger" @click="confirmDelete">{{ t('agentActions.tab.deleteBtn') }}</button>
       </template>
     </BaseModal>
   </section>

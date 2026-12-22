@@ -32,6 +32,10 @@ vi.mock('@/utils/storage', () => ({
 }))
 
 import StepTeach from '@/components/aiagent/onboarding/steps/StepTeach.vue'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const empty = { knowledge: [], pagination: { total_pages: 0 } }
 const failed = (id: number, source: string, reason = 'This site could not be found.') => ({

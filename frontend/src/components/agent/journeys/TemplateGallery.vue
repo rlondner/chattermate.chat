@@ -16,8 +16,10 @@ limitations under the License.
 <script setup lang="ts">
 /** Shipped journey templates, by group. Using one makes a draft to adjust. */
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { JourneyTemplate } from '@/types/journeys'
 
+const { t } = useI18n()
 const props = defineProps<{ templates: JourneyTemplate[]; busy: boolean }>()
 const emit = defineEmits<{ (e: 'use', key: string): void; (e: 'blank'): void; (e: 'back'): void }>()
 
@@ -32,29 +34,29 @@ const shown = computed(() => props.templates.filter((t) =>
 <template>
   <div class="gallery">
     <header class="head">
-      <button type="button" class="btn ghost" @click="emit('back')">← Journeys</button>
-      <h3>Templates</h3>
+      <button type="button" class="btn ghost" @click="emit('back')">{{ t('agentActions.journeys.gallery.back') }}</button>
+      <h3>{{ t('agentActions.journeys.gallery.title') }}</h3>
       <span class="spacer"></span>
-      <input v-model="query" class="input search" placeholder="Search templates" aria-label="Search templates" />
+      <input v-model="query" class="input search" :placeholder="t('agentActions.journeys.gallery.search')" :aria-label="t('agentActions.journeys.gallery.search')" />
     </header>
-    <p class="hint">{{ templates.length }} templates. Pick one close to your product; you map its actions to yours after.</p>
-    <div class="filters" role="group" aria-label="Template groups">
-      <button type="button" class="filter" :class="{ on: !group }" @click="group = null">All {{ templates.length }}</button>
+    <p class="hint">{{ t('agentActions.journeys.gallery.intro', { count: templates.length }) }}</p>
+    <div class="filters" role="group" :aria-label="t('agentActions.journeys.gallery.groups')">
+      <button type="button" class="filter" :class="{ on: !group }" @click="group = null">{{ t('agentActions.journeys.gallery.all', { count: templates.length }) }}</button>
       <button v-for="g in groups" :key="g" type="button" class="filter" :class="{ on: group === g }" @click="group = g">{{ g }}</button>
     </div>
     <div class="grid">
       <article v-for="template in shown" :key="template.key" class="card">
         <h4>{{ template.name }}</h4>
-        <p class="meta">{{ template.steps.length }} steps · {{ Object.keys(template.actions).length }} actions</p>
+        <p class="meta">{{ t('agentActions.journeys.gallery.meta', { steps: template.steps.length, actions: Object.keys(template.actions).length }) }}</p>
         <p class="summary">{{ template.summary }}</p>
         <ol class="flow"><li v-for="title in template.steps" :key="title">{{ title }}</li></ol>
         <footer>
-          <span class="hint">Goal <code v-if="template.goal_event">{{ template.goal_event }}</code><template v-else>the original journey's</template></span>
-          <button type="button" class="btn" :disabled="busy" :aria-label="`Use ${template.name}`" @click="emit('use', template.key)">Use</button>
+          <span class="hint">{{ t('agentActions.journeys.gallery.goal') }} <code v-if="template.goal_event">{{ template.goal_event }}</code><template v-else>{{ t('agentActions.journeys.gallery.originalGoal') }}</template></span>
+          <button type="button" class="btn" :disabled="busy" :aria-label="t('agentActions.journeys.gallery.useAria', { name: template.name })" @click="emit('use', template.key)">{{ t('agentActions.journeys.gallery.use') }}</button>
         </footer>
       </article>
     </div>
-    <button type="button" class="link" @click="emit('blank')">or start a blank journey</button>
+    <button type="button" class="link" @click="emit('blank')">{{ t('agentActions.journeys.gallery.blank') }}</button>
   </div>
 </template>
 

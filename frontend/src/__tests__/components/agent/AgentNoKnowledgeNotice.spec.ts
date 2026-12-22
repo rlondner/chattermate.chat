@@ -22,6 +22,10 @@ const kb = vi.hoisted(() => ({ getKnowledgeByAgent: vi.fn(), getAgentQueueItems:
 vi.mock('@/services/knowledge', () => ({ knowledgeService: kb }))
 
 import AgentNoKnowledgeNotice from '@/components/agent/AgentNoKnowledgeNotice.vue'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const total = (n: number) => ({ knowledge: [], pagination: { total: n } })
 const mountNotice = async (tab = 'agent') => {

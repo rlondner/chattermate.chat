@@ -33,6 +33,10 @@ vi.mock('@/utils/storage', () => ({
 
 import { useFeatureLock } from '@/composables/useFeatureLock'
 import { FEATURE_GATES } from '@/components/agent/featureGates'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 // The dashboard's locks for the widget's plan features, and the flag each reads
 // (the server's widget_plan.py gates on the same names)

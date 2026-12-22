@@ -21,6 +21,10 @@ import { useLauncherSettings, type LauncherSettings } from '@/composables/useLau
 import LauncherSection from '@/components/agent/LauncherSection.vue'
 import { agentService } from '@/services/agent'
 import type { AgentCustomization } from '@/types/agent'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 vi.mock('@/services/agent', () => ({
   agentService: { uploadLauncherLogo: vi.fn(), removeLauncherLogo: vi.fn() },

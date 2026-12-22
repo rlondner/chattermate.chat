@@ -18,6 +18,10 @@ import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import GuidanceTextarea from '@/components/common/GuidanceTextarea.vue'
 import { MAX_GUIDANCE_CHARS } from '@/utils/mcp'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const EXAMPLE = 'Indices: app-logs-*.\nOrder id is fields.order_ref.'
 

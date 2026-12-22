@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { aiSetupSubtitle } from '@/components/ai/aiSetupSubtitle'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 describe('aiSetupSubtitle', () => {
   it('never mentions ChatterMate AI on a self-hosted install', () => {

@@ -18,6 +18,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import DeleteAgentModal from '@/components/agent/DeleteAgentModal.vue'
 import type { Agent } from '@/types/agent'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const { getRemovalImpact, deleteAgent, toastError } = vi.hoisted(() => ({
   getRemovalImpact: vi.fn(),

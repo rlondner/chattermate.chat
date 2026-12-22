@@ -19,6 +19,10 @@ import { mount } from '@vue/test-utils'
 import LauncherPreviewStage from '@/components/agent/LauncherPreviewStage.vue'
 import { BRAND_COLORS } from '@/config/brand'
 import { LAUNCHER_DEFAULTS, launcherLook, type LauncherStyle } from '@/webclient/launcher-style'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 function stage(style: Partial<LauncherStyle> = {}, props: Record<string, unknown> = {}, logoUrl: string | null = null) {
   return mount(LauncherPreviewStage, {

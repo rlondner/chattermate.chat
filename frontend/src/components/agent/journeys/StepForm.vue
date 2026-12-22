@@ -16,6 +16,7 @@ limitations under the License.
 <script setup lang="ts">
 /** One journey step: when it starts, what it says, what may run, when it's done. */
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ToggleSwitch from '@/components/common/ToggleSwitch.vue'
 import ActionPolicyBadge from '@/components/agent/actions/ActionPolicyBadge.vue'
 import type { AgentAction } from '@/types/agentActions'
@@ -23,6 +24,10 @@ import type { JourneyChip, JourneyStep } from '@/types/journeys'
 import ConditionList from './ConditionList.vue'
 import { MAX_CHIPS } from './journeyModel'
 
+const { t } = useI18n()
+// Example copy for the step message and the generated nudge is customer-facing text: it stays English.
+const VAR_FIRST_NAME = '{{user.first_name}}'
+const VAR_CTX = '{{ctx.anything}}'
 const step = defineModel<JourneyStep>({ required: true })
 const props = defineProps<{
   actions: AgentAction[]
@@ -65,56 +70,56 @@ const nudgeOn = computed({
   <div class="step-form">
     <div class="top">
       <label class="grow">
-        <span class="step-no">Step {{ index + 1 }} of {{ count }}</span>
-        <input id="step-title" class="input title" :value="step.title" aria-label="Step title" maxlength="80"
+        <span class="step-no">{{ t('agentActions.journeys.step.stepOf', { n: index + 1, total: count }) }}</span>
+        <input id="step-title" class="input title" :value="step.title" :aria-label="t('agentActions.journeys.step.titleAria')" maxlength="80"
           @input="set({ title: ($event.target as HTMLInputElement).value })" />
       </label>
       <label class="inline">
-        <ToggleSwitch :model-value="step.skippable" label="Users can skip" @update:model-value="set({ skippable: $event })" />
-        Users can skip
+        <ToggleSwitch :model-value="step.skippable"   :label="t('agentActions.journeys.step.canSkip')" @update:model-value="set({ skippable: $event })" />
+        {{ t('agentActions.journeys.step.canSkip') }}
       </label>
     </div>
 
     <section class="section">
-      <h4>Trigger</h4>
-      <p class="hint">User is on this step when… (any one is enough; none: right after the last step)</p>
+      <h4>{{ t('agentActions.journeys.step.trigger') }}</h4>
+      <p class="hint">{{ t('agentActions.journeys.step.triggerHint') }}</p>
       <ConditionList :model-value="step.triggers" :kinds="['url', 'event', 'ctx', 'user']" joiner="or"
-        add-label="Add condition" id-prefix="trigger" label="Trigger" @update:model-value="set({ triggers: $event })" />
+        :add-label="t('agentActions.journeys.step.addCondition')" id-prefix="trigger" :label="t('agentActions.journeys.step.triggerLabel')" @update:model-value="set({ triggers: $event })" />
     </section>
 
     <section class="section">
-      <h4>Message</h4>
+      <h4>{{ t('agentActions.journeys.step.message') }}</h4>
       <textarea id="step-message" class="input textarea" rows="3" maxlength="1000" :value="step.message"
-        aria-label="Opening message" placeholder="Hi {{user.first_name}}, let's draft your first invoice."
+          :aria-label="t('agentActions.journeys.step.openingAria')" placeholder="Hi {{user.first_name}}, let's draft your first invoice."
         @input="set({ message: ($event.target as HTMLTextAreaElement).value })" />
-      <p class="hint" v-pre>Use {{user.first_name}} or {{ctx.anything}} the page sends.</p>
+      <p class="hint">{{ t('agentActions.journeys.step.varsHint', { first: VAR_FIRST_NAME, any: VAR_CTX }) }}</p>
       <div class="chips">
         <div v-for="(chip, i) in step.chips" :key="i" class="chip-row">
-          <input class="input" :value="chip.label" :aria-label="`Chip ${i + 1} label`" placeholder="As the user would say it" maxlength="80"
+          <input class="input" :value="chip.label" :aria-label="t('agentActions.journeys.step.chipLabel', { n: i + 1 })" :placeholder="t('agentActions.journeys.step.chipLabelPlaceholder')" maxlength="80"
             @input="setChip(i, { label: ($event.target as HTMLInputElement).value })" />
-          <select class="input" :value="chip.kind" :aria-label="`Chip ${i + 1} does`"
+          <select class="input" :value="chip.kind" :aria-label="t('agentActions.journeys.step.chipDoes', { n: i + 1 })"
             @change="setChip(i, { kind: ($event.target as HTMLSelectElement).value as JourneyChip['kind'], value: '' })">
-            <option value="text">Sends text</option>
-            <option value="action">Runs an action</option>
+            <option value="text">{{ t('agentActions.journeys.step.sendsText') }}</option>
+            <option value="action">{{ t('agentActions.journeys.step.runsAction') }}</option>
           </select>
-          <select v-if="chip.kind === 'action'" class="input mono" :value="chip.value" :aria-label="`Chip ${i + 1} action`"
+          <select v-if="chip.kind === 'action'" class="input mono" :value="chip.value" :aria-label="t('agentActions.journeys.step.chipAction', { n: i + 1 })"
             @change="setChip(i, { value: ($event.target as HTMLSelectElement).value })">
-            <option value="" disabled>Pick an action</option>
+            <option value="" disabled>{{ t('agentActions.journeys.step.pickAction') }}</option>
             <option v-for="action in actions" :key="action.name" :value="action.name">{{ action.name }}</option>
           </select>
-          <input v-else class="input" :value="chip.value" :aria-label="`Chip ${i + 1} text`" placeholder="What it sends"
+          <input v-else class="input" :value="chip.value" :aria-label="t('agentActions.journeys.step.chipText', { n: i + 1 })" :placeholder="t('agentActions.journeys.step.chipTextPlaceholder')"
             @input="setChip(i, { value: ($event.target as HTMLInputElement).value })" />
-          <button type="button" class="remove" :aria-label="`Remove chip ${i + 1}`" @click="removeChip(i)">✕</button>
+          <button type="button" class="remove" :aria-label="t('agentActions.journeys.step.removeChip', { n: i + 1 })" @click="removeChip(i)">✕</button>
         </div>
-        <button v-if="step.chips.length < MAX_CHIPS" type="button" class="add" @click="addChip">+ Add reply</button>
+        <button v-if="step.chips.length < MAX_CHIPS" type="button" class="add" @click="addChip">{{ t('agentActions.journeys.step.addReply') }}</button>
       </div>
-      <p v-if="step.chips.length" class="hint">Replies show on the user's side of the chat, so write them as the user would say them: "Switch to GBP".</p>
+      <p v-if="step.chips.length" class="hint">{{ t('agentActions.journeys.step.chipsHint') }}</p>
     </section>
 
     <section class="section">
-      <h4>Suggested actions</h4>
-      <p class="hint">Replies can run these, and the agent is told they finish this step. It can still do anything else the user asks.</p>
-      <p v-if="!actions.length" class="hint">No actions yet. Add them on the Actions tab.</p>
+      <h4>{{ t('agentActions.journeys.step.suggested') }}</h4>
+      <p class="hint">{{ t('agentActions.journeys.step.suggestedHint') }}</p>
+      <p v-if="!actions.length" class="hint">{{ t('agentActions.journeys.step.noActions') }}</p>
       <label v-for="action in actions" :key="action.name" class="action" :class="{ on: allowed.has(action.name) }">
         <input type="checkbox" :checked="allowed.has(action.name)" @change="toggleAction(action.name)" />
         <span class="action-name">{{ action.name }}</span>
@@ -123,34 +128,34 @@ const nudgeOn = computed({
     </section>
 
     <section class="section">
-      <h4>Done when</h4>
+      <h4>{{ t('agentActions.journeys.step.doneWhen') }}</h4>
       <ConditionList :model-value="step.done_when" :kinds="['action', 'event', 'ctx', 'user']" joiner="or"
-        add-label="Add condition" id-prefix="done" label="Done when" :action-names="actionNames" @update:model-value="set({ done_when: $event })" />
+        :add-label="t('agentActions.journeys.step.addCondition')" id-prefix="done" :label="t('agentActions.journeys.step.doneWhen')" :action-names="actionNames" @update:model-value="set({ done_when: $event })" />
       <div class="then">
-        <span class="label">Then</span>
-        <select id="step-then" class="input" :value="step.then.kind" aria-label="Then"
+        <span class="label">{{ t('agentActions.journeys.step.then') }}</span>
+        <select id="step-then" class="input" :value="step.then.kind" :aria-label="t('agentActions.journeys.step.then')"
           @change="set({ then: { kind: ($event.target as HTMLSelectElement).value as JourneyStep['then']['kind'], value: null } })">
-          <option value="next">Next step</option>
-          <option value="message">Send a message</option>
-          <option value="block">Show code or a link</option>
-          <option value="start_journey">Start another journey</option>
+          <option value="next">{{ t('agentActions.journeys.step.thenNext') }}</option>
+          <option value="message">{{ t('agentActions.journeys.step.thenMessage') }}</option>
+          <option value="block">{{ t('agentActions.journeys.step.thenBlock') }}</option>
+          <option value="start_journey">{{ t('agentActions.journeys.step.thenStart') }}</option>
         </select>
-        <select v-if="step.then.kind === 'start_journey'" class="input" :value="step.then.value ?? ''" aria-label="Journey to start"
+        <select v-if="step.then.kind === 'start_journey'" class="input" :value="step.then.value ?? ''" :aria-label="t('agentActions.journeys.step.journeyToStart')"
           @change="set({ then: { kind: 'start_journey', value: ($event.target as HTMLSelectElement).value } })">
-          <option value="" disabled>Pick a journey</option>
+          <option value="" disabled>{{ t('agentActions.journeys.step.pickJourney') }}</option>
           <option v-for="other in otherJourneys" :key="other.key" :value="other.key">{{ other.name }}</option>
         </select>
         <textarea v-else-if="step.then.kind !== 'next'" class="input textarea" rows="2" :value="step.then.value ?? ''"
-          aria-label="What it shows" @input="set({ then: { ...step.then, value: ($event.target as HTMLTextAreaElement).value } })" />
+          :aria-label="t('agentActions.journeys.step.whatItShows')" @input="set({ then: { ...step.then, value: ($event.target as HTMLTextAreaElement).value } })" />
       </div>
       <div class="nudge">
-        <ToggleSwitch v-model="nudgeOn" label="Nudge if idle" />
-        <span>Nudge if idle for</span>
+        <ToggleSwitch v-model="nudgeOn" :label="t('agentActions.journeys.step.nudgeLabel')" />
+        <span>{{ t('agentActions.journeys.step.nudgeFor') }}</span>
         <template v-if="step.nudge">
-          <input class="input narrow" type="number" min="1" max="120" :value="step.nudge.after_min" aria-label="Minutes"
+          <input class="input narrow" type="number" min="1" max="120" :value="step.nudge.after_min" :aria-label="t('agentActions.journeys.step.minutes')"
             @input="set({ nudge: { ...step.nudge!, after_min: Number(($event.target as HTMLInputElement).value) || 1 } })" />
-          <span>min</span>
-          <input class="input" :value="step.nudge.message" aria-label="Nudge message" maxlength="500"
+          <span>{{ t('agentActions.journeys.step.min') }}</span>
+          <input class="input" :value="step.nudge.message" :aria-label="t('agentActions.journeys.step.nudgeMessage')" maxlength="500"
             @input="set({ nudge: { ...step.nudge!, message: ($event.target as HTMLInputElement).value } })" />
         </template>
       </div>

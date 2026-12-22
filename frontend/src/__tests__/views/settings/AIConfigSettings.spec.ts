@@ -18,6 +18,10 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import AIConfigSettings from '../../../views/settings/AIConfigSettings.vue'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 // Mock the DashboardLayout component
 vi.mock('@/layouts/DashboardLayout.vue', () => ({

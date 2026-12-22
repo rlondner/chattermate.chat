@@ -19,6 +19,7 @@ import type { KnowledgeItem, KnowledgePage, QueueItem, KnowledgeContent } from '
 import { knowledgeService } from '@/services/knowledge'
 import { withScheme } from '@/utils/website'
 import { formatDate as formatLocaleDate } from '@/i18n/format'
+import { i18n } from '@/i18n'
 
 export function useKnowledgeManagement(agentId: string, organizationId: string) {
   // Knowledge list state
@@ -102,7 +103,7 @@ export function useKnowledgeManagement(agentId: string, organizationId: string) 
       orgTotalPages.value = orgResponse?.pagination?.total_pages || 0
       orgTotalCount.value = orgResponse?.pagination?.total || 0
     } catch (err) {
-      error.value = 'Failed to load knowledge sources'
+      error.value = i18n.global.t('agents.knowledge.errors.loadFailed')
       console.error(err)
     } finally {
       isLoading.value = false
@@ -132,7 +133,7 @@ export function useKnowledgeManagement(agentId: string, organizationId: string) 
       await fetchQueueItems() // Refresh queue
     } catch (err) {
       console.error('Failed to delete queue item:', err)
-      error.value = 'Failed to delete queue item'
+      error.value = i18n.global.t('agents.knowledge.errors.deleteQueueFailed')
     }
   }
 
@@ -213,7 +214,7 @@ export function useKnowledgeManagement(agentId: string, organizationId: string) 
       return true
     } catch (error: any) {
       console.error('Upload failed:', error)
-      uploadError.value = error.message || 'Failed to upload files'
+      uploadError.value = error.message || i18n.global.t('agents.knowledge.errors.uploadFilesFailed')
       return false
     } finally {
       isUploading.value = false
@@ -234,7 +235,7 @@ export function useKnowledgeManagement(agentId: string, organizationId: string) 
 
     // Basic URL validation
     if (!isValidUrl(cleanUrl)) {
-      urlFormError.value = 'Please enter a valid URL'
+      urlFormError.value = i18n.global.t('agents.knowledge.errors.invalidUrl')
       return
     }
 
@@ -243,14 +244,14 @@ export function useKnowledgeManagement(agentId: string, organizationId: string) 
     const urlExistsInOrg = orgKnowledgeItems.value.some((item) => item.name === cleanUrl)
 
     if (urlExistsInAgent || urlExistsInOrg) {
-      urlFormError.value = 'This URL already exists in your knowledge base'
+      urlFormError.value = i18n.global.t('agents.knowledge.errors.urlExists')
       newUrl.value = ''
       return
     }
 
     // Check if URL is already in the current batch
     if (urls.value.includes(cleanUrl)) {
-      urlFormError.value = 'This URL has already been added to the current batch'
+      urlFormError.value = i18n.global.t('agents.knowledge.errors.urlInBatch')
       newUrl.value = ''
       return
     }
@@ -295,7 +296,7 @@ export function useKnowledgeManagement(agentId: string, organizationId: string) 
       return true
     } catch (error: any) {
       console.error('URL upload failed:', error)
-      uploadError.value = error.message || 'Failed to upload URLs'
+      uploadError.value = error.message || i18n.global.t('agents.knowledge.errors.uploadUrlsFailed')
       return false
     } finally {
       isUploading.value = false
@@ -359,7 +360,7 @@ export function useKnowledgeManagement(agentId: string, organizationId: string) 
       knowledgeToDelete.value = null
     } catch (err) {
       console.error('Error deleting knowledge:', err)
-      error.value = 'Failed to delete knowledge source'
+      error.value = i18n.global.t('agents.knowledge.errors.deleteFailed')
     }
   }
 
@@ -382,7 +383,7 @@ export function useKnowledgeManagement(agentId: string, organizationId: string) 
       editedContent.value = ''
     } catch (err) {
       console.error('Error loading knowledge content:', err)
-      error.value = 'Failed to load knowledge content'
+      error.value = i18n.global.t('agents.knowledge.errors.contentFailed')
     } finally {
       isLoadingContent.value = false
     }
@@ -403,13 +404,13 @@ export function useKnowledgeManagement(agentId: string, organizationId: string) 
       isSavingContent.value = true
       await knowledgeService.updateChunkContent(selectedKnowledge.value, chunkId, content)
       
-      successMessage.value = 'Chunk updated successfully'
+      successMessage.value = i18n.global.t('agents.knowledge.chunkUpdated')
       
       // Reload the content to show updated chunk
       await viewKnowledgeContent(selectedKnowledge.value)
     } catch (err: any) {
       console.error('Error saving chunk content:', err)
-      error.value = err.message || 'Failed to save chunk content'
+      error.value = err.message || i18n.global.t('agents.knowledge.errors.chunkFailed')
     } finally {
       isSavingContent.value = false
     }

@@ -18,7 +18,8 @@ limitations under the License.
 import { useRouter } from 'vue-router'
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import type { AgentWithCustomization, AgentCustomization } from '@/types/agent'
-import { AGENT_ONLINE_TOAST, AGENT_OFFLINE_TOAST } from '@/utils/agentStatus'
+import { agentStatusToast } from '@/utils/agentStatus'
+import { useI18n } from 'vue-i18n'
 import { getApiUrl, getWidgetUrl, resolveUploadUrl } from '@/config/api'
 import { ORB_PALETTE_COUNT, getOrbStyleAt, resolveOrbStyle, orbVariantToKeep, orbSvgDataUri, terminalMarkSvgDataUri } from '@/utils/orb'
 
@@ -41,7 +42,7 @@ import AgentActionsTab from './actions/AgentActionsTab.vue'
 import AgentJourneysTab from './journeys/AgentJourneysTab.vue'
 import UpgradeModal from '@/components/common/UpgradeModal.vue'
 import AgentEditDialog, { type AgentEdit } from './AgentEditDialog.vue'
-import { FEATURE_GATES, type GateKey } from './featureGates'
+import { FEATURE_GATES, gateBullets, gateText, type GateKey } from './featureGates'
 import { useFeatureLock } from '@/composables/useFeatureLock'
 import { Cropper, CircleStencil } from 'vue-advanced-cropper'
 import 'vue-advanced-cropper/dist/style.css'
@@ -52,6 +53,7 @@ import { toast } from 'vue-sonner'
 import { agentStorage, subscriptionStorage } from '@/utils/storage'
 import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
 
+const { t } = useI18n()
 const props = defineProps<{
     agent: AgentWithCustomization
 }>()
@@ -121,7 +123,7 @@ const selectOrbAvatar = async (variant: number) => {
     await persistAvatarMeta({ avatar_style: 'orb', orb_variant: variant }, orbUrl)
   } catch (error) {
     console.error('Failed to set orb avatar:', error)
-    toast.error('Failed to update avatar')
+    toast.error(t('agents.detail.toast.avatarFailed'))
   }
 }
 
@@ -135,7 +137,7 @@ const selectTerminalMark = async () => {
     await persistAvatarMeta({ avatar_style: 'terminal' }, markUrl)
   } catch (error) {
     console.error('Failed to set terminal mark avatar:', error)
-    toast.error('Failed to update avatar')
+    toast.error(t('agents.detail.toast.avatarFailed'))
   }
 }
 
@@ -164,9 +166,9 @@ const isEditingHeader = ref(false)
 const savingHeader = ref(false)
 const launcherPreview = ref<LauncherPreview | null>(null)
 const customizationPreviewMode = ref<'chat' | 'launcher'>('chat')
-const LAUNCHER_BACKDROPS: { value: LauncherBackdrop; label: string }[] = [
-    { value: 'light', label: 'Light site' },
-    { value: 'dark', label: 'Dark site' },
+const LAUNCHER_BACKDROPS: { value: LauncherBackdrop; labelKey: string }[] = [
+    { value: 'light', labelKey: 'agents.detail.preview.light' },
+    { value: 'dark', labelKey: 'agents.detail.preview.dark' },
 ]
 const launcherBackdrop = ref<LauncherBackdrop>('light')
 
@@ -433,7 +435,7 @@ const handleUpgrade = () => {
 }
 
 /** The feature the gate notice unlocks, by type - never derived from UI copy. */
-const gateFeatureLabel = computed(() => FEATURE_GATES[upgradeModalType.value].name)
+const gateFeatureLabel = computed(() => gateText(upgradeModalType.value, 'name'))
 
 // Tab switching function
 const switchTab = (tab: string) => {
@@ -515,13 +517,13 @@ const handleToggleUseWorkflow = async () => {
         // Force reactivity update
         await nextTick()
         
-        toast.success(`Workflow mode ${newValue ? 'enabled' : 'disabled'}`, {
+        toast.success(t(newValue ? 'agents.detail.toast.workflowMode' : 'agents.detail.toast.workflowModeOff'), {
             duration: 4000,
             closeButton: true
         })
     } catch (error) {
         console.error('Error toggling workflow mode:', error)
-        toast.error('Failed to update workflow mode', {
+        toast.error(t('agents.detail.toast.workflowFailed'), {
             duration: 4000,
             closeButton: true
         })
@@ -537,13 +539,13 @@ const toggleTicketing = async () => {
         const updatedAgent = await agentService.updateAgent(agentData.value.id, { ticketing_enabled: newValue })
         Object.assign(agentData.value, updatedAgent)
         agentStorage.updateAgent(updatedAgent)
-        toast.success(`AI ticketing ${newValue ? 'enabled' : 'disabled'} for this agent`, {
+        toast.success(t(newValue ? 'agents.detail.toast.ticketing' : 'agents.detail.toast.ticketingOff'), {
             duration: 4000,
             closeButton: true
         })
     } catch (error) {
         console.error('Error toggling AI ticketing:', error)
-        toast.error('Failed to update AI ticketing', {
+        toast.error(t('agents.detail.toast.ticketingFailed'), {
             duration: 4000,
             closeButton: true
         })
@@ -608,10 +610,10 @@ const handleSaveHeader = async (edit: AgentEdit) => {
         Object.assign(agentData.value, updatedAgent)
         agentStorage.updateAgent(updatedAgent)
         isEditingHeader.value = false
-        toast.success('Agent updated successfully', { duration: 4000, closeButton: true })
+        toast.success(t('agents.detail.toast.updated'), { duration: 4000, closeButton: true })
     } catch (error) {
         console.error('Error saving agent:', error)
-        toast.error('Failed to save agent changes', { duration: 4000, closeButton: true })
+        toast.error(t('agents.detail.toast.saveFailed'), { duration: 4000, closeButton: true })
     } finally {
         savingHeader.value = false
     }
@@ -633,13 +635,13 @@ const handleStatusToggle = async (event: Event) => {
         // Update storage to keep data in sync
         agentStorage.updateAgent(updatedAgent)
         
-        toast.success(newStatus ? AGENT_ONLINE_TOAST : AGENT_OFFLINE_TOAST, {
+        toast.success(agentStatusToast(newStatus), {
             duration: 3000,
             closeButton: true
         })
     } catch (error) {
         console.error('Error updating agent status:', error)
-        toast.error('Failed to update agent status', {
+        toast.error(t('agents.detail.toast.statusFailed'), {
             duration: 4000,
             closeButton: true
         })
@@ -686,13 +688,13 @@ const handleSaveAgentFromTab = async (data: any) => {
         // Update storage to keep data in sync
         agentStorage.updateAgent(updatedAgent)
         
-        toast.success('Agent updated successfully', {
+        toast.success(t('agents.detail.toast.updated'), {
             duration: 4000,
             closeButton: true
         })
     } catch (error) {
         console.error('Error saving agent:', error)
-        toast.error('Failed to save agent changes', {
+        toast.error(t('agents.detail.toast.saveFailed'), {
             duration: 4000,
             closeButton: true
         })
@@ -740,7 +742,7 @@ onMounted(async () => {
         <div class="detail-panel">
                     <div class="panel-header">
             <div class="header-layout">
-                <button class="back-button" @click="handleClose" aria-label="Back to agents">
+                <button class="back-button" @click="handleClose" :aria-label="t('agents.detail.backToAgents')">
                     <svg class="back-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M19 12H5m7-7-7 7 7 7"/>
                     </svg>
@@ -753,7 +755,7 @@ onMounted(async () => {
                             <div v-if="showOrbAvatar" class="agent-orb-avatar" :class="{ 'opacity-50': isUploading }" :style="orbStyle"></div>
                             <img v-else :src="photoUrl" :alt="agentData.name" :class="{ 'opacity-50': isUploading }">
                             <div class="upload-overlay" v-if="!isUploading">
-                                <span>Change</span>
+                                <span>{{ t('agents.detail.change') }}</span>
                             </div>
                             <div class="upload-overlay" v-else>
                                 <span>...</span>
@@ -765,7 +767,7 @@ onMounted(async () => {
 
                         <!-- Preset avatar picker -->
                         <div v-if="showAvatarPicker" class="avatar-picker" @click.stop>
-                            <div class="avatar-picker-title">Choose a picture</div>
+                            <div class="avatar-picker-title">{{ t('agents.detail.choosePicture') }}</div>
                             <div class="avatar-picker-grid">
                                 <button
                                     v-for="(url, i) in presetAvatars"
@@ -774,7 +776,7 @@ onMounted(async () => {
                                     class="avatar-pick"
                                     :disabled="isUploading"
                                     @click="selectPresetAvatar(url)"
-                                    :aria-label="`Avatar ${i + 1}`"
+                                    :aria-label="t('agents.detail.avatarN', { n: i + 1 })"
                                 >
                                     <img :src="url" alt="">
                                 </button>
@@ -786,8 +788,8 @@ onMounted(async () => {
                                     :class="{ active: useOrbAvatar && (currentOrbVariant ?? -1) === n - 1 }"
                                     :disabled="isUploading"
                                     @click="selectOrbAvatar(n - 1)"
-                                    :aria-label="`Orb ${n}`"
-                                    :title="`Orb ${n}`"
+                                    :aria-label="t('agents.detail.orbN', { n })"
+                                    :title="t('agents.detail.orbN', { n })"
                                 >
                                     <span class="avatar-orb-thumb" :style="getOrbStyleAt(n - 1)"></span>
                                 </button>
@@ -797,7 +799,7 @@ onMounted(async () => {
                                     :class="{ active: useTerminalMark }"
                                     :disabled="isUploading"
                                     @click="selectTerminalMark"
-                                    aria-label="Terminal mark"
+                                    :aria-label="t('agents.detail.terminalMark')"
                                     title="Terminal >"
                                 >
                                     <span class="avatar-terminal-thumb">&gt;</span>
@@ -805,7 +807,7 @@ onMounted(async () => {
                             </div>
                             <button type="button" class="avatar-picker-upload" :disabled="isUploading" @click="chooseUploadAvatar">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                                Upload your own
+                                {{ t('agents.detail.upload') }}
                             </button>
                         </div>
                     </div>
@@ -813,7 +815,7 @@ onMounted(async () => {
                         <div class="name-section">
                             <div class="name-display">
                                 <h3>{{ agentData.display_name || agentData.name }}</h3>
-                                <button class="edit-icon-button" @click="isEditingHeader = true" title="Edit name, role and description" aria-label="Edit name, role and description">
+                                <button class="edit-icon-button" @click="isEditingHeader = true" :title="t('agents.detail.editHeader')" :aria-label="t('agents.detail.editHeader')">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                                         <path d="m18.5 2.5 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
@@ -828,13 +830,13 @@ onMounted(async () => {
                                 <label class="status-switch">
                                     <input 
                                         type="checkbox"
-                                        aria-label="Agent online"
+                                        :aria-label="t('agents.detail.agentOnline')"
                                         :checked="agentData.is_active"
                                         @change="handleStatusToggle"
                                     >
                                     <span class="status-slider"></span>
                                 </label>
-                                <span class="status-text" :class="{ online: agentData.is_active }">{{ agentData.is_active ? 'Online' : 'Offline' }}</span>
+                                <span class="status-text" :class="{ online: agentData.is_active }">{{ agentData.is_active ? t('common.online') : t('common.offline') }}</span>
                             </div>
                             
                             <!-- Mode Selection -->
@@ -849,7 +851,7 @@ onMounted(async () => {
                                             <circle cx="12" cy="12" r="3"/>
                                             <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1m15.5-3.5L19 4l-1.5 1.5M6.5 17.5L5 19l1.5 1.5m0-11L5 5l1.5 1.5m11 11L19 19l-1.5-1.5"/>
                                         </svg>
-                                        <span class="mode-label">AI Mode</span>
+                                        <span class="mode-label">{{ t('agents.detail.aiMode') }}</span>
                                     </button>
                                     <button 
                                         class="mode-button" 
@@ -858,7 +860,7 @@ onMounted(async () => {
                                             'locked': isWorkflowLocked
                                         }"
                                         @click="agentData.use_workflow || handleToggleUseWorkflow()"
-                                        :title="isWorkflowLocked ? 'Upgrade your plan to unlock Workflow mode' : 'Switch to Workflow mode'"
+                                        :title="isWorkflowLocked ? t('agents.detail.unlockWorkflowMode') : t('agents.detail.switchWorkflow')"
                                     >
                                         <svg class="mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                             <rect x="3" y="3" width="6" height="6"/>
@@ -867,7 +869,7 @@ onMounted(async () => {
                                             <path d="M6 9v3a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V9"/>
                                             <path d="M12 15v-3"/>
                                         </svg>
-                                        <span class="mode-label">Workflow</span>
+                                        <span class="mode-label">{{ t('agents.detail.workflowMode') }}</span>
                                         <font-awesome-icon v-if="hasEnterpriseModule && isWorkflowLocked" icon="fa-solid fa-lock" class="lock-icon" />
                                     </button>
                                 </div>
@@ -880,7 +882,7 @@ onMounted(async () => {
                                 @click="switchTab('widget')"
                             >
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                                Go live on your site
+                                {{ t('agents.detail.goLive') }}
                             </button>
                         </div>
                     </div>
@@ -898,7 +900,7 @@ onMounted(async () => {
                             @click="switchTab('agent')"
                             v-if="!showWorkflowTab"
                         >
-                            Agent
+                            {{ t('agents.detail.tabs.agent') }}
                         </button>
                         <button 
                             class="tab-button" 
@@ -907,10 +909,10 @@ onMounted(async () => {
                                 'locked': isWorkflowLocked 
                             }"
                             @click="isWorkflowLocked ? (upgradeModalType = 'workflow', showUpgradeModal = true) : switchTab('workflow-builder')"
-                            :title="isWorkflowLocked ? 'Upgrade your plan to unlock Workflow Builder' : 'Workflow Builder'"
+                            :title="isWorkflowLocked ? t('agents.detail.unlock', { feature: t('agents.detail.tabs.workflowBuilder') }) : t('agents.detail.tabs.workflowBuilder')"
                             v-if="agentData.use_workflow || isWorkflowLocked"
                         >
-                            Workflow Builder
+                            {{ t('agents.detail.tabs.workflowBuilder') }}
                             <font-awesome-icon v-if="hasEnterpriseModule && isWorkflowLocked" icon="fa-solid fa-lock" class="lock-icon-small" />
                         </button>
                         <button 
@@ -918,14 +920,14 @@ onMounted(async () => {
                             :class="{ 'active': activeTab === 'customization' }"
                             @click="switchTab('customization')"
                         >
-                            Chat Customization
+                            {{ t('agents.detail.tabs.customization') }}
                         </button>
                         <button 
                             class="tab-button" 
                             :class="{ 'active': activeTab === 'preview' }"
                             @click="switchTab('preview')"
                         >
-                            Test & Preview
+                            {{ t('agents.detail.tabs.preview') }}
                         </button>
                         <!-- The install code: its own tab right after trying it, so
                              nobody has to hunt for it among the settings -->
@@ -934,38 +936,38 @@ onMounted(async () => {
                             :class="{ 'active': activeTab === 'widget' }"
                             @click="switchTab('widget')"
                         >
-                            Go live
+                            {{ t('agents.detail.tabs.widget') }}
                         </button>
                         <button 
                             class="tab-button" 
                             :class="{ 'active': activeTab === 'knowledge' }"
                             @click="switchTab('knowledge')"
                         >
-                            Knowledge
+                            {{ t('agents.detail.tabs.knowledge') }}
                         </button>
                         <button 
                             class="tab-button" 
                             :class="{ 'active': activeTab === 'integrations' }"
                             @click="switchTab('integrations')"
                         >
-                            Integrations
+                            {{ t('agents.detail.tabs.integrations') }}
                         </button>
                         <button
                             class="tab-button"
                             :class="{ 'active': activeTab === 'lead-capture', 'locked': isLeadCaptureLocked }"
                             @click="isLeadCaptureLocked ? (upgradeModalType = 'lead-capture', showUpgradeModal = true) : switchTab('lead-capture')"
-                            :title="isLeadCaptureLocked ? 'Upgrade your plan to unlock Lead Capture' : 'Lead Capture'"
+                            :title="isLeadCaptureLocked ? t('agents.detail.unlock', { feature: t('agents.detail.tabs.leadCapture') }) : t('agents.detail.tabs.leadCapture')"
                         >
-                            Lead Capture
+                            {{ t('agents.detail.tabs.leadCapture') }}
                             <font-awesome-icon v-if="hasEnterpriseModule && isLeadCaptureLocked" icon="fa-solid fa-lock" class="lock-icon-small" />
                         </button>
                         <button
                             class="tab-button"
                             :class="{ 'active': activeTab === 'mcp-tools', 'locked': isMCPLocked }"
                             @click="isMCPLocked ? (upgradeModalType = 'mcp', showUpgradeModal = true) : switchTab('mcp-tools')"
-                            :title="isMCPLocked ? 'Upgrade your plan to unlock MCP Tools' : 'MCP Tools'"
+                            :title="isMCPLocked ? t('agents.detail.unlock', { feature: t('agents.detail.tabs.mcpTools') }) : t('agents.detail.tabs.mcpTools')"
                         >
-                            MCP Tools
+                            {{ t('agents.detail.tabs.mcpTools') }}
                             <font-awesome-icon v-if="hasEnterpriseModule && isMCPLocked" icon="fa-solid fa-lock" class="lock-icon-small" />
                         </button>
                         <button
@@ -973,24 +975,24 @@ onMounted(async () => {
                             :class="{ 'active': activeTab === 'actions' }"
                             @click="switchTab('actions')"
                         >
-                            Actions
+                            {{ t('agents.detail.tabs.actions') }}
                         </button>
                         <button
                             class="tab-button"
                             :class="{ 'active': activeTab === 'journeys', 'locked': isJourneysLocked }"
                             @click="isJourneysLocked ? (upgradeModalType = 'journeys', showUpgradeModal = true) : switchTab('journeys')"
-                            :title="isJourneysLocked ? 'Upgrade your plan to unlock Journeys' : 'Journeys'"
+                            :title="isJourneysLocked ? t('agents.detail.unlock', { feature: t('agents.detail.tabs.journeys') }) : t('agents.detail.tabs.journeys')"
                         >
-                            Journeys
+                            {{ t('agents.detail.tabs.journeys') }}
                             <font-awesome-icon v-if="hasEnterpriseModule && isJourneysLocked" icon="fa-solid fa-lock" class="lock-icon-small" />
                         </button>
                         <button 
                             class="tab-button" 
                             :class="{ 'active': activeTab === 'advanced', 'locked': isAdvancedLocked }"
                             @click="isAdvancedLocked ? (upgradeModalType = 'advanced', showUpgradeModal = true) : switchTab('advanced')"
-                            :title="isAdvancedLocked ? 'Upgrade your plan to unlock Advanced Settings' : 'Advanced'"
+                            :title="isAdvancedLocked ? t('agents.detail.unlock', { feature: t('agents.detail.tabs.advanced') }) : t('agents.detail.tabs.advanced')"
                         >
-                            Advanced
+                            {{ t('agents.detail.tabs.advanced') }}
                             <font-awesome-icon v-if="hasEnterpriseModule && isAdvancedLocked" icon="fa-solid fa-lock" class="lock-icon-small" />
                         </button>
 
@@ -1036,9 +1038,9 @@ onMounted(async () => {
                         <div v-if="activeTab === 'preview'" class="tab-content">
                             <div class="preview-container">
                                 <div class="preview-header">
-                                    <h3 class="section-title">Chat Preview</h3>
+                                    <h3 class="section-title">{{ t('agents.detail.preview.title') }}</h3>
                                     <p class="section-description">
-                                        This is how your chat widget will appear to users. The preview shows the exact interface they will interact with.
+                                        {{ t('agents.detail.preview.description') }}
                                     </p>
                                 </div>
                                 <div class="preview-wrapper" :style="previewWrapperStyles">
@@ -1050,12 +1052,12 @@ onMounted(async () => {
                                                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                                             </svg>
                                         </div>
-                                        <h4 class="preview-unavailable-title">Preview Unavailable</h4>
+                                        <h4 class="preview-unavailable-title">{{ t('agents.detail.preview.unavailable') }}</h4>
                                         <p class="preview-unavailable-description">
-                                            This agent requires Widget App authentication. The preview cannot be shown because token authentication is enabled.
+                                            {{ t('agents.detail.preview.needsAuth') }}
                                         </p>
                                         <p class="preview-unavailable-hint">
-                                            To test this agent, use the external widget with a valid API key from a Widget App, or temporarily disable "Require Token Authentication" in the Settings tab.
+                                            {{ t('agents.detail.preview.hint') }}
                                         </p>
                                     </div>
                                     <!-- Normal preview iframe -->
@@ -1064,11 +1066,11 @@ onMounted(async () => {
                                         :src="iframeUrl"
                                         class="widget-preview"
                                         frameborder="0"
-                                        title="Widget Preview"
+                                        :title="t('agents.detail.preview.iframeTitle')"
                                         allow="clipboard-write *"
                                     ></iframe>
                                     <div v-else class="loading-preview">
-                                        Loading widget preview...
+                                        {{ t('agents.detail.preview.loading') }}
                                     </div>
                                 </div>
                             </div>
@@ -1080,14 +1082,14 @@ onMounted(async () => {
                                 <KnowledgeExplorer
                                     mode="agent"
                                     variant="section"
-                                    title="Knowledge sources"
-                                    description="Every page this agent learns from. Review the extracted content and choose what grounds its answers."
+                                    :title="t('agents.detail.knowledge.title')"
+                                    :description="t('agents.detail.knowledge.description')"
                                     :agent-id="agentData.id"
                                     :organization-id="agentData.organization_id"
                                 >
                                     <template #actions>
                                         <router-link to="/knowledge" class="kb-open-link">
-                                            Open knowledge base
+                                            {{ t('agents.detail.knowledge.open') }}
                                             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path></svg>
                                         </router-link>
                                     </template>
@@ -1180,8 +1182,8 @@ onMounted(async () => {
                         <!-- Customization Tab -->
                         <div v-if="activeTab === 'customization'" class="tab-content">
                             <p class="go-live-hint">
-                                Changes here show on your site once the chat is installed.
-                                <button type="button" class="go-live-hint__link" @click="switchTab('widget')">Get the install code</button>
+                                {{ t('agents.detail.customizationHint') }}
+                                <button type="button" class="go-live-hint__link" @click="switchTab('widget')">{{ t('agents.detail.getInstallCode') }}</button>
                             </p>
                             <div class="customization-tab-layout">
                                 <div class="customization-panel">
@@ -1198,23 +1200,23 @@ onMounted(async () => {
                                 </div>
                                 <div class="customization-preview">
                                     <div class="preview-toolbar">
-                                        <div class="preview-switch" role="radiogroup" aria-label="Preview">
+                                        <div class="preview-switch" role="radiogroup" :aria-label="t('agents.detail.preview.toolbar')">
                                             <button type="button" role="radio" class="preview-switch-option"
                                                 :class="{ active: customizationPreviewMode === 'chat' }"
                                                 :aria-checked="customizationPreviewMode === 'chat'"
-                                                @click="customizationPreviewMode = 'chat'">Chat</button>
+                                                @click="customizationPreviewMode = 'chat'">{{ t('agents.detail.preview.chat') }}</button>
                                             <button type="button" role="radio" class="preview-switch-option"
                                                 :class="{ active: customizationPreviewMode === 'launcher' }"
                                                 :aria-checked="customizationPreviewMode === 'launcher'"
-                                                @click="customizationPreviewMode = 'launcher'">Launcher</button>
+                                                @click="customizationPreviewMode = 'launcher'">{{ t('agents.detail.preview.launcher') }}</button>
                                         </div>
                                         <div v-if="customizationPreviewMode === 'launcher'" class="preview-switch"
-                                            role="radiogroup" aria-label="Site background">
+                                            role="radiogroup" :aria-label="t('agents.detail.preview.siteBackground')">
                                             <button v-for="option in LAUNCHER_BACKDROPS" :key="option.value" type="button"
                                                 role="radio" class="preview-switch-option"
                                                 :class="{ active: launcherBackdrop === option.value }"
                                                 :aria-checked="launcherBackdrop === option.value"
-                                                @click="launcherBackdrop = option.value">{{ option.label }}</button>
+                                                @click="launcherBackdrop = option.value">{{ t(option.labelKey) }}</button>
                                         </div>
                                     </div>
                                     <LauncherPreviewStage
@@ -1254,9 +1256,9 @@ onMounted(async () => {
                     }" :stencil-component="CircleStencil" image-restriction="stencil" background="var(--o05)" />
                     <div class="cropper-actions">
                         <button @click="handleCrop" :disabled="isUploading">
-                            {{ isUploading ? 'Uploading...' : 'Save' }}
+                            {{ isUploading ? t('agents.detail.cropper.uploading') : t('common.save') }}
                         </button>
-                        <button @click="cancelCrop">Cancel</button>
+                        <button @click="cancelCrop">{{ t('common.cancel') }}</button>
                     </div>
                 </div>
             </div>
@@ -1266,41 +1268,41 @@ onMounted(async () => {
         <div v-if="showTips" class="tips-dialog-overlay">
             <div class="tips-dialog">
                 <div class="tips-dialog-header">
-                    <h3>Knowledge Management Tips</h3>
+                    <h3>{{ t('agents.detail.tips.title') }}</h3>
                     <button class="close-button" @click="closeTips">×</button>
                 </div>
                 <div class="tips-dialog-content">
                     <div class="tip-item">
                         <div class="tip-icon">📄</div>
                         <div class="tip-content">
-                            <h4>PDF Documents</h4>
-                            <p>Upload PDF files to give your agent access to document content. Best for manuals, reports, and structured documents.</p>
+                            <h4>{{ t('agents.detail.tips.pdfTitle') }}</h4>
+                            <p>{{ t('agents.detail.tips.pdf') }}</p>
                         </div>
                     </div>
                     <div class="tip-item">
                         <div class="tip-icon">🔗</div>
                         <div class="tip-content">
-                            <h4>Web Pages</h4>
-                            <p>Add URLs for web content you want the agent to reference. Great for dynamic information that updates regularly.</p>
+                            <h4>{{ t('agents.detail.tips.webTitle') }}</h4>
+                            <p>{{ t('agents.detail.tips.web') }}</p>
                         </div>
                     </div>
                     <div class="tip-item">
                         <div class="tip-icon">🔄</div>
                         <div class="tip-content">
-                            <h4>Link Existing Sources</h4>
-                            <p>Reuse knowledge sources across multiple agents to maintain consistency in responses.</p>
+                            <h4>{{ t('agents.detail.tips.linkTitle') }}</h4>
+                            <p>{{ t('agents.detail.tips.link') }}</p>
                         </div>
                     </div>
                     <div class="tip-item">
                         <div class="tip-icon">⚙️</div>
                         <div class="tip-content">
-                            <h4>Processing Time</h4>
-                            <p>Knowledge sources are processed asynchronously. Allow a few minutes for large documents to be fully indexed.</p>
+                            <h4>{{ t('agents.detail.tips.processingTitle') }}</h4>
+                            <p>{{ t('agents.detail.tips.processing') }}</p>
                         </div>
                     </div>
                 </div>
                 <div class="tips-dialog-footer">
-                    <button class="close-tips-button" @click="closeTips">Got it</button>
+                    <button class="close-tips-button" @click="closeTips">{{ t('agents.detail.tips.gotIt') }}</button>
                 </div>
             </div>
         </div>
@@ -1318,9 +1320,9 @@ onMounted(async () => {
         <UpgradeModal
             v-if="hasEnterpriseModule && showUpgradeModal"
             :key="upgradeModalType"
-            :title="modalGate.title"
-            :description="modalGate.description"
-            :bullets="modalGate.bullets"
+            :title="gateText(upgradeModalType, 'title')"
+            :description="gateText(upgradeModalType, 'description')"
+            :bullets="gateBullets(upgradeModalType)"
             :feature="modalGate.feature"
             @close="closeUpgradeModal"
             @upgrade="handleUpgrade"

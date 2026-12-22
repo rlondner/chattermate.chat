@@ -19,6 +19,7 @@ limitations under the License.
  * preview of the open step against sample context. Saved whole.
  */
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
 import ToggleSwitch from '@/components/common/ToggleSwitch.vue'
 import type { AgentAction } from '@/types/agentActions'
@@ -29,6 +30,7 @@ import {
   LONG_JOURNEY_STEPS, blankJourney, blankStep, journeyProblems, renderPreview, stepProblems, unknownVariables,
 } from './journeyModel'
 
+const { t, locale } = useI18n()
 const props = defineProps<{
   journey: Journey | null
   actions: AgentAction[]
@@ -72,8 +74,8 @@ const previewChips = computed(() => current.value?.chips.filter((chip) => chip.l
 const knownKeys = computed(() => new Set(props.contextKeys.map((k) => k.key)))
 const otherJourneys = computed(() => props.journeys.filter((j) => j.key !== draft.value.key).map((j) => ({ key: j.key, name: j.name })))
 
-const problemsByStep = computed(() => steps.value.map(stepProblems))
-const problems = computed(() => [...journeyProblems(draft.value), ...problemsByStep.value.flat()])
+const problemsByStep = computed(() => (locale.value, steps.value.map(stepProblems)))
+const problems = computed(() => (locale.value, [...journeyProblems(draft.value), ...problemsByStep.value.flat()]))
 const missingVariables = computed(() => current.value ? unknownVariables(current.value, knownKeys.value, draft.value.definition.variable_fallbacks) : [])
 
 const sample = computed(() => {
@@ -132,74 +134,74 @@ function leave() {
 <template>
   <div class="editor">
     <header class="head">
-      <button type="button" class="btn ghost" aria-label="Back to journeys" @click="back">← Journeys</button>
-      <input id="journey-name" v-model="draft.name" class="input name" aria-label="Journey name" maxlength="120" :disabled="readOnly" />
-      <input id="journey-key" v-model.trim="draft.key" class="input key" aria-label="Journey key" :disabled="readOnly || !!journey" />
+      <button type="button" class="btn ghost" :aria-label="t('agentActions.journeys.editor.backAria')" @click="back">{{ t('agentActions.journeys.editor.back') }}</button>
+      <input id="journey-name" v-model="draft.name" class="input name" :aria-label="t('agentActions.journeys.editor.nameAria')" maxlength="120" :disabled="readOnly" />
+      <input id="journey-key" v-model.trim="draft.key" class="input key" :aria-label="t('agentActions.journeys.editor.keyAria')" :disabled="readOnly || !!journey" />
       <span class="spacer"></span>
-      <span v-if="dirty && !readOnly" class="unsaved" role="status">Unsaved changes</span>
+      <span v-if="dirty && !readOnly" class="unsaved" role="status">{{ t('agentActions.journeys.editor.unsaved') }}</span>
       <button v-if="!readOnly" type="button" class="btn accent" :disabled="!!problems.length || saving" @click="save">
-        {{ saving ? 'Saving…' : 'Save' }}
+        {{ saving ? t('agentActions.journeys.editor.saving') : t('agentActions.journeys.editor.save') }}
       </button>
     </header>
 
     <fieldset class="settings" :disabled="readOnly">
       <label class="setting">
-        <span>Audience</span>
+        <span>{{ t('agentActions.journeys.editor.audience') }}</span>
         <select id="journey-audience" v-model="draft.definition.audience.kind" class="input">
-          <option value="everyone">Everyone</option>
-          <option value="new_users">New users</option>
-          <option value="rules">Custom rules</option>
+          <option value="everyone">{{ t('agentActions.journeys.editor.everyone') }}</option>
+          <option value="new_users">{{ t('agentActions.journeys.editor.newUsers') }}</option>
+          <option value="rules">{{ t('agentActions.journeys.editor.customRules') }}</option>
         </select>
       </label>
       <label class="setting">
-        <span>Starts when</span>
+        <span>{{ t('agentActions.journeys.editor.startsWhen') }}</span>
         <select id="journey-start" v-model="draft.definition.start.kind" class="input">
-          <option value="url">Page URL matches</option>
-          <option value="event">App event</option>
-          <option value="manual">From your code</option>
+          <option value="url">{{ t('agentActions.journeys.kinds.url') }}</option>
+          <option value="event">{{ t('agentActions.journeys.kinds.event') }}</option>
+          <option value="manual">{{ t('agentActions.journeys.editor.manual') }}</option>
         </select>
         <input v-if="draft.definition.start.kind !== 'manual'" id="journey-start-value" v-model.trim="draft.definition.start.value"
-          class="input mono" aria-label="Start value" :placeholder="draft.definition.start.kind === 'url' ? '/dashboard*' : 'signed_up'" />
+          class="input mono" :aria-label="t('agentActions.journeys.editor.startValueAria')" :placeholder="draft.definition.start.kind === 'url' ? '/dashboard*' : 'signed_up'" />
         <code v-else class="code">ChatterMate.startJourney('{{ draft.key }}')</code>
       </label>
       <label class="setting">
-        <span>Goal</span>
-        <input id="journey-goal" :value="draft.goal_event ?? ''" class="input mono" placeholder="first_invoice_sent" aria-label="Goal event"
+        <span>{{ t('agentActions.journeys.editor.goal') }}</span>
+        <input id="journey-goal" :value="draft.goal_event ?? ''" class="input mono" placeholder="first_invoice_sent" :aria-label="t('agentActions.journeys.editor.goalAria')"
           @input="draft.goal_event = ($event.target as HTMLInputElement).value.trim() || null" />
       </label>
       <label class="setting toggle">
-        <ToggleSwitch v-model="draft.auto_open" label="Open the chat panel by itself" />
-        <span>Open the chat by itself</span>
+        <ToggleSwitch v-model="draft.auto_open" :label="t('agentActions.journeys.editor.autoOpenLabel')" />
+        <span>{{ t('agentActions.journeys.editor.autoOpen') }}</span>
       </label>
       <div v-if="draft.definition.audience.kind !== 'everyone'" class="rules">
-        <p class="hint" v-if="draft.definition.audience.kind === 'new_users'">New users: first seen in the last 14 days, or signed up then if your page says so. Rules below narrow it further.</p>
-        <ConditionList v-model="draft.definition.audience.rules" :kinds="['ctx', 'user']" joiner="and" add-label="Add rule" id-prefix="audience" label="Audience rules" />
-        <p class="hint">Rules on page fields aren't verified. Use user fields for anything that must be trusted.</p>
+        <p class="hint" v-if="draft.definition.audience.kind === 'new_users'">{{ t('agentActions.journeys.editor.newUsersHint') }}</p>
+        <ConditionList v-model="draft.definition.audience.rules" :kinds="['ctx', 'user']" joiner="and" :add-label="t('agentActions.journeys.editor.addRule')" id-prefix="audience" :label="t('agentActions.journeys.editor.audienceRules')" />
+        <p class="hint">{{ t('agentActions.journeys.editor.rulesUnverified') }}</p>
       </div>
     </fieldset>
 
     <div class="grid">
       <aside class="steps">
-        <div class="col-head">Steps · {{ steps.length }}</div>
-        <ol aria-label="Steps">
+        <div class="col-head">{{ t('agentActions.journeys.editor.stepsHead', { count: steps.length }) }}</div>
+        <ol :aria-label="t('agentActions.journeys.editor.stepsAria')">
           <li v-for="(step, i) in steps" :key="step.id" :class="{ sel: i === selected, bad: problemsByStep[i].length }">
-            <button type="button" class="step-btn" :aria-label="step.title || `Step ${i + 1}`" :aria-current="i === selected ? 'step' : undefined" @click="selected = i">
+            <button type="button" class="step-btn" :aria-label="step.title || t('agentActions.journeys.editor.stepFallback', { n: i + 1 })" :aria-current="i === selected ? 'step' : undefined" @click="selected = i">
               <span class="dot">{{ problemsByStep[i].length ? '!' : i + 1 }}</span>
               <span class="step-title">{{ step.title }}</span>
             </button>
             <span v-if="!readOnly" class="step-tools">
-              <button type="button" :aria-label="`Move ${step.title} up`" :disabled="i === 0" @click="moveStep(i, -1)">↑</button>
-              <button type="button" :aria-label="`Move ${step.title} down`" :disabled="i === steps.length - 1" @click="moveStep(i, 1)">↓</button>
-              <button type="button" :aria-label="`Delete ${step.title}`" :disabled="steps.length === 1" @click="removeStep(i)">✕</button>
+              <button type="button" :aria-label="t('agentActions.journeys.editor.moveUp', { name: step.title })" :disabled="i === 0" @click="moveStep(i, -1)">↑</button>
+              <button type="button" :aria-label="t('agentActions.journeys.editor.moveDown', { name: step.title })" :disabled="i === steps.length - 1" @click="moveStep(i, 1)">↓</button>
+              <button type="button" :aria-label="t('agentActions.journeys.editor.deleteStep', { name: step.title })" :disabled="steps.length === 1" @click="removeStep(i)">✕</button>
             </span>
           </li>
         </ol>
-        <button v-if="!readOnly" type="button" class="add-step" @click="addStep">+ Add step</button>
+        <button v-if="!readOnly" type="button" class="add-step" @click="addStep">{{ t('agentActions.journeys.editor.addStep') }}</button>
         <p v-if="steps.length > LONG_JOURNEY_STEPS" class="warn" role="note">
-          This journey has {{ steps.length }} steps. Shorter ones finish more often. Consider ending this one with Start another journey.
+          {{ t('agentActions.journeys.editor.longWarn', { count: steps.length }) }}
         </p>
         <label class="finish">
-          <span>Finish message</span>
+          <span>{{ t('agentActions.journeys.editor.finish') }}</span>
           <textarea v-model="draft.definition.finish.message" class="input" rows="2" maxlength="1000" :disabled="readOnly" />
         </label>
       </aside>
@@ -211,31 +213,31 @@ function leave() {
           <li v-for="problem in problemsByStep[selected]" :key="problem">{{ problem }}</li>
         </ul>
         <div v-for="variable in missingVariables" :key="variable" class="missing" role="note">
-          <span><b>{{ variable }}</b> isn't in your page context yet, so users would see a blank. Send it with setContext, or set a fallback:</span>
-          <input class="input" :aria-label="`Fallback for ${variable}`" :value="draft.definition.variable_fallbacks[variable] ?? ''"
+          <span>{{ t('agentActions.journeys.editor.missingVar', { variable }) }}</span>
+          <input class="input" :aria-label="t('agentActions.journeys.editor.fallbackFor', { variable: variable })" :value="draft.definition.variable_fallbacks[variable] ?? ''"
             @change="setFallback(variable, ($event.target as HTMLInputElement).value)" />
         </div>
       </fieldset>
 
-      <aside class="preview" aria-label="Test">
-        <div class="col-head">Test</div>
+      <aside class="preview" :aria-label="t('agentActions.journeys.editor.test')">
+        <div class="col-head">{{ t('agentActions.journeys.editor.test') }}</div>
         <label class="sample">
-          <span>Sample context (JSON)</span>
-          <textarea v-model="sampleText" class="input mono" rows="5" spellcheck="false" aria-label="Sample context" />
+          <span>{{ t('agentActions.journeys.editor.sample') }}</span>
+          <textarea v-model="sampleText" class="input mono" rows="5" spellcheck="false" :aria-label="t('agentActions.journeys.editor.sampleAria')" />
         </label>
-        <div class="bubble" aria-label="Preview message">{{ previewMessage || 'This step has no message.' }}</div>
+        <div class="bubble" :aria-label="t('agentActions.journeys.editor.previewAria')">{{ previewMessage || t('agentActions.journeys.editor.noMessage') }}</div>
         <div v-if="previewChips.length" class="preview-chips">
           <span v-for="(chip, i) in previewChips" :key="i" class="preview-chip">{{ renderPreview(chip.label, sample, draft.definition.variable_fallbacks) }}</span>
         </div>
-        <p class="hint">Step {{ selected + 1 }} of {{ steps.length }}. Actions don't run here.</p>
+        <p class="hint">{{ t('agentActions.journeys.editor.stepOf', { n: selected + 1, total: steps.length }) }}</p>
       </aside>
     </div>
 
-    <BaseModal v-if="confirmingLeave" title="Leave without saving?" @close="confirmingLeave = false">
-      <p class="modal-text">Your changes to this journey will be lost.</p>
+    <BaseModal v-if="confirmingLeave" :title="t('agentActions.journeys.editor.leaveTitle')" @close="confirmingLeave = false">
+      <p class="modal-text">{{ t('agentActions.journeys.editor.leaveBody') }}</p>
       <template #actions>
-        <button type="button" class="btn ghost" @click="confirmingLeave = false">Keep editing</button>
-        <button type="button" class="btn danger" @click="leave">Leave</button>
+        <button type="button" class="btn ghost" @click="confirmingLeave = false">{{ t('agentActions.journeys.editor.keepEditing') }}</button>
+        <button type="button" class="btn danger" @click="leave">{{ t('agentActions.journeys.editor.leave') }}</button>
       </template>
     </BaseModal>
   </div>

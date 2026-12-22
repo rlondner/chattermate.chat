@@ -38,7 +38,7 @@ const { copied, copy } = useCopyFeedback()
       :icon="copied ? 'fa-solid fa-check' : 'fa-solid fa-wand-magic-sparkles'"
       aria-hidden="true"
     />
-    <span aria-live="polite">{{ copied ? 'Prompt copied' : 'Copy prompt for my AI builder' }}</span>
+    <span aria-live="polite">{{ copied ? $t('agents.installPrompt.copied') : $t('agents.installPrompt.copy') }}</span>
   </button>
 </template>
 

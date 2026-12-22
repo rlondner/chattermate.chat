@@ -15,6 +15,7 @@ limitations under the License.
 -->
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { LauncherBackdrop } from '@/composables/useLauncherSettings'
 import {
   LAUNCHER_BADGE_COLORS,
@@ -29,6 +30,9 @@ import {
 } from '@/webclient/launcher-style'
 import { readableInkOn } from '@/utils/color'
 
+// The mock chat window imitates the visitor-facing widget, whose copy is the bot's: not translated.
+const PREVIEW_BOT_HELLO = 'Hi! How can we help today?'
+const PREVIEW_INPUT_HINT = 'Type a message…'
 const WINDOW_SCALE = 0.75
 const EDGE = 20
 const GAP = 12
@@ -49,6 +53,7 @@ const props = defineProps<{
   backdrop: LauncherBackdrop
 }>()
 
+const { t } = useI18n()
 const open = ref(false)
 
 const fill = computed(() => launcherFill(props.look, props.brand))
@@ -104,7 +109,7 @@ const badgeStyle = computed(() => ({
 </script>
 
 <template>
-  <div class="launcher-stage-wrap" role="region" aria-label="Launcher preview">
+  <div class="launcher-stage-wrap" role="region" :aria-label="t('agentCustomization.launcher.previewRegion')">
     <component :is="'style'">{{ motionCss }}</component>
 
     <div class="stage" :class="`stage-${backdrop}`">
@@ -114,8 +119,8 @@ const badgeStyle = computed(() => ({
 
       <div v-if="open" class="chat-window" :class="`at-${side}`" :style="windowStyle">
         <div class="chat-window-head" :style="{ background: brand, color: onBrand }">{{ agentName }}</div>
-        <div class="chat-window-body"><span>Hi! How can we help today?</span></div>
-        <div class="chat-window-input">Type a message…</div>
+        <div class="chat-window-body"><span>{{ PREVIEW_BOT_HELLO }}</span></div>
+        <div class="chat-window-input">{{ PREVIEW_INPUT_HINT }}</div>
       </div>
 
       <div v-else-if="greeting && !hidden" class="greeting" :class="`at-${side}`" :style="{ bottom: `${aboveLauncher}px` }">{{ greeting }}</div>
@@ -126,7 +131,7 @@ const badgeStyle = computed(() => ({
         class="launcher-stage-button"
         :class="[`at-${side}`, { active: open, bare: look.bare && !open }]"
         :style="buttonStyle"
-        :aria-label="open ? 'Close chat' : 'Open chat'"
+        :aria-label="open ? t('agentCustomization.launcher.closeChat') : t('agentCustomization.launcher.openChat')"
         :aria-expanded="open"
         @click="open = !open"
       >

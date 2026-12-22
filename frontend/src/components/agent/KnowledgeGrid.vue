@@ -17,6 +17,7 @@ limitations under the License.
 <script setup lang="ts">
 import { apiErrorMessage } from '@/i18n/apiErrors'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useKnowledgeManagement } from '@/composables/useKnowledgeManagement'
 import { knowledgeService } from '@/services/knowledge'
 import { groupChunksIntoPages } from '@/utils/knowledgePages'
@@ -26,6 +27,9 @@ import DeleteIcon from '@/assets/delete.svg'
 import EditIcon from '@/assets/edit.svg'
 import mitt from '@/utils/emitter'
 
+const { t, te } = useI18n()
+/** A status or source type from the server, translated when known and shown as it came otherwise */
+const known = (group: string, value: string) => (te(`agents.knowledge.${group}.${value}`) ? t(`agents.knowledge.${group}.${value}`) : value)
 const props = defineProps<{
     agentId?: string
     organizationId?: string
@@ -260,34 +264,33 @@ const closeKnowledgeModal = () => {
     <div class="knowledge-grid-container">
         <div class="knowledge-header">
             <div class="header-left">
-                <h3>Knowledge sources</h3>
-                <p class="header-subtitle">Connect docs and pages — ChatterMate indexes them automatically to ground
-                    every answer.</p>
+                <h3>{{ t('agents.knowledge.title') }}</h3>
+                <p class="header-subtitle">{{ t('agents.knowledge.subtitle') }}</p>
             </div>
             <div class="header-actions">
                 <button class="action-button action-button--primary" @click="showKnowledgeModal = true">
-                    + Add knowledge
+                    {{ t('agents.knowledge.add') }}
                 </button>
                 <button class="action-button action-button--ghost" @click="showLinkModal = true">
-                    Link existing
+                    {{ t('agents.knowledge.linkExisting') }}
                 </button>
             </div>
             <div v-if="totalPages > 1" class="pagination">
                 <button :disabled="currentPage === 1" @click="handlePageChange(currentPage - 1)"
                     class="pagination-button">
-                    Previous
+                    {{ t('agents.knowledge.previous') }}
                 </button>
-                <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
+                <span class="page-info">{{ t('agents.knowledge.page', { current: currentPage, total: totalPages }) }}</span>
                 <button :disabled="currentPage === totalPages" @click="handlePageChange(currentPage + 1)"
                     class="pagination-button">
-                    Next
+                    {{ t('agents.knowledge.next') }}
                 </button>
             </div>
         </div>
 
         <!-- Queue Status Section -->
         <div v-if="queueItems && queueItems.length > 0" class="queue-section">
-            <h4 class="queue-header">Processing Queue</h4>
+            <h4 class="queue-header">{{ t('agents.knowledge.queue') }}</h4>
             <div class="queue-items">
                 <div v-for="item in queueItems" :key="item.id" class="queue-item">
                     <div class="queue-item-content">
@@ -301,12 +304,12 @@ const closeKnowledgeModal = () => {
                             </div>
                             <div class="queue-status-container">
                                 <span :class="['status-badge', item.status]">
-                                    {{ item.status }}
+                                    {{ known('queueStatus', item.status) }}
                                 </span>
                                 <button v-if="item.status === 'failed' || item.status === 'pending'"
                                     class="delete-queue-btn" @click="deleteQueueItem(item.id)"
-                                    title="Remove from queue">
-                                    <img :src="DeleteIcon" alt="Delete" class="delete-icon-sm" />
+                                    :title="t('agents.knowledge.removeFromQueue')">
+                                    <img :src="DeleteIcon" :alt="t('agents.knowledge.deleteAlt')" class="delete-icon-sm" />
                                 </button>
                             </div>
                         </div>
@@ -333,7 +336,7 @@ const closeKnowledgeModal = () => {
         </div>
 
         <div v-if="isLoading" class="loading-state">
-            Loading knowledge sources...
+            {{ t('agents.knowledge.loading') }}
         </div>
 
         <div v-else-if="error" class="error-state">
@@ -342,14 +345,14 @@ const closeKnowledgeModal = () => {
 
         <div v-else class="knowledge-grid">
             <div class="knowledge-grid-header">
-                <div class="header-cell">Source</div>
-                <div class="header-cell">Type</div>
-                <div class="header-cell">Status</div>
+                <div class="header-cell">{{ t('agents.knowledge.colSource') }}</div>
+                <div class="header-cell">{{ t('agents.knowledge.colType') }}</div>
+                <div class="header-cell">{{ t('agents.knowledge.colStatus') }}</div>
                 <div class="header-cell"></div>
             </div>
 
             <div v-if="!knowledgeItems.length" class="knowledge-empty">
-                ⚠ No knowledge sources yet — add a URL or PDF to ground your agent.
+                {{ t('agents.knowledge.empty') }}
             </div>
 
             <template v-for="item in knowledgeItems" :key="item.id">
@@ -358,14 +361,14 @@ const closeKnowledgeModal = () => {
                     <div class="grid-cell">
                         <span class="type-tag"
                             :class="String(item.type).toLowerCase().includes('pdf') || String(item.type).toLowerCase().includes('file') ? 'type-tag--pdf' : 'type-tag--web'">{{
-                                String(item.type).toLowerCase().includes('pdf') || String(item.type).toLowerCase().includes('file') ? 'PDF' : 'Website' }}</span>
+                                String(item.type).toLowerCase().includes('pdf') || String(item.type).toLowerCase().includes('file') ? t('agents.knowledge.typePdf') : t('agents.knowledge.typeWeb') }}</span>
                     </div>
                     <div class="grid-cell status-cell">
-                        <span class="status-indexed">✓ indexed</span>
+                        <span class="status-indexed">{{ t('agents.knowledge.indexed') }}</span>
                     </div>
                     <div class="grid-cell remove-cell">
-                        <button class="remove-button" @click="confirmDelete(item.id)" title="Remove knowledge source">
-                            Remove
+                        <button class="remove-button" @click="confirmDelete(item.id)" :title="t('agents.knowledge.removeSource')">
+                            {{ t('agents.knowledge.remove') }}
                         </button>
                     </div>
                 </div>
@@ -376,23 +379,23 @@ const closeKnowledgeModal = () => {
         <div v-if="showKnowledgeModal" class="modal-overlay">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h3>Add Knowledge Source</h3>
+                    <h3>{{ t('agents.knowledge.addTitle') }}</h3>
                     <button class="close-button" @click="closeKnowledgeModal">×</button>
                 </div>
 
                 <div class="knowledge-tabs">
                     <button :class="{ active: activeTab === 'pdf' }" @click="activeTab = 'pdf'">
-                        PDF Upload
+                        {{ t('agents.knowledge.tabPdf') }}
                     </button>
                     <button :class="{ active: activeTab === 'url' }" @click="activeTab = 'url'">
-                        URL Import
+                        {{ t('agents.knowledge.tabUrl') }}
                     </button>
                 </div>
 
                 <div v-if="activeTab === 'pdf'" class="tab-content">
                     <input type="file" ref="fileInput" multiple accept=".pdf" class="hidden" @change="handleFileSelect">
                     <button class="select-files-button" @click="triggerFileInput">
-                        Select PDF Files
+                        {{ t('agents.knowledge.selectPdf') }}
                     </button>
 
                     <div v-if="uploadError" class="upload-error">
@@ -404,15 +407,15 @@ const closeKnowledgeModal = () => {
                             {{ file.name }}
                         </div>
                         <button class="upload-button" :disabled="isUploading" @click="handleFileUpload">
-                            {{ isUploading ? 'Uploading...' : 'Upload Files' }}
+                            {{ isUploading ? t('agents.knowledge.uploading') : t('agents.knowledge.uploadFiles') }}
                         </button>
                     </div>
                 </div>
 
                 <div v-if="activeTab === 'url'" class="tab-content">
                     <div class="url-input-group">
-                        <input type="url" v-model="newUrl" placeholder="Enter URL" @keyup.enter="handleUrlAdd">
-                        <button @click="handleUrlAdd">Add</button>
+                        <input type="url" v-model="newUrl" :placeholder="t('agents.knowledge.enterUrl')" @keyup.enter="handleUrlAdd">
+                        <button @click="handleUrlAdd">{{ t('agents.knowledge.add_') }}</button>
                     </div>
 
                     <div v-if="urlFormError" class="error-message">
@@ -426,12 +429,12 @@ const closeKnowledgeModal = () => {
                     <div v-if="urls.length" class="url-list">
                         <div v-for="(url, index) in urls" :key="index" class="url-item">
                             <span>{{ url }}</span>
-                            <button class="remove-url-button" @click="removeUrl(index)" title="Remove URL">
+                            <button class="remove-url-button" @click="removeUrl(index)" :title="t('agents.knowledge.removeUrl')">
                                 <span class="remove-icon">×</span>
                             </button>
                         </div>
                         <button class="upload-button" :disabled="isUploading" @click="handleUrlUpload">
-                            {{ isUploading ? 'Uploading...' : 'Upload URLs' }}
+                            {{ isUploading ? t('agents.knowledge.uploading') : t('agents.knowledge.uploadUrls') }}
                         </button>
                     </div>
                 </div>
@@ -452,19 +455,19 @@ const closeKnowledgeModal = () => {
         <div v-if="showLinkModal" class="modal-overlay">
             <div class="modal-content link-modal">
                 <div class="modal-header">
-                    <h3>Link Existing Knowledge</h3>
+                    <h3>{{ t('agents.knowledge.linkTitle') }}</h3>
                     <button class="close-button" @click="showLinkModal = false">×</button>
                 </div>
 
                 <div v-if="isLoadingOrg" class="loading-state">
-                    Loading knowledge sources...
+                    {{ t('agents.knowledge.loading') }}
                 </div>
 
                 <div v-else class="org-knowledge-grid">
                     <div class="knowledge-grid-header">
-                        <div class="header-cell source-cell">Source</div>
-                        <div class="header-cell type-cell">Type</div>
-                        <div class="header-cell action-cell">Action</div>
+                        <div class="header-cell source-cell">{{ t('agents.knowledge.colSource') }}</div>
+                        <div class="header-cell type-cell">{{ t('agents.knowledge.colType') }}</div>
+                        <div class="header-cell action-cell">{{ t('agents.knowledge.colAction') }}</div>
                     </div>
 
                     <template v-for="item in orgKnowledgeItems" :key="item.id">
@@ -474,10 +477,10 @@ const closeKnowledgeModal = () => {
                             <div class="grid-cell action-cell">
                                 <button v-if="!isKnowledgeLinked(item.id)" class="link-button"
                                     @click="handleLink(item.id)">
-                                    Link
+                                    {{ t('agents.knowledge.link') }}
                                 </button>
                                 <button v-else class="unlink-button" @click="handleUnlink(item.id)">
-                                    Unlink
+                                    {{ t('agents.knowledge.unlink') }}
                                 </button>
                             </div>
                         </div>
@@ -486,14 +489,14 @@ const closeKnowledgeModal = () => {
                     <div v-if="orgTotalPages > 1" class="pagination">
                         <button :disabled="orgCurrentPage === 1" @click="handleOrgPageChange(orgCurrentPage - 1)"
                             class="pagination-button">
-                            Previous
+                            {{ t('agents.knowledge.previous') }}
                         </button>
                         <span class="page-info">
-                            Page {{ orgCurrentPage }} of {{ orgTotalPages }}
+                            {{ t('agents.knowledge.page', { current: orgCurrentPage, total: orgTotalPages }) }}
                         </span>
                         <button :disabled="orgCurrentPage === orgTotalPages"
                             @click="handleOrgPageChange(orgCurrentPage + 1)" class="pagination-button">
-                            Next
+                            {{ t('agents.knowledge.next') }}
                         </button>
                     </div>
                 </div>
@@ -504,14 +507,14 @@ const closeKnowledgeModal = () => {
         <div v-if="showDeleteConfirm" class="modal-overlay">
             <div class="modal-content confirm-modal">
                 <div class="modal-header">
-                    <h3>Confirm Delete</h3>
+                    <h3>{{ t('agents.knowledge.confirmTitle') }}</h3>
                     <button class="close-button" @click="cancelDelete">×</button>
                 </div>
                 <div class="confirm-content">
-                    <p>Are you sure you want to delete this knowledge source? This action cannot be undone.</p>
+                    <p>{{ t('agents.knowledge.confirmDelete') }}</p>
                     <div class="confirm-actions">
-                        <button class="cancel-button" @click="cancelDelete">Cancel</button>
-                        <button class="delete-button" @click="handleDelete">Delete</button>
+                        <button class="cancel-button" @click="cancelDelete">{{ t('common.cancel') }}</button>
+                        <button class="delete-button" @click="handleDelete">{{ t('common.delete') }}</button>
                     </div>
                 </div>
             </div>
@@ -521,12 +524,12 @@ const closeKnowledgeModal = () => {
         <div v-if="showContentModal" class="modal-overlay">
             <div class="modal-content content-modal">
                 <div class="modal-header">
-                    <h3>Knowledge Content</h3>
+                    <h3>{{ t('agents.knowledge.contentTitle') }}</h3>
                     <button class="close-button" @click="closeContentModal">×</button>
                 </div>
 
                 <div v-if="isLoadingContent" class="loading-state">
-                    Loading content...
+                    {{ t('agents.knowledge.loadingContent') }}
                 </div>
 
                 <div v-else-if="knowledgeContent" class="content-body">
@@ -534,10 +537,10 @@ const closeKnowledgeModal = () => {
                         <div class="content-info">
                             <span class="content-source">{{ knowledgeContent.source }}</span>
                             <span class="content-type">{{ knowledgeContent.source_type }}</span>
-                            <span class="content-subpages-count">{{ subpages.length }} subpages</span>
+                            <span class="content-subpages-count">{{ t('agents.knowledge.subpagesCount', { count: subpages.length }, subpages.length) }}</span>
                         </div>
-                        <button class="add-subpage-btn" @click="showAddSubpageModal = true" title="Add new subpage">
-                            + Add Subpage
+                        <button class="add-subpage-btn" @click="showAddSubpageModal = true" :title="t('agents.knowledge.addSubpageTitle')">
+                            {{ t('agents.knowledge.addSubpageButton') }}
                         </button>
                     </div>
 
@@ -545,9 +548,9 @@ const closeKnowledgeModal = () => {
                         <table class="content-table">
                             <thead>
                                 <tr>
-                                    <th class="col-url">Subpage Name</th>
-                                    <th class="col-content">Content</th>
-                                    <th class="col-actions">Actions</th>
+                                    <th class="col-url">{{ t('agents.knowledge.colSubpage') }}</th>
+                                    <th class="col-content">{{ t('agents.knowledge.colContent') }}</th>
+                                    <th class="col-actions">{{ t('agents.knowledge.colActions') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -571,13 +574,13 @@ const closeKnowledgeModal = () => {
                                     <td class="cell-actions">
                                         <div class="actions-buttons">
                                             <button class="edit-subpage-btn" @click="() => editSubpage(subpage.page_id)"
-                                                title="Edit this subpage">
-                                                <img :src="EditIcon" alt="Edit" class="action-icon-sm" />
+                                                :title="t('agents.knowledge.editSubpage')">
+                                                <img :src="EditIcon" :alt="t('agents.knowledge.editAlt')" class="action-icon-sm" />
                                             </button>
                                             <button class="delete-subpage-btn"
                                                 @click="() => confirmDeleteSubpage(subpage.page_id)"
-                                                title="Delete this subpage">
-                                                <img :src="DeleteIcon" alt="Delete" class="action-icon-sm" />
+                                                :title="t('agents.knowledge.deleteSubpage')">
+                                                <img :src="DeleteIcon" :alt="t('agents.knowledge.deleteAlt')" class="action-icon-sm" />
                                             </button>
                                         </div>
                                     </td>
@@ -593,19 +596,19 @@ const closeKnowledgeModal = () => {
         <div v-if="showEditSubpageModal" class="modal-overlay">
             <div class="modal-content subpage-edit-modal">
                 <div class="modal-header">
-                    <h3>Edit Subpage Content</h3>
+                    <h3>{{ t('agents.knowledge.editSubpageTitle') }}</h3>
                     <button class="close-button" @click="cancelEditSubpage">×</button>
                 </div>
 
                 <div class="modal-body">
                     <textarea v-model="editingSubpageContent" class="subpage-edit-textarea"
-                        placeholder="Edit subpage content..."></textarea>
+                        :placeholder="t('agents.knowledge.editPlaceholder')"></textarea>
                 </div>
 
                 <div class="modal-footer">
-                    <button class="cancel-button" @click="cancelEditSubpage">Cancel</button>
+                    <button class="cancel-button" @click="cancelEditSubpage">{{ t('common.cancel') }}</button>
                     <button class="save-button" @click="saveEditedSubpage" :disabled="isSavingContent">
-                        {{ isSavingContent ? 'Saving...' : 'Save' }}
+                        {{ isSavingContent ? t('agents.knowledge.saving') : t('common.save') }}
                     </button>
                 </div>
             </div>
@@ -615,17 +618,17 @@ const closeKnowledgeModal = () => {
         <div v-if="showDeleteSubpageConfirm" class="modal-overlay">
             <div class="modal-content confirm-modal">
                 <div class="modal-header">
-                    <h3>Confirm Delete</h3>
+                    <h3>{{ t('agents.knowledge.confirmTitle') }}</h3>
                     <button class="close-button" @click="cancelDeleteSubpage">×</button>
                 </div>
 
                 <div class="modal-body">
-                    <p>Are you sure you want to delete this subpage? This action cannot be undone.</p>
+                    <p>{{ t('agents.knowledge.confirmDeleteSubpage') }}</p>
                 </div>
 
                 <div class="modal-footer">
-                    <button class="cancel-button" @click="cancelDeleteSubpage">Cancel</button>
-                    <button class="delete-button" @click="deleteSubpage">Delete</button>
+                    <button class="cancel-button" @click="cancelDeleteSubpage">{{ t('common.cancel') }}</button>
+                    <button class="delete-button" @click="deleteSubpage">{{ t('common.delete') }}</button>
                 </div>
             </div>
         </div>
@@ -634,7 +637,7 @@ const closeKnowledgeModal = () => {
         <div v-if="showAddSubpageModal" class="modal-overlay">
             <div class="modal-content subpage-edit-modal">
                 <div class="modal-header">
-                    <h3>Add New Subpage</h3>
+                    <h3>{{ t('agents.knowledge.newSubpageTitle') }}</h3>
                     <button class="close-button" @click="cancelAddSubpage">×</button>
                 </div>
 
@@ -643,22 +646,22 @@ const closeKnowledgeModal = () => {
                         {{ error }}
                     </div>
                     <div class="form-group">
-                        <label for="subpage-name">Subpage Name (must be unique)</label>
+                        <label for="subpage-name">{{ t('agents.knowledge.subpageName') }}</label>
                         <input id="subpage-name" v-model="newSubpageName" type="text" class="subpage-name-input"
-                            placeholder="Enter unique subpage name..." />
+                            :placeholder="t('agents.knowledge.subpageNamePlaceholder')" />
                     </div>
                     <div class="form-group">
-                        <label for="subpage-content">Content</label>
+                        <label for="subpage-content">{{ t('agents.knowledge.colContent') }}</label>
                         <textarea id="subpage-content" v-model="newSubpageContent" class="subpage-edit-textarea"
-                            placeholder="Enter subpage content..."></textarea>
+                            :placeholder="t('agents.knowledge.subpageContentPlaceholder')"></textarea>
                     </div>
                 </div>
 
                 <div class="modal-footer">
-                    <button class="cancel-button" @click="cancelAddSubpage">Cancel</button>
+                    <button class="cancel-button" @click="cancelAddSubpage">{{ t('common.cancel') }}</button>
                     <button class="save-button" @click="addNewSubpage"
                         :disabled="!newSubpageName.trim() || !newSubpageContent.trim()">
-                        Add Subpage
+                        {{ t('agents.knowledge.addSubpage') }}
                     </button>
                 </div>
             </div>

@@ -20,6 +20,7 @@ import { agentService } from '@/services/agent'
 import { widgetService } from '@/services/widget'
 import type { Widget } from '@/types/widget'
 import { toast } from 'vue-sonner'
+import { i18n } from '@/i18n'
 import type { UserGroup } from '@/types/user'
 import { listGroups } from '@/services/groups'
 import { agentStorage } from '@/utils/storage'
@@ -87,13 +88,13 @@ export function useAgentDetail(agentData: { value: AgentWithCustomization }, emi
 
     // Validate file size
     if (file.size > MAX_FILE_SIZE) {
-      alert('File size should not exceed 5MB')
+      alert(i18n.global.t('agents.feedback.fileTooBig'))
       return
     }
 
     // Validate file type
     if (!ALLOWED_TYPES.includes(file.type)) {
-      alert('Only JPEG, PNG and WebP images are allowed')
+      alert(i18n.global.t('agents.feedback.imageTypes'))
       return
     }
 
@@ -134,7 +135,7 @@ export function useAgentDetail(agentData: { value: AgentWithCustomization }, emi
       cropperImage.value = ''
     } catch (error) {
       console.error('Failed to upload photo:', error)
-      alert('Failed to upload photo')
+      alert(i18n.global.t('agents.feedback.uploadPhotoFailed'))
     } finally {
       isUploading.value = false
     }
@@ -156,7 +157,7 @@ export function useAgentDetail(agentData: { value: AgentWithCustomization }, emi
       agentData.value.customization = updatedCustomization
     } catch (error) {
       console.error('Failed to apply preset avatar:', error)
-      alert('Failed to update photo')
+      alert(i18n.global.t('agents.feedback.updatePhotoFailed'))
     } finally {
       isUploading.value = false
     }
@@ -201,8 +202,8 @@ export function useAgentDetail(agentData: { value: AgentWithCustomization }, emi
     navigator.clipboard.writeText(code)
       .then(() => {
         toast.success(requireTokenAuth 
-          ? 'Widget code with token authentication copied to clipboard!' 
-          : 'Widget code copied to clipboard!', 
+          ? i18n.global.t('agents.feedback.copiedWithToken') 
+          : i18n.global.t('agents.feedback.copiedWidget'), 
           { duration: 3000 }
         )
       })
@@ -219,13 +220,13 @@ export function useAgentDetail(agentData: { value: AgentWithCustomization }, emi
         ...agentData.value,
         ask_for_rating: updatedAgent.ask_for_rating
       }
-      toast.success(`Rating requests ${updatedAgent.ask_for_rating ? 'enabled' : 'disabled'}`, {
+      toast.success(i18n.global.t(updatedAgent.ask_for_rating ? 'agents.feedback.ratingEnabled' : 'agents.feedback.ratingDisabled'), {
         duration: 4000,
         closeButton: true
       })
     } catch (error) {
       console.error('Failed to update rating setting:', error)
-      toast.error('Failed to update rating setting', {
+      toast.error(i18n.global.t('agents.feedback.ratingFailed'), {
         duration: 4000,
         closeButton: true
       })
@@ -241,13 +242,13 @@ export function useAgentDetail(agentData: { value: AgentWithCustomization }, emi
         ...agentData.value,
         transfer_to_human: updatedAgent.transfer_to_human
       }
-      toast.success(`Transfer to human ${updatedAgent.transfer_to_human ? 'enabled' : 'disabled'}`, {
+      toast.success(i18n.global.t(updatedAgent.transfer_to_human ? 'agents.feedback.transferEnabled' : 'agents.feedback.transferDisabled'), {
         duration: 4000,
         closeButton: true
       })
     } catch (error) {
       console.error('Failed to update transfer setting:', error)
-      toast.error('Failed to update transfer setting', {
+      toast.error(i18n.global.t('agents.feedback.transferFailed'), {
         duration: 4000,
         closeButton: true
       })
@@ -272,7 +273,7 @@ export function useAgentDetail(agentData: { value: AgentWithCustomization }, emi
       selectedGroupIds.value = updatedAgent.groups?.map(g => g.id) || []
     } catch (error) {
       console.error('Failed to fetch user groups:', error)
-      toast.error('Failed to load user groups')
+      toast.error(i18n.global.t('agents.feedback.groupsLoadFailed'))
     } finally {
       loadingGroups.value = false
     }
@@ -286,10 +287,10 @@ export function useAgentDetail(agentData: { value: AgentWithCustomization }, emi
         groups: updatedAgent.groups
       }
       agentStorage.updateAgent(updatedAgent)
-      toast.success('Transfer groups updated')
+      toast.success(i18n.global.t('agents.feedback.groupsUpdated'))
     } catch (error) {
       console.error('Failed to update agent groups:', error)
-      toast.error('Failed to update transfer groups')
+      toast.error(i18n.global.t('agents.feedback.groupsUpdateFailed'))
     }
   }
 

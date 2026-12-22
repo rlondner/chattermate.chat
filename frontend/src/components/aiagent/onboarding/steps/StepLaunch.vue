@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { AI_BUILDERS, buildAiInstallPrompt, buildWidgetEmbed, developerEmailHref } from '@/utils/widgetEmbed'
 import { WIDGET_INSTALL_GUIDE_URL } from '@/config/docs'
 import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
@@ -23,6 +24,7 @@ import { useCopyFeedback } from '@/composables/useCopyFeedback'
 import AiInstallPromptButton from '@/components/agent/AiInstallPromptButton.vue'
 import AiInstallPromptPreview from '@/components/agent/AiInstallPromptPreview.vue'
 
+const { t } = useI18n()
 const props = defineProps<{
   widgetId: string | null
   agentType: string
@@ -53,11 +55,9 @@ const copySnippet = () => copy(widgetSnippet.value)
 <template>
   <div class="step">
     <header class="step-head">
-      <h2 class="step-title">Go live</h2>
+      <h2 class="step-title">{{ t('aiSetup.onboarding.launch.title') }}</h2>
       <p class="step-sub">
-        {{ hasEnterpriseModule
-          ? 'Paste this snippet on your site, or have your AI website builder add it for you.'
-          : 'Paste this snippet on your site.' }}
+        {{ hasEnterpriseModule ? t('aiSetup.onboarding.launch.subtitleEnt') : t('aiSetup.onboarding.launch.subtitle') }}
       </p>
     </header>
 
@@ -65,7 +65,7 @@ const copySnippet = () => copy(widgetSnippet.value)
       <pre class="code-block">{{ widgetSnippet }}</pre>
       <button type="button" class="copy-btn" :disabled="!widgetSnippet" @click="copySnippet">
         <font-awesome-icon :icon="copied ? 'fa-solid fa-check' : 'fa-regular fa-copy'" aria-hidden="true" />
-        <span aria-live="polite">{{ copied ? 'Copied' : 'Copy' }}</span>
+        <span aria-live="polite">{{ copied ? t('aiSetup.onboarding.launch.copied') : t('aiSetup.onboarding.launch.copy') }}</span>
       </button>
     </div>
 
@@ -74,16 +74,16 @@ const copySnippet = () => copy(widgetSnippet.value)
         <AiInstallPromptButton v-if="hasEnterpriseModule" :prompt="aiInstallPrompt" />
         <a v-if="developerMailto" class="action-btn" :href="developerMailto">
           <font-awesome-icon icon="fa-regular fa-envelope" aria-hidden="true" />
-          Email it to my developer
+          {{ t('aiSetup.onboarding.launch.emailDev') }}
         </a>
         <a class="action-btn" :href="WIDGET_INSTALL_GUIDE_URL" target="_blank" rel="noopener">
           <font-awesome-icon icon="fa-solid fa-book-open" aria-hidden="true" />
-          Install guide
+          {{ t('aiSetup.onboarding.launch.guide') }}
           <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" class="external" aria-hidden="true" />
-          <span class="sr-only">(opens in a new tab)</span>
+          <span class="sr-only">{{ t('aiSetup.onboarding.launch.newTab') }}</span>
         </a>
       </div>
-      <p v-if="hasEnterpriseModule" class="ai-hint">Works with {{ AI_BUILDERS }}.</p>
+      <p v-if="hasEnterpriseModule" class="ai-hint">{{ t('aiSetup.onboarding.launch.worksWith', { builders: AI_BUILDERS }) }}</p>
     </div>
 
     <AiInstallPromptPreview v-if="hasEnterpriseModule" :prompt="aiInstallPrompt" />
@@ -91,8 +91,8 @@ const copySnippet = () => copy(widgetSnippet.value)
     <WidgetInstallStatus :widget-id="widgetId" />
 
     <div class="step-actions">
-      <button type="button" class="btn-ghost" @click="emit('back')">Back</button>
-      <button type="button" class="btn-accent" @click="emit('finish')">Finish &amp; go to dashboard ✓</button>
+      <button type="button" class="btn-ghost" @click="emit('back')">{{ t('aiSetup.onboarding.launch.back') }}</button>
+      <button type="button" class="btn-accent" @click="emit('finish')">{{ t('aiSetup.onboarding.launch.finish') }}</button>
     </div>
   </div>
 </template>

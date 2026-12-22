@@ -18,6 +18,10 @@ import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import UpgradeCard from '@/components/agent/UpgradeCard.vue'
 import { FEATURE_GATES } from '@/components/agent/featureGates'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const stubs = { 'font-awesome-icon': { template: '<i class="fa" />' } }
 

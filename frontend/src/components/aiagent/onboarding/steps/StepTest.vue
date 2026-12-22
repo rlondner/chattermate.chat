@@ -18,6 +18,7 @@ limitations under the License.
 import { apiErrorMessage } from '@/i18n/apiErrors'
 import { everyPageLabels } from '@/webclient/quick-actions'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { marked } from 'marked'
 import { sanitizeHtml } from '@/utils/sanitize'
 import { orbSvgDataUri } from '@/utils/orb'
@@ -33,6 +34,7 @@ import { isBeingRead, learnedSoFar, pagesLearnedSoFar } from '@/composables/useL
 import type { QueueItem } from '@/types/knowledge'
 import type { AgentCustomization } from '@/types/agent'
 
+const { t } = useI18n()
 const props = defineProps<{
   agentId: string
   agentName: string
@@ -56,6 +58,7 @@ const {
   cleanup,
 } = useOnboardingTestChat()
 
+// These are sent to the agent as customer messages (not shown as UI copy), so they stay English.
 // An empty chat leaves people unsure what to ask, and they move on without
 // trying it. One click sends any of these; they suit every agent type.
 const STARTER_QUESTIONS = [
@@ -108,8 +111,8 @@ const showStarters = computed(() =>
 )
 
 const presence = computed(() => {
-  if (connecting.value) return 'Connecting to your agent…'
-  return chatError.value ? 'Offline' : 'Online · replies instantly'
+  if (connecting.value) return t('aiSetup.onboarding.test.connecting')
+  return chatError.value ? t('aiSetup.onboarding.test.offline') : t('aiSetup.onboarding.test.online')
 })
 
 // Knowledge ingestion runs in the background. While it's queued/processing the
@@ -219,27 +222,27 @@ const formatMessage = (content: string) => sanitizeHtml(marked(content) as strin
 <template>
   <div class="step">
     <header class="step-head">
-      <h2 class="step-title">Try it out</h2>
-      <p class="step-sub">Ask a question the way a customer would. This is exactly how it'll answer.</p>
+      <h2 class="step-title">{{ t('aiSetup.onboarding.test.title') }}</h2>
+      <p class="step-sub">{{ t('aiSetup.onboarding.test.subtitle') }}</p>
     </header>
 
     <!-- Knowledge indexing status -->
     <div v-if="knowledgeProcessing" class="kb-note processing">
       <span class="kb-spinner" aria-hidden="true"></span>
       <span>
-        Still reading your knowledge<template v-if="pagesSoFar">, {{ learnedSoFar({ pages_learned: pagesSoFar }) }}</template>.
-        <strong>Ask a question now</strong> — answers get more specific as each page is added.
+        {{ t('aiSetup.onboarding.test.stillReading', { pages: pagesSoFar ? `, ${learnedSoFar({ pages_learned: pagesSoFar })}` : '' }) }}
+        <strong>{{ t('aiSetup.onboarding.test.askNow') }}</strong>{{ t('aiSetup.onboarding.test.askNowRest') }}
       </span>
     </div>
     <div v-else-if="knowledgeJustFinished" class="kb-note done">
       <span class="kb-check" aria-hidden="true">✓</span>
-      <span>Knowledge indexed — your agent can now answer from it.</span>
+      <span>{{ t('aiSetup.onboarding.test.indexedDone') }}</span>
     </div>
     <div v-else-if="noKnowledge" class="kb-note empty" role="status">
       <span>
-        <template v-if="failure">We couldn't read {{ sourceLabel(failure.source) }}. {{ failure.reason }}</template>
-        It hasn't learned anything about your business yet, so answers will be generic.
-        <button type="button" class="kb-link" @click="emit('back')">Add your website or some text</button>
+        <template v-if="failure">{{ t('aiSetup.onboarding.test.couldntRead', { source: sourceLabel(failure.source), reason: failure.reason }) }}</template>
+        {{ t('aiSetup.onboarding.test.noKnowledge') }}
+        <button type="button" class="kb-link" @click="emit('back')">{{ t('aiSetup.onboarding.test.addSite') }}</button>
       </span>
     </div>
 
@@ -261,7 +264,7 @@ const formatMessage = (content: string) => sanitizeHtml(marked(content) as strin
             <img :src="avatarUrl" alt="" class="cm-msg-avatar-img" />
             <div class="message-bubble">{{ welcome }}</div>
           </div>
-          <p v-else-if="showStarters" class="chat-hint">Pick a question below or type your own.</p>
+          <p v-else-if="showStarters" class="chat-hint">{{ t('aiSetup.onboarding.test.pickQuestion') }}</p>
           <div
             v-for="(msg, i) in messages"
             :key="i"
@@ -273,7 +276,7 @@ const formatMessage = (content: string) => sanitizeHtml(marked(content) as strin
           </div>
           <div v-if="loading" class="message agent-message">
             <img :src="avatarUrl" alt="" class="cm-msg-avatar-img" />
-            <div class="message-bubble typing" aria-label="Typing">
+            <div class="message-bubble typing" :aria-label="t('aiSetup.onboarding.test.typing')">
               <span class="dot"></span><span class="dot"></span><span class="dot"></span>
             </div>
           </div>
@@ -298,14 +301,14 @@ const formatMessage = (content: string) => sanitizeHtml(marked(content) as strin
               v-model="input"
               type="text"
               placeholder="Type a message…"
-              aria-label="Message your agent"
+              :aria-label="t('aiSetup.onboarding.test.messageAria')"
               :disabled="connecting || !!setupError"
             />
             <button
               type="submit"
               class="send-button"
               :disabled="connecting || loading || !!setupError"
-              aria-label="Send"
+              :aria-label="t('aiSetup.onboarding.test.send')"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2.2"
@@ -318,9 +321,9 @@ const formatMessage = (content: string) => sanitizeHtml(marked(content) as strin
     </div>
 
     <div class="step-actions">
-      <button type="button" class="btn-ghost" @click="emit('back')">Back</button>
+      <button type="button" class="btn-ghost" @click="emit('back')">{{ t('aiSetup.onboarding.test.back') }}</button>
       <button type="button" class="btn-accent" @click="emit('next')">
-        Looks good <span class="arrow">→</span>
+        {{ t('aiSetup.onboarding.test.looksGood') }} <span class="arrow">→</span>
       </button>
     </div>
   </div>

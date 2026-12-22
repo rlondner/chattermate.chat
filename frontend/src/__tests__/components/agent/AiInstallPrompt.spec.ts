@@ -7,6 +7,10 @@ import { toast } from 'vue-sonner'
 
 import AiInstallPromptButton from '@/components/agent/AiInstallPromptButton.vue'
 import AiInstallPromptPreview from '@/components/agent/AiInstallPromptPreview.vue'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const PROMPT = 'Add the ChatterMate chat widget to every page of my website.'
 const stubs = { 'font-awesome-icon': true }

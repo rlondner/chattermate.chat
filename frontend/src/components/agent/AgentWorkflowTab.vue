@@ -17,11 +17,13 @@ limitations under the License.
 <script setup lang="ts">
 import { formatDate as formatLocaleDate } from '@/i18n/format'
 import { ref, onMounted, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useAgentWorkflow } from '@/composables/useAgentWorkflow'
 import type { AgentWithCustomization } from '@/types/agent'
 import WorkflowBuilder from '../workflow/WorkflowBuilder.vue'
 import { workflowCacheStorage } from '@/utils/storage'
 
+const { t } = useI18n()
 const props = defineProps<{
   agent: AgentWithCustomization
 }>()
@@ -59,6 +61,13 @@ const showWorkflowBuilder = ref(false)
 const workflowStatus = computed(() => {
   if (!workflow.value) return 'No workflow'
   return workflow.value.status || 'Draft'
+})
+
+// The status as shown: a known one is translated, any other is shown as it came
+const workflowStatusLabel = computed(() => {
+  const key = workflowStatus.value.toLowerCase()
+  return ['draft', 'published', 'archived'].includes(key) ? t(`agentTools.workflowTab.status.${key}`)
+    : key === 'no workflow' ? t('agentTools.workflowTab.status.none') : workflowStatus.value
 })
 
 const workflowStatusColor = computed(() => {
@@ -138,7 +147,7 @@ const cancelEditForm = () => {
 const handleDeleteWorkflow = async () => {
   if (!workflow.value) return
   
-  if (confirm('Are you sure you want to delete this workflow? This action cannot be undone.')) {
+  if (confirm(t('agentTools.workflowTab.confirmDelete'))) {
     try {
       await deleteWorkflow(workflow.value.id)
     } catch (error) {
@@ -185,23 +194,23 @@ onMounted(() => {
   <div class="workflow-tab">
     <section class="detail-section">
       <div class="wf-header">
-        <h3 class="section-title">Workflow Builder</h3>
+        <h3 class="section-title">{{ t('agentTools.workflowTab.title') }}</h3>
         <p class="section-description">
-          Create and manage conversation workflows. Design custom chat journeys with a drag-and-drop builder.
+          {{ t('agentTools.workflowTab.desc') }}
         </p>
       </div>
 
       <!-- Loading State -->
       <div v-if="workflowLoading && !hasWorkflow" class="loading-container">
         <div class="loading-spinner"></div>
-        <p class="loading-text">Loading workflow...</p>
+        <p class="loading-text">{{ t('agentTools.workflowTab.loading') }}</p>
       </div>
 
       <!-- Error State -->
       <div v-else-if="workflowError && !hasWorkflow" class="error-container">
         <div class="error-icon">⚠️</div>
         <p class="error-message">{{ workflowError }}</p>
-        <button class="retry-button" @click="fetchWorkflow">Try Again</button>
+        <button class="retry-button" @click="fetchWorkflow">{{ t('agentTools.workflowTab.retry') }}</button>
       </div>
 
       <!-- No Workflow State -->
@@ -215,45 +224,45 @@ onMounted(() => {
             <path d="M12 15v-3"/>
           </svg>
         </div>
-        <h4 class="no-workflow-title">No workflow created</h4>
+        <h4 class="no-workflow-title">{{ t('agentTools.workflowTab.noneTitle') }}</h4>
         <p class="no-workflow-description">
-          Create a workflow to design custom conversation journeys with a drag-and-drop interface.
+          {{ t('agentTools.workflowTab.noneDesc') }}
         </p>
         <button class="create-workflow-button" @click="showCreateForm = true; showEditForm = false">
-          + Create workflow
+          {{ t('agentTools.workflowTab.create') }}
         </button>
       </div>
 
       <!-- Create Workflow Form -->
       <div v-else-if="showCreateForm" class="create-form-container">
         <div class="form-header">
-          <h4 class="form-title">Create new workflow</h4>
-          <button class="close-form-button" @click="cancelCreateForm" aria-label="Close">
+          <h4 class="form-title">{{ t('agentTools.workflowTab.createTitle') }}</h4>
+          <button class="close-form-button" @click="cancelCreateForm" :aria-label="t('common.close')">
             ✕
           </button>
         </div>
 
         <form @submit.prevent="handleCreateWorkflow" class="create-form">
           <div class="form-group">
-            <label for="workflow-name" class="form-label">Workflow name <span class="req">*</span></label>
+            <label for="workflow-name" class="form-label">{{ t('agentTools.workflowTab.name') }} <span class="req">*</span></label>
             <input
               id="workflow-name"
               v-model="workflowName"
               type="text"
               class="form-input"
-              placeholder="Enter workflow name"
+              :placeholder="t('agentTools.workflowTab.namePlaceholder')"
               required
               :disabled="createWorkflowLoading"
             />
           </div>
 
           <div class="form-group">
-            <label for="workflow-description" class="form-label">Description</label>
+            <label for="workflow-description" class="form-label">{{ t('agentTools.workflowTab.description') }}</label>
             <textarea
               id="workflow-description"
               v-model="workflowDescription"
               class="form-textarea"
-              placeholder="Describe what this workflow does (optional)"
+              :placeholder="t('agentTools.workflowTab.descriptionPlaceholder')"
               rows="3"
               :disabled="createWorkflowLoading"
             ></textarea>
@@ -266,7 +275,7 @@ onMounted(() => {
               @click="cancelCreateForm"
               :disabled="createWorkflowLoading"
             >
-              Cancel
+              {{ t('common.cancel') }}
             </button>
             <button
               type="submit"
@@ -274,7 +283,7 @@ onMounted(() => {
               :disabled="!workflowName.trim() || createWorkflowLoading"
             >
               <div v-if="createWorkflowLoading" class="button-spinner"></div>
-              <span v-else>Create workflow</span>
+              <span v-else>{{ t('agentTools.workflowTab.createSubmit') }}</span>
             </button>
           </div>
         </form>
@@ -283,33 +292,33 @@ onMounted(() => {
       <!-- Edit Workflow Form -->
       <div v-else-if="showEditForm" class="create-form-container">
         <div class="form-header">
-          <h4 class="form-title">Rename workflow</h4>
-          <button class="close-form-button" @click="cancelEditForm" aria-label="Close">
+          <h4 class="form-title">{{ t('agentTools.workflowTab.renameTitle') }}</h4>
+          <button class="close-form-button" @click="cancelEditForm" :aria-label="t('common.close')">
             ✕
           </button>
         </div>
 
         <form @submit.prevent="handleUpdateWorkflow" class="create-form">
           <div class="form-group">
-            <label for="edit-workflow-name" class="form-label">Workflow name <span class="req">*</span></label>
+            <label for="edit-workflow-name" class="form-label">{{ t('agentTools.workflowTab.name') }} <span class="req">*</span></label>
             <input
               id="edit-workflow-name"
               v-model="editWorkflowName"
               type="text"
               class="form-input"
-              placeholder="Enter workflow name"
+              :placeholder="t('agentTools.workflowTab.namePlaceholder')"
               required
               :disabled="workflowLoading"
             />
           </div>
 
           <div class="form-group">
-            <label for="edit-workflow-description" class="form-label">Description</label>
+            <label for="edit-workflow-description" class="form-label">{{ t('agentTools.workflowTab.description') }}</label>
             <textarea
               id="edit-workflow-description"
               v-model="editWorkflowDescription"
               class="form-textarea"
-              placeholder="Describe what this workflow does (optional)"
+              :placeholder="t('agentTools.workflowTab.descriptionPlaceholder')"
               rows="3"
               :disabled="workflowLoading"
             ></textarea>
@@ -322,7 +331,7 @@ onMounted(() => {
               @click="cancelEditForm"
               :disabled="workflowLoading"
             >
-              Cancel
+              {{ t('common.cancel') }}
             </button>
             <button
               type="submit"
@@ -330,7 +339,7 @@ onMounted(() => {
               :disabled="!editWorkflowName.trim() || workflowLoading"
             >
               <div v-if="workflowLoading" class="button-spinner"></div>
-              <span v-else>Save changes</span>
+              <span v-else>{{ t('agentTools.workflowTab.saveChanges') }}</span>
             </button>
           </div>
         </form>
@@ -343,30 +352,30 @@ onMounted(() => {
             <div class="workflow-main">
               <span class="workflow-name">{{ workflow!.name }}</span>
               <span class="workflow-status" :class="`status-${workflowStatusColor}`">
-                {{ workflowStatus }}
+                {{ workflowStatusLabel }}
               </span>
             </div>
             <p v-if="workflow!.description" class="workflow-description">
               {{ workflow!.description }}
             </p>
             <div class="workflow-meta">
-              <span class="workflow-date">Created {{ formatDate(workflow!.created_at) }}</span>
+              <span class="workflow-date">{{ t('agentTools.workflowTab.created', { date: formatDate(workflow!.created_at) }) }}</span>
               <span class="workflow-separator">·</span>
-              <span class="workflow-date">Updated {{ formatDate(workflow!.updated_at) }}</span>
+              <span class="workflow-date">{{ t('agentTools.workflowTab.updated', { date: formatDate(workflow!.updated_at) }) }}</span>
             </div>
           </div>
 
           <div class="workflow-actions">
             <button class="action-button primary" @click="openWorkflowBuilder">
-              ⛶ Open Builder
+              {{ t('agentTools.workflowTab.openBuilder') }}
             </button>
 
             <button class="action-button secondary" @click="handleEditWorkflow">
-              ✎ Rename
+              {{ t('agentTools.workflowTab.rename') }}
             </button>
 
             <button class="action-button danger" @click="handleDeleteWorkflow">
-              Delete
+              {{ t('common.delete') }}
             </button>
           </div>
         </div>

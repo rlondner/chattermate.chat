@@ -37,6 +37,10 @@ import { SLOW_FIRST_PAGE_MS } from '@/composables/useSlowWait'
 import { SETUP_CHANGED_EVENT } from '@/utils/setupEvents'
 import { LEARNING_POLL_MS, READY_PAGES, queueItemName } from '@/composables/useLearningWatch'
 import type { QueueItem } from '@/types/knowledge'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const SITE = 'https://pedalco.example.com'
 const row = (id: number, status: QueueItem['status'], extra: Partial<QueueItem> = {}): QueueItem => ({

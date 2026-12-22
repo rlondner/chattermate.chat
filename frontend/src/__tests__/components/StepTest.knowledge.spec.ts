@@ -21,6 +21,10 @@ vi.mock('@/composables/useOnboardingTestChat', () => ({
 }))
 
 import StepTest from '@/components/aiagent/onboarding/steps/StepTest.vue'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const SITE = 'https://teeckbox.com'
 const REASON = 'This site could not be found — the domain does not resolve.'

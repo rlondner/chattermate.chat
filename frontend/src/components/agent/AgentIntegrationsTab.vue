@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts">
 import { computed, ref, watch, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { checkShopifyConnection } from '@/services/shopify'
 import channelsService, { type ChannelAccount } from '@/services/channels'
 import { useUpgradePlan } from '@/composables/useUpgradePlan'
@@ -35,6 +36,7 @@ interface JiraIssueType {
 }
 
 
+const { t } = useI18n()
 const props = defineProps({
   // Agent ID - required for Slack config
   agentId: {
@@ -126,9 +128,13 @@ const shopifyError = ref('')
 
 // Local state for messaging-channel routing (Telegram, WhatsApp, Messenger, Instagram)
 const MESSAGING_CHANNELS = ['telegram', 'whatsapp', 'messenger', 'instagram', 'slack', 'email', 'sms', 'line']
-const CHANNEL_LABELS: Record<string, string> = {
-  telegram: 'Telegram', whatsapp: 'WhatsApp', messenger: 'Messenger', instagram: 'Instagram', slack: 'Slack',
-  email: 'Email', sms: 'SMS', line: 'LINE'
+// Channel brand names; only Email is a plain word
+const channelLabel = (type: string): string => {
+  const brands: Record<string, string> = {
+    telegram: 'Telegram', whatsapp: 'WhatsApp', messenger: 'Messenger', instagram: 'Instagram', slack: 'Slack',
+    sms: 'SMS', line: 'LINE'
+  }
+  return type === 'email' ? t('agentTools.integrations.channels.email') : brands[type] || type
 }
 const channelAccounts = ref<ChannelAccount[]>([])
 const channelSaving = ref(false)
@@ -202,28 +208,16 @@ watch(() => props.shopifyError, (newValue) => {
   }
 })
 
-const ticketReasons = [
-  "Issues without immediate resolution",
-  "No transfer agent available",
-  "Transfer requests not attended",
-  "Customer follow-ups",
-  "Complex issues requiring tracking"
-]
+const ticketReasons = [0, 1, 2, 3, 4]
 
 const ticketTooltipContent = computed(() => {
-  return `Create tickets when:\n${ticketReasons.map(reason => `• ${reason}`).join('\n')}`
+  return `${t('agentTools.integrations.ticketReasons.title')}\n${ticketReasons.map(n => `• ${t(`agentTools.integrations.ticketReasons.${n}`)}`).join('\n')}`
 })
 
-const shopifyReasons = [
-  "Display product information",
-  "Answer product-specific questions",
-  "Handle product recommendations",
-  "Check stock availability",
-  "Process product inquiries"
-]
+const shopifyReasons = [0, 1, 2, 3, 4]
 
 const shopifyTooltipContent = computed(() => {
-  return `Enable Shopify features for:\n${shopifyReasons.map(reason => `• ${reason}`).join('\n')}`
+  return `${t('agentTools.integrations.shopifyReasons.title')}\n${shopifyReasons.map(n => `• ${t(`agentTools.integrations.shopifyReasons.${n}`)}`).join('\n')}`
 })
 
 const toggleCreateTicket = () => {
@@ -299,9 +293,9 @@ onMounted(async () => {
 <template>
   <div class="integrations-tab">
     <section class="detail-section">
-      <h3 class="section-title">Integrations</h3>
+      <h3 class="section-title">{{ t('agentTools.integrations.title') }}</h3>
       <p class="section-description">
-        Let this agent take action in the tools you already use.
+        {{ t('agentTools.integrations.desc') }}
       </p>
 
       <!-- Native AI Ticketing (per-agent toggle) -->
@@ -311,17 +305,17 @@ onMounted(async () => {
             <div class="integration-badge badge-lime">TK</div>
             <div class="integration-heading">
               <div class="integration-title">
-                AI Ticketing
+                {{ t('agentTools.integrations.ticketing.title') }}
                 <font-awesome-icon v-if="ticketingLocked" :icon="['fas', 'lock']" class="lock-icon" />
               </div>
               <div class="integration-desc">
-                Let this agent open native support tickets that the AI investigates and resolves.
+                {{ t('agentTools.integrations.ticketing.desc') }}
               </div>
             </div>
           </div>
           <label
             class="switch"
-            v-tooltip="ticketingLocked ? `${ticketingUpgradeText} to turn on AI ticketing.` : 'Turn native AI ticketing on or off for this agent'"
+            v-tooltip="ticketingLocked ? t('agentTools.integrations.ticketing.lockedTooltip', { upgrade: ticketingUpgradeText }) : t('agentTools.integrations.ticketing.tooltip')"
           >
             <input
               type="checkbox"
@@ -332,10 +326,9 @@ onMounted(async () => {
             <span class="slider" :class="{ locked: ticketingLocked }"></span>
           </label>
         </div>
-        <LockedNote v-if="ticketingLocked" feature="ai_ticketing" action="to turn on AI ticketing." />
+        <LockedNote v-if="ticketingLocked" feature="ai_ticketing" :action="t('agentTools.integrations.ticketing.lockedAction')" />
         <p v-else class="helper-text">
-          When on, this agent creates tickets during chats; Jira auto-ticketing below takes
-          precedence when enabled.
+          {{ t('agentTools.integrations.ticketing.help') }}
         </p>
       </div>
 
@@ -345,8 +338,8 @@ onMounted(async () => {
           <div class="integration-head-left">
             <div class="integration-badge badge-teal">Ji</div>
             <div class="integration-heading">
-              <div class="integration-title">Jira — auto-ticketing</div>
-              <div class="integration-desc">Create Jira tickets for issues that need follow-up.</div>
+              <div class="integration-title">{{ t('agentTools.integrations.jira.title') }}</div>
+              <div class="integration-desc">{{ t('agentTools.integrations.jira.desc') }}</div>
             </div>
           </div>
           <router-link
@@ -354,20 +347,20 @@ onMounted(async () => {
             to="/settings/integrations"
             class="connect-btn"
           >
-            Connect
+            {{ t('agentTools.integrations.connect') }}
           </router-link>
           <router-link
             v-else
             to="/settings/integrations"
             class="connect-btn"
           >
-            Manage
+            {{ t('agentTools.integrations.manage') }}
           </router-link>
         </div>
         <!-- Jira Ticket Creation Toggle -->
         <div v-if="jiraConnected" class="ticket-toggle">
           <div class="toggle-header">
-            <h5 class="toggle-title">Create Jira Tickets</h5>
+            <h5 class="toggle-title">{{ t('agentTools.integrations.jira.toggle') }}</h5>
             <label class="switch" v-tooltip="ticketTooltipContent">
               <input type="checkbox" 
                 :checked="createTicketEnabled"
@@ -376,29 +369,29 @@ onMounted(async () => {
               <span class="slider"></span>
             </label>
           </div>
-          <p class="helper-text">Create Jira tickets for issues that need further attention</p>
+          <p class="helper-text">{{ t('agentTools.integrations.jira.help') }}</p>
           
           <!-- Jira Connection Status -->
           <div v-if="jiraLoading" class="jira-status loading">
-            Checking Jira connection...
+            {{ t('agentTools.integrations.jira.checking') }}
           </div>
           <div v-else-if="!jiraConnected" class="jira-status not-connected">
             <span class="status-icon">⚠️</span>
-            Jira is not connected
+            {{ t('agentTools.integrations.jira.notConnected') }}
             <router-link to="/settings/integrations" class="connect-link">
-              Connect Jira
+              {{ t('agentTools.integrations.jira.connect') }}
             </router-link>
           </div>
           <div v-else class="jira-status connected">
             <span class="status-icon">✓</span>
-            Jira is connected
+            {{ t('agentTools.integrations.jira.connected') }}
           </div>
           
           <!-- Jira Project Selection -->
           <div v-if="createTicketEnabled && jiraConnected" class="jira-config">
             <div class="form-group">
-              <label for="jira-project">Jira Project</label>
-              <div v-if="loadingProjects" class="loading-indicator">Loading projects...</div>
+              <label for="jira-project">{{ t('agentTools.integrations.jira.project') }}</label>
+              <div v-if="loadingProjects" class="loading-indicator">{{ t('agentTools.integrations.jira.loadingProjects') }}</div>
               <select 
                 v-else
                 id="jira-project" 
@@ -406,7 +399,7 @@ onMounted(async () => {
                 @change="handleProjectChange"
                 :disabled="loadingProjects"
               >
-                <option value="">Select a project</option>
+                <option value="">{{ t('agentTools.integrations.jira.selectProject') }}</option>
                 <option 
                   v-for="project in jiraProjects" 
                   :key="project.id" 
@@ -418,8 +411,8 @@ onMounted(async () => {
             </div>
             
             <div class="form-group">
-              <label for="issue-type">Issue Type</label>
-              <div v-if="loadingIssueTypes" class="loading-indicator">Loading issue types...</div>
+              <label for="issue-type">{{ t('agentTools.integrations.jira.issueType') }}</label>
+              <div v-if="loadingIssueTypes" class="loading-indicator">{{ t('agentTools.integrations.jira.loadingIssueTypes') }}</div>
               <select 
                 v-else
                 id="issue-type" 
@@ -427,7 +420,7 @@ onMounted(async () => {
                 @change="handleIssueTypeChange"
                 :disabled="!localSelectedProject || loadingIssueTypes"
               >
-                <option value="">Select an issue type</option>
+                <option value="">{{ t('agentTools.integrations.jira.selectIssueType') }}</option>
                 <option 
                   v-for="issueType in jiraIssueTypes" 
                   :key="issueType.id" 
@@ -443,7 +436,7 @@ onMounted(async () => {
               @click="saveJiraConfig"
               :disabled="!localSelectedProject || !localSelectedIssueType"
             >
-              Save Configuration
+              {{ t('agentTools.integrations.jira.saveConfig') }}
             </button>
           </div>
         </div>
@@ -455,8 +448,8 @@ onMounted(async () => {
           <div class="integration-head-left">
             <div class="integration-badge badge-lime">Sh</div>
             <div class="integration-heading">
-              <div class="integration-title">Shopify — orders &amp; products</div>
-              <div class="integration-desc">Let the agent look up orders and recommend products.</div>
+              <div class="integration-title">{{ t('agentTools.integrations.shopify.title') }}</div>
+              <div class="integration-desc">{{ t('agentTools.integrations.shopify.desc') }}</div>
             </div>
           </div>
           <router-link
@@ -464,19 +457,19 @@ onMounted(async () => {
             to="/settings/integrations"
             class="connect-btn"
           >
-            Connect
+            {{ t('agentTools.integrations.connect') }}
           </router-link>
           <router-link
             v-else
             to="/settings/integrations"
             class="connect-btn"
           >
-            Manage
+            {{ t('agentTools.integrations.manage') }}
           </router-link>
         </div>
         <div v-if="shopifyConnected" class="ticket-toggle">
           <div class="toggle-header">
-            <h5 class="toggle-title">Enable Shopify Features</h5>
+            <h5 class="toggle-title">{{ t('agentTools.integrations.shopify.toggle') }}</h5>
             <div class="toggle-with-loader">
               <div class="toggle-loader" v-if="shopifyToggleInProgress">
                 <span class="loader-dot"></span>
@@ -493,22 +486,22 @@ onMounted(async () => {
               </label>
             </div>
           </div>
-          <p class="helper-text">Enable Shopify product information and features for this agent</p>
+          <p class="helper-text">{{ t('agentTools.integrations.shopify.help') }}</p>
           
           <!-- Shopify Connection Status -->
           <div v-if="shopifyLoading" class="jira-status loading">
-            Checking Shopify connection...
+            {{ t('agentTools.integrations.shopify.checking') }}
           </div>
           <div v-else-if="!shopifyConnected" class="jira-status not-connected">
             <span class="status-icon">⚠️</span>
-            Shopify is not connected
+            {{ t('agentTools.integrations.shopify.notConnected') }}
             <router-link to="/settings/integrations" class="connect-link">
-              Connect Shopify
+              {{ t('agentTools.integrations.shopify.connect') }}
             </router-link>
           </div>
           <div v-else class="jira-status connected">
             <span class="status-icon">✓</span>
-            Connected to {{ shopifyShopDomain }}
+            {{ t('agentTools.integrations.shopify.connectedTo', { domain: shopifyShopDomain }) }}
           </div>
         </div>
         <!-- Add error message display -->
@@ -527,18 +520,18 @@ onMounted(async () => {
           <div class="integration-head-left">
             <div class="integration-badge badge-purple">Ch</div>
             <div class="integration-heading">
-              <div class="integration-title">Messaging channels — customer chat</div>
-              <div class="integration-desc">Let customers chat with this agent on Telegram, WhatsApp, Messenger, Instagram, Slack, Email, SMS and LINE.</div>
+              <div class="integration-title">{{ t('agentTools.integrations.channels.title') }}</div>
+              <div class="integration-desc">{{ t('agentTools.integrations.channels.desc') }}</div>
             </div>
           </div>
           <router-link to="/settings/integrations" class="connect-btn">
-            {{ channelAccounts.length > 0 ? 'Manage' : 'Connect' }}
+            {{ channelAccounts.length > 0 ? t('agentTools.integrations.manage') : t('agentTools.integrations.connect') }}
           </router-link>
         </div>
 
         <div v-if="channelAccounts.length > 0" class="msg-config">
           <p class="helper-text">
-            Each connected account is answered by one agent. Toggle an account to route its conversations to this agent.
+            {{ t('agentTools.integrations.channels.help') }}
           </p>
           <div class="msg-list">
             <div
@@ -548,13 +541,13 @@ onMounted(async () => {
               :class="{ 'msg-row-active': account.agent_id === props.agentId }"
             >
               <div class="msg-info">
-                <span class="msg-badge">{{ CHANNEL_LABELS[account.channel_type] || account.channel_type }}</span>
+                <span class="msg-badge">{{ channelLabel(account.channel_type) }}</span>
                 <span class="msg-name">{{ account.display_name || account.external_account_id }}</span>
                 <span v-if="account.agent_id && account.agent_id !== props.agentId" class="msg-note">
-                  routed to another agent
+                  {{ t('agentTools.integrations.channels.routedElsewhere') }}
                 </span>
               </div>
-              <label class="msg-toggle" :title="account.agent_id === props.agentId ? 'Answering' : 'Not answering'">
+              <label class="msg-toggle" :title="account.agent_id === props.agentId ? t('agentTools.integrations.channels.answering') : t('agentTools.integrations.channels.notAnswering')">
                 <input
                   type="checkbox"
                   :checked="account.agent_id === props.agentId"
@@ -567,7 +560,7 @@ onMounted(async () => {
           </div>
         </div>
         <div v-else class="no-channels-message">
-          No messaging channels connected yet. Connect one from Settings → Integrations.
+          {{ t('agentTools.integrations.channels.none') }}
         </div>
       </div>
     </section>

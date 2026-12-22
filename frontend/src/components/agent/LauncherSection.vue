@@ -15,6 +15,7 @@ limitations under the License.
 -->
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   LAUNCHER_ANIMATIONS as ANIMATIONS,
   LAUNCHER_BACKGROUNDS as BACKGROUNDS,
@@ -22,6 +23,7 @@ import {
   LAUNCHER_SHAPES as SHAPES,
   LAUNCHER_SIZES as SIZES,
   LOGO_ACCEPT,
+  launcherLabel,
   type LauncherSettings,
 } from '@/composables/useLauncherSettings'
 import LauncherUpsell from './LauncherUpsell.vue'
@@ -34,6 +36,7 @@ import {
   type LauncherAnimation,
 } from '@/webclient/launcher-style'
 
+const { t } = useI18n()
 const props = defineProps<{
   settings: LauncherSettings
   locked: boolean
@@ -54,8 +57,7 @@ const look = computed(() => props.settings.look.value)
 const logoChosen = computed(() => style.value.icon === 'logo')
 const hasLogo = computed(() => !!props.settings.logoUrl.value)
 const isPaid = (animation: LauncherAnimation) => PAID_ANIMATIONS.includes(animation)
-const trialLabel = computed(() =>
-  ANIMATIONS.find((option) => option.value === props.settings.trialAnimation.value)?.label)
+const trialLabel = computed(() => launcherLabel('animation', props.settings.trialAnimation.value ?? ''))
 
 const animationSelected = (animation: LauncherAnimation) =>
   !props.settings.trialAnimation.value && look.value.animation === animation
@@ -73,22 +75,22 @@ const onFile = (event: Event) => {
 
 <template>
   <div class="launcher-settings">
-    <p class="section-subtext">The chat button visitors click to open the widget.</p>
+    <p class="section-subtext">{{ t('agentCustomization.launcher.sectionHint') }}</p>
 
     <p v-if="hiddenNote" class="launcher-note">{{ hiddenNote }}</p>
 
     <template v-else>
       <p v-if="phoneOnlyNote" class="launcher-note">{{ phoneOnlyNote }}</p>
 
-      <LauncherUpsell v-if="settings.downgraded.value" message="Your logo and premium animation are off on your current plan." @upgrade="emit('upgrade')" />
+      <LauncherUpsell v-if="settings.downgraded.value" :message="t('agentCustomization.launcher.downgraded')" @upgrade="emit('upgrade')" />
 
       <div class="launcher-row">
-        <span id="launcher-color" class="placement-label">Color</span>
+        <span id="launcher-color" class="placement-label">{{ t('agentCustomization.launcher.color') }}</span>
         <slot name="color" />
       </div>
 
       <div class="launcher-row">
-        <span id="launcher-size" class="placement-label">Size</span>
+        <span id="launcher-size" class="placement-label">{{ t('agentCustomization.launcher.size') }}</span>
         <div class="font-chips" role="radiogroup" aria-labelledby="launcher-size">
           <button
             v-for="option in SIZES"
@@ -99,12 +101,12 @@ const onFile = (event: Event) => {
             :class="{ active: style.size === option.value }"
             :aria-checked="style.size === option.value"
             @click="settings.update({ size: option.value })"
-          >{{ option.label }} <small>{{ LAUNCHER_SIZE_PX[option.value] }}</small></button>
+          >{{ launcherLabel('size', option.value) }} <small>{{ LAUNCHER_SIZE_PX[option.value] }}</small></button>
         </div>
       </div>
 
       <div v-if="!look.bare" class="launcher-row">
-        <span id="launcher-shape" class="placement-label">Shape</span>
+        <span id="launcher-shape" class="placement-label">{{ t('agentCustomization.launcher.shape') }}</span>
         <div class="font-chips" role="radiogroup" aria-labelledby="launcher-shape">
           <button
             v-for="option in SHAPES"
@@ -117,13 +119,13 @@ const onFile = (event: Event) => {
             @click="settings.update({ shape: option.value })"
           >
             <span class="shape-glyph" :style="{ borderRadius: launcherRadius(option.value, 13) }"></span>
-            {{ option.label }}
+            {{ launcherLabel('shape', option.value) }}
           </button>
         </div>
       </div>
 
       <div class="launcher-row">
-        <span id="launcher-icon" class="placement-label">Icon</span>
+        <span id="launcher-icon" class="placement-label">{{ t('agentCustomization.launcher.icon') }}</span>
         <div class="font-chips" role="radiogroup" aria-labelledby="launcher-icon">
           <button
             v-for="option in ICONS"
@@ -136,7 +138,7 @@ const onFile = (event: Event) => {
             @click="settings.pickIcon(option.value)"
           >
             <span class="chip-glyph" v-html="LAUNCHER_ICON_SVG[option.value]"></span>
-            {{ option.label }}
+            {{ launcherLabel('icon', option.value) }}
           </button>
           <button
             type="button"
@@ -144,35 +146,35 @@ const onFile = (event: Event) => {
             class="font-chip chip-tick"
             :class="{ active: logoChosen }"
             :aria-checked="logoChosen"
-            :aria-label="locked ? 'Your logo, premium' : 'Your logo'"
+            :aria-label="locked ? t('agentCustomization.launcher.yourLogoPremium') : t('agentCustomization.launcher.yourLogo')"
             @click="settings.pickIcon('logo')"
           >
-            Your logo
+            {{ t('agentCustomization.launcher.yourLogo') }}
             <font-awesome-icon v-if="locked" icon="fa-solid fa-lock" class="chip-lock" />
           </button>
         </div>
       </div>
 
-      <LauncherUpsell v-if="settings.upsell.value === 'icon' && locked" message="Your own logo is on paid plans." @upgrade="emit('upgrade')" />
+      <LauncherUpsell v-if="settings.upsell.value === 'icon' && locked" :message="t('agentCustomization.launcher.logoUpsell')" @upgrade="emit('upgrade')" />
 
       <div v-if="logoChosen" class="logo-area">
-        <input ref="fileInput" type="file" class="logo-input" :accept="LOGO_ACCEPT" aria-label="Upload logo" @change="onFile">
+        <input ref="fileInput" type="file" class="logo-input" :accept="LOGO_ACCEPT" :aria-label="t('agentCustomization.launcher.uploadAria')" @change="onFile">
 
         <div v-if="hasLogo" class="logo-file">
           <span class="logo-thumb"><img :src="settings.logoUrl.value ?? undefined" alt=""></span>
           <span class="logo-name">{{ settings.logoName.value }}</span>
-          <button type="button" class="font-chip logo-action" @click="chooseFile">Replace</button>
-          <button type="button" class="font-chip logo-action" @click="settings.removeLogo()">Remove</button>
+          <button type="button" class="font-chip logo-action" @click="chooseFile">{{ t('agentCustomization.launcher.replace') }}</button>
+          <button type="button" class="font-chip logo-action" @click="settings.removeLogo()">{{ t('agentCustomization.launcher.remove') }}</button>
         </div>
         <div v-else class="logo-empty">
-          <button type="button" class="font-chip" @click="chooseFile">Upload logo</button>
-          <span class="launcher-hint">PNG, WebP or JPEG, up to 1 MB.</span>
+          <button type="button" class="font-chip" @click="chooseFile">{{ t('agentCustomization.launcher.upload') }}</button>
+          <span class="launcher-hint">{{ t('agentCustomization.launcher.uploadHint') }}</span>
         </div>
 
         <p v-if="settings.logoError.value" class="logo-error" role="alert">{{ settings.logoError.value }}</p>
 
         <div v-if="hasLogo" class="launcher-row">
-          <span id="launcher-background" class="placement-label">Background</span>
+          <span id="launcher-background" class="placement-label">{{ t('agentCustomization.launcher.background') }}</span>
           <div class="font-chips" role="radiogroup" aria-labelledby="launcher-background">
             <button
               v-for="option in BACKGROUNDS"
@@ -184,14 +186,14 @@ const onFile = (event: Event) => {
               :aria-checked="look.background === option.value"
               :disabled="option.value === 'none' && !settings.logoTransparent.value"
               @click="settings.pickBackground(option.value)"
-            >{{ option.label }}</button>
+            >{{ launcherLabel('background', option.value) }}</button>
           </div>
         </div>
-        <p v-if="hasLogo && !settings.logoTransparent.value" class="launcher-hint">None needs a transparent PNG or WebP.</p>
+        <p v-if="hasLogo && !settings.logoTransparent.value" class="launcher-hint">{{ t('agentCustomization.launcher.noneNeedsTransparent') }}</p>
       </div>
 
       <div class="launcher-row">
-        <span id="launcher-animation" class="placement-label">Animation</span>
+        <span id="launcher-animation" class="placement-label">{{ t('agentCustomization.launcher.animation') }}</span>
         <div class="font-chips" role="radiogroup" aria-labelledby="launcher-animation">
           <button
             v-for="option in ANIMATIONS"
@@ -201,17 +203,17 @@ const onFile = (event: Event) => {
             class="font-chip chip-tick"
             :class="{ active: animationSelected(option.value) }"
             :aria-checked="animationSelected(option.value)"
-            :aria-label="isPaid(option.value) ? `${option.label}, premium` : option.label"
+            :aria-label="isPaid(option.value) ? t('agentCustomization.launcher.premiumLabel', { label: launcherLabel('animation', option.value) }) : launcherLabel('animation', option.value)"
             :disabled="look.bare && BUTTON_ANIMATIONS.includes(option.value)"
             @click="settings.pickAnimation(option.value)"
           >
-            {{ option.label }}
+            {{ launcherLabel('animation', option.value) }}
             <font-awesome-icon v-if="locked && isPaid(option.value)" icon="fa-solid fa-lock" class="chip-lock" />
           </button>
         </div>
       </div>
 
-      <LauncherUpsell v-if="settings.upsell.value === 'animation' && locked" :message="`${trialLabel} is on paid plans.`" @upgrade="emit('upgrade')" />
+      <LauncherUpsell v-if="settings.upsell.value === 'animation' && locked" :message="t('agentCustomization.launcher.animationUpsell', { label: trialLabel })" @upgrade="emit('upgrade')" />
     </template>
 
     <!-- Placement settings that belong with the launcher (hide it, use your own button). -->

@@ -18,6 +18,10 @@ import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import AgentEditDialog from '@/components/agent/AgentEditDialog.vue'
 import { orbIndexForSeed, orbVariantToKeep } from '@/utils/orb'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const open = (props: Record<string, unknown> = {}) =>
   mount(AgentEditDialog, {

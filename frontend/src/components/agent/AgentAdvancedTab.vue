@@ -15,12 +15,14 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { Agent } from '@/types/agent'
 import { agentService } from '@/services/agent'
 import { toast } from 'vue-sonner'
 import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
 
+const { t } = useI18n()
 const props = defineProps<{
   agent: Agent
 }>()
@@ -107,24 +109,23 @@ const updateAttachmentsSetting = async (enabled: boolean) => {
     emit('update', updatedAgent)
     
     // Show success toast
-    toast.success('Attachment setting updated', {
+    toast.success(t('agentTools.advanced.toast.attachments'), {
       duration: 2000
     })
   } catch (err) {
     console.error('Failed to update attachments setting:', err)
-    toast.error('Failed to update attachment setting', {
+    toast.error(t('agentTools.advanced.toast.attachmentsFailed'), {
       duration: 2000
     })
   }
 }
 
 // Allowed file type categories
-const fileTypeCategories = [
-  { value: 'images', label: 'Images', description: 'JPG, PNG, GIF, WebP' },
-  { value: 'documents', label: 'PDF Documents', description: 'PDF files' },
-  { value: 'office', label: 'Office Files', description: 'DOC, DOCX, XLS, XLSX' },
-  { value: 'text', label: 'Text Files', description: 'TXT, CSV' }
-]
+const fileTypeCategories = computed(() => ['images', 'documents', 'office', 'text'].map((value) => ({
+  value,
+  label: t(`agentTools.advanced.files.types.${value}.label`),
+  description: t(`agentTools.advanced.files.types.${value}.description`),
+})))
 
 // Check if a category is selected
 const isCategorySelected = (category: string): boolean => {
@@ -141,7 +142,7 @@ const toggleFileTypeCategory = async (category: string) => {
     
     // If currently empty (all allowed), start with all categories
     if (currentTypes.length === 0) {
-      currentTypes = fileTypeCategories.map(c => c.value)
+      currentTypes = fileTypeCategories.value.map(c => c.value)
     }
     
     let newTypes: string[]
@@ -149,7 +150,7 @@ const toggleFileTypeCategory = async (category: string) => {
       // Remove category (but ensure at least one remains)
       newTypes = currentTypes.filter(t => t !== category)
       if (newTypes.length === 0) {
-        toast.error('At least one file type must be allowed', { duration: 2000 })
+        toast.error(t('agentTools.advanced.toast.oneType'), { duration: 2000 })
         return
       }
     } else {
@@ -158,7 +159,7 @@ const toggleFileTypeCategory = async (category: string) => {
     }
     
     // If all categories selected, set to null (allow all)
-    const finalTypes = newTypes.length === fileTypeCategories.length ? null : newTypes
+    const finalTypes = newTypes.length === fileTypeCategories.value.length ? null : newTypes
     
     const updatedAgent = await agentService.updateAgent(agentRef.value.id, {
       allowed_attachment_types: finalTypes
@@ -167,10 +168,10 @@ const toggleFileTypeCategory = async (category: string) => {
     agentRef.value.allowed_attachment_types = updatedAgent.allowed_attachment_types
     emit('update', updatedAgent)
     
-    toast.success('Allowed file types updated', { duration: 2000 })
+    toast.success(t('agentTools.advanced.toast.types'), { duration: 2000 })
   } catch (err) {
     console.error('Failed to update allowed file types:', err)
-    toast.error('Failed to update allowed file types', { duration: 2000 })
+    toast.error(t('agentTools.advanced.toast.typesFailed'), { duration: 2000 })
   }
 }
 
@@ -189,12 +190,12 @@ const updateTokenAuthSetting = async (enabled: boolean) => {
     emit('update', updatedAgent)
     
     // Show success toast
-    toast.success(`Widget token authentication ${enabled ? 'enabled' : 'disabled'}`, {
+    toast.success(t(enabled ? 'agentTools.advanced.toast.tokenOn' : 'agentTools.advanced.toast.tokenOff'), {
       duration: 2000
     })
   } catch (err) {
     console.error('Failed to update token auth setting:', err)
-    toast.error('Failed to update token authentication setting', {
+    toast.error(t('agentTools.advanced.toast.tokenFailed'), {
       duration: 2000
     })
   }
@@ -204,9 +205,9 @@ const updateTokenAuthSetting = async (enabled: boolean) => {
 <template>
   <div class="advanced-tab">
     <div class="page-header">
-      <h3 class="page-title">Advanced settings</h3>
+      <h3 class="page-title">{{ t('agentTools.advanced.title') }}</h3>
       <p class="page-description">
-        Configure rate limiting, security and other technical options for your agent.
+        {{ t('agentTools.advanced.desc') }}
       </p>
     </div>
 
@@ -228,8 +229,8 @@ const updateTokenAuthSetting = async (enabled: boolean) => {
               </svg>
             </div>
             <div class="card-meta">
-              <div class="card-title">Rate limiting</div>
-              <div class="card-desc">Protect your agent from abuse by limiting requests per user.</div>
+              <div class="card-title">{{ t('agentTools.advanced.rate.title') }}</div>
+              <div class="card-desc">{{ t('agentTools.advanced.rate.desc') }}</div>
             </div>
           </div>
           <label class="switch">
@@ -246,7 +247,7 @@ const updateTokenAuthSetting = async (enabled: boolean) => {
         <div v-if="localSettings.enableRateLimiting" class="card-extra">
           <div class="num-fields">
             <div class="num-field">
-              <label class="num-label">Max requests</label>
+              <label class="num-label">{{ t('agentTools.advanced.rate.max') }}</label>
               <input
                 type="number"
                 v-model="localSettings.overallLimitPerIp"
@@ -259,7 +260,7 @@ const updateTokenAuthSetting = async (enabled: boolean) => {
               >
             </div>
             <div class="num-field">
-              <label class="num-label">Per (seconds)</label>
+              <label class="num-label">{{ t('agentTools.advanced.rate.per') }}</label>
               <input
                 type="number"
                 v-model="localSettings.requestsPerSec"
@@ -285,8 +286,8 @@ const updateTokenAuthSetting = async (enabled: boolean) => {
               </svg>
             </div>
             <div class="card-meta">
-              <div class="card-title">Widget authentication</div>
-              <div class="card-desc">Require server-side token authentication for widget access.</div>
+              <div class="card-title">{{ t('agentTools.advanced.auth.title') }}</div>
+              <div class="card-desc">{{ t('agentTools.advanced.auth.desc') }}</div>
             </div>
           </div>
           <label class="switch">
@@ -308,13 +309,12 @@ const updateTokenAuthSetting = async (enabled: boolean) => {
               </svg>
             </span>
             <span>
-              <strong>Setup:</strong> Create an API key in <strong>Settings → Widget Apps</strong>, then call
-              <code>/api/v1/generate-token</code> from your backend.
+              <i18n-t keypath="agentTools.advanced.auth.setup" scope="global"><template #label><strong>{{ t('agentTools.advanced.auth.setupLabel') }}</strong></template><template #path><strong>{{ t('agentTools.advanced.auth.path') }}</strong></template><template #code><code>/api/v1/generate-token</code></template></i18n-t>
             </span>
           </div>
           <div v-else class="info-pill">
             <span class="info-pill-icon">&#9432;</span>
-            <span>Anonymous access allowed</span>
+            <span>{{ t('agentTools.advanced.auth.anonymous') }}</span>
           </div>
         </div>
       </div>
@@ -329,8 +329,8 @@ const updateTokenAuthSetting = async (enabled: boolean) => {
               </svg>
             </div>
             <div class="card-meta">
-              <div class="card-title">File attachments</div>
-              <div class="card-desc">Allow users to upload files during human-agent handoff.</div>
+              <div class="card-title">{{ t('agentTools.advanced.files.title') }}</div>
+              <div class="card-desc">{{ t('agentTools.advanced.files.desc') }}</div>
             </div>
           </div>
           <label class="switch">
@@ -360,12 +360,12 @@ const updateTokenAuthSetting = async (enabled: boolean) => {
             </button>
           </div>
           <p class="extra-note">
-            Customers can upload files once a human agent joins the conversation.
+            {{ t('agentTools.advanced.files.note') }}
           </p>
         </div>
 
         <div v-else class="card-extra">
-          <p class="extra-note">Enable to allow file uploads during human-agent conversations.</p>
+          <p class="extra-note">{{ t('agentTools.advanced.files.enableNote') }}</p>
         </div>
       </div>
     </div>
@@ -378,7 +378,7 @@ const updateTokenAuthSetting = async (enabled: boolean) => {
         @click="handleCancel"
         :disabled="isLoading || !hasUnsavedChanges"
       >
-        Cancel
+        {{ t('common.cancel') }}
       </button>
       <button
         class="btn-primary"
@@ -386,7 +386,7 @@ const updateTokenAuthSetting = async (enabled: boolean) => {
         @click="handleSaveSettings"
         :disabled="isLoading || !hasUnsavedChanges"
       >
-        Save changes
+        {{ t('agentTools.advanced.save') }}
       </button>
     </div>
   </div>

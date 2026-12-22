@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { userService } from '@/services/user'
 import { agentService } from '@/services/agent'
 import { widgetService } from '@/services/widget'
@@ -33,6 +34,7 @@ const emit = defineEmits<{
   (e: 'complete'): void
 }>()
 
+const { t } = useI18n()
 const onboarding = useOnboardingState()
 const { loadModule, moduleImports, enterpriseComponent } = useEnterpriseFeatures()
 // The hosted setup assistant beside the wizard; renders nothing in open source.
@@ -75,7 +77,7 @@ const resumePoint = async () => {
 }
 
 const orgId = userService.getCurrentUser()?.organization_id || ''
-const steps = ['Create', 'Teach', 'Try', 'Go live']
+const steps = computed(() => ['create', 'teach', 'try', 'launch'].map((key) => ({ key, label: t(`aiSetup.onboarding.steps.${key}`) })))
 
 const currentStep = ref<OnboardingStepIndex>(0)
 const agentId = ref<string | null>(null)
@@ -240,15 +242,15 @@ const handleFinish = async () => {
 <template>
   <div class="onboarding">
     <header class="onb-header">
-      <h1 class="onb-title">Let's get your first agent live</h1>
-      <p class="onb-sub">Four quick steps. No code, no model setup — we'll handle the AI.</p>
+      <h1 class="onb-title">{{ t('aiSetup.onboarding.title') }}</h1>
+      <p class="onb-sub">{{ t('aiSetup.onboarding.subtitle') }}</p>
     </header>
 
     <!-- Stepper -->
-    <ol class="stepper" aria-label="Setup progress">
+    <ol class="stepper" :aria-label="t('aiSetup.onboarding.progress')">
       <li
-        v-for="(label, i) in steps"
-        :key="label"
+        v-for="(step, i) in steps"
+        :key="step.key"
         class="stepper-item"
         :class="{
           active: currentStep === i,
@@ -259,7 +261,7 @@ const handleFinish = async () => {
           <template v-if="currentStep > i">✓</template>
           <template v-else>{{ i + 1 }}</template>
         </span>
-        <span class="stepper-label">{{ label }}</span>
+        <span class="stepper-label">{{ step.label }}</span>
         <span v-if="i < steps.length - 1" class="stepper-line" aria-hidden="true"></span>
       </li>
     </ol>

@@ -16,7 +16,7 @@ limitations under the License.
 
 import { ref } from 'vue'
 import { journeysService } from '@/services/journeys'
-import { apiErrorMessage } from '@/utils/apiError'
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import type { Journey, JourneyInput, JourneyStatus } from '@/types/journeys'
 
 /** An agent's journeys for the dashboard: the list and every change to it. */
@@ -38,7 +38,7 @@ export function useJourneysAdmin(agentId: () => string) {
     try {
       journeys.value = await journeysService.list(agentId())
     } catch (error) {
-      loadError.value = apiErrorMessage(error, "Couldn't load journeys.")
+      loadError.value = apiErrorMessage(error, 'errors.fallback.couldntLoadJourneys')
     } finally {
       loading.value = false
     }
@@ -59,19 +59,19 @@ export function useJourneysAdmin(agentId: () => string) {
     const saved = id ? await journeysService.update(agentId(), id, input) : await journeysService.create(agentId(), input)
     replace(saved)
     return saved
-  }, "Couldn't save the journey.")
+  }, 'errors.fallback.saveJourney')
 
   const fromTemplate = (templateKey: string) => guarded(async () => {
     const saved = await journeysService.fromTemplate(agentId(), templateKey)
     replace(saved)
     return saved
-  }, "Couldn't add that template.")
+  }, 'errors.fallback.addTemplate')
 
   const setStatus = (id: string, status: JourneyStatus) => guarded(async () => {
     const saved = await journeysService.setStatus(agentId(), id, status)
     replace(saved)
     return saved
-  }, "Couldn't change the journey.")
+  }, 'errors.fallback.changeJourney')
 
   /** Move a journey up (-1) or down (+1) in priority. */
   const move = (id: string, delta: -1 | 1) => guarded(async () => {
@@ -82,12 +82,12 @@ export function useJourneysAdmin(agentId: () => string) {
     ;[ids[from], ids[to]] = [ids[to], ids[from]]
     journeys.value = await journeysService.reorder(agentId(), ids)
     return journeys.value
-  }, "Couldn't reorder journeys.")
+  }, 'errors.fallback.reorderJourneys')
 
   const remove = (id: string) => guarded(async () => {
     await journeysService.remove(agentId(), id)
     journeys.value = journeys.value.filter((j) => j.id !== id)
-  }, "Couldn't delete the journey.")
+  }, 'errors.fallback.deleteJourney')
 
   return { journeys, loading, saving, loadError, load, save, fromTemplate, setStatus, move, remove }
 }

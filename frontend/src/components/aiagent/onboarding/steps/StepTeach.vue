@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useKnowledgeManagement } from '@/composables/useKnowledgeManagement'
 import { useStagedSourceCap } from '@/composables/useStagedSourceCap'
 import { useCrawlCheck } from '@/composables/useCrawlCheck'
@@ -39,6 +40,7 @@ import TeachTextFallback from './TeachTextFallback.vue'
 import type { KnowledgeItem, QueueItem } from '@/types/knowledge'
 import { organizationService } from '@/services/organization'
 
+const { t } = useI18n()
 const props = defineProps<{
   agentId: string
   organizationId: string
@@ -173,10 +175,10 @@ const sourcesNow = computed(() =>
 )
 watch(sourcesNow, () => loaded.value && notifySetupChanged())
 const continueLabel = computed(() => {
-  if (reading.value) return 'Reading your site…'
-  if (advancing.value) return 'Adding…'
-  if (crawlFailure.value && nothingStaged.value) return 'Continue without it'
-  return nothingToLearnFrom.value ? 'Skip for now' : 'Continue'
+  if (reading.value) return t('aiSetup.onboarding.teach.readingSite')
+  if (advancing.value) return t('aiSetup.onboarding.teach.adding')
+  if (crawlFailure.value && nothingStaged.value) return t('aiSetup.onboarding.teach.continueWithout')
+  return nothingToLearnFrom.value ? t('aiSetup.onboarding.teach.skip') : t('aiSetup.onboarding.teach.continue')
 })
 
 // The assistant has said to try the agent, and that happens on the next step:
@@ -233,7 +235,7 @@ const stageFiles = (event: Event) => {
   if (!picked.length) return
   const fresh = picked.filter((f) => !files.value.some((s) => s.name === f.name && s.size === f.size))
   if (!fresh.length) {
-    urlFormError.value = 'That PDF is already in the list.'
+    urlFormError.value = t('aiSetup.onboarding.teach.pdfDuplicate')
     return
   }
   files.value = [...files.value, ...fresh]
@@ -367,8 +369,8 @@ const handleTextAdded = () => {
 <template>
   <div class="step">
     <header class="step-head">
-      <h2 class="step-title">Teach it your business</h2>
-      <p class="step-sub">Drop a website URL or PDF — ChatterMate reads and indexes it automatically.</p>
+      <h2 class="step-title">{{ t('aiSetup.onboarding.teach.title') }}</h2>
+      <p class="step-sub">{{ t('aiSetup.onboarding.teach.subtitle') }}</p>
     </header>
 
     <div class="source-input">
@@ -377,7 +379,7 @@ const handleTextAdded = () => {
         v-model="newUrl"
         class="text-input mono"
         type="text"
-        aria-label="Website address"
+        :aria-label="t('aiSetup.onboarding.teach.websiteAddress')"
         placeholder="https://docs.yourcompany.com"
         :disabled="busy"
         @keydown.enter.prevent="stageUrl"
@@ -385,8 +387,8 @@ const handleTextAdded = () => {
       <!-- "Add" acts on the URL beside it, so the object is implicit. The PDF
            button opens a file picker, a different action — it keeps its own
            label rather than reading as a second way to add the same thing. -->
-      <button type="button" class="btn-soft" :disabled="busy" @click="stageUrl">Add</button>
-      <button type="button" class="btn-soft" :disabled="busy" @click="triggerFileInput">Upload PDF</button>
+      <button type="button" class="btn-soft" :disabled="busy" @click="stageUrl">{{ t('aiSetup.onboarding.teach.add') }}</button>
+      <button type="button" class="btn-soft" :disabled="busy" @click="triggerFileInput">{{ t('aiSetup.onboarding.teach.uploadPdf') }}</button>
       <input
         ref="fileInput"
         type="file"
@@ -400,18 +402,18 @@ const handleTextAdded = () => {
     <p v-if="urlFormError" class="step-error" role="alert">{{ urlFormError }}</p>
 
     <!-- Staged sources (this batch) -->
-    <ul v-if="urls.length || files.length" class="source-list" aria-label="To add">
+    <ul v-if="urls.length || files.length" class="source-list" :aria-label="t('aiSetup.onboarding.teach.toAdd')">
       <li v-for="(url, i) in urls" :key="`u-${url}`" class="source-row">
         <font-awesome-icon icon="fa-solid fa-globe" class="source-icon" aria-hidden="true" />
         <span class="source-name">{{ url }}</span>
-        <button type="button" class="source-remove" :disabled="busy" :aria-label="`Remove ${url}`" @click="unstageUrl(i)">
+        <button type="button" class="source-remove" :disabled="busy" :aria-label="t('aiSetup.onboarding.teach.remove', { name: url })" @click="unstageUrl(i)">
           <font-awesome-icon icon="fa-solid fa-xmark" aria-hidden="true" />
         </button>
       </li>
       <li v-for="(file, i) in files" :key="`f-${file.name}-${file.size}`" class="source-row">
         <font-awesome-icon icon="fa-solid fa-file-pdf" class="source-icon" aria-hidden="true" />
         <span class="source-name">{{ file.name }}</span>
-        <button type="button" class="source-remove" :disabled="busy" :aria-label="`Remove ${file.name}`" @click="unstageFile(i)">
+        <button type="button" class="source-remove" :disabled="busy" :aria-label="t('aiSetup.onboarding.teach.remove', { name: file.name })" @click="unstageFile(i)">
           <font-awesome-icon icon="fa-solid fa-xmark" aria-hidden="true" />
         </button>
       </li>
@@ -425,7 +427,7 @@ const handleTextAdded = () => {
       :documents="readingDocuments"
       :slow="slow"
     />
-    <ul v-if="crawling.length" class="source-list learning" aria-label="Learning">
+    <ul v-if="crawling.length" class="source-list learning" :aria-label="t('aiSetup.onboarding.teach.learning')">
       <li v-for="item in crawling" :key="item.id" class="source-row">
         <font-awesome-icon
           :icon="isPdfSource(item) ? 'fa-solid fa-file-pdf' : 'fa-solid fa-globe'"
@@ -444,11 +446,11 @@ const handleTextAdded = () => {
     </ul>
 
     <!-- Already indexed for this agent -->
-    <ul v-if="indexedItems.length" class="source-list indexed" aria-label="Already added">
+    <ul v-if="indexedItems.length" class="source-list indexed" :aria-label="t('aiSetup.onboarding.teach.alreadyAdded')">
       <li v-for="item in indexedItems" :key="item.id" class="source-row">
         <font-awesome-icon icon="fa-solid fa-check" class="source-icon done" aria-hidden="true" />
         <span class="source-name">{{ withoutUploadPrefix(item.name) }}</span>
-        <span class="source-tag">indexed</span>
+        <span class="source-tag">{{ t('aiSetup.onboarding.teach.indexed') }}</span>
         <TeachSourceRemove
           :name="withoutUploadPrefix(item.name)"
           :disabled="busy"
@@ -461,7 +463,7 @@ const handleTextAdded = () => {
       v-if="isUploading"
       class="progress"
       role="progressbar"
-      aria-label="Upload progress"
+      :aria-label="t('aiSetup.onboarding.teach.uploadProgress')"
       aria-valuemin="0"
       aria-valuemax="100"
       :aria-valuenow="uploadProgress"
@@ -477,10 +479,10 @@ const handleTextAdded = () => {
       <div v-if="crawlFailure" class="failure-note" role="alert">
         <font-awesome-icon icon="fa-solid fa-triangle-exclamation" class="failure-icon" aria-hidden="true" />
         <p>
-          <strong>We couldn't read {{ queueItemName(crawlFailure) }}.</strong> <span>{{ crawlFailure.reason }}</span>
+          <strong>{{ t('aiSetup.onboarding.teach.couldntRead', { name: queueItemName(crawlFailure) }) }}</strong> <span>{{ crawlFailure.reason }}</span>
         </p>
       </div>
-      <p v-else-if="nothingToLearnFrom" class="empty-note" role="status">Your agent has nothing to answer from yet. Add a website or PDF, or paste some text.</p>
+      <p v-else-if="nothingToLearnFrom" class="empty-note" role="status">{{ t('aiSetup.onboarding.teach.empty') }}</p>
       <TeachTextFallback
         v-if="showTextFallback"
         :agent-id="agentId"
@@ -491,15 +493,15 @@ const handleTextAdded = () => {
       />
       <div v-else class="failure-actions">
         <button ref="pasteButton" type="button" class="btn-soft" :disabled="busy" @click="openTextFallback">
-          Paste some text instead
+          {{ t('aiSetup.onboarding.teach.pasteText') }}
         </button>
-        <button type="button" class="btn-soft" :disabled="busy" @click="triggerFileInput">Upload a PDF</button>
+        <button type="button" class="btn-soft" :disabled="busy" @click="triggerFileInput">{{ t('aiSetup.onboarding.teach.uploadAPdf') }}</button>
       </div>
     </div>
 
     <div class="step-actions">
-      <button type="button" class="btn-ghost" :disabled="busy" @click="emit('back')">Back</button>
-      <button v-if="slow" type="button" class="btn-text" :disabled="busy" @click="emit('next')">Skip for now</button>
+      <button type="button" class="btn-ghost" :disabled="busy" @click="emit('back')">{{ t('aiSetup.onboarding.teach.back') }}</button>
+      <button v-if="slow" type="button" class="btn-text" :disabled="busy" @click="emit('next')">{{ t('aiSetup.onboarding.teach.skip') }}</button>
       <button v-if="!waitingForFirstPage" type="button" class="btn-accent" :disabled="busy || !loaded" @click="handleContinue">
         {{ continueLabel }}
         <span v-if="!advancing" class="arrow" aria-hidden="true">→</span>

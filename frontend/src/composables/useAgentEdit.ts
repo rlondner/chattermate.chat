@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { i18n } from '@/i18n'
 import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref } from 'vue'
 import type { Agent } from '@/types/agent'
@@ -53,7 +54,7 @@ export function useAgentEdit(agent: Agent) {
       if (err?.response?.status === 429) {
         error.value = apiErrorMessage(err, 'errors.fallback.rateLimit');
       } else {
-        error.value = 'Failed to generate instructions'
+        error.value = i18n.global.t('agents.feedback.generateFailed')
       }
       console.error('Generate instructions error:', err)
       return []
@@ -79,7 +80,7 @@ export function useAgentEdit(agent: Agent) {
 
       return updatedAgent
     } catch (err) {
-      error.value = 'Failed to update agent'
+      error.value = i18n.global.t('agents.feedback.updateAgentFailed')
       console.error('Save error:', err)
       throw err
     } finally {

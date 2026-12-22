@@ -22,8 +22,10 @@ limitations under the License.
  * keystroke, which is exactly when the operator still needs the shape.
  */
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { MAX_GUIDANCE_CHARS } from '@/utils/mcp'
 
+const { t } = useI18n()
 const props = withDefaults(
   defineProps<{
     // Nullable: the API returns null for a connector nobody has documented,
@@ -62,7 +64,7 @@ const isNearLimit = computed(() => text.value.length > props.maxlength * 0.9)
     <div class="guidance-foot">
       <button v-if="example" type="button" class="example-toggle" @click="showExample = !showExample">
         <font-awesome-icon :icon="['fas', showExample ? 'chevron-up' : 'chevron-down']" />
-        {{ showExample ? 'Hide example' : 'See an example' }}
+        {{ showExample ? t('agentTools.mcp.guidance.hideExample') : t('agentTools.mcp.guidance.seeExample') }}
       </button>
       <span v-else></span>
       <span class="guidance-count mono" :class="{ near: isNearLimit }">
@@ -79,7 +81,7 @@ const isNearLimit = computed(() => text.value.length > props.maxlength * 0.9)
         class="example-use"
         @click="emit('update:modelValue', example)"
       >
-        Use as a starting point
+        {{ t('agentTools.mcp.guidance.useExample') }}
       </button>
     </div>
   </div>

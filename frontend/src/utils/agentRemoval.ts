@@ -15,6 +15,7 @@ limitations under the License.
 */
 
 import type { AgentRemovalImpact } from '@/services/agent'
+import { i18n } from '@/i18n'
 
 export interface RemovalConsequence {
   /** Font Awesome icon for the row */
@@ -24,21 +25,22 @@ export interface RemovalConsequence {
 
 /** What deleting an agent takes with it, one row per kind it has. */
 export const removalConsequences = (impact: AgentRemovalImpact): RemovalConsequence[] => {
+  const { t } = i18n.global
   const rows: RemovalConsequence[] = []
   if (impact.widgets === 1) {
-    rows.push({ icon: 'fa-solid fa-code', text: "Its chat widget stops working on any site where it's installed." })
+    rows.push({ icon: 'fa-solid fa-code', text: t('agents.delete.removal.widget') })
   } else if (impact.widgets > 1) {
-    rows.push({ icon: 'fa-solid fa-code', text: `Its ${impact.widgets} chat widgets stop working on any site where they're installed.` })
+    rows.push({ icon: 'fa-solid fa-code', text: t('agents.delete.removal.widgets', { count: impact.widgets }) })
   }
   if (impact.channels === 1) {
-    rows.push({ icon: 'fa-solid fa-comment-dots', text: '1 channel it answers is left without an agent.' })
+    rows.push({ icon: 'fa-solid fa-comment-dots', text: t('agents.delete.removal.channel') })
   } else if (impact.channels > 1) {
-    rows.push({ icon: 'fa-solid fa-comment-dots', text: `${impact.channels} channels it answers are left without an agent.` })
+    rows.push({ icon: 'fa-solid fa-comment-dots', text: t('agents.delete.removal.channels', { count: impact.channels }) })
   }
   if (impact.workflows === 1) {
-    rows.push({ icon: 'fa-solid fa-diagram-project', text: 'Its workflow is deleted.' })
+    rows.push({ icon: 'fa-solid fa-diagram-project', text: t('agents.delete.removal.workflow') })
   } else if (impact.workflows > 1) {
-    rows.push({ icon: 'fa-solid fa-diagram-project', text: `Its ${impact.workflows} workflows are deleted.` })
+    rows.push({ icon: 'fa-solid fa-diagram-project', text: t('agents.delete.removal.workflows', { count: impact.workflows }) })
   }
   return rows
 }

@@ -19,7 +19,8 @@ limitations under the License.
  * does and an Upgrade button. Given a gate, its words come from FEATURE_GATES.
  */
 import { computed } from 'vue'
-import { FEATURE_GATES, type GateKey } from './featureGates'
+import { useI18n } from 'vue-i18n'
+import { gateText, type GateKey } from './featureGates'
 
 const props = defineProps<{
   /** The feature it unlocks: its description is the card's line. */
@@ -30,13 +31,14 @@ const props = defineProps<{
   lock?: boolean
 }>()
 
+const { t } = useI18n()
 const emit = defineEmits<{
   (e: 'upgrade'): void
 }>()
 
-const text = computed(() => props.message ?? (props.gate ? FEATURE_GATES[props.gate].description : ''))
+const text = computed(() => props.message ?? (props.gate ? gateText(props.gate, 'description') : ''))
 // Several cards can share a screen: each button says what it unlocks
-const label = computed(() => (props.gate ? `Upgrade for ${FEATURE_GATES[props.gate].name}` : undefined))
+const label = computed(() => (props.gate ? t('agents.upgrade.forGate', { name: gateText(props.gate, 'name') }) : undefined))
 </script>
 
 <template>
@@ -45,7 +47,7 @@ const label = computed(() => (props.gate ? `Upgrade for ${FEATURE_GATES[props.ga
     <p class="upgrade-card__text">{{ text }}</p>
     <button type="button" class="upgrade-card__button" :aria-label="label" @click="emit('upgrade')">
       <font-awesome-icon icon="fa-solid fa-crown" />
-      <span>Upgrade</span>
+      <span>{{ t('agents.upgrade.button') }}</span>
     </button>
   </div>
 </template>

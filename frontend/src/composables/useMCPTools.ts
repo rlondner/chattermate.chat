@@ -15,6 +15,7 @@ limitations under the License.
 */
 
 import { apiErrorMessage } from '@/i18n/apiErrors'
+import { i18n } from '@/i18n'
 import { ref, reactive } from 'vue'
 import { mcpService } from '@/services/mcp'
 import type { MCPTool, MCPToolCreate, MCPToolReferences, MCPToolTestResult, MCPToolUpdate, MCPTransportType } from '@/types/mcp'
@@ -106,7 +107,7 @@ export function useMCPTools(agentId: string) {
       availableMCPTools.value = tools
     } catch (err: any) {
       console.error('Error fetching available MCP tools:', err)
-      toast.error('Failed to fetch available MCP tools')
+      toast.error(i18n.global.t('agentTools.mcp.toast.fetchAvailableFailed'))
     } finally {
       isLoadingAvailable.value = false
     }
@@ -160,7 +161,7 @@ export function useMCPTools(agentId: string) {
       showCreateModal.value = false
       editingToolId.value = null
 
-      toast.success(isEditing ? 'MCP tool updated successfully' : 'MCP tool created and linked successfully')
+      toast.success(i18n.global.t(isEditing ? 'agentTools.mcp.toast.updated' : 'agentTools.mcp.toast.created'))
     } catch (err: any) {
       const errorMessage = apiErrorMessage(
         err,
@@ -176,7 +177,7 @@ export function useMCPTools(agentId: string) {
     try {
       await mcpService.addMCPToolToAgent(toolId, agentId)
       await fetchAgentMCPTools()
-      toast.success('MCP tool linked successfully')
+      toast.success(i18n.global.t('agentTools.mcp.toast.linked'))
     } catch (err: any) {
       const errorMessage = apiErrorMessage(err, 'errors.fallback.linkMcpTool')
       toast.error(errorMessage)
@@ -188,7 +189,7 @@ export function useMCPTools(agentId: string) {
     try {
       await mcpService.removeMCPToolFromAgent(toolId, agentId)
       await fetchAgentMCPTools()
-      toast.success('MCP tool unlinked successfully')
+      toast.success(i18n.global.t('agentTools.mcp.toast.unlinked'))
     } catch (err: any) {
       const errorMessage = apiErrorMessage(err, 'errors.fallback.unlinkMcpTool')
       toast.error(errorMessage)
@@ -203,7 +204,7 @@ export function useMCPTools(agentId: string) {
       await mcpService.deleteMCPTool(deleteTargetId.value)
       await fetchAgentMCPTools()
       cancelDelete()
-      toast.success('MCP tool deleted successfully')
+      toast.success(i18n.global.t('agentTools.mcp.toast.deleted'))
     } catch (err: any) {
       const errorMessage = apiErrorMessage(err, 'errors.fallback.deleteMcpTool')
       toast.error(errorMessage)
@@ -238,7 +239,7 @@ export function useMCPTools(agentId: string) {
     try {
       const updated = await mcpService.updateMCPTool(toolId, { enabled })
       agentMCPTools.value = agentMCPTools.value.map(tool => tool.id === toolId ? updated : tool)
-      toast.success(`${updated.name} turned ${enabled ? 'on' : 'off'} for every agent using it`)
+      toast.success(i18n.global.t(enabled ? 'agentTools.mcp.toast.turnedOn' : 'agentTools.mcp.toast.turnedOff', { name: updated.name }))
     } catch (err: any) {
       toast.error(apiErrorMessage(err, enabled ? 'errors.fallback.mcpToolOn' : 'errors.fallback.mcpToolOff'))
     } finally {

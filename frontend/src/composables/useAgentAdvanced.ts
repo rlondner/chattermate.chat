@@ -15,6 +15,7 @@ limitations under the License.
 */
 
 import { ref, watch } from 'vue'
+import { i18n } from '@/i18n'
 import type { Ref } from 'vue'
 import type { Agent, AgentUpdate } from '@/types/agent'
 import { agentService } from '@/services/agent'
@@ -82,7 +83,7 @@ export function useAgentAdvanced(agent: Ref<Agent>) {
       
       return updatedAgent
     } catch (err) {
-      error.value = 'Failed to update rate limiting setting'
+      error.value = i18n.global.t('agents.feedback.rateLimitToggleFailed')
       console.error('Toggle rate limiting error:', err)
       throw err
     } finally {
@@ -131,7 +132,7 @@ export function useAgentAdvanced(agent: Ref<Agent>) {
       
       return updatedAgent
     } catch (err) {
-      error.value = 'Failed to update rate limit settings'
+      error.value = i18n.global.t('agents.feedback.rateLimitUpdateFailed')
       console.error('Update rate limit settings error:', err)
       throw err
     } finally {

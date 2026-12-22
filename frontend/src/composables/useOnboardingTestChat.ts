@@ -16,6 +16,7 @@ limitations under the License.
 
 import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref } from 'vue'
+import { i18n } from '@/i18n'
 import api from '@/services/api'
 import { useWidgetSocket } from '@/composables/useWidgetSocket'
 
@@ -66,20 +67,20 @@ export function useOnboardingTestChat() {
       })
       const token: string | undefined = data?.token
       if (!token) {
-        connectionError.value = 'Could not start a test session for this agent.'
+        connectionError.value = i18n.global.t('aiSetup.onboarding.test.startFailed')
         return false
       }
       setToken(token)
       const connected = await connect()
       if (!connected) {
-        connectionError.value = 'Could not connect to the agent. Please try again.'
+        connectionError.value = i18n.global.t('aiSetup.onboarding.test.connectFailed')
         return false
       }
       return true
     } catch (err: any) {
       if (err?.response?.status === 401) {
         connectionError.value =
-          'This agent requires authenticated chat. Test it from the live widget instead.'
+          i18n.global.t('aiSetup.onboarding.test.needsAuth')
       } else {
         connectionError.value =
           apiErrorMessage(err, 'errors.fallback.startTestSession')

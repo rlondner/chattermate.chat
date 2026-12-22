@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { agentService } from '@/services/agent'
 import { useAgentEdit } from '@/composables/useAgentEdit'
 import { useSubscriptionStorage } from '@/utils/storage'
@@ -29,6 +30,7 @@ interface UserGroup {
   name: string;
 }
 
+const { t } = useI18n()
 const props = defineProps({
   instructions: {
     type: String,
@@ -254,21 +256,16 @@ watch(() => props.selectedGroupIds, (newValue) => {
   localSelectedGroupIds.value = [...newValue]
 }, { deep: true })
 
-const transferReasons = [
-  "Knowledge gaps",
-  "Need human contact",
-  "Customer frustration",
-  "High priority issues",
-  "Compliance matters"
-]
+const transferReasons = [0, 1, 2, 3, 4]
 
 const tooltipContent = computed(() => {
-  return `Auto-transfer when:\n${transferReasons.map(reason => `• ${reason}`).join('\n')}`
+  return `${t('agents.instructions.transferTooltip.title')}\n${transferReasons.map(n => `• ${t(`agents.instructions.transferTooltip.reasons.${n}`)}`).join('\n')}`
 })
 
 const ratingTooltipContent = computed(() => {
-  return `Enable to:\n• Request feedback after chat ends\n• Collect star ratings (1-5)\n• Gather optional comments\n• Track customer satisfaction`
+  return `${t('agents.instructions.ratingTooltip.title')}\n${[0, 1, 2, 3].map(n => `• ${t(`agents.instructions.ratingTooltip.${n}`)}`).join('\n')}`
 })
+const ratingBullets = computed(() => [0, 1, 2].map(n => t(`agents.instructions.rating.bullets.${n}`)))
 
 // AI generation state
 const showAIPrompt = ref(false)
@@ -333,7 +330,7 @@ const handleSave = () => {
     <!-- Instructions Section -->
     <section class="detail-section instructions-section">
       <div class="instructions-header">
-        <h4 class="section-title">Instructions</h4>
+        <h4 class="section-title">{{ t('agents.instructions.title') }}</h4>
         <button 
           class="ai-generate-button" 
           @click="showAIPrompt = true"
@@ -341,17 +338,17 @@ const handleSave = () => {
           v-if="isEditing"
         >
           <span class="ai-icon">✨</span>
-          Generate with AI
+          {{ t('agents.instructions.generate') }}
         </button>
       </div>
       
       <!-- AI Prompt Modal -->
       <div v-if="showAIPrompt" class="ai-prompt-modal">
         <div class="ai-prompt-content">
-          <h5>Generate Instructions with AI</h5>
+          <h5>{{ t('agents.instructions.generateTitle') }}</h5>
           <textarea 
             v-model="aiPrompt"
-            placeholder="Describe what you want your agent to do. For example: 'Create a customer support agent that helps with product returns and exchanges'"
+            :placeholder="t('agents.instructions.generatePlaceholder')"
             rows="4"
             class="ai-prompt-textarea"
           ></textarea>
@@ -362,14 +359,14 @@ const handleSave = () => {
               @click="showAIPrompt = false"
               :disabled="isLoading"
             >
-              Cancel
+              {{ t('common.cancel') }}
             </button>
             <button 
               class="generate-ai-button" 
               @click="handleGenerateWithAI"
               :disabled="isLoading || !aiPrompt.trim()"
             >
-              {{ isLoading ? 'Generating...' : 'Generate' }}
+              {{ isLoading ? t('agents.instructions.generating') : t('agents.instructions.generateButton') }}
             </button>
           </div>
         </div>
@@ -379,7 +376,7 @@ const handleSave = () => {
         class="instructions-textarea" 
         v-model="localInstructions"
         rows="6" 
-        placeholder="Enter instructions for the agent..."
+        :placeholder="t('agents.instructions.instructionsPlaceholder')"
         :readonly="!isEditing"
       ></textarea>
     </section>
@@ -387,16 +384,14 @@ const handleSave = () => {
     <!-- Guardrail Section -->
     <section class="detail-section guardrail-section">
       <div class="toggle-header">
-        <h4 class="section-title">Guardrail</h4>
+        <h4 class="section-title">{{ t('agents.instructions.guardrail') }}</h4>
         <label class="switch">
           <input type="checkbox" v-model="localGuardrailEnabled" :disabled="!isEditing">
           <span class="slider"></span>
         </label>
       </div>
       <p class="helper-text">
-        Keeps the agent on topics related to your business, so visitors can't use it as a
-        general-purpose AI. Protection against prompt injection and against revealing its
-        configuration is always on and isn't affected by this switch.
+        {{ t('agents.instructions.guardrailHelp') }}
       </p>
 
       <template v-if="localGuardrailEnabled">
@@ -405,18 +400,20 @@ const handleSave = () => {
           v-model="localGuardrailPrompt"
           rows="5"
           :readonly="!isEditing"
-          placeholder="Leave empty to use the platform default."
+          :placeholder="t('agents.instructions.guardrailPlaceholder')"
         ></textarea>
         <p class="helper-text">
           <template v-if="isGuardrailDefault">
-            This is the platform default. Edit it to suit your business — for example if you
-            <em>are</em> a tutoring, coding-education or copywriting service, so those requests
-            should be answered.
+            <i18n-t keypath="agents.instructions.guardrailDefault" scope="global">
+              <template #are><em>{{ t('agents.instructions.guardrailDefaultAre') }}</em></template>
+            </i18n-t>
           </template>
           <template v-else>
-            Your own rule, replacing the platform default. Clear the box to go back to the default.
+            {{ t('agents.instructions.guardrailCustom') }}
           </template>
-          Use <code>{org}</code> to refer to your business name.
+          <i18n-t keypath="agents.instructions.useOrg" scope="global">
+            <template #code><code>{org}</code></template>
+          </i18n-t>
         </p>
       </template>
     </section>
@@ -424,16 +421,16 @@ const handleSave = () => {
     <!-- What customers get while the agent is Offline -->
     <section class="detail-section offline-message-section">
       <h4 class="section-title">
-        Offline Message
+        {{ t('agents.instructions.offline.title') }}
         <font-awesome-icon v-if="isOfflineMessageLocked" icon="fa-solid fa-lock" class="lock-icon" />
       </h4>
       <p class="helper-text">
-        Sent once per conversation while this agent is Offline, on your website and every channel.
+        {{ t('agents.instructions.offline.help') }}
       </p>
       <!-- On a plan without it: the text customers get, and how to change it -->
       <template v-if="isOfflineMessageLocked">
         <p class="default-notice-text">{{ defaultOfflineMessage }}</p>
-        <LockedNote feature="offline_message" action="to write your own offline message." />
+        <LockedNote feature="offline_message" :action="t('agents.instructions.offline.lockedAction')" />
       </template>
       <template v-else>
         <textarea
@@ -441,20 +438,20 @@ const handleSave = () => {
           v-model="localOfflineMessage"
           rows="2"
           maxlength="500"
-          aria-label="Offline message"
+          :aria-label="t('agents.instructions.offline.aria')"
           :placeholder="defaultOfflineMessage"
           :readonly="!isEditing"
         ></textarea>
-        <p class="helper-text">Leave empty to send the default shown.</p>
+        <p class="helper-text">{{ t('agents.instructions.offline.defaultHint') }}</p>
       </template>
       <div class="toggle-header offline-ask-email">
-        <span class="subsection-title">Ask for their email</span>
+        <span class="subsection-title">{{ t('agents.instructions.offline.askEmail') }}</span>
         <label class="switch">
-          <input type="checkbox" v-model="localOfflineAskEmail" :disabled="!isEditing" aria-label="Ask for their email">
+          <input type="checkbox" v-model="localOfflineAskEmail" :disabled="!isEditing" :aria-label="t('agents.instructions.offline.askEmail')">
           <span class="slider"></span>
         </label>
       </div>
-      <p class="helper-text">On your website, ask visitors we have no email for, so your reply reaches them.</p>
+      <p class="helper-text">{{ t('agents.instructions.offline.askEmailHelp') }}</p>
     </section>
 
     <!-- Transfer and Rating Section -->
@@ -465,7 +462,7 @@ const handleSave = () => {
              contradict it. -->
         <div class="transfer-toggle">
           <div class="toggle-header">
-            <h4 class="section-title">Let AI Answer</h4>
+            <h4 class="section-title">{{ t('agents.instructions.letAiAnswer') }}</h4>
             <label class="switch">
               <input type="checkbox"
                 v-model="localAiRepliesEnabled"
@@ -475,32 +472,32 @@ const handleSave = () => {
             </label>
           </div>
           <p class="helper-text">
-            Turn this off to send every chat straight to your team. The AI won't reply.
+            {{ t('agents.instructions.letAiAnswerHelp') }}
           </p>
         </div>
 
         <!-- The AI's choices as tappable buttons where the channel can show them -->
         <div v-if="localAiRepliesEnabled" class="transfer-toggle">
           <div class="toggle-header">
-            <h4 class="section-title">Reply Buttons</h4>
+            <h4 class="section-title">{{ t('agents.instructions.replyButtons') }}</h4>
             <label class="switch">
               <input type="checkbox"
                 v-model="localChannelQuickReplies"
                 :disabled="!isEditing"
-                aria-label="Reply buttons"
+                :aria-label="t('agents.instructions.replyButtonsAria')"
               >
               <span class="slider"></span>
             </label>
           </div>
           <p class="helper-text">
-            Offer choices as tappable buttons in the website chat, WhatsApp, Messenger, Instagram and Telegram.
+            {{ t('agents.instructions.replyButtonsHelp') }}
           </p>
         </div>
 
         <!-- Transfer toggle -->
         <div v-if="localAiRepliesEnabled" class="transfer-toggle">
           <div class="toggle-header">
-            <h4 class="section-title">Transfer to Human</h4>
+            <h4 class="section-title">{{ t('agents.instructions.transfer') }}</h4>
             <label class="switch" v-tooltip="tooltipContent">
               <input type="checkbox"
                 v-model="localTransferToHuman"
@@ -509,7 +506,7 @@ const handleSave = () => {
               <span class="slider"></span>
             </label>
           </div>
-          <p class="helper-text">Enable automatic transfer to human agents when needed</p>
+          <p class="helper-text">{{ t('agents.instructions.transferHelp') }}</p>
         </div>
 
         <!-- What applies while Transfer to Human is on, grouped under it.
@@ -524,34 +521,33 @@ const handleSave = () => {
             <!-- Collect contact details at handoff -->
             <div class="transfer-option handoff-collect">
               <div class="option-row">
-                <span class="option-label">Ask for email at handoff</span>
+                <span class="option-label">{{ t('agents.instructions.askEmailHandoff') }}</span>
                 <label class="switch">
                   <input type="checkbox" v-model="localHandoffCollectEmail" :disabled="!isEditing">
                   <span class="slider"></span>
                 </label>
               </div>
               <div class="option-row">
-                <span class="option-label">Ask for name at handoff (optional)</span>
+                <span class="option-label">{{ t('agents.instructions.askNameHandoff') }}</span>
                 <label class="switch">
                   <input type="checkbox" v-model="localHandoffCollectName" :disabled="!isEditing">
                   <span class="slider"></span>
                 </label>
               </div>
-              <p class="option-hint">Collect contact details when a chat is handed to a human, so your team can follow up.</p>
+              <p class="option-hint">{{ t('agents.instructions.handoffHint') }}</p>
             </div>
 
             <!-- What a channel customer gets when someone on the team takes over -->
             <div class="transfer-option handover-message-section">
               <div class="option-row">
-                <span class="option-label">Teammate joined message</span>
+                <span class="option-label">{{ t('agents.instructions.teammate.title') }}</span>
                 <label class="switch">
-                  <input type="checkbox" v-model="localHandoverNoticeEnabled" :disabled="!isEditing" aria-label="Teammate joined message">
+                  <input type="checkbox" v-model="localHandoverNoticeEnabled" :disabled="!isEditing" :aria-label="t('agents.instructions.teammate.title')">
                   <span class="slider"></span>
                 </label>
               </div>
               <p class="option-hint">
-                Sent on messaging channels when someone on your team takes over a chat. Your website chat shows this on its own.
-                Turn it off if your team introduces themselves.
+                {{ t('agents.instructions.teammate.help') }}
               </p>
               <template v-if="localHandoverNoticeEnabled">
                 <template v-if="isHandoverMessageLocked">
@@ -561,7 +557,7 @@ const handleSave = () => {
                     <span class="default-notice-text">{{ defaultHandoverMessage }}</span>
                     <font-awesome-icon icon="fa-solid fa-lock" class="lock-icon" />
                   </div>
-                  <LockedNote class="option-upgrade" feature="handover_message" action="to write your own message." />
+                  <LockedNote class="option-upgrade" feature="handover_message" :action="t('agents.instructions.teammate.lockedAction')" />
                 </template>
                 <template v-else>
                   <textarea
@@ -569,11 +565,11 @@ const handleSave = () => {
                     v-model="localHandoverMessage"
                     rows="2"
                     maxlength="500"
-                    aria-label="Teammate joined message text"
+                    :aria-label="t('agents.instructions.teammate.aria')"
                     :placeholder="defaultHandoverMessage"
                     :readonly="!isEditing"
                   ></textarea>
-                  <p class="option-hint option-hint--after">Leave empty to send the default shown.</p>
+                  <p class="option-hint option-hint--after">{{ t('agents.instructions.offline.defaultHint') }}</p>
                 </template>
               </template>
             </div>
@@ -581,8 +577,8 @@ const handleSave = () => {
 
           <!-- Group selection -->
           <div class="transfer-option transfer-groups">
-            <span class="option-label">Transfer Groups</span>
-            <p v-if="userGroups.length" class="option-hint">Select groups that can handle transferred chats</p>
+            <span class="option-label">{{ t('agents.instructions.groups.title') }}</span>
+            <p v-if="userGroups.length" class="option-hint">{{ t('agents.instructions.groups.hint') }}</p>
 
             <div v-if="!loadingGroups">
               <div v-if="userGroups.length" class="groups-list">
@@ -597,15 +593,15 @@ const handleSave = () => {
                 </label>
               </div>
               <div v-else class="no-groups-message">
-                <p>No groups available.</p>
+                <p>{{ t('agents.instructions.groups.none') }}</p>
                 <router-link to="/human-agents" class="create-group-link">
-                  Create Group <font-awesome-icon icon="fa-solid fa-arrow-right" />
+                  {{ t('agents.instructions.groups.create') }} <font-awesome-icon icon="fa-solid fa-arrow-right" />
                 </router-link>
               </div>
             </div>
 
             <div v-else class="loading-groups">
-              Loading groups...
+              {{ t('agents.instructions.groups.loading') }}
             </div>
           </div>
         </div>
@@ -614,7 +610,7 @@ const handleSave = () => {
         <div class="rating-toggle">
           <div class="toggle-header">
             <h4 class="section-title">
-              Ask for Rating
+              {{ t('agents.instructions.rating.title') }}
               <font-awesome-icon v-if="hasEnterpriseModule && isRatingLocked" icon="fa-solid fa-lock" class="lock-icon" />
             </h4>
             <label class="switch" :class="{ 'locked': isRatingLocked }" v-tooltip="ratingTooltipContent">
@@ -626,11 +622,11 @@ const handleSave = () => {
               <span class="slider" :class="{ 'locked': isRatingLocked }"></span>
             </label>
           </div>
-          <LockedNote v-if="hasEnterpriseModule && isRatingLocked" feature="rating" action="to ask customers for a rating." />
-          <p v-else class="helper-text">Request customer feedback when chats end</p>
+          <LockedNote v-if="hasEnterpriseModule && isRatingLocked" feature="rating" :action="t('agents.instructions.rating.lockedAction')" />
+          <p v-else class="helper-text">{{ t('agents.instructions.rating.help') }}</p>
           <p class="helper-text channel-note">
             <font-awesome-icon icon="fa-solid fa-circle-info" class="info-icon" />
-            Ratings are collected on the built-in chat widget only — not on connected messaging channels (Telegram, WhatsApp, Messenger, Instagram, Slack, Email, SMS, LINE).
+            {{ t('agents.instructions.rating.channelNote') }}
           </p>
         </div>
       </div>
@@ -639,15 +635,15 @@ const handleSave = () => {
     <!-- Save Button -->
     <div v-if="isEditing" class="save-section">
       <button class="save-button" @click="handleSave">
-        Save Changes
+        {{ t('agents.instructions.save') }}
       </button>
     </div>
 
     <UpgradeModal
       v-if="hasEnterpriseModule && showUpgradeModal"
-      title="Unlock customer ratings"
-      description="Ask customers to rate the chat when it ends."
-      :bullets="['5-star ratings', 'Optional comments', 'Satisfaction analytics']"
+      :title="t('agents.instructions.rating.modalTitle')"
+      :description="t('agents.instructions.rating.modalDescription')"
+      :bullets="ratingBullets"
       feature="rating"
       @close="closeUpgradeModal"
       @upgrade="handleUpgrade"

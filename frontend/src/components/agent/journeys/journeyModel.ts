@@ -17,6 +17,7 @@ limitations under the License.
 /** Building, describing and checking journeys in the editor. The server
  * validates again; these checks just say what's wrong before saving. */
 
+import { i18n } from '@/i18n'
 import type {
   Condition, ConditionKind, JourneyDefinition, JourneyInput, JourneyStep,
 } from '@/types/journeys'
@@ -27,13 +28,14 @@ export const FIELD_PATTERN = /^[a-z][a-z0-9_]{0,39}$/
 export const LONG_JOURNEY_STEPS = 5
 export const MAX_CHIPS = 4
 
-export const CONDITION_KINDS: { value: ConditionKind; label: string }[] = [
-  { value: 'url', label: 'Page URL matches' },
-  { value: 'event', label: 'App event' },
-  { value: 'ctx', label: 'Page field' },
-  { value: 'user', label: 'User field' },
-  { value: 'action', label: 'Action succeeds' },
+const t = (key: string, params?: Record<string, unknown>): string => i18n.global.t(key, params ?? {}) as string
+
+export const CONDITION_KINDS: { value: ConditionKind }[] = [
+  { value: 'url' }, { value: 'event' }, { value: 'ctx' }, { value: 'user' }, { value: 'action' },
 ]
+
+export const conditionKindLabel = (kind: ConditionKind): string => t(`agentActions.journeys.kinds.${kind}`)
+export const operatorLabel = (op: string): string => t(`agentActions.journeys.ops.${op}`)
 
 /**
  * Where a condition's value comes from, so the editor can tell the business
@@ -43,22 +45,16 @@ export const CONDITION_KINDS: { value: ConditionKind; label: string }[] = [
 export function conditionSource(kind: ConditionKind, value: string): { text: string; code?: string } {
   const name = value.trim()
   switch (kind) {
-    case 'url': return { text: 'The widget reads the page address by itself.' }
-    case 'event': return { text: 'Your page reports it:', code: `ChatterMate.notify('${name || 'invoice_sent'}')` }
-    case 'ctx': return { text: 'Your page sends it (not verified):', code: `ChatterMate.setContext({ ${name || 'plan'}: … })` }
-    case 'user': return { text: 'From the identity token your server signs: name, first_name, email, or a custom_data key.' }
-    case 'action': return { text: 'When this action runs and succeeds, from a chip or the agent.' }
+    case 'url': return { text: t('agentActions.journeys.source.url') }
+    case 'event': return { text: t('agentActions.journeys.source.event'), code: `ChatterMate.notify('${name || 'invoice_sent'}')` }
+    case 'ctx': return { text: t('agentActions.journeys.source.ctx'), code: `ChatterMate.setContext({ ${name || 'plan'}: … })` }
+    case 'user': return { text: t('agentActions.journeys.source.user') }
+    case 'action': return { text: t('agentActions.journeys.source.action') }
   }
 }
 
 export const OPERATORS = [
-  { value: 'exists', label: 'is set' },
-  { value: 'eq', label: 'is' },
-  { value: 'neq', label: 'is not' },
-  { value: 'gte', label: 'at least' },
-  { value: 'lte', label: 'at most' },
-  { value: 'gt', label: 'more than' },
-  { value: 'lt', label: 'less than' },
+  { value: 'exists' }, { value: 'eq' }, { value: 'neq' }, { value: 'gte' }, { value: 'lte' }, { value: 'gt' }, { value: 'lt' },
 ] as const
 
 export function newStepId(): string {
@@ -105,12 +101,12 @@ export function blankJourney(): JourneyInput {
 
 export function conditionSummary(condition: Condition): string {
   switch (condition.kind) {
-    case 'url': return `page ${condition.value}`
-    case 'event': return `event ${condition.value}`
-    case 'action': return `${condition.value} succeeds`
+    case 'url': return t('agentActions.journeys.summary.page', { value: condition.value })
+    case 'event': return t('agentActions.journeys.summary.event', { value: condition.value })
+    case 'action': return t('agentActions.journeys.summary.succeeds', { value: condition.value })
     default: {
       const prefix = condition.kind === 'ctx' ? 'ctx' : 'user'
-      const op = OPERATORS.find((o) => o.value === (condition.op ?? 'exists'))?.label ?? 'is set'
+      const op = operatorLabel(OPERATORS.some((o) => o.value === (condition.op ?? 'exists')) ? (condition.op ?? 'exists') : 'exists')
       return condition.op && condition.op !== 'exists'
         ? `${prefix}.${condition.value} ${op} ${condition.operand}`
         : `${prefix}.${condition.value} ${op}`
@@ -120,15 +116,18 @@ export function conditionSummary(condition: Condition): string {
 
 export function audienceSummary(definition: JourneyDefinition): string {
   const { audience } = definition
-  const base = audience.kind === 'everyone' ? 'Everyone' : audience.kind === 'new_users' ? 'New users' : 'Rule'
-  const rules = audience.rules.map(conditionSummary).join(' and ')
-  return rules ? `${base} · ${rules}` : base
+  const base = audience.kind === 'everyone' ? t('agentActions.journeys.summary.everyone')
+    : audience.kind === 'new_users' ? t('agentActions.journeys.summary.newUsers') : t('agentActions.journeys.summary.rule')
+  const rules = audience.rules.map(conditionSummary).join(t('agentActions.journeys.summary.and'))
+  return rules ? t('agentActions.journeys.summary.audienceWith', { base, rules }) : base
 }
 
 export function startSummary(definition: JourneyDefinition): string {
   const { start } = definition
-  if (start.kind === 'manual') return 'From your code'
-  return start.kind === 'url' ? `Page ${start.value}` : `Event ${start.value}`
+  if (start.kind === 'manual') return t('agentActions.journeys.summary.startManual')
+  return start.kind === 'url'
+    ? t('agentActions.journeys.summary.startPage', { value: start.value })
+    : t('agentActions.journeys.summary.startEvent', { value: start.value })
 }
 
 const VARIABLE = /\{\{\s*(user|ctx)\.([a-z][a-z0-9_]{0,39})\s*\}\}/g
@@ -151,20 +150,20 @@ export function variablesIn(text: string): string[] {
 /** What's wrong with a step, in plain words. Blocks saving when not empty. */
 export function stepProblems(step: JourneyStep): string[] {
   const problems: string[] = []
-  if (!step.title.trim()) problems.push('Give the step a title.')
-  if (!step.done_when.length) problems.push('Say what counts as done.')
+  if (!step.title.trim()) problems.push(t('agentActions.journeys.problems.stepTitle'))
+  if (!step.done_when.length) problems.push(t('agentActions.journeys.problems.doneWhen'))
   for (const chip of step.chips) {
     if (chip.kind === 'action' && !step.allowed_actions.includes(chip.value)) {
-      problems.push(`${chip.value} isn't allowed on this step.`)
+      problems.push(t('agentActions.journeys.problems.chipNotAllowed', { value: chip.value }))
     }
   }
   for (const condition of [...step.triggers, ...step.done_when]) {
-    if (!condition.value.trim()) problems.push('Fill in every condition.')
+    if (!condition.value.trim()) problems.push(t('agentActions.journeys.problems.fillConditions'))
     else if ((condition.kind === 'ctx' || condition.kind === 'user') && !FIELD_PATTERN.test(condition.value)) {
-      problems.push(`${condition.value} isn't a field name.`)
+      problems.push(t('agentActions.journeys.problems.notField', { value: condition.value }))
     }
   }
-  if (step.then.kind !== 'next' && !step.then.value) problems.push('Fill in what happens next.')
+  if (step.then.kind !== 'next' && !step.then.value) problems.push(t('agentActions.journeys.problems.fillNext'))
   return [...new Set(problems)]
 }
 
@@ -180,24 +179,25 @@ export function unknownVariables(step: JourneyStep, known: Set<string>, fallback
 
 export function journeyProblems(journey: JourneyInput): string[] {
   const problems: string[] = []
-  if (!KEY_PATTERN.test(journey.key)) problems.push('The key uses lowercase letters, digits and underscores.')
-  if (!journey.name.trim()) problems.push('Give the journey a name.')
-  if (journey.goal_event && !KEY_PATTERN.test(journey.goal_event)) problems.push('The goal is an event name, like first_invoice_sent.')
-  if (journey.definition.start.kind !== 'manual' && !journey.definition.start.value) problems.push('Say which page or event starts it.')
+  if (!KEY_PATTERN.test(journey.key)) problems.push(t('agentActions.journeys.problems.key'))
+  if (!journey.name.trim()) problems.push(t('agentActions.journeys.problems.name'))
+  if (journey.goal_event && !KEY_PATTERN.test(journey.goal_event)) problems.push(t('agentActions.journeys.problems.goal'))
+  if (journey.definition.start.kind !== 'manual' && !journey.definition.start.value) problems.push(t('agentActions.journeys.problems.startValue'))
   return problems
 }
 
 const UNITS: [number, string][] = [[86400, 'd'], [3600, 'h'], [60, 'm'], [1, 's']]
+const unit = (u: string): string => t(`agentActions.journeys.duration.${u}`)
 
 /** A time span in its two largest units ("1d 3h", "4m 20s"); "—" when there is none. */
 export function formatDuration(seconds: number | null): string {
   if (seconds === null) return '—'
   const total = Math.round(seconds)
-  if (total < 60) return `${total}s`
+  if (total < 60) return `${total}${unit('s')}`
   const i = UNITS.findIndex(([size]) => total >= size)
   const [big, bigUnit] = UNITS[i]
   const [small, smallUnit] = UNITS[i + 1]
-  const whole = `${Math.floor(total / big)}${bigUnit}`
+  const whole = `${Math.floor(total / big)}${unit(bigUnit)}`
   const rest = Math.floor((total % big) / small)
-  return rest ? `${whole} ${rest}${smallUnit}` : whole
+  return rest ? `${whole} ${rest}${unit(smallUnit)}` : whole
 }

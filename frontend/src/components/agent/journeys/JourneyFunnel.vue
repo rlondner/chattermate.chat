@@ -16,12 +16,14 @@ limitations under the License.
 <script setup lang="ts">
 /** Where users drop off in one journey, and who is stuck on a step. */
 import { computed, onMounted, ref, watch } from 'vue'
-import { formatDistanceToNow } from 'date-fns'
+import { useI18n } from 'vue-i18n'
 import { journeysService } from '@/services/journeys'
-import { apiErrorMessage } from '@/utils/apiError'
+import { apiErrorMessage } from '@/i18n/apiErrors'
+import { formatRelative } from '@/i18n/format'
 import type { Funnel, Journey, StuckUser } from '@/types/journeys'
 import { formatDuration } from './journeyModel'
 
+const { t } = useI18n()
 const props = defineProps<{ agentId: string; journey: Journey }>()
 const emit = defineEmits<{ (e: 'back'): void; (e: 'openStep', stepId: string): void }>()
 
@@ -37,7 +39,7 @@ async function load() {
   try {
     funnel.value = await journeysService.funnel(props.agentId, props.journey.id, days.value)
   } catch (e) {
-    error.value = apiErrorMessage(e, "Couldn't load the funnel.")
+    error.value = apiErrorMessage(e, 'errors.fallback.loadFunnel')
   }
 }
 onMounted(load)
@@ -60,7 +62,7 @@ async function showStuck(stepId: string) {
     // Another step was picked while this one loaded.
     if (stuckStep.value === stepId) stuck.value = users
   } catch {
-    if (stuckStep.value === stepId) error.value = "Couldn't load the users on this step."
+    if (stuckStep.value === stepId) error.value = apiErrorMessage(null, 'errors.fallback.loadStuck')
   }
 }
 
@@ -79,33 +81,33 @@ async function downloadCsv() {
 <template>
   <div class="funnel">
     <header class="head">
-      <button type="button" class="btn ghost" @click="emit('back')">← Journeys</button>
+      <button type="button" class="btn ghost" @click="emit('back')">{{ t('agentActions.journeys.funnel.back') }}</button>
       <h3>{{ journey.name }}</h3>
       <span class="spacer"></span>
-      <select v-model.number="days" class="input days" aria-label="Period">
-        <option v-for="d in DAY_OPTIONS" :key="d" :value="d">Last {{ d }} days</option>
+      <select v-model.number="days" class="input days" :aria-label="t('agentActions.journeys.funnel.period')">
+        <option v-for="d in DAY_OPTIONS" :key="d" :value="d">{{ t('agentActions.journeys.funnel.lastDays', { d: d }) }}</option>
       </select>
     </header>
 
     <p v-if="error" class="error">{{ error }}</p>
     <template v-else-if="funnel">
       <div class="kpis">
-        <div class="kpi" role="group" aria-label="Started"><span>Started</span><b>{{ funnel.started }}</b></div>
-        <div class="kpi" role="group" aria-label="Finished all steps"><span>Finished all steps</span><b>{{ funnel.finished }}</b><small>{{ percent(funnel.finished, funnel.started) }}% of started</small></div>
-        <div class="kpi" role="group" aria-label="Goal reached"><span>Goal reached</span><b>{{ funnel.goal_reached }}</b><small>{{ journey.goal_event || 'no goal set' }}</small></div>
-        <div class="kpi" role="group" aria-label="Median time to finish"><span>Median time to finish</span><b>{{ formatDuration(funnel.median_seconds_to_finish) }}</b></div>
+        <div class="kpi" role="group" :aria-label="t('agentActions.journeys.funnel.started')"><span>{{ t('agentActions.journeys.funnel.started') }}</span><b>{{ funnel.started }}</b></div>
+        <div class="kpi" role="group" :aria-label="t('agentActions.journeys.funnel.finishedAll')"><span>{{ t('agentActions.journeys.funnel.finishedAll') }}</span><b>{{ funnel.finished }}</b><small>{{ t('agentActions.journeys.funnel.ofStarted', { pct: percent(funnel.finished, funnel.started) }) }}</small></div>
+        <div class="kpi" role="group" :aria-label="t('agentActions.journeys.funnel.goalReached')"><span>{{ t('agentActions.journeys.funnel.goalReached') }}</span><b>{{ funnel.goal_reached }}</b><small>{{ journey.goal_event || t('agentActions.journeys.funnel.noGoal') }}</small></div>
+        <div class="kpi" role="group" :aria-label="t('agentActions.journeys.funnel.median')"><span>{{ t('agentActions.journeys.funnel.median') }}</span><b>{{ formatDuration(funnel.median_seconds_to_finish) }}</b></div>
       </div>
 
       <table class="table">
         <thead>
-          <tr><th>Step</th><th>Reached / done</th><th class="num">Reached</th><th class="num">Done</th><th class="num">Drop-off</th><th class="num">Median time</th><th></th></tr>
+          <tr><th>{{ t('agentActions.journeys.funnel.step') }}</th><th>{{ t('agentActions.journeys.funnel.reachedDone') }}</th><th class="num">{{ t('agentActions.journeys.funnel.reached') }}</th><th class="num">{{ t('agentActions.journeys.funnel.done') }}</th><th class="num">{{ t('agentActions.journeys.funnel.dropoff') }}</th><th class="num">{{ t('agentActions.journeys.funnel.medianTime') }}</th><th></th></tr>
         </thead>
         <tbody>
           <tr v-for="step in funnel.steps" :key="step.step_id" :class="{ worst: step.step_id === worst }">
             <td><button type="button" class="link" @click="emit('openStep', step.step_id)">{{ step.title }}</button>
-              <span v-if="step.step_id === worst" class="worst-tag">Most lost</span></td>
+              <span v-if="step.step_id === worst" class="worst-tag">{{ t('agentActions.journeys.funnel.mostLost') }}</span></td>
             <td>
-              <div class="bar" role="img" :aria-label="`${step.done} of ${step.reached} done`">
+              <div class="bar" role="img" :aria-label="t('agentActions.journeys.funnel.doneOf', { done: step.done, reached: step.reached })">
                 <span class="reach" :style="{ width: percent(step.reached, funnel.started) + '%' }"></span>
                 <span class="done" :style="{ width: percent(step.done, funnel.started) + '%' }"></span>
               </div>
@@ -114,23 +116,23 @@ async function downloadCsv() {
             <td class="num">{{ step.done }}</td>
             <td class="num">{{ percent(step.dropped, step.reached) }}%</td>
             <td class="num">{{ formatDuration(step.median_seconds) }}</td>
-            <td><button v-if="step.dropped" type="button" class="link" @click="showStuck(step.step_id)">Who's stuck</button></td>
+            <td><button v-if="step.dropped" type="button" class="link" @click="showStuck(step.step_id)">{{ t('agentActions.journeys.funnel.whoStuck') }}</button></td>
           </tr>
         </tbody>
       </table>
-      <p class="hint">Counts are reported by the widget. Drop-off includes users still on the step.</p>
+      <p class="hint">{{ t('agentActions.journeys.funnel.note') }}</p>
 
-      <section v-if="stuckStep" class="stuck" aria-label="Users on this step">
+      <section v-if="stuckStep" class="stuck" :aria-label="t('agentActions.journeys.funnel.stuckAria')">
         <div class="stuck-head">
-          <h4>Users on this step · {{ stuck.length }}</h4>
-          <button type="button" class="btn" :disabled="!stuck.length" @click="downloadCsv">Download CSV</button>
+          <h4>{{ t('agentActions.journeys.funnel.stuckHead', { count: stuck.length }) }}</h4>
+          <button type="button" class="btn" :disabled="!stuck.length" @click="downloadCsv">{{ t('agentActions.journeys.funnel.csv') }}</button>
         </div>
-        <p v-if="!stuck.length" class="hint">Nobody is waiting on this step right now.</p>
+        <p v-if="!stuck.length" class="hint">{{ t('agentActions.journeys.funnel.nobody') }}</p>
         <ul v-else>
           <li v-for="user in stuck" :key="user.customer_id">
-            <span>{{ user.name || user.email || 'Anonymous visitor' }}</span>
+            <span>{{ user.name || user.email || t('agentActions.journeys.funnel.anonymous') }}</span>
             <span class="muted">{{ user.email }}</span>
-            <span class="muted">last seen {{ formatDistanceToNow(new Date(user.last_seen_at), { addSuffix: true }) }}</span>
+            <span class="muted">{{ t('agentActions.journeys.funnel.lastSeen', { when: formatRelative(user.last_seen_at) }) }}</span>
           </li>
         </ul>
       </section>

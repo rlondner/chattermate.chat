@@ -16,12 +16,16 @@ limitations under the License.
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { agentActionsService } from '@/services/agentActions'
-import { apiErrorMessage } from '@/utils/apiError'
+import { useI18n } from 'vue-i18n'
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import ToggleSwitch from '@/components/common/ToggleSwitch.vue'
 import type { AgentAction, AgentActionInput, AgentActionModelView } from '@/types/agentActions'
 import {
   ACTION_NAME_PATTERN, CONFIRM_POLICIES, CONFIRM_TEXT_CONTEXT_EXAMPLE, CONFIRM_TEXT_MAX_CHARS, blankAction, parseParameters,
+  policyHint, policyLabel,
 } from './actionPolicies'
+
+const { t, locale } = useI18n()
 
 const props = defineProps<{
   agentId: string
@@ -66,16 +70,16 @@ async function loadPreview() {
   try {
     preview.value = await agentActionsService.modelView(props.agentId, props.action.id)
   } catch (error) {
-    previewError.value = apiErrorMessage(error, "Couldn't load the preview.")
+    previewError.value = apiErrorMessage(error, 'errors.fallback.loadActionPreview')
   }
 }
 
 watch(() => props.action, reset, { immediate: true })
 
-const parsed = computed(() => parseParameters(parametersText.value))
+const parsed = computed(() => (locale.value, parseParameters(parametersText.value)))
 const nameError = computed(() =>
   form.value.name && !ACTION_NAME_PATTERN.test(form.value.name)
-    ? 'Use lowercase letters, digits and underscores, starting with a letter.'
+    ? t('agentActions.editor.nameError')
     : null,
 )
 const canSave = computed(() =>
@@ -102,70 +106,70 @@ function submit() {
 </script>
 
 <template>
-  <form class="action-editor" aria-label="Action" @submit.prevent="submit">
+  <form class="action-editor" :aria-label="t('agentActions.editor.aria')" @submit.prevent="submit">
     <fieldset class="editor-body" :disabled="readOnly">
     <header class="editor-head">
-      <h4>{{ action ? action.name : 'New action' }}</h4>
+      <h4>{{ action ? action.name : t('agentActions.editor.newTitle') }}</h4>
     </header>
 
     <div class="editor-grid">
       <label class="field">
-        <span class="field-label">Name</span>
-        <input id="action-name" v-model.trim="form.name" class="input mono" placeholder="create_draft_invoice" autocomplete="off" />
+        <span class="field-label">{{ t('agentActions.editor.name') }}</span>
+        <input id="action-name" v-model.trim="form.name" class="input mono" :placeholder="t('agentActions.editor.namePlaceholder')" autocomplete="off" />
         <span v-if="nameError" class="field-error">{{ nameError }}</span>
       </label>
       <label class="field">
-        <span class="field-label">Label</span>
-        <input id="action-label" v-model="form.label" class="input" maxlength="80" placeholder="Draft an invoice" />
+        <span class="field-label">{{ t('agentActions.editor.label') }}</span>
+        <input id="action-label" v-model="form.label" class="input" maxlength="80" :placeholder="t('agentActions.editor.labelPlaceholder')" />
       </label>
       <label class="field full">
-        <span class="field-label">What it does <span class="field-note">(the AI reads this)</span></span>
+        <span class="field-label">{{ t('agentActions.editor.whatItDoes') }} <span class="field-note">{{ t('agentActions.editor.aiReads') }}</span></span>
         <textarea id="action-description" v-model="form.description" class="input textarea" rows="2" maxlength="1000"
-          placeholder="Creates a draft invoice for one of the user's customers." />
+          :placeholder="t('agentActions.editor.descPlaceholder')" />
       </label>
       <label class="field full">
-        <span class="field-label">Arguments <span class="field-note">(JSON Schema)</span></span>
+        <span class="field-label">{{ t('agentActions.editor.arguments') }} <span class="field-note">{{ t('agentActions.editor.jsonSchema') }}</span></span>
         <textarea id="action-parameters" v-model="parametersText" class="input textarea mono" rows="7" spellcheck="false" />
         <span v-if="parsed.error" class="field-error">{{ parsed.error }}</span>
       </label>
 
       <fieldset class="field">
-        <legend class="field-label">Asks the user first</legend>
+        <legend class="field-label">{{ t('agentActions.editor.asksFirst') }}</legend>
         <label v-for="policy in CONFIRM_POLICIES" :key="policy.value" class="radio" :class="{ on: form.confirm === policy.value }">
           <input v-model="form.confirm" type="radio" name="confirm" :value="policy.value" />
           <span>
-            <span class="radio-title">{{ policy.label }}</span>
-            <span class="radio-hint">{{ policy.hint }}</span>
+            <span class="radio-title">{{ policyLabel(policy.value) }}</span>
+            <span class="radio-hint">{{ policyHint(policy.value) }}</span>
           </span>
         </label>
       </fieldset>
 
       <div class="field side">
         <label class="field">
-          <span class="field-label">Timeout (seconds)</span>
-          <input id="action-timeout" v-model.number="form.timeout_s" class="input narrow" type="number" min="1" placeholder="Default" />
+          <span class="field-label">{{ t('agentActions.editor.timeout') }}</span>
+          <input id="action-timeout" v-model.number="form.timeout_s" class="input narrow" type="number" min="1" :placeholder="t('agentActions.editor.timeoutPlaceholder')" />
         </label>
         <div class="toggle-row">
-          <ToggleSwitch v-model="form.sensitive_form" label="Opens a form for private details" />
+          <ToggleSwitch v-model="form.sensitive_form" :label="t('agentActions.editor.sensitive')" />
           <div>
-            <div class="toggle-title">Opens a form for private details</div>
-            <p class="field-note">IDs, bank or health details. Never takes them in chat.</p>
+            <div class="toggle-title">{{ t('agentActions.editor.sensitive') }}</div>
+            <p class="field-note">{{ t('agentActions.editor.sensitiveHint') }}</p>
           </div>
         </div>
         <div class="toggle-row">
-          <ToggleSwitch v-model="form.enabled" label="On" />
-          <div class="toggle-title">On</div>
+          <ToggleSwitch v-model="form.enabled" :label="t('agentActions.editor.on')" />
+          <div class="toggle-title">{{ t('agentActions.editor.on') }}</div>
         </div>
       </div>
 
       <label v-if="form.confirm !== 'never'" class="field full">
-        <span class="field-label">Confirm text <span class="field-note">(shown on the card the user taps; Markdown links allowed; use {{ CONFIRM_TEXT_CONTEXT_EXAMPLE }} for a value the page sends with setContext)</span></span>
+        <span class="field-label">{{ t('agentActions.editor.confirmText') }} <span class="field-note">{{ t('agentActions.editor.confirmNote', { example: CONFIRM_TEXT_CONTEXT_EXAMPLE }) }}</span></span>
         <textarea id="action-confirm-text" v-model="form.confirm_text" class="input textarea" rows="3" :maxlength="CONFIRM_TEXT_MAX_CHARS"
           placeholder="I have read and accept the [terms](https://example.com/terms) & [privacy policy](https://example.com/privacy)." />
       </label>
 
       <div v-if="action" class="field full">
-        <span class="field-label">Preview what the model sees</span>
+        <span class="field-label">{{ t('agentActions.editor.preview') }}</span>
         <pre v-if="preview" class="model-view">{{ preview.name }}: {{ preview.description }}
 args: {{ JSON.stringify(preview.parameters) }}</pre>
         <p v-else-if="previewError" class="field-error">{{ previewError }}</p>
@@ -174,8 +178,8 @@ args: {{ JSON.stringify(preview.parameters) }}</pre>
 
     </fieldset>
     <footer class="editor-actions">
-      <button type="button" class="btn ghost" @click="emit('cancel')">{{ readOnly ? 'Close' : 'Cancel' }}</button>
-      <button v-if="!readOnly" type="submit" class="btn accent" :disabled="!canSave">{{ saving ? 'Saving…' : 'Save' }}</button>
+      <button type="button" class="btn ghost" @click="emit('cancel')">{{ readOnly ? t('agentActions.editor.close') : t('agentActions.editor.cancel') }}</button>
+      <button v-if="!readOnly" type="submit" class="btn accent" :disabled="!canSave">{{ saving ? t('agentActions.editor.saving') : t('agentActions.editor.save') }}</button>
     </footer>
   </form>
 </template>

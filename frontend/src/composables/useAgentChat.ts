@@ -15,6 +15,7 @@ limitations under the License.
 */
 
 import { ref } from 'vue'
+import { i18n } from '@/i18n'
 
 import type { ChatMessage } from '@/types/agent'
 
@@ -71,7 +72,7 @@ export function useAgentChat(agentId: string) {
 
 
     } catch (err) {
-      error.value = 'Failed to send message'
+      error.value = i18n.global.t('agents.feedback.sendFailed')
       console.error('Chat error:', err)
     }
   }

@@ -14,6 +14,8 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 const props = defineProps<{
   modelValue: string | undefined
   swatches: readonly string[]
@@ -43,11 +45,11 @@ const isPicked = (swatch: string) => props.modelValue?.toUpperCase() === swatch.
       :style="{ background: swatch }"
       @click="emit('update:modelValue', swatch)"
     ></button>
-    <label class="swatch-custom" title="Custom color">
+    <label class="swatch-custom" :title="t('agents.swatch.custom')">
       <input
         type="color"
         :value="modelValue"
-        :aria-label="`${label}, custom`"
+        :aria-label="t('agents.swatch.customOf', { label })"
         @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
       >
       <span class="swatch-custom-icon" aria-hidden="true">+</span>

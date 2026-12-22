@@ -16,19 +16,21 @@ limitations under the License.
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useMCPTools } from '@/composables/useMCPTools'
 import type { MCPTransportType } from '@/types/mcp'
-import {
-  CONNECTOR_GUIDANCE_EXAMPLE,
-  CONNECTOR_GUIDANCE_HINT,
-  CONNECTOR_GUIDANCE_LABEL,
-} from '@/utils/mcp'
+import { CONNECTOR_GUIDANCE_EXAMPLE } from '@/utils/mcp'
 import GuidanceTextarea from '@/components/common/GuidanceTextarea.vue'
 import ToggleSwitch from '@/components/common/ToggleSwitch.vue'
 
+const { t } = useI18n()
 const props = defineProps<{
   agentId: string
 }>()
+
+// A transport's one-line description in the active language (its label is a technical name)
+const transportDescription = (type: string) =>
+  t(`agentTools.mcp.transports.${type}`)
 
 const {
   agentMCPTools,
@@ -133,10 +135,9 @@ onMounted(() => {
   <div class="mcp-tools-container">
     <div class="mcp-header">
       <div class="header-content">
-        <h3 class="section-title">MCP Tools</h3>
+        <h3 class="section-title">{{ t('agentTools.mcp.title') }}</h3>
         <p class="section-description">
-          Connect external tools and services to your agent using the Model Context Protocol (MCP).
-          These tools extend your agent's capabilities with access to file systems, APIs, databases, and more.
+          {{ t('agentTools.mcp.desc') }}
         </p>
       </div>
       <div class="header-actions">
@@ -146,14 +147,14 @@ onMounted(() => {
             <line x1="12" y1="8" x2="12" y2="16"/>
             <line x1="8" y1="12" x2="16" y2="12"/>
           </svg>
-          Create Tool
+          {{ t('agentTools.mcp.create') }}
         </button>
         <button class="action-button secondary" @click="openLinkModal">
           <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
             <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
           </svg>
-          Link Existing
+          {{ t('agentTools.mcp.linkExisting') }}
         </button>
       </div>
     </div>
@@ -161,7 +162,7 @@ onMounted(() => {
     <!-- Loading State -->
     <div v-if="isLoading" class="loading-state">
       <div class="loading-spinner"></div>
-      <p>Loading MCP tools...</p>
+      <p>{{ t('agentTools.mcp.loading') }}</p>
     </div>
 
     <!-- Error State -->
@@ -181,10 +182,10 @@ onMounted(() => {
         <div class="empty-icon">
           <span v-for="i in 4" :key="i" class="empty-icon-dot"></span>
         </div>
-        <h4>No MCP Tools Connected</h4>
-        <p>Connect MCP tools to extend your agent's capabilities with external services and APIs.</p>
+        <h4>{{ t('agentTools.mcp.emptyTitle') }}</h4>
+        <p>{{ t('agentTools.mcp.emptyDesc') }}</p>
         <button class="primary-button" @click="openCreateModal">
-          Create Your First Tool
+          {{ t('agentTools.mcp.createFirst') }}
         </button>
       </div>
 
@@ -204,48 +205,48 @@ onMounted(() => {
                   <span class="tool-name-text">{{ tool.name }}</span>
                   <span class="transport-chip">{{ getTransportTypeInfo(tool.transport_type).label }}</span>
                 </div>
-                <div class="tool-desc">{{ tool.description || 'Custom MCP tool' }}</div>
+                <div class="tool-desc">{{ tool.description || t('agentTools.mcp.customTool') }}</div>
               </div>
             </div>
             <div class="tool-card-actions">
               <span class="tool-status" :class="{ off: !tool.enabled }">
-                <span class="status-dot"></span>{{ tool.enabled ? 'on' : 'off' }}
+                <span class="status-dot"></span>{{ tool.enabled ? t('agentTools.mcp.on') : t('agentTools.mcp.off') }}
               </span>
               <ToggleSwitch
                 :model-value="tool.enabled"
-                :label="`Turn ${tool.name} ${tool.enabled ? 'off' : 'on'}`"
+                :label="t(tool.enabled ? 'agentTools.mcp.turnOff' : 'agentTools.mcp.turnOn', { name: tool.name })"
                 :disabled="switchingToolId !== null"
-                title="Applies to every agent using this connector"
+                :title="t('agentTools.mcp.appliesToAll')"
                 @update:model-value="setMCPToolEnabled(tool.id, $event)"
               />
               <button
                 class="test-button"
                 :disabled="testingToolId !== null"
                 @click="testMCPTool(tool.id)"
-                title="Connect to the server and list its tools"
+                :title="t('agentTools.mcp.testTitle')"
               >
-                {{ testingToolId === tool.id ? 'Testing…' : 'Test' }}
+                {{ testingToolId === tool.id ? t('agentTools.mcp.testing') : t('agentTools.mcp.test') }}
               </button>
               <button
                 class="test-button"
                 @click="startEdit(tool)"
-                title="Edit this connector"
+                :title="t('agentTools.mcp.editTitle')"
               >
-                Edit
+                {{ t('agentTools.mcp.edit') }}
               </button>
               <button
                 class="test-button"
                 @click="unlinkMCPTool(tool.id)"
-                title="Stop this agent using the connector, keeping it for other agents"
+                :title="t('agentTools.mcp.unlinkTitle')"
               >
-                Unlink
+                {{ t('agentTools.mcp.unlink') }}
               </button>
               <button
                 class="remove-button"
                 @click="confirmDelete(tool.id)"
-                title="Delete the connector for the whole organization"
+                :title="t('agentTools.mcp.deleteTitle')"
               >
-                Delete
+                {{ t('common.delete') }}
               </button>
             </div>
           </div>
@@ -255,8 +256,7 @@ onMounted(() => {
             :class="testResults[tool.id].success ? 'test-result--ok' : 'test-result--fail'"
           >
             <template v-if="testResults[tool.id].success">
-              ✓ Connected — {{ testResults[tool.id].functions.length }} tool{{ testResults[tool.id].functions.length === 1 ? '' : 's' }} available:
-              {{ testResults[tool.id].functions.join(', ') }}
+              {{ t('agentTools.mcp.connected', { count: testResults[tool.id].functions.length, tools: testResults[tool.id].functions.join(', ') }, testResults[tool.id].functions.length) }}
             </template>
             <template v-else>
               ✕ {{ testResults[tool.id].error }}
@@ -270,14 +270,14 @@ onMounted(() => {
     <div v-if="showCreateModal" class="modal-overlay" @click.self="closeToolModal">
       <div class="modal-content large">
         <div class="modal-header">
-          <h3>{{ editingToolId === null ? 'Create MCP tool' : 'Edit MCP tool' }}</h3>
+          <h3>{{ editingToolId === null ? t('agentTools.mcp.createModal') : t('agentTools.mcp.editModal') }}</h3>
           <button class="close-button" @click="closeToolModal">✕</button>
         </div>
 
         <div class="modal-body">
           <!-- Presets — a starting point for a new tool only -->
           <div v-if="editingToolId === null" class="form-section">
-            <h4>Quick start presets</h4>
+            <h4>{{ t('agentTools.mcp.presets') }}</h4>
             <div class="presets-grid">
               <button
                 v-for="preset in mcpPresets"
@@ -294,33 +294,33 @@ onMounted(() => {
 
           <!-- Basic Info -->
           <div class="form-section">
-            <h4>Basic information</h4>
+            <h4>{{ t('agentTools.mcp.basic') }}</h4>
             <div class="form-grid">
               <div class="form-group">
-                <label for="tool-name">Tool name <span class="req">*</span></label>
+                <label for="tool-name">{{ t('agentTools.mcp.toolName') }} <span class="req">*</span></label>
                 <input 
                   id="tool-name"
                   v-model="createForm.name" 
                   type="text" 
-                  placeholder="Enter tool name"
+                  :placeholder="t('agentTools.mcp.toolNamePlaceholder')"
                   required
                 >
               </div>
               <div class="form-group">
-                <label for="tool-description">Description</label>
+                <label for="tool-description">{{ t('agentTools.mcp.description') }}</label>
                 <input 
                   id="tool-description"
                   v-model="createForm.description" 
                   type="text" 
-                  placeholder="What does this tool do?"
+                  :placeholder="t('agentTools.mcp.descriptionPlaceholder')"
                 >
-                <small class="field-hint">A label for your team. The AI doesn't read this.</small>
+                <small class="field-hint">{{ t('agentTools.mcp.descriptionHint') }}</small>
               </div>
             </div>
             <GuidanceTextarea
               v-model="createForm.usage_guidance"
-              :label="CONNECTOR_GUIDANCE_LABEL"
-              :hint="CONNECTOR_GUIDANCE_HINT"
+              :label="t('tickets.connectors.guidanceLabel')"
+              :hint="t('tickets.connectors.guidanceHint')"
               :example="CONNECTOR_GUIDANCE_EXAMPLE"
               :rows="5"
             />
@@ -328,7 +328,7 @@ onMounted(() => {
 
           <!-- Transport Type -->
           <div class="form-section">
-            <h4>Transport type</h4>
+            <h4>{{ t('agentTools.mcp.transport') }}</h4>
             <div class="transport-types">
               <label
                 v-for="type in transportTypes"
@@ -344,7 +344,7 @@ onMounted(() => {
                 <span class="radio-circle"><span class="radio-dot"></span></span>
                 <div class="transport-info">
                   <h5>{{ type.label }}</h5>
-                  <p>{{ type.description }}</p>
+                  <p>{{ transportDescription(type.value) }}</p>
                 </div>
               </label>
             </div>
@@ -352,15 +352,15 @@ onMounted(() => {
 
           <!-- STDIO Configuration -->
           <div v-if="createForm.transport_type === 'stdio'" class="form-section">
-            <h4>STDIO Configuration</h4>
+            <h4>{{ t('agentTools.mcp.stdioConfig') }}</h4>
             <div class="form-grid">
               <div class="form-group">
-                <label for="command">Command *</label>
+                <label for="command">{{ t('agentTools.mcp.command') }}</label>
                 <input 
                   id="command"
                   v-model="createForm.command" 
                   type="text" 
-                  placeholder="e.g., uvx, npx, node"
+                  :placeholder="t('agentTools.mcp.commandPlaceholder')"
                   required
                 >
               </div>
@@ -368,16 +368,16 @@ onMounted(() => {
 
             <!-- Arguments -->
             <div class="form-group">
-              <label>Arguments</label>
+              <label>{{ t('agentTools.mcp.arguments') }}</label>
               <div class="input-list">
                 <div class="input-add">
                   <input 
                     v-model="newArg" 
                     type="text" 
-                    placeholder="Add argument"
+                    :placeholder="t('agentTools.mcp.addArgument')"
                     @keyup.enter="handleAddArg"
                   >
-                  <button type="button" @click="handleAddArg">Add</button>
+                  <button type="button" @click="handleAddArg">{{ t('agentTools.mcp.add') }}</button>
                 </div>
                 <div v-if="createForm.args && createForm.args.length" class="list-items">
                   <div v-for="(arg, index) in createForm.args" :key="index" class="list-item">
@@ -390,22 +390,22 @@ onMounted(() => {
 
             <!-- Environment Variables -->
             <div class="form-group">
-              <label>Environment Variables</label>
+              <label>{{ t('agentTools.mcp.envVars') }}</label>
               <div class="input-list">
                 <div class="input-add dual">
                   <input 
                     v-model="newEnvKey" 
                     type="text" 
-                    placeholder="Variable name"
+                    :placeholder="t('agentTools.mcp.varName')"
                     @keyup.enter="handleAddEnvVar"
                   >
                   <input 
                     v-model="newEnvValue" 
                     type="text" 
-                    placeholder="Variable value"
+                    :placeholder="t('agentTools.mcp.varValue')"
                     @keyup.enter="handleAddEnvVar"
                   >
-                  <button type="button" @click="handleAddEnvVar">Add</button>
+                  <button type="button" @click="handleAddEnvVar">{{ t('agentTools.mcp.add') }}</button>
                 </div>
                 <div v-if="createForm.env_vars && Object.keys(createForm.env_vars).length" class="list-items">
                   <div v-for="(value, key) in createForm.env_vars" :key="key" class="list-item">
@@ -419,10 +419,10 @@ onMounted(() => {
 
           <!-- HTTP/SSE Configuration -->
           <div v-else-if="createForm.transport_type === 'http' || createForm.transport_type === 'sse'" class="form-section">
-            <h4>{{ createForm.transport_type.toUpperCase() }} Configuration</h4>
+            <h4>{{ t('agentTools.mcp.transportConfig', { type: createForm.transport_type.toUpperCase() }) }}</h4>
             <div class="form-grid single">
               <div class="form-group">
-                <label for="url">Server URL *</label>
+                <label for="url">{{ t('agentTools.mcp.serverUrl') }}</label>
                 <input 
                   id="url"
                   v-model="createForm.url" 
@@ -435,7 +435,7 @@ onMounted(() => {
 
             <div v-if="createForm.transport_type === 'sse'" class="form-grid">
               <div class="form-group">
-                <label for="sse-timeout">SSE Read Timeout (seconds)</label>
+                <label for="sse-timeout">{{ t('agentTools.mcp.sseTimeout') }}</label>
                 <input 
                   id="sse-timeout"
                   v-model.number="createForm.sse_read_timeout" 
@@ -449,22 +449,22 @@ onMounted(() => {
 
             <!-- Headers -->
             <div class="form-group">
-              <label>HTTP Headers</label>
+              <label>{{ t('agentTools.mcp.headers') }}</label>
               <div class="input-list">
                 <div class="input-add dual">
                   <input 
                     v-model="newHeaderKey" 
                     type="text" 
-                    placeholder="Header name"
+                    :placeholder="t('agentTools.mcp.headerName')"
                     @keyup.enter="handleAddHeader"
                   >
                   <input 
                     v-model="newHeaderValue" 
                     type="text" 
-                    placeholder="Header value"
+                    :placeholder="t('agentTools.mcp.headerValue')"
                     @keyup.enter="handleAddHeader"
                   >
-                  <button type="button" @click="handleAddHeader">Add</button>
+                  <button type="button" @click="handleAddHeader">{{ t('agentTools.mcp.add') }}</button>
                 </div>
                 <div v-if="createForm.headers && Object.keys(createForm.headers).length" class="list-items">
                   <div v-for="(value, key) in createForm.headers" :key="key" class="list-item">
@@ -478,10 +478,10 @@ onMounted(() => {
 
           <!-- Applies to every transport -->
           <div class="form-section">
-            <h4>Connection</h4>
+            <h4>{{ t('agentTools.mcp.connection') }}</h4>
             <div class="form-grid">
               <div class="form-group">
-                <label for="timeout">Timeout (seconds)</label>
+                <label for="timeout">{{ t('agentTools.mcp.timeout') }}</label>
                 <input 
                   id="timeout"
                   v-model.number="createForm.timeout" 
@@ -491,8 +491,7 @@ onMounted(() => {
                   placeholder="30"
                 >
                 <small class="field-hint">
-                  Applies to the startup handshake and to each tool call. Raise it for
-                  <code>npx</code> servers that download the package on first launch.
+                  <i18n-t keypath="agentTools.mcp.timeoutHint" scope="global"><template #code><code>npx</code></template></i18n-t>
                 </small>
               </div>
             </div>
@@ -501,7 +500,7 @@ onMounted(() => {
 
         <div class="modal-footer">
           <button type="button" class="secondary-button" @click="closeToolModal">
-            Cancel
+            {{ t('common.cancel') }}
           </button>
           <button 
             type="button" 
@@ -509,7 +508,7 @@ onMounted(() => {
             @click="handleSaveTool"
             :disabled="!createForm.name.trim()"
           >
-            {{ editingToolId === null ? 'Create Tool' : 'Save Changes' }}
+            {{ editingToolId === null ? t('agentTools.mcp.createSubmit') : t('agentTools.mcp.saveChanges') }}
           </button>
         </div>
       </div>
@@ -519,31 +518,31 @@ onMounted(() => {
     <div v-if="showLinkModal" class="modal-overlay" @click.self="showLinkModal = false">
       <div class="modal-content">
         <div class="modal-header">
-          <h3>Link existing tools</h3>
+          <h3>{{ t('agentTools.mcp.linkTitle') }}</h3>
           <button class="close-button" @click="showLinkModal = false">✕</button>
         </div>
 
         <div class="modal-body">
           <div v-if="isLoadingAvailable" class="loading-state">
             <div class="loading-spinner"></div>
-            <p>Loading available tools...</p>
+            <p>{{ t('agentTools.mcp.loadingAvailable') }}</p>
           </div>
 
           <div v-else-if="!availableMCPTools.length" class="empty-state modal-empty">
-            <p>No tools available to link. Create a new tool first.</p>
+            <p>{{ t('agentTools.mcp.noneAvailable') }}</p>
           </div>
 
           <div v-else class="tools-list modal-tools-list">
             <div class="list-header">
-              <div class="header-cell name-cell">Tool</div>
-              <div class="header-cell type-cell">Type</div>
-              <div class="header-cell actions-cell">Action</div>
+              <div class="header-cell name-cell">{{ t('agentTools.mcp.colTool') }}</div>
+              <div class="header-cell type-cell">{{ t('agentTools.mcp.colType') }}</div>
+              <div class="header-cell actions-cell">{{ t('agentTools.mcp.colAction') }}</div>
             </div>
 
             <div v-for="tool in availableMCPTools" :key="tool.id" class="tool-row">
               <div class="cell name-cell">
                 <div class="tool-name">
-                  <h5>{{ tool.name }} <span v-if="!tool.enabled" class="off-tag">off</span></h5>
+                  <h5>{{ tool.name }} <span v-if="!tool.enabled" class="off-tag">{{ t('agentTools.mcp.off') }}</span></h5>
                   <p v-if="tool.description">{{ tool.description }}</p>
                 </div>
               </div>
@@ -564,7 +563,7 @@ onMounted(() => {
                     <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
                     <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
                   </svg>
-                  Link
+                  {{ t('agentTools.mcp.link') }}
                 </button>
                 <button 
                   v-else
@@ -575,7 +574,7 @@ onMounted(() => {
                     <path d="M18 6L6 18"/>
                     <path d="M6 6l12 12"/>
                   </svg>
-                  Unlink
+                  {{ t('agentTools.mcp.unlink') }}
                 </button>
               </div>
             </div>
@@ -588,34 +587,33 @@ onMounted(() => {
     <div v-if="showDeleteConfirm" class="modal-overlay" @click.self="cancelDelete">
       <div class="modal-content small">
         <div class="modal-header">
-          <h3>Confirm Deletion</h3>
+          <h3>{{ t('agentTools.mcp.confirmTitle') }}</h3>
           <button class="close-button" @click="cancelDelete">✕</button>
         </div>
         
         <div class="modal-body">
           <p class="confirm-text">
-            This deletes the connector for the whole organization, along with its stored
-            credentials. To stop just this agent using it, close this and choose Unlink.
+            {{ t('agentTools.mcp.confirmText') }}
           </p>
           <ul
             v-if="deleteReferences && (deleteReferences.agents.length || deleteReferences.used_in_investigations)"
             class="confirm-refs"
           >
             <li v-if="deleteReferences.used_in_investigations">
-              It is selected for investigations — it will be deselected.
+              {{ t('agentTools.mcp.refInvestigations') }}
             </li>
             <li v-if="deleteReferences.agents.length">
-              Linked to {{ deleteReferences.agents.join(', ') }} — those links will be removed.
+              {{ t('agentTools.mcp.refAgents', { agents: deleteReferences.agents.join(', ') }) }}
             </li>
           </ul>
         </div>
         
         <div class="modal-footer">
           <button type="button" class="secondary-button" @click="cancelDelete">
-            Cancel
+            {{ t('common.cancel') }}
           </button>
           <button type="button" class="danger-button" @click="deleteMCPTool">
-            Delete Connector
+            {{ t('agentTools.mcp.deleteConnector') }}
           </button>
         </div>
       </div>

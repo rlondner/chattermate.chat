@@ -25,6 +25,10 @@ import { toast } from 'vue-sonner'
 
 import StepLaunch from '@/components/aiagent/onboarding/steps/StepLaunch.vue'
 import { WIDGET_INSTALL_GUIDE_URL } from '@/config/docs'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const mountStep = async (widgetId: string | null = 'w-1') => {
   const wrapper = mount(StepLaunch, {

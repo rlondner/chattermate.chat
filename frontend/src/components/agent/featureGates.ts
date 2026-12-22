@@ -19,6 +19,8 @@ limitations under the License.
  * `newFlag`: a flag newer than some plan rows; a plan that doesn't name it yet
  * counts as having it, as the server's feature_gate.plan_flags does.
  */
+import { i18n } from '@/i18n'
+
 export const FEATURE_GATES = {
   workflow: {
     feature: 'workflow',
@@ -171,3 +173,20 @@ export const FEATURE_GATES = {
 } as const
 
 export type GateKey = keyof typeof FEATURE_GATES
+
+const gatePath = (key: GateKey) => `agents.gates.${key.replace(/-(\w)/g, (_, c: string) => c.toUpperCase())}`
+
+/** A gate's words in the active language (the English table above when a key is missing). Call at render time. */
+export function gateText(key: GateKey, field: 'name' | 'title' | 'description'): string {
+  const { t, te } = i18n.global
+  const path = `${gatePath(key)}.${field}`
+  return te(path) ? t(path) : FEATURE_GATES[key][field]
+}
+
+export function gateBullets(key: GateKey): string[] {
+  const { t, te } = i18n.global
+  return FEATURE_GATES[key].bullets.map((en, i) => {
+    const path = `${gatePath(key)}.bullets.${i}`
+    return te(path) ? t(path) : en
+  })
+}

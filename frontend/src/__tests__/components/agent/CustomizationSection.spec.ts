@@ -20,6 +20,10 @@ import CustomizationSection from '@/components/agent/CustomizationSection.vue'
 import ColorSwatchPicker from '@/components/agent/ColorSwatchPicker.vue'
 import { launcherSummary } from '@/composables/useLauncherSettings'
 import { LAUNCHER_DEFAULTS } from '@/webclient/launcher-style'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const stubs = { 'font-awesome-icon': true }
 

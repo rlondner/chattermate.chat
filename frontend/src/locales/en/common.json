@@ -14,5 +14,6 @@
   "offline": "Offline",
   "language": "Language",
   "english": "English",
-  "french": "Français"
+  "french": "Français",
+  "copyFailed": "Failed to copy to clipboard"
 }

@@ -57,24 +57,24 @@ const submit = () => {
 </script>
 
 <template>
-  <BaseModal title="Edit agent" width="480px" @close="emit('close')">
+  <BaseModal :title="$t('agents.edit.title')" width="480px" @close="emit('close')">
     <form id="agent-edit-form" class="ae-form" @submit.prevent="submit">
       <label class="ae-field">
-        <span class="ae-label">Name</span>
-        <input v-model="draftName" class="ae-input" :maxlength="NAME_MAX" data-autofocus placeholder="What visitors see, e.g. Ava">
+        <span class="ae-label">{{ $t('agents.edit.name') }}</span>
+        <input v-model="draftName" class="ae-input" :maxlength="NAME_MAX" data-autofocus :placeholder="$t('agents.edit.namePlaceholder')">
       </label>
       <label class="ae-field">
-        <span class="ae-label">Role</span>
-        <input v-model="draftRole" class="ae-input" :maxlength="NAME_MAX" required placeholder="e.g. Sales &amp; Product Guide">
+        <span class="ae-label">{{ $t('agents.edit.role') }}</span>
+        <input v-model="draftRole" class="ae-input" :maxlength="NAME_MAX" required :placeholder="$t('agents.edit.rolePlaceholder')">
       </label>
       <label class="ae-field">
-        <span class="ae-label">Description</span>
-        <textarea v-model="draftDescription" class="ae-input ae-textarea" rows="3" :maxlength="DESCRIPTION_MAX" placeholder="What this agent is for"></textarea>
+        <span class="ae-label">{{ $t('agents.edit.description') }}</span>
+        <textarea v-model="draftDescription" class="ae-input ae-textarea" rows="3" :maxlength="DESCRIPTION_MAX" :placeholder="$t('agents.edit.descriptionPlaceholder')"></textarea>
       </label>
     </form>
     <template #actions>
-      <button type="button" class="btn btn-ghost" @click="emit('close')">Cancel</button>
-      <button type="submit" form="agent-edit-form" class="btn btn-primary" :disabled="saving || !draftRole.trim()">Save</button>
+      <button type="button" class="btn btn-ghost" @click="emit('close')">{{ $t('common.cancel') }}</button>
+      <button type="submit" form="agent-edit-form" class="btn btn-primary" :disabled="saving || !draftRole.trim()">{{ $t('common.save') }}</button>
     </template>
   </BaseModal>
 </template>

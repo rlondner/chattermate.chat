@@ -1,0 +1,580 @@
+{
+  "noKnowledge": {
+    "message": "Cet agent n'a aucune base de connaissances liée : il ne peut donner que des réponses générales.",
+    "action": "Ajouter des connaissances"
+  },
+  "upgrade": {
+    "button": "Mettre à niveau",
+    "forGate": "Passer à une offre supérieure pour {name}"
+  },
+  "swatch": {
+    "custom": "Couleur personnalisée",
+    "customOf": "{label}, personnalisée"
+  },
+  "edit": {
+    "title": "Modifier l'agent",
+    "name": "Nom",
+    "namePlaceholder": "Ce que voient les visiteurs, p. ex. Ava",
+    "role": "Rôle",
+    "rolePlaceholder": "p. ex. Guide ventes et produits",
+    "description": "Description",
+    "descriptionPlaceholder": "À quoi sert cet agent"
+  },
+  "domains": {
+    "title": "Domaines autorisés",
+    "description": "Laissez ce champ vide pour afficher le widget sur n'importe quel site, y compris localhost. Ajoutez des domaines pour ne l'afficher que sur ceux-ci.",
+    "placeholder": "exemple.com",
+    "inputLabel": "Domaine à autoriser",
+    "add": "Ajouter",
+    "hint": "exemple.com couvre aussi www.exemple.com. *.exemple.com couvre ses sous-domaines, mais pas exemple.com lui-même.",
+    "remove": "Retirer {domain}",
+    "empty": "Tout site peut afficher ce widget."
+  },
+  "delete": {
+    "title": "Supprimer cet agent ?",
+    "goesHeading": "Ce qui sera supprimé",
+    "staysHeading": "Ce qui est conservé",
+    "loading": "Chargement",
+    "loadFailed": "Ses widgets et workflows sont supprimés avec lui, et tout canal auquel il répond se retrouve sans agent.",
+    "nothingElse": "Rien d'autre n'est configuré sur cet agent.",
+    "stays": "Les conversations passées, les tickets et les prospects restent dans votre boîte de réception.",
+    "final": "Cette action est irréversible.",
+    "deleting": "Suppression…",
+    "confirm": "Supprimer l'agent",
+    "deleted": "{name} supprimé",
+    "removal": {
+      "widget": "Son widget de chat cesse de fonctionner sur tous les sites où il est installé.",
+      "widgets": "Ses {count} widgets de chat cessent de fonctionner sur tous les sites où ils sont installés.",
+      "channel": "1 canal auquel il répond se retrouve sans agent.",
+      "channels": "{count} canaux auxquels il répond se retrouvent sans agent.",
+      "workflow": "Son workflow est supprimé.",
+      "workflows": "Ses {count} workflows sont supprimés."
+    }
+  },
+  "installPrompt": {
+    "whatCopied": "Ce qui est copié",
+    "copied": "Prompt copié",
+    "copy": "Copier le prompt pour mon outil IA"
+  },
+  "panelPreview": "Aperçu du widget",
+  "gates": {
+    "workflow": {
+      "name": "Workflow",
+      "title": "Débloquer Workflow",
+      "description": "Créez des parcours étape par étape avec conditions et branches.",
+      "bullets": {
+        "0": "Éditeur de workflow visuel",
+        "1": "Conditions et branches",
+        "2": "Automatisation en plusieurs étapes"
+      }
+    },
+    "mcp": {
+      "name": "Outils MCP",
+      "title": "Débloquer les outils MCP",
+      "description": "Connectez des serveurs MCP pour que l'agent utilise des outils et des données externes.",
+      "bullets": {
+        "0": "Connecter des serveurs MCP",
+        "1": "Utiliser des outils et données externes"
+      }
+    },
+    "advanced": {
+      "name": "Paramètres avancés",
+      "title": "Débloquer les paramètres avancés",
+      "description": "Contrôlez qui peut discuter avec l'agent, et dans quelle mesure.",
+      "bullets": {
+        "0": "Limitation de débit",
+        "1": "Authentification du widget",
+        "2": "Pièces jointes"
+      }
+    },
+    "leadCapture": {
+      "name": "Capture de prospects",
+      "title": "Débloquer la capture de prospects",
+      "description": "Recueillez et qualifiez les coordonnées des visiteurs dans le chat.",
+      "bullets": {
+        "0": "Questions de qualification",
+        "1": "Champs personnalisés",
+        "2": "Routage des prospects qualifiés"
+      }
+    },
+    "journeys": {
+      "name": "Parcours",
+      "title": "Débloquer les parcours",
+      "description": "Guidez vos utilisateurs pas à pas dans votre application et voyez où ils abandonnent.",
+      "bullets": {
+        "0": "Guides pas à pas",
+        "1": "Actions « faites-le pour moi »",
+        "2": "Entonnoir d’abandon"
+      }
+    },
+    "chatInitiation": {
+      "name": "Messages d'accueil",
+      "title": "Débloquer les messages d'accueil",
+      "description": "Interpellez les visiteurs avec des messages personnalisés au-dessus de la bulle de chat.",
+      "bullets": {
+        "0": "Messages au-dessus du lanceur",
+        "1": "Affichés avant l'ouverture du chat"
+      }
+    },
+    "quickActions": {
+      "name": "Actions rapides",
+      "title": "Débloquer les actions rapides",
+      "description": "Affichez des questions et actions en un clic quand un visiteur ouvre le chat.",
+      "bullets": {
+        "0": "Actions rapides en un clic",
+        "1": "Affichées sur chaque page"
+      }
+    },
+    "pageSuggestions": {
+      "name": "Suggestions par page",
+      "title": "Débloquer les suggestions par page",
+      "description": "Affichez des actions rapides uniquement sur les pages concernées, comme vos pages produit ou panier.",
+      "bullets": {
+        "0": "Actions rapides pour un chemin de page",
+        "1": "Pages produit, panier et commande",
+        "2": "Questions issues des articles d’aide de cette page"
+      }
+    },
+    "followUps": {
+      "name": "Questions de suivi",
+      "title": "Débloquer les questions de suivi",
+      "description": "Affichez jusqu'à trois questions à poser ensuite sous une réponse.",
+      "bullets": {
+        "0": "Questions suivantes suggérées",
+        "1": "Un clic pour poser la question"
+      }
+    },
+    "offlineMessage": {
+      "name": "Message hors ligne",
+      "title": "Débloquer votre propre message hors ligne",
+      "description": "Rédigez ce que reçoivent les clients lorsque l'agent est hors ligne.",
+      "bullets": {
+        "0": "Vos propres mots",
+        "1": "Sur le site web et sur chaque canal"
+      }
+    },
+    "handoverMessage": {
+      "name": "Message d'arrivée d'un collègue",
+      "title": "Débloquer votre propre message d'arrivée d'un collègue",
+      "description": "Rédigez ce que reçoivent les clients des canaux de messagerie quand un membre de votre équipe prend le relais.",
+      "bullets": {
+        "0": "Vos propres mots",
+        "1": "Sur chaque canal de messagerie"
+      }
+    },
+    "ticketing": {
+      "name": "Tickets IA",
+      "title": "Débloquer les tickets IA",
+      "description": "Laissez l'agent ouvrir et analyser des tickets.",
+      "bullets": {
+        "0": "Tickets rédigés par l'IA",
+        "1": "Investigations"
+      }
+    },
+    "inboxSnooze": {
+      "name": "Mise en attente",
+      "title": "Débloquer la mise en attente",
+      "description": "La mise en attente n'est pas incluse dans votre offre : mettez une conversation de côté, elle revient quand le client écrit.",
+      "bullets": {
+        "0": "Mise en attente d'une heure, d'un jour ou d'une semaine",
+        "1": "Retour anticipé quand le client écrit"
+      }
+    },
+    "savedReplies": {
+      "name": "Réponses enregistrées",
+      "title": "Débloquer les réponses enregistrées",
+      "description": "Les réponses enregistrées ne sont pas incluses dans votre offre : répondez aux questions courantes en deux frappes.",
+      "bullets": {
+        "0": "Tapez / pour insérer une réponse",
+        "1": "Insère le nom du client"
+      }
+    },
+    "inboxViews": {
+      "name": "Vues enregistrées",
+      "title": "Débloquer les vues enregistrées",
+      "description": "Les vues enregistrées ne sont pas incluses dans votre offre : enregistrez sous un nom les filtres que vous utilisez.",
+      "bullets": {
+        "0": "Un clic pour retrouver vos filtres"
+      }
+    },
+    "inboxSharedViews": {
+      "name": "Vues partagées",
+      "title": "Débloquer les vues partagées",
+      "description": "Le partage de vues avec l'équipe est disponible à partir de l'offre Starter.",
+      "bullets": {
+        "0": "Une vue pour toute l'équipe",
+        "1": "Modifiez-la une fois, tout le monde la voit"
+      }
+    },
+    "inboxAi": {
+      "name": "IA dans la boîte de réception",
+      "title": "Débloquer l'IA dans la boîte de réception",
+      "description": "L'IA dans la boîte de réception est disponible à partir de l'offre Starter : améliorez une réponse et actualisez le résumé. Chaque réponse compte comme un message IA.",
+      "bullets": {
+        "0": "Améliorer une réponse",
+        "1": "Actualiser le résumé"
+      }
+    },
+    "inboxExport": {
+      "name": "Export des conversations",
+      "title": "Débloquer l'export",
+      "description": "L'export des conversations est disponible dans les offres payantes : chaque message, au format CSV ou JSON.",
+      "bullets": {
+        "0": "Une ligne par message pour un tableur",
+        "1": "Conversations complètes en JSON"
+      }
+    },
+    "inboxAiKnowledge": {
+      "name": "Articles d'aide IA",
+      "title": "Débloquer les articles d'aide IA",
+      "description": "Les articles d'aide IA issus des conversations sont disponibles à partir de l'offre Growth, avec le centre d'aide.",
+      "bullets": {
+        "0": "Transforme une réponse de l'équipe en FAQ générale",
+        "1": "Omet les informations du client"
+      }
+    }
+  },
+  "create": {
+    "title": "Créer un agent",
+    "name": "Nom de l'agent",
+    "namePlaceholder": "p. ex. Assistant du support client",
+    "nameHelp": "Saisissez un nom pour votre agent. Il sera affiché aux utilisateurs.",
+    "mode": "Mode de l'agent",
+    "autoTitle": "Mode automatique IA",
+    "autoDesc": "Laissez l'IA répondre naturellement à partir des instructions",
+    "workflowTitle": "Éditeur de workflow",
+    "workflowDesc": "Créez des parcours de conversation personnalisés par glisser-déposer",
+    "creating": "Création…",
+    "submit": "Créer l'agent",
+    "nameRequired": "Le nom de l'agent est obligatoire"
+  },
+  "list": {
+    "finishSetup": "Terminez la configuration de votre agent",
+    "stepsComplete": "{done} sur {total} étapes terminées",
+    "dismiss": "Ignorer",
+    "resume": "Reprendre la configuration →",
+    "search": "Rechercher un agent...",
+    "create": "Créer un agent",
+    "limitReached": "Limite d'agents atteinte ({count}/{max}).",
+    "createTitle": "Créer un nouvel agent",
+    "kpi": {
+      "active": "AGENTS ACTIFS",
+      "online": "{count} en ligne",
+      "conversations": "CONVERSATIONS · 30 J",
+      "soon": "▲ analyses bientôt disponibles",
+      "resolution": "TAUX DE RÉSOLUTION",
+      "selfServed": "résolues en autonomie par l'IA",
+      "handoffs": "TRANSFERTS À UN HUMAIN",
+      "conversationsUnit": "conversations"
+    },
+    "moreOptions": "Plus d'options",
+    "moreOptionsFor": "Plus d'options pour {name}",
+    "menu": {
+      "configure": "Configurer",
+      "copyWidget": "Copier le code du widget",
+      "copyId": "Copier l'ID de l'agent",
+      "setOffline": "Mettre hors ligne",
+      "setOnline": "Mettre en ligne",
+      "duplicating": "Duplication…",
+      "duplicate": "Dupliquer",
+      "onlyAgent": "Votre seul agent ne peut pas être supprimé"
+    },
+    "badge": {
+      "web": "Web",
+      "noKnowledge": "Aucune connaissance",
+      "noKnowledgeTitle": "Cet agent n'a aucune base de connaissances liée : il ne peut donner que des réponses générales",
+      "workflow": "Workflow"
+    },
+    "noDescription": "Aucune description fournie.",
+    "stat": {
+      "chats": "CHATS",
+      "resolved": "RÉSOLUS",
+      "sources": "SOURCES"
+    },
+    "configure": "Configurer",
+    "copyWidget": "Copier le widget",
+    "copyWidgetTitle": "Copier le code d'intégration du widget",
+    "noMatch": "Aucun agent ne correspond à « {query} »",
+    "empty": {
+      "title": "Aucun agent pour le moment",
+      "body": "Créez votre premier agent IA pour traiter automatiquement les conversations."
+    },
+    "limitModal": {
+      "title": "Limite d'agents atteinte",
+      "description": "Votre offre inclut {count} agent. Passez à une offre supérieure pour en ajouter. | Votre offre inclut {count} agents. Passez à une offre supérieure pour en ajouter."
+    },
+    "toast": {
+      "statusFailed": "Échec de la mise à jour du statut de l'agent",
+      "created": "{name} créé",
+      "idCopied": "ID de l'agent copié dans le presse-papiers",
+      "idCopyFailed": "Échec de la copie de l'ID de l'agent",
+      "widgetCreateFailed": "Échec de la création du widget",
+      "widgetCopied": "Code du widget copié dans le presse-papiers !",
+      "widgetCopyFailed": "Échec de la copie du code du widget",
+      "online": "L'agent est en ligne.",
+      "offline": "L'agent est hors ligne. Les chats attendent désormais votre équipe."
+    }
+  },
+  "detail": {
+    "backToAgents": "Retour aux agents",
+    "change": "Modifier",
+    "choosePicture": "Choisir une image",
+    "avatarN": "Avatar {n}",
+    "orbN": "Orbe {n}",
+    "terminalMark": "Marque terminal",
+    "upload": "Téléverser la vôtre",
+    "editHeader": "Modifier le nom, le rôle et la description",
+    "agentOnline": "Agent en ligne",
+    "aiMode": "Mode IA",
+    "workflowMode": "Workflow",
+    "goLive": "Mettre en ligne sur votre site",
+    "tabs": {
+      "agent": "Agent",
+      "workflowBuilder": "Éditeur de workflow",
+      "customization": "Personnalisation du chat",
+      "preview": "Test et aperçu",
+      "widget": "Mise en ligne",
+      "knowledge": "Base de connaissances",
+      "integrations": "Intégrations",
+      "leadCapture": "Capture de prospects",
+      "mcpTools": "Outils MCP",
+      "actions": "Actions",
+      "journeys": "Parcours",
+      "advanced": "Avancé"
+    },
+    "unlock": "Passez à une offre supérieure pour débloquer {feature}",
+    "switchWorkflow": "Passer en mode Workflow",
+    "unlockWorkflowMode": "Passez à une offre supérieure pour débloquer le mode Workflow",
+    "preview": {
+      "title": "Aperçu du chat",
+      "description": "Voici comment votre widget de chat apparaîtra aux utilisateurs. L'aperçu montre l'interface exacte avec laquelle ils interagiront.",
+      "unavailable": "Aperçu indisponible",
+      "needsAuth": "Cet agent requiert l'authentification Widget App. L'aperçu ne peut pas être affiché car l'authentification par jeton est activée.",
+      "hint": "Pour tester cet agent, utilisez le widget externe avec une clé d'API valide issue d'une Widget App, ou désactivez temporairement l'authentification du widget dans l'onglet Avancé.",
+      "iframeTitle": "Aperçu du widget",
+      "loading": "Chargement de l'aperçu du widget...",
+      "toolbar": "Aperçu",
+      "chat": "Chat",
+      "launcher": "Lanceur",
+      "siteBackground": "Arrière-plan du site",
+      "light": "Site clair",
+      "dark": "Site sombre"
+    },
+    "knowledge": {
+      "title": "Sources de connaissances",
+      "description": "Chaque page dont cet agent s'inspire. Passez en revue le contenu extrait et choisissez ce qui fonde ses réponses.",
+      "open": "Ouvrir la base de connaissances"
+    },
+    "customizationHint": "Les modifications apparaissent sur votre site une fois le chat installé.",
+    "getInstallCode": "Obtenir le code d'installation",
+    "cropper": {
+      "uploading": "Téléversement..."
+    },
+    "tips": {
+      "title": "Conseils de gestion des connaissances",
+      "pdfTitle": "Documents PDF",
+      "pdf": "Téléversez des fichiers PDF pour donner à votre agent accès au contenu de vos documents. Idéal pour les manuels, rapports et documents structurés.",
+      "webTitle": "Pages web",
+      "web": "Ajoutez des URL de contenus web que l'agent doit consulter. Idéal pour les informations dynamiques mises à jour régulièrement.",
+      "linkTitle": "Lier des sources existantes",
+      "link": "Réutilisez des sources de connaissances avec plusieurs agents pour des réponses cohérentes.",
+      "processingTitle": "Temps de traitement",
+      "processing": "Les sources de connaissances sont traitées de façon asynchrone. Prévoyez quelques minutes pour l'indexation complète des gros documents.",
+      "gotIt": "Compris"
+    },
+    "toast": {
+      "avatarFailed": "Échec de la mise à jour de l'avatar",
+      "workflowMode": "Mode Workflow activé",
+      "workflowModeOff": "Mode Workflow désactivé",
+      "workflowFailed": "Échec de la mise à jour du mode Workflow",
+      "ticketing": "Tickets IA activés pour cet agent",
+      "ticketingOff": "Tickets IA désactivés pour cet agent",
+      "ticketingFailed": "Échec de la mise à jour des tickets IA",
+      "updated": "Agent mis à jour",
+      "saveFailed": "Échec de l'enregistrement des modifications de l'agent",
+      "statusFailed": "Échec de la mise à jour du statut de l'agent"
+    }
+  },
+  "instructions": {
+    "title": "Instructions",
+    "generate": "Générer avec l'IA",
+    "generateTitle": "Générer des instructions avec l'IA",
+    "generatePlaceholder": "Décrivez ce que votre agent doit faire. Par exemple : « Créer un agent de support client qui aide pour les retours et échanges de produits »",
+    "generating": "Génération...",
+    "generateButton": "Générer",
+    "instructionsPlaceholder": "Saisissez les instructions de l'agent...",
+    "guardrail": "Garde-fou",
+    "guardrailHelp": "Garde l'agent sur des sujets liés à votre activité, pour que les visiteurs ne puissent pas l'utiliser comme une IA généraliste. La protection contre l'injection de prompt et contre la divulgation de sa configuration est toujours active et n'est pas affectée par cet interrupteur.",
+    "guardrailPlaceholder": "Laissez vide pour utiliser la valeur par défaut de la plateforme.",
+    "guardrailDefault": "Il s'agit de la valeur par défaut de la plateforme. Modifiez-la selon votre activité, par exemple si vous {are} un service de soutien scolaire, de formation au code ou de rédaction, afin que ces demandes obtiennent une réponse.",
+    "guardrailDefaultAre": "êtes",
+    "guardrailCustom": "Votre propre règle, qui remplace la valeur par défaut de la plateforme. Videz le champ pour revenir à la valeur par défaut.",
+    "useOrg": "Utilisez {code} pour désigner le nom de votre entreprise.",
+    "offline": {
+      "title": "Message hors ligne",
+      "help": "Envoyé une fois par conversation lorsque cet agent est hors ligne, sur votre site web et sur chaque canal.",
+      "lockedAction": "pour rédiger votre propre message hors ligne.",
+      "aria": "Message hors ligne",
+      "defaultHint": "Laissez vide pour envoyer le message par défaut affiché.",
+      "askEmail": "Demander leur e-mail",
+      "askEmailHelp": "Sur votre site web, demandez leur e-mail aux visiteurs dont nous n'avons pas l'adresse, afin que votre réponse leur parvienne."
+    },
+    "letAiAnswer": "Laisser l'IA répondre",
+    "letAiAnswerHelp": "Désactivez pour envoyer chaque chat directement à votre équipe. L'IA ne répondra pas.",
+    "replyButtons": "Boutons de réponse",
+    "replyButtonsHelp": "Proposez des choix sous forme de boutons cliquables dans le chat du site web, WhatsApp, Messenger, Instagram et Telegram.",
+    "transfer": "Transfert vers un humain",
+    "transferHelp": "Activer le transfert automatique vers des agents humains si nécessaire",
+    "askEmailHandoff": "Demander l'e-mail lors du transfert",
+    "askNameHandoff": "Demander le nom lors du transfert (facultatif)",
+    "handoffHint": "Recueillez les coordonnées lorsqu'un chat est transféré à un humain, afin que votre équipe puisse faire un suivi.",
+    "teammate": {
+      "title": "Message d'arrivée d'un collègue",
+      "help": "Envoyé sur les canaux de messagerie lorsqu'un membre de votre équipe prend en charge un chat. Le chat de votre site web l'affiche déjà de lui-même. Désactivez-le si votre équipe se présente elle-même.",
+      "lockedAction": "pour rédiger votre propre message.",
+      "aria": "Texte du message d'arrivée d'un collègue"
+    },
+    "groups": {
+      "title": "Groupes de transfert",
+      "hint": "Sélectionnez les groupes pouvant traiter les chats transférés",
+      "none": "Aucun groupe disponible.",
+      "create": "Créer un groupe",
+      "loading": "Chargement des groupes..."
+    },
+    "rating": {
+      "title": "Demander une note",
+      "lockedAction": "pour demander une note aux clients.",
+      "help": "Demander un retour aux clients à la fin des chats",
+      "channelNote": "Les notes ne sont recueillies que sur le widget de chat intégré, pas sur les canaux de messagerie connectés (Telegram, WhatsApp, Messenger, Instagram, Slack, e-mail, SMS, LINE).",
+      "modalTitle": "Débloquer les notes clients",
+      "modalDescription": "Demandez aux clients de noter le chat à sa fin.",
+      "bullets": {
+        "0": "Notes sur 5 étoiles",
+        "1": "Commentaires facultatifs",
+        "2": "Analyses de satisfaction"
+      }
+    },
+    "save": "Enregistrer les modifications",
+    "transferTooltip": {
+      "title": "Transfert automatique lorsque :",
+      "reasons": {
+        "0": "Lacunes de connaissances",
+        "1": "Besoin d'un contact humain",
+        "2": "Frustration du client",
+        "3": "Problèmes très prioritaires",
+        "4": "Questions de conformité"
+      }
+    },
+    "ratingTooltip": {
+      "title": "Activez pour :",
+      "0": "Demander un retour à la fin du chat",
+      "1": "Recueillir des notes de 1 à 5 étoiles",
+      "2": "Recueillir des commentaires facultatifs",
+      "3": "Suivre la satisfaction des clients"
+    },
+    "replyButtonsAria": "Boutons de réponse"
+  },
+  "knowledge": {
+    "title": "Sources de connaissances",
+    "subtitle": "Connectez des documents et des pages : ChatterMate les indexe automatiquement pour fonder chaque réponse.",
+    "add": "+ Ajouter des connaissances",
+    "linkExisting": "Lier un existant",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "page": "Page {current} sur {total}",
+    "queue": "File de traitement",
+    "removeFromQueue": "Retirer de la file",
+    "queueStatus": {
+      "pending": "en attente",
+      "processing": "en cours",
+      "completed": "terminé",
+      "failed": "échec"
+    },
+    "loading": "Chargement des sources de connaissances...",
+    "colSource": "Source",
+    "colType": "Type",
+    "colStatus": "Statut",
+    "colAction": "Action",
+    "empty": "⚠ Aucune source de connaissances pour le moment : ajoutez une URL ou un PDF pour alimenter votre agent.",
+    "typePdf": "PDF",
+    "typeWeb": "Site web",
+    "indexed": "✓ indexée",
+    "removeSource": "Retirer la source de connaissances",
+    "remove": "Retirer",
+    "addTitle": "Ajouter une source de connaissances",
+    "tabPdf": "Téléversement de PDF",
+    "tabUrl": "Import d'URL",
+    "selectPdf": "Sélectionner des fichiers PDF",
+    "uploading": "Téléversement...",
+    "uploadFiles": "Téléverser les fichiers",
+    "enterUrl": "Saisissez l'URL",
+    "add_": "Ajouter",
+    "removeUrl": "Retirer l'URL",
+    "uploadUrls": "Téléverser les URL",
+    "linkTitle": "Lier des connaissances existantes",
+    "link": "Lier",
+    "unlink": "Délier",
+    "confirmTitle": "Confirmer la suppression",
+    "confirmDelete": "Voulez-vous vraiment supprimer cette source de connaissances ? Cette action est irréversible.",
+    "delete": "Supprimer",
+    "contentTitle": "Contenu de la connaissance",
+    "loadingContent": "Chargement du contenu...",
+    "subpagesCount": "{count} sous-page | {count} sous-pages",
+    "addSubpageTitle": "Ajouter une sous-page",
+    "addSubpageButton": "+ Ajouter une sous-page",
+    "colSubpage": "Nom de la sous-page",
+    "colContent": "Contenu",
+    "colActions": "Actions",
+    "editSubpage": "Modifier cette sous-page",
+    "deleteSubpage": "Supprimer cette sous-page",
+    "editAlt": "Modifier",
+    "deleteAlt": "Supprimer",
+    "editSubpageTitle": "Modifier le contenu de la sous-page",
+    "editPlaceholder": "Modifiez le contenu de la sous-page...",
+    "saving": "Enregistrement...",
+    "confirmDeleteSubpage": "Voulez-vous vraiment supprimer cette sous-page ? Cette action est irréversible.",
+    "newSubpageTitle": "Ajouter une nouvelle sous-page",
+    "subpageName": "Nom de la sous-page (doit être unique)",
+    "subpageNamePlaceholder": "Saisissez un nom de sous-page unique...",
+    "subpageContentPlaceholder": "Saisissez le contenu de la sous-page...",
+    "addSubpage": "Ajouter la sous-page",
+    "learning": "apprentissage…",
+    "pagesSoFar": "{count} page jusqu'ici | {count} pages jusqu'ici",
+    "shopifyStore": "Votre boutique Shopify ({domain})",
+    "errors": {
+      "loadFailed": "Échec du chargement des sources de connaissances",
+      "deleteQueueFailed": "Échec de la suppression de l'élément de la file",
+      "uploadFilesFailed": "Échec du téléversement des fichiers",
+      "invalidUrl": "Veuillez saisir une URL valide",
+      "urlExists": "Cette URL existe déjà dans votre base de connaissances",
+      "urlInBatch": "Cette URL a déjà été ajoutée au lot en cours",
+      "uploadUrlsFailed": "Échec du téléversement des URL",
+      "deleteFailed": "Échec de la suppression de la source de connaissances",
+      "contentFailed": "Échec du chargement du contenu",
+      "chunkFailed": "Échec de l'enregistrement du segment"
+    },
+    "chunkUpdated": "Segment mis à jour"
+  },
+  "feedback": {
+    "fileTooBig": "La taille du fichier ne doit pas dépasser 5 Mo",
+    "imageTypes": "Seules les images JPEG, PNG et WebP sont autorisées",
+    "uploadPhotoFailed": "Impossible d'envoyer la photo",
+    "updatePhotoFailed": "Impossible de mettre à jour la photo",
+    "copiedWithToken": "Code du widget avec authentification par jeton copié dans le presse-papiers !",
+    "copiedWidget": "Code du widget copié dans le presse-papiers !",
+    "ratingEnabled": "Demandes d'évaluation activées",
+    "ratingDisabled": "Demandes d'évaluation désactivées",
+    "ratingFailed": "Impossible de modifier le réglage des évaluations",
+    "transferEnabled": "Transfert vers un humain activé",
+    "transferDisabled": "Transfert vers un humain désactivé",
+    "transferFailed": "Impossible de modifier le réglage du transfert",
+    "groupsLoadFailed": "Impossible de charger les groupes d'utilisateurs",
+    "groupsUpdated": "Groupes de transfert mis à jour",
+    "groupsUpdateFailed": "Impossible de mettre à jour les groupes de transfert",
+    "generateFailed": "Impossible de générer les instructions",
+    "updateAgentFailed": "Impossible de mettre à jour l'agent",
+    "rateLimitToggleFailed": "Impossible de modifier la limitation de débit",
+    "rateLimitUpdateFailed": "Impossible de modifier les réglages de limitation de débit",
+    "sendFailed": "Impossible d'envoyer le message"
+  }
+}

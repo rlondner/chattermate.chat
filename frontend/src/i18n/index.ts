@@ -11,6 +11,11 @@ import enInbox from '@/locales/en/inbox.json'
 import enNotifications from '@/locales/en/notifications.json'
 import enPwa from '@/locales/en/pwa.json'
 import enTickets from '@/locales/en/tickets.json'
+import enAgents from '@/locales/en/agents.json'
+import enAgentCustomization from '@/locales/en/agentCustomization.json'
+import enAgentActions from '@/locales/en/agentActions.json'
+import enAgentTools from '@/locales/en/agentTools.json'
+import enAiSetup from '@/locales/en/aiSetup.json'
 import { normalizeLocale, resolveLocale, type Locale } from './locale'
 import { primevueEn, primevueFr } from './primevue-fr'
 
@@ -33,6 +38,11 @@ const en = {
   notifications: enNotifications,
   pwa: enPwa,
   tickets: enTickets,
+  agents: enAgents,
+  agentCustomization: enAgentCustomization,
+  agentActions: enAgentActions,
+  agentTools: enAgentTools,
+  aiSetup: enAiSetup,
 }
 type Messages = typeof en
 

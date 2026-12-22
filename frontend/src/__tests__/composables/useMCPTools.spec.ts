@@ -18,6 +18,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { useMCPTools } from '@/composables/useMCPTools'
 import { mcpService } from '@/services/mcp'
 import { toast } from 'vue-sonner'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 vi.mock('@/services/mcp', () => ({
   mcpService: {

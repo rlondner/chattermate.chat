@@ -17,6 +17,7 @@ limitations under the License.
 <script setup lang="ts">
 import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, computed, defineAsyncComponent, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { AGENT_TYPE_DEFAULTS } from '@/utils/agentDefaults'
 import { ensureAiConfig } from '@/utils/aiConfig'
 import { agentService } from '@/services/agent'
@@ -25,6 +26,8 @@ import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
 import { subscriptionStorage } from '@/utils/storage'
 import { useUpgradePlan } from '@/composables/useUpgradePlan'
 import type { Agent } from '@/types/agent'
+
+const { t } = useI18n()
 
 // Lazy-load the provider setup form — only needed on OSS builds without ChatterMate AI
 const AISetup = defineAsyncComponent(() => import('@/components/ai/AISetup.vue'))
@@ -54,6 +57,7 @@ const emit = defineEmits<{
   (e: 'skip'): void
 }>()
 
+// `label` is English on purpose: it goes into the prompt sent to the model, not onto the screen.
 const agentTypes = [
   { value: 'customer_support', label: 'Customer support' },
   { value: 'sales', label: 'Sales' },
@@ -76,6 +80,8 @@ const instructions = ref<string>(existingInstructions || TYPE_DEFAULTS[selectedT
 const isSubmitting = ref(false)
 const isGenerating = ref(false)
 const error = ref('')
+const nameMissing = ref(false)
+const shownError = computed(() => (nameMissing.value ? t('aiSetup.onboarding.create.nameRequired') : error.value))
 
 // Lead capture is a paid feature — hide/disable it where the enterprise module
 // is present and the plan doesn't include it (mirrors the Lead Capture tab gate).
@@ -90,12 +96,7 @@ const { planName: leadCapturePlan, upgradeText: leadCaptureUpgradeText } = useUp
 // Refined later in the agent's Lead Capture tab (consent, guidance, custom fields).
 // Default off when locked so we never try to save it on a plan without it.
 const leadEnabled = ref(!leadCaptureLocked.value)
-const LEAD_FIELDS = [
-  { key: 'name', label: 'Name' },
-  { key: 'email', label: 'Email' },
-  { key: 'company', label: 'Company' },
-  { key: 'phone', label: 'Phone' },
-]
+const LEAD_FIELDS = [{ key: 'name' }, { key: 'email' }, { key: 'company' }, { key: 'phone' }]
 const leadFields = ref<Record<string, boolean>>({ name: true, email: true, company: true, phone: false })
 
 // Persist the chosen lead-capture config onto the freshly-created/updated agent.
@@ -199,6 +200,7 @@ const selectType = (type: string) => {
 const generateWithAI = async () => {
   if (isGenerating.value) return
   error.value = ''
+  nameMissing.value = false
   isGenerating.value = true
   try {
     const typeLabel = agentTypes.find(t => t.value === selectedType.value)?.label ?? 'support'
@@ -259,9 +261,10 @@ const createAgent = async () => {
 const handleContinue = async () => {
   if (props.settingUp) return // Enter in a field, while the buttons are disabled
   if (!agentName.value.trim()) {
-    error.value = 'Please give your agent a name.'
+    nameMissing.value = true
     return
   }
+  nameMissing.value = false
   error.value = ''
   isSubmitting.value = true
   try {
@@ -293,34 +296,34 @@ const onAiConfigured = async () => {
   <div class="step">
     <!-- OSS provider-key gate -->
     <div v-if="showAiGate" class="ai-gate">
-      <p class="ai-gate-note">Connect an AI provider to power your agent, then we'll create it.</p>
+      <p class="ai-gate-note">{{ t('aiSetup.onboarding.create.gateNote') }}</p>
       <AISetup @ai-setup-complete="onAiConfigured" />
     </div>
 
     <template v-else>
       <header class="step-head">
-        <h2 class="step-title">Create your agent</h2>
-        <p class="step-sub">Give it a name and a personality. You can refine everything later.</p>
+        <h2 class="step-title">{{ t('aiSetup.onboarding.create.title') }}</h2>
+        <p class="step-sub">{{ t('aiSetup.onboarding.create.subtitle') }}</p>
       </header>
 
       <!-- Only before the agent exists: it sets the whole thing up from scratch -->
       <AiToolSetupNudge v-if="!existingAgent" />
 
       <div class="field">
-        <label class="field-label" for="onb-agent-name">Agent name</label>
+        <label class="field-label" for="onb-agent-name">{{ t('aiSetup.onboarding.create.name') }}</label>
         <input
           id="onb-agent-name"
           v-model="agentName"
           class="text-input"
           type="text"
-          placeholder="e.g. Customer Support Agent"
+          :placeholder="t('aiSetup.onboarding.create.namePlaceholder')"
           :disabled="isSubmitting"
           @keydown.enter.prevent="handleContinue"
         />
       </div>
 
       <div class="field">
-        <label class="field-label">Type</label>
+        <label class="field-label">{{ t('aiSetup.onboarding.create.type') }}</label>
         <div class="type-picker">
           <button
             v-for="type in agentTypes"
@@ -331,13 +334,13 @@ const onAiConfigured = async () => {
             :disabled="isSubmitting || !!existingAgent"
             @click="selectType(type.value)"
           >
-            {{ type.label }}
+            {{ t(`aiSetup.onboarding.create.types.${type.value}`) }}
           </button>
         </div>
       </div>
 
       <div class="field">
-        <label class="field-label">Profile picture</label>
+        <label class="field-label">{{ t('aiSetup.onboarding.create.picture') }}</label>
         <div class="avatar-grid">
           <button
             v-for="(url, i) in presetAvatars"
@@ -347,7 +350,7 @@ const onAiConfigured = async () => {
             :class="{ selected: selectedAvatar === url }"
             :disabled="isSubmitting"
             @click="selectPreset(url)"
-            :aria-label="`Avatar ${i + 1}`"
+            :aria-label="t('aiSetup.onboarding.create.avatarN', { n: i + 1 })"
           >
             <img :src="url" alt="" />
           </button>
@@ -357,8 +360,8 @@ const onAiConfigured = async () => {
             :class="{ selected: !!customAvatarPreview }"
             :disabled="isSubmitting"
             @click="triggerAvatarUpload"
-            title="Upload your own"
-            aria-label="Upload your own picture"
+            :title="t('aiSetup.onboarding.create.uploadOwn')"
+            :aria-label="t('aiSetup.onboarding.create.uploadOwnPicture')"
           >
             <img v-if="customAvatarPreview" :src="customAvatarPreview" alt="" />
             <span v-else class="upload-plus">+</span>
@@ -369,7 +372,7 @@ const onAiConfigured = async () => {
 
       <div class="field">
         <div class="field-label-row">
-          <label class="field-label" for="onb-instructions">Personality &amp; instructions</label>
+          <label class="field-label" for="onb-instructions">{{ t('aiSetup.onboarding.create.personality') }}</label>
           <button
             type="button"
             class="ai-generate-btn"
@@ -377,7 +380,7 @@ const onAiConfigured = async () => {
             @click="generateWithAI"
           >
             <span class="ai-icon">✨</span>
-            {{ isGenerating ? 'Generating…' : 'Generate with AI' }}
+            {{ isGenerating ? t('aiSetup.onboarding.create.generating') : t('aiSetup.onboarding.create.generate') }}
           </button>
         </div>
         <textarea
@@ -393,10 +396,10 @@ const onAiConfigured = async () => {
       <div class="field lead-field">
         <div class="lead-enable-row">
           <div>
-            <label class="field-label">Lead capture <span v-if="leadCaptureLocked && leadCapturePlan" class="lead-pro">{{ leadCapturePlan }}</span></label>
+            <label class="field-label">{{ t('aiSetup.onboarding.create.lead') }} <span v-if="leadCaptureLocked && leadCapturePlan" class="lead-pro">{{ leadCapturePlan }}</span></label>
             <p class="lead-sub">
-              <template v-if="leadCaptureLocked">Capture and qualify leads in conversation. {{ leadCaptureUpgradeText }} to turn it on.</template>
-              <template v-else>The agent collects contact details in conversation — helps first, then asks at the natural moment.</template>
+              <template v-if="leadCaptureLocked">{{ t('aiSetup.onboarding.create.leadLocked', { upgrade: leadCaptureUpgradeText }) }}</template>
+              <template v-else>{{ t('aiSetup.onboarding.create.leadOn') }}</template>
             </p>
           </div>
           <button
@@ -411,7 +414,7 @@ const onAiConfigured = async () => {
           </button>
         </div>
         <div v-if="leadEnabled && !leadCaptureLocked" class="lead-details">
-          <div class="lead-details-label">Details to collect</div>
+          <div class="lead-details-label">{{ t('aiSetup.onboarding.create.details') }}</div>
           <div class="lead-chips">
             <button
               v-for="f in LEAD_FIELDS"
@@ -422,8 +425,8 @@ const onAiConfigured = async () => {
               :disabled="isSubmitting"
               @click="leadFields[f.key] = !leadFields[f.key]"
             >
-              <span class="lead-check">{{ leadFields[f.key] ? '✔' : '' }}</span>{{ f.label }}
-              <span v-if="f.key === 'email'" class="lead-req">required</span>
+              <span class="lead-check">{{ leadFields[f.key] ? '✔' : '' }}</span>{{ t(`aiSetup.onboarding.create.fields.${f.key}`) }}
+              <span v-if="f.key === 'email'" class="lead-req">{{ t('aiSetup.onboarding.create.required') }}</span>
             </button>
           </div>
         </div>
@@ -431,18 +434,17 @@ const onAiConfigured = async () => {
 
       <div class="ai-note">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8" /></svg>
-        <span>
-          Powered by ChatterMate AI — ready instantly. Want your own model? Set it later in
-          <strong>AI Configuration → Advanced</strong>.
-        </span>
+        <i18n-t keypath="aiSetup.onboarding.create.poweredBy" tag="span" scope="global">
+          <template #where><strong>{{ t('aiSetup.onboarding.create.poweredWhere') }}</strong></template>
+        </i18n-t>
       </div>
 
-      <p v-if="error" class="step-error" role="alert">{{ error }}</p>
+      <p v-if="shownError" class="step-error" role="alert">{{ shownError }}</p>
 
       <div class="step-actions">
-        <button type="button" class="btn-text" :disabled="isSubmitting || settingUp" @click="emit('skip')">Skip for now</button>
+        <button type="button" class="btn-text" :disabled="isSubmitting || settingUp" @click="emit('skip')">{{ t('aiSetup.onboarding.create.skip') }}</button>
         <button type="button" class="btn-accent" :disabled="isSubmitting || settingUp" @click="handleContinue">
-          {{ isSubmitting || settingUp ? 'Creating…' : 'Continue' }}
+          {{ isSubmitting || settingUp ? t('aiSetup.onboarding.create.creating') : t('aiSetup.onboarding.create.continue') }}
           <span v-if="!isSubmitting && !settingUp" class="arrow">→</span>
         </button>
       </div>

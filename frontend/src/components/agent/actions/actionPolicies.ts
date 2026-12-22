@@ -14,17 +14,24 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { i18n } from '@/i18n'
 import type { ActionConfirmPolicy, AgentActionInput } from '@/types/agentActions'
 
 /** One place for how each confirm policy is named in the UI. */
-export const CONFIRM_POLICIES: { value: ActionConfirmPolicy; label: string; hint: string }[] = [
-  { value: 'never', label: 'Never asks', hint: 'Runs straight away. For drafts and things that are easy to undo.' },
-  { value: 'always', label: 'Always asks', hint: 'The user approves every time. For sending, inviting, publishing or paying.' },
-  { value: 'when_overwriting', label: 'Asks if overwriting', hint: 'Asks only when it would replace something the user already has.' },
+export const CONFIRM_POLICIES: { value: ActionConfirmPolicy }[] = [
+  { value: 'never' },
+  { value: 'always' },
+  { value: 'when_overwriting' },
 ]
 
 export function policyLabel(policy: ActionConfirmPolicy): string {
-  return CONFIRM_POLICIES.find((p) => p.value === policy)?.label ?? policy
+  const key = `agentActions.policy.${policy}.label`
+  return i18n.global.te(key) ? i18n.global.t(key) : policy
+}
+
+export function policyHint(policy: ActionConfirmPolicy): string {
+  const key = `agentActions.policy.${policy}.hint`
+  return i18n.global.te(key) ? i18n.global.t(key) : ''
 }
 
 /** Same rule as the server, so bad names are caught before saving. */
@@ -57,13 +64,13 @@ export function parseParameters(text: string): { value?: Record<string, unknown>
   try {
     parsed = JSON.parse(text)
   } catch {
-    return { error: 'Arguments must be valid JSON.' }
+    return { error: i18n.global.t('agentActions.params.invalidJson') }
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    return { error: 'Arguments must be a JSON object.' }
+    return { error: i18n.global.t('agentActions.params.notObject') }
   }
   if ((parsed as Record<string, unknown>).type !== 'object') {
-    return { error: 'Arguments need "type": "object".' }
+    return { error: i18n.global.t('agentActions.params.needType') }
   }
   return { value: parsed as Record<string, unknown> }
 }

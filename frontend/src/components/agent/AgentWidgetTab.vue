@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts">
 import { computed, toRef } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import type { Agent } from '@/types/agent'
 import { AI_BUILDERS, buildAiInstallPrompt, buildWidgetCsp, buildWidgetEmbed, widgetFrameSources } from '@/utils/widgetEmbed'
@@ -30,6 +31,7 @@ interface Widget {
   [key: string]: any;
 }
 
+const { t } = useI18n()
 const props = defineProps({
   widget: {
     type: Object as () => Widget | null,
@@ -124,12 +126,12 @@ ChatterMate.reload();                // rebuild it (also brings back a destroyed
 
 const copyText = (text: string) => {
   if (!navigator.clipboard) {
-    toast.error('Clipboard unavailable — copy the snippet manually')
+    toast.error(t('agentTools.widgetTab.clipboardUnavailable'))
     return
   }
   navigator.clipboard.writeText(text)
-    .then(() => toast.success('Copied to clipboard'))
-    .catch(() => toast.error('Copy failed — copy the snippet manually'))
+    .then(() => toast.success(t('agentTools.widgetTab.copied')))
+    .catch(() => toast.error(t('agentTools.widgetTab.copyFailed')))
 }
 
 // The framed widget page: runs on our origin and honours the allowed domains
@@ -148,17 +150,17 @@ const iframeEmbedCode = computed(() => {
 <template>
   <div class="widget-tab">
     <section class="detail-section">
-      <h3 class="section-title">Go live on your website</h3>
+      <h3 class="section-title">{{ t('agentTools.widgetTab.title') }}</h3>
       <p class="section-description">
-        Paste the code below into your site, just before <code>&lt;/body&gt;</code>, on every page. Your chat appears there straight away.
+        <i18n-t keypath="agentTools.widgetTab.intro" scope="global"><template #tag><code>&lt;/body&gt;</code></template></i18n-t>
       </p>
       <WidgetInstallStatus v-if="hasEnterpriseModule && widget" :widget-id="widget.id" class="install-status" />
 
       <div class="widget-info">
-        <h4 class="widget-section-title">Embed Code</h4>
+        <h4 class="widget-section-title">{{ t('agentTools.widgetTab.embedCode') }}</h4>
         <div v-if="widgetLoading" class="loading-indicator">
           <div class="loading-spinner"></div>
-          Loading widget info...
+          {{ t('agentTools.widgetTab.loadingWidget') }}
         </div>
         <div v-else-if="widget" class="widget-code-section">
           <!-- Token-based authentication (when require_token_auth is enabled) -->
@@ -167,22 +169,21 @@ const iframeEmbedCode = computed(() => {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 15V17M6 21H18C19.1046 21 20 20.1046 20 19V13C20 11.8954 19.1046 11 18 11H6C4.89543 11 4 11.8954 4 13V19C4 20.1046 4.89543 21 6 21ZM16 11V7C16 4.79086 14.2091 3 12 3C9.79086 3 8 4.79086 8 7V11H16Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
-              Token Authentication Required
+              {{ t('agentTools.widgetTab.tokenRequired') }}
             </div>
 
             <p class="code-description">
-              This agent requires token authentication. Your backend must generate a token using the ChatterMate API before loading the widget.
+              {{ t('agentTools.widgetTab.tokenDesc') }}
             </p>
 
             <!-- Step 1: Get API Key -->
             <div class="setup-step">
               <div class="step-header">
                 <span class="step-number">1</span>
-                <h5 class="step-title">Get your API Key</h5>
+                <h5 class="step-title">{{ t('agentTools.widgetTab.step1') }}</h5>
               </div>
               <p class="step-description">
-                Go to <strong>Settings &gt; Widget Apps</strong> to create a Widget App and get your API key.
-                Keep this key secure - it should only be used server-side.
+                <i18n-t keypath="agentTools.widgetTab.step1Desc" scope="global"><template #path><strong>{{ t('agentTools.widgetTab.step1Path') }}</strong></template></i18n-t>
               </p>
             </div>
 
@@ -190,10 +191,10 @@ const iframeEmbedCode = computed(() => {
             <div class="setup-step">
               <div class="step-header">
                 <span class="step-number">2</span>
-                <h5 class="step-title">Generate token (Server-side)</h5>
+                <h5 class="step-title">{{ t('agentTools.widgetTab.step2') }}</h5>
               </div>
               <p class="step-description">
-                Create a backend endpoint that calls the ChatterMate API to generate a token:
+                {{ t('agentTools.widgetTab.step2Desc') }}
               </p>
               <div class="code-block">
                 <pre><code>// Your backend endpoint (e.g., /api/chat-token)
@@ -212,7 +213,7 @@ const response = await fetch('{{ widgetUrl }}/api/v1/generate-token', {
 
 const { data } = await response.json();
 // Return data.token to your frontend</code></pre>
-                <button class="copy-button" @click="copyBackendCode" title="Copy backend code">
+                <button class="copy-button" @click="copyBackendCode" :title="t('agentTools.widgetTab.copyBackend')">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M8 4V16C8 17.1046 8.89543 18 10 18H18C19.1046 18 20 17.1046 20 16V7.41421C20 6.88378 19.7893 6.37507 19.4142 6L16 2.58579C15.6249 2.21071 15.1162 2 14.5858 2H10C8.89543 2 8 2.89543 8 4Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                     <path d="M16 18V20C16 21.1046 15.1046 22 14 22H6C4.89543 22 4 21.1046 4 20V8C4 6.89543 4.89543 6 6 6H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -225,14 +226,14 @@ const { data } = await response.json();
             <div class="setup-step">
               <div class="step-header">
                 <span class="step-number">3</span>
-                <h5 class="step-title">Add to your website (Client-side)</h5>
+                <h5 class="step-title">{{ t('agentTools.widgetTab.step3') }}</h5>
               </div>
               <p class="step-description">
-                Add this code to your HTML, replacing <code>/api/chattermate</code> with your backend endpoint:
+                <i18n-t keypath="agentTools.widgetTab.step3Desc" scope="global"><template #path><code>/api/chattermate</code></template></i18n-t>
               </p>
               <div class="code-block">
                 <pre><code>{{ embedCode }}</code></pre>
-                <button class="copy-button" @click="copyWidgetCode" title="Copy to clipboard">
+                <button class="copy-button" @click="copyWidgetCode" :title="t('agentTools.widgetTab.copy')">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M8 4V16C8 17.1046 8.89543 18 10 18H18C19.1046 18 20 17.1046 20 16V7.41421C20 6.88378 19.7893 6.37507 19.4142 6L16 2.58579C15.6249 2.21071 15.1162 2 14.5858 2H10C8.89543 2 8 2.89543 8 4Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                     <path d="M16 18V20C16 21.1046 15.1046 22 14 22H6C4.89543 22 4 21.1046 4 20V8C4 6.89543 4.89543 6 6 6H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -248,7 +249,7 @@ const { data } = await response.json();
                 </svg>
               </div>
               <div class="info-content">
-                <p><strong>Security Note:</strong> Never expose your API key in client-side code. The token generation must happen on your server.</p>
+                <i18n-t keypath="agentTools.widgetTab.securityNote" tag="p" scope="global"><template #label><strong>{{ t('agentTools.widgetTab.securityLabel') }}</strong></template></i18n-t>
               </div>
             </div>
           </template>
@@ -256,11 +257,11 @@ const { data } = await response.json();
           <!-- Simple integration (no token auth required) -->
           <template v-else>
             <p class="code-description">
-              Add this code snippet to your website's HTML, just before the closing <code>&lt;/body&gt;</code> tag:
+              <i18n-t keypath="agentTools.widgetTab.simpleDesc" scope="global"><template #tag><code>&lt;/body&gt;</code></template></i18n-t>
             </p>
             <div class="code-block">
               <pre><code>{{ embedCode }}</code></pre>
-              <button class="copy-button" @click="copyWidgetCode" title="Copy to clipboard">
+              <button class="copy-button" @click="copyWidgetCode" :title="t('agentTools.widgetTab.copy')">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M8 4V16C8 17.1046 8.89543 18 10 18H18C19.1046 18 20 17.1046 20 16V7.41421C20 6.88378 19.7893 6.37507 19.4142 6L16 2.58579C15.6249 2.21071 15.1162 2 14.5858 2H10C8.89543 2 8 2.89543 8 4Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                   <path d="M16 18V20C16 21.1046 15.1046 22 14 22H6C4.89543 22 4 21.1046 4 20V8C4 6.89543 4.89543 6 6 6H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -269,7 +270,7 @@ const { data } = await response.json();
             </div>
             <div v-if="hasEnterpriseModule" class="ai-install">
               <AiInstallPromptButton :prompt="aiInstallPrompt" size="compact" />
-              <span class="ai-hint">For {{ AI_BUILDERS }}.</span>
+              <span class="ai-hint">{{ t('agentTools.widgetTab.forBuilders', { builders: AI_BUILDERS }) }}</span>
             </div>
             <AiInstallPromptPreview v-if="hasEnterpriseModule" :prompt="aiInstallPrompt" class="ai-preview" />
             <div class="info-box">
@@ -280,18 +281,18 @@ const { data } = await response.json();
                 </svg>
               </div>
               <div class="info-content">
-                <p>The widget will appear as a chat button in the bottom right corner of your website. No authentication setup required.</p>
+                <p>{{ t('agentTools.widgetTab.plainNote') }}</p>
               </div>
             </div>
           </template>
 
           <div v-if="frameHostLoaded && frameSources.length" class="csp-note">
             <p class="code-description">
-              If your site sets a <strong>Content-Security-Policy</strong>, add these sources so the chat runs in its own secure frame:
+              <i18n-t keypath="agentTools.widgetTab.cspDesc" scope="global"><template #csp><strong>{{ t('agentTools.widgetTab.cspName') }}</strong></template></i18n-t>
             </p>
             <div class="code-block">
               <pre><code>{{ scriptCsp }}</code></pre>
-              <button class="copy-button" @click="copyText(scriptCsp)" title="Copy CSP sources">
+              <button class="copy-button" @click="copyText(scriptCsp)" :title="t('agentTools.widgetTab.copyCsp')">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M8 4V16C8 17.1046 8.89543 18 10 18H18C19.1046 18 20 17.1046 20 16V7.41421C20 6.88378 19.7893 6.37507 19.4142 6L16 2.58579C15.6249 2.21071 15.1162 2 14.5858 2H10C8.89543 2 8 2.89543 8 4Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                   <path d="M16 18V20C16 21.1046 15.1046 22 14 22H6C4.89543 22 4 21.1046 4 20V8C4 6.89543 4.89543 6 6 6H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -308,15 +309,14 @@ const { data } = await response.json();
       </div>
 
       <div class="widget-info">
-        <h4 class="widget-section-title">Customize &amp; control (optional)</h4>
+        <h4 class="widget-section-title">{{ t('agentTools.widgetTab.customizeTitle') }}</h4>
         <div class="widget-code-section">
           <p class="code-description">
-            Placement, size and launcher visibility are set in the <strong>Customization</strong> tab.
-            To override them on a specific page, set <code>window.chattermateConfig</code> before the loader script:
+            <i18n-t keypath="agentTools.widgetTab.customizeDesc" scope="global"><template #tab><strong>{{ t('agentTools.widgetTab.customizeTab') }}</strong></template><template #config><code>window.chattermateConfig</code></template></i18n-t>
           </p>
           <div class="code-block">
             <pre><code>{{ configExampleCode }}</code></pre>
-            <button class="copy-button" @click="copyText(configExampleCode)" title="Copy to clipboard">
+            <button class="copy-button" @click="copyText(configExampleCode)" :title="t('agentTools.widgetTab.copy')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M8 4V16C8 17.1046 8.89543 18 10 18H18C19.1046 18 20 17.1046 20 16V7.41421C20 6.88378 19.7893 6.37507 19.4142 6L16 2.58579C15.6249 2.21071 15.1162 2 14.5858 2H10C8.89543 2 8 2.89543 8 4Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                 <path d="M16 18V20C16 21.1046 15.1046 22 14 22H6C4.89543 22 4 21.1046 4 20V8C4 6.89543 4.89543 6 6 6H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -324,11 +324,11 @@ const { data } = await response.json();
             </button>
           </div>
           <p class="code-description">
-            Open, close and react to the widget from your own button:
+            {{ t('agentTools.widgetTab.ownButton') }}
           </p>
           <div class="code-block">
             <pre><code>{{ jsApiExampleCode }}</code></pre>
-            <button class="copy-button" @click="copyText(jsApiExampleCode)" title="Copy to clipboard">
+            <button class="copy-button" @click="copyText(jsApiExampleCode)" :title="t('agentTools.widgetTab.copy')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M8 4V16C8 17.1046 8.89543 18 10 18H18C19.1046 18 20 17.1046 20 16V7.41421C20 6.88378 19.7893 6.37507 19.4142 6L16 2.58579C15.6249 2.21071 15.1162 2 14.5858 2H10C8.89543 2 8 2.89543 8 4Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                 <path d="M16 18V20C16 21.1046 15.1046 22 14 22H6C4.89543 22 4 21.1046 4 20V8C4 6.89543 4.89543 6 6 6H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -340,25 +340,25 @@ const { data } = await response.json();
 
       <!-- Iframe Integration Section for Ask Anything Style -->
       <div v-if="isAskAnythingStyle && !requiresTokenAuth" class="widget-info">
-        <h4 class="widget-section-title">Iframe Integration</h4>
+        <h4 class="widget-section-title">{{ t('agentTools.widgetTab.iframeTitle') }}</h4>
         <div v-if="widgetLoading" class="loading-indicator">
           <div class="loading-spinner"></div>
-          Loading iframe info...
+          {{ t('agentTools.widgetTab.loadingIframe') }}
         </div>
         <div v-else-if="widget" class="widget-code-section">
           <p class="code-description">
-            For "Ask Anything" style agents, you can embed the chat interface directly into your page:
+            {{ t('agentTools.widgetTab.iframeDesc') }}
           </p>
 
           <!-- Iframe Preview -->
           <div class="iframe-preview-section">
-            <h5 class="preview-title">Preview</h5>
+            <h5 class="preview-title">{{ t('agentTools.widgetTab.preview') }}</h5>
             <div class="iframe-preview-container">
               <iframe
                 :src="iframeUrl"
                 class="iframe-preview"
                 frameborder="0"
-                title="AI Assistant Preview"
+                :title="t('agentTools.widgetTab.iframePreviewTitle')"
                 allow="clipboard-write *"
               ></iframe>
             </div>
@@ -367,7 +367,7 @@ const { data } = await response.json();
           <!-- Iframe Code -->
           <div class="code-block">
             <pre><code>{{ iframeEmbedCode }}</code></pre>
-            <button class="copy-button" @click="copyIframeCode" title="Copy iframe code">
+            <button class="copy-button" @click="copyIframeCode" :title="t('agentTools.widgetTab.copyIframe')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M8 4V16C8 17.1046 8.89543 18 10 18H18C19.1046 18 20 17.1046 20 16V7.41421C20 6.88378 19.7893 6.37507 19.4142 6L16 2.58579C15.6249 2.21071 15.1162 2 14.5858 2H10C8.89543 2 8 2.89543 8 4Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                 <path d="M16 18V20C16 21.1046 15.1046 22 14 22H6C4.89543 22 4 21.1046 4 20V8C4 6.89543 4.89543 6 6 6H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -377,11 +377,11 @@ const { data } = await response.json();
 
           <div v-if="frameHostLoaded && frameSources.length" class="csp-note">
             <p class="code-description">
-              If your site sets a <strong>Content-Security-Policy</strong>, add these sources so the chat runs in its own secure frame:
+              <i18n-t keypath="agentTools.widgetTab.cspDesc" scope="global"><template #csp><strong>{{ t('agentTools.widgetTab.cspName') }}</strong></template></i18n-t>
             </p>
             <div class="code-block">
               <pre><code>{{ iframeCsp }}</code></pre>
-              <button class="copy-button" @click="copyText(iframeCsp)" title="Copy CSP sources">
+              <button class="copy-button" @click="copyText(iframeCsp)" :title="t('agentTools.widgetTab.copyCsp')">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M8 4V16C8 17.1046 8.89543 18 10 18H18C19.1046 18 20 17.1046 20 16V7.41421C20 6.88378 19.7893 6.37507 19.4142 6L16 2.58579C15.6249 2.21071 15.1162 2 14.5858 2H10C8.89543 2 8 2.89543 8 4Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                   <path d="M16 18V20C16 21.1046 15.1046 22 14 22H6C4.89543 22 4 21.1046 4 20V8C4 6.89543 4.89543 6 6 6H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -397,7 +397,7 @@ const { data } = await response.json();
               </svg>
             </div>
             <div class="info-content">
-              <p><strong>Tip:</strong> Perfect for embedding directly into help pages, contact forms, or dedicated support sections.</p>
+              <i18n-t keypath="agentTools.widgetTab.tip" tag="p" scope="global"><template #label><strong>{{ t('agentTools.widgetTab.tipLabel') }}</strong></template></i18n-t>
             </div>
           </div>
         </div>

@@ -17,7 +17,8 @@ limitations under the License.
 <script setup lang="ts">
 
 import type { Agent } from '@/types/agent';
-import { AGENT_ONLINE_TOAST, AGENT_OFFLINE_TOAST } from '@/utils/agentStatus'
+import { agentStatusToast } from '@/utils/agentStatus'
+import { useI18n } from 'vue-i18n'
 import type { Widget } from '@/types/widget';
 import { resolveUploadUrl } from '@/config/api'
 import { WIDGET_INSTALL_GUIDE_URL } from '@/config/docs'
@@ -29,7 +30,7 @@ import { permissionChecks } from '@/utils/permissions'
 import AgentDetail from './AgentDetail.vue'
 import CreateAgentModal from './CreateAgentModal.vue'
 import DeleteAgentModal from './DeleteAgentModal.vue'
-import { apiErrorMessage } from '@/utils/apiError'
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import UpgradeModal from '@/components/common/UpgradeModal.vue'
 import { widgetService } from '@/services/widget'
 import { toast } from 'vue-sonner'
@@ -39,6 +40,7 @@ import { AGENT_CHANGED_EVENT } from '@/utils/setupEvents'
 import { useOnboardingState } from '@/composables/useOnboardingState'
 import { userService } from '@/services/user'
 
+const { t } = useI18n()
 const agentStorage = useAgentStorage()
 const subscriptionStorage = useSubscriptionStorage()
 const { hasEnterpriseModule, enterpriseComponent, moduleImports } = useEnterpriseFeatures()
@@ -69,10 +71,10 @@ const toggleAgentActive = async (agent: Agent) => {
         const updated = await agentService.updateAgent(agent.id, { is_active: !agent.is_active })
         const idx = agents.value.findIndex(a => a.id === agent.id)
         if (idx !== -1) agents.value[idx] = updated
-        toast.success(updated.is_active ? AGENT_ONLINE_TOAST : AGENT_OFFLINE_TOAST)
+        toast.success(agentStatusToast(updated.is_active))
     } catch (err) {
         console.error('Failed to toggle agent status:', err)
-        toast.error('Failed to update agent status')
+        toast.error(t('agents.list.toast.statusFailed'))
     } finally {
         togglingActiveId.value = null
     }
@@ -88,10 +90,10 @@ const duplicateAgent = async (agent: Agent) => {
         const copy = await agentService.duplicateAgent(agent.id)
         await agentService.getOrganizationAgents()
         await refreshAgents()
-        toast.success(`Created ${copy.name}`)
+        toast.success(t('agents.list.toast.created', { name: copy.name }))
     } catch (err) {
         console.error('Failed to duplicate agent:', err)
-        toast.error(apiErrorMessage(err, 'Failed to duplicate the agent'))
+        toast.error(apiErrorMessage(err, 'errors.fallback.duplicateAgent'))
     } finally {
         duplicatingId.value = null
     }
@@ -114,10 +116,10 @@ const copyAgentId = async (agent: Agent) => {
     closeMenu()
     try {
         await navigator.clipboard.writeText(agent.id)
-        toast.success('Agent ID copied to clipboard')
+        toast.success(t('agents.list.toast.idCopied'))
     } catch (err) {
         console.error('Failed to copy agent ID:', err)
-        toast.error('Failed to copy agent ID')
+        toast.error(t('agents.list.toast.idCopyFailed'))
     }
 }
 
@@ -134,7 +136,7 @@ const showResumeBanner = computed(() => onboarding.hasUnfinishedRun(orgId) && !b
 const bannerDismissed = ref(false)
 const checklistProgress = computed(() => {
     const done = onboardingRecord.value.completedSteps.length
-    return `${done} of ${onboarding.ONBOARDING_STEPS.length} steps complete`
+    return t('agents.list.stepsComplete', { done, total: onboarding.ONBOARDING_STEPS.length })
 })
 const dismissBanner = () => {
     onboarding.skip(orgId)
@@ -204,7 +206,7 @@ const copyWidgetCode = async (agent: Agent) => {
             await copyWidgetCodeToClipboard(newWidget, agent.require_token_auth)
         } catch (error) {
             console.error('Failed to create widget:', error)
-            toast.error('Failed to create widget')
+            toast.error(t('agents.list.toast.widgetCreateFailed'))
         } finally {
             widgetLoadingMap.value[agent.id] = false
         }
@@ -217,10 +219,10 @@ const copyWidgetCodeToClipboard = async (widget: Widget, requireTokenAuth?: bool
     const code = buildWidgetEmbed(widget.id, requireTokenAuth)
     try {
         await navigator.clipboard.writeText(code)
-        toast.success('Widget code copied to clipboard!', { duration: 3000 })
+        toast.success(t('agents.list.toast.widgetCopied'), { duration: 3000 })
     } catch (error) {
         console.error('Failed to copy widget code:', error)
-        toast.error('Failed to copy widget code')
+        toast.error(t('agents.list.toast.widgetCopyFailed'))
     }
 }
 
@@ -338,17 +340,17 @@ const getOrbStyle = (agent: Agent): Record<string, string> => {
             <div v-else-if="showResumeBanner" class="resume-banner">
                 <div class="resume-info">
                     <div class="resume-text">
-                        <div class="resume-title">Finish setting up your agent</div>
+                        <div class="resume-title">{{ t('agents.list.finishSetup') }}</div>
                         <div class="resume-progress">{{ checklistProgress }}</div>
                     </div>
                 </div>
                 <div class="resume-actions">
-                    <button class="resume-dismiss" @click="dismissBanner">Dismiss</button>
+                    <button class="resume-dismiss" @click="dismissBanner">{{ t('agents.list.dismiss') }}</button>
                     <button
                         v-if="canManageAgents"
                         class="resume-cta"
                         @click="emit('resume-onboarding')"
-                    >Resume setup →</button>
+                    >{{ t('agents.list.resume') }}</button>
                 </div>
             </div>
 
@@ -361,7 +363,7 @@ const getOrbStyle = (agent: Agent): Record<string, string> => {
                     <input
                         v-model="searchQuery"
                         type="text"
-                        placeholder="Search agents..."
+                        :placeholder="t('agents.list.search')"
                         class="search-input"
                     />
                 </div>
@@ -371,12 +373,12 @@ const getOrbStyle = (agent: Agent): Record<string, string> => {
                     :class="{ 'locked': isAgentCreationLocked }"
                     :disabled="isAgentCreationLocked"
                     @click="handleCreateAgent"
-                    :title="isAgentCreationLocked ? `Agent limit reached (${currentAgentCount}/${planLimits.maxAgents}).` : 'Create a new agent'"
+                    :title="isAgentCreationLocked ? t('agents.list.limitReached', { count: currentAgentCount, max: planLimits.maxAgents }) : t('agents.list.createTitle')"
                 >
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
                         <path d="M12 5v14M5 12h14"/>
                     </svg>
-                    Create Agent
+                    {{ t('agents.list.create') }}
                     <font-awesome-icon v-if="hasEnterpriseModule && isAgentCreationLocked" icon="fa-solid fa-lock" class="lock-icon" />
                 </button>
             </div>
@@ -384,24 +386,24 @@ const getOrbStyle = (agent: Agent): Record<string, string> => {
             <!-- KPI Strip -->
             <div class="kpi-strip">
                 <div class="kpi-card">
-                    <div class="kpi-label">ACTIVE AGENTS</div>
+                    <div class="kpi-label">{{ t('agents.list.kpi.active') }}</div>
                     <div class="kpi-value">{{ agents.length }}</div>
-                    <div class="kpi-sub kpi-lime">{{ onlineCount }} online</div>
+                    <div class="kpi-sub kpi-lime">{{ t('agents.list.kpi.online', { count: onlineCount }) }}</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-label">CONVERSATIONS · 30D</div>
+                    <div class="kpi-label">{{ t('agents.list.kpi.conversations') }}</div>
                     <div class="kpi-value">—</div>
-                    <div class="kpi-sub kpi-lime">▲ analytics coming soon</div>
+                    <div class="kpi-sub kpi-lime">{{ t('agents.list.kpi.soon') }}</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-label">RESOLUTION RATE</div>
+                    <div class="kpi-label">{{ t('agents.list.kpi.resolution') }}</div>
                     <div class="kpi-value">—</div>
-                    <div class="kpi-sub kpi-teal">self-served by AI</div>
+                    <div class="kpi-sub kpi-teal">{{ t('agents.list.kpi.selfServed') }}</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-label">HUMAN HANDOFFS</div>
+                    <div class="kpi-label">{{ t('agents.list.kpi.handoffs') }}</div>
                     <div class="kpi-value">—</div>
-                    <div class="kpi-sub kpi-coral">conversations</div>
+                    <div class="kpi-sub kpi-coral">{{ t('agents.list.kpi.conversationsUnit') }}</div>
                 </div>
             </div>
 
@@ -431,17 +433,17 @@ const getOrbStyle = (agent: Agent): Record<string, string> => {
                                 class="card-menu-btn"
                                 :class="{ active: openMenuId === agent.id }"
                                 @click.stop="toggleMenu(agent.id)"
-                                title="More options"
-                                :aria-label="`More options for ${agent.name}`"
+                                :title="t('agents.list.moreOptions')"
+                                :aria-label="t('agents.list.moreOptionsFor', { name: agent.name })"
                             >
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                                     <circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/>
                                 </svg>
                             </button>
                             <div v-if="openMenuId === agent.id" class="card-menu" role="menu">
-                                <button class="card-menu-item" role="menuitem" @click="closeMenu(); handleAgentClick(agent)">Configure</button>
-                                <button class="card-menu-item" role="menuitem" @click="closeMenu(); copyWidgetCode(agent)">Copy widget code</button>
-                                <button class="card-menu-item" role="menuitem" @click="copyAgentId(agent)">Copy agent ID</button>
+                                <button class="card-menu-item" role="menuitem" @click="closeMenu(); handleAgentClick(agent)">{{ t('agents.list.menu.configure') }}</button>
+                                <button class="card-menu-item" role="menuitem" @click="closeMenu(); copyWidgetCode(agent)">{{ t('agents.list.menu.copyWidget') }}</button>
+                                <button class="card-menu-item" role="menuitem" @click="copyAgentId(agent)">{{ t('agents.list.menu.copyId') }}</button>
                                 <div class="card-menu-divider"></div>
                                 <button
                                     class="card-menu-item"
@@ -449,7 +451,7 @@ const getOrbStyle = (agent: Agent): Record<string, string> => {
                                     :disabled="togglingActiveId === agent.id"
                                     @click="toggleAgentActive(agent)"
                                 >
-                                    {{ agent.is_active ? 'Set offline' : 'Set online' }}
+                                    {{ agent.is_active ? t('agents.list.menu.setOffline') : t('agents.list.menu.setOnline') }}
                                 </button>
                                 <template v-if="canManageAgents">
                                     <button
@@ -458,17 +460,17 @@ const getOrbStyle = (agent: Agent): Record<string, string> => {
                                         :disabled="duplicatingId === agent.id"
                                         @click="duplicateAgent(agent)"
                                     >
-                                        {{ duplicatingId === agent.id ? 'Duplicating…' : 'Duplicate' }}
+                                        {{ duplicatingId === agent.id ? t('agents.list.menu.duplicating') : t('agents.list.menu.duplicate') }}
                                     </button>
                                     <div class="card-menu-divider"></div>
                                     <button
                                         class="card-menu-item card-menu-item-danger"
                                         role="menuitem"
                                         :disabled="isOnlyAgent"
-                                        :title="isOnlyAgent ? 'Your only agent can\'t be deleted' : undefined"
+                                        :title="isOnlyAgent ? t('agents.list.menu.onlyAgent') : undefined"
                                         @click="askToDelete(agent)"
                                     >
-                                        Delete
+                                        {{ t('common.delete') }}
                                     </button>
                                 </template>
                             </div>
@@ -479,36 +481,36 @@ const getOrbStyle = (agent: Agent): Record<string, string> => {
                     <div class="badges-row">
                         <span class="badge-status" :class="{ online: agent.is_active }">
                             <span class="status-dot"></span>
-                            {{ agent.is_active ? 'Online' : 'Offline' }}
+                            {{ agent.is_active ? t('common.online') : t('common.offline') }}
                         </span>
-                        <span class="badge-integration">Web</span>
+                        <span class="badge-integration">{{ t('agents.list.badge.web') }}</span>
                         <!-- It answers only from linked sources: with none, only general answers -->
-                        <span v-if="!agent.knowledge?.length" class="badge-no-kb" title="This agent has no knowledge linked, so it can only give general answers">
-                            No knowledge
+                        <span v-if="!agent.knowledge?.length" class="badge-no-kb" :title="t('agents.list.badge.noKnowledgeTitle')">
+                            {{ t('agents.list.badge.noKnowledge') }}
                         </span>
                         <span v-if="agent.use_workflow" class="badge-workflow">
                             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
-                            Workflow
+                            {{ t('agents.list.badge.workflow') }}
                         </span>
                     </div>
 
                     <!-- Description -->
-                    <p class="agent-description">{{ agent.description || 'No description provided.' }}</p>
+                    <p class="agent-description">{{ agent.description || t('agents.list.noDescription') }}</p>
 
                     <!-- Stats -->
                     <div class="stats-divider"></div>
                     <div class="stats-row">
                         <div class="stat-item">
                             <span class="stat-value">—</span>
-                            <span class="stat-label">CHATS</span>
+                            <span class="stat-label">{{ t('agents.list.stat.chats') }}</span>
                         </div>
                         <div class="stat-item">
                             <span class="stat-value">—</span>
-                            <span class="stat-label">RESOLVED</span>
+                            <span class="stat-label">{{ t('agents.list.stat.resolved') }}</span>
                         </div>
                         <div class="stat-item">
                             <span class="stat-value">{{ agent.knowledge?.length ?? 0 }}</span>
-                            <span class="stat-label">SOURCES</span>
+                            <span class="stat-label">{{ t('agents.list.stat.sources') }}</span>
                         </div>
                     </div>
 
@@ -518,17 +520,17 @@ const getOrbStyle = (agent: Agent): Record<string, string> => {
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
                             </svg>
-                            Configure
+                            {{ t('agents.list.configure') }}
                         </button>
                         <button
                             class="btn-copy-widget"
                             :class="{ loading: widgetLoadingMap[agent.id] }"
                             :disabled="widgetLoadingMap[agent.id]"
                             @click="copyWidgetCode(agent)"
-                            title="Copy widget embed code"
+                            :title="t('agents.list.copyWidgetTitle')"
                         >
                             <div v-if="widgetLoadingMap[agent.id]" class="loading-spinner"></div>
-                            <template v-else>Copy widget</template>
+                            <template v-else>{{ t('agents.list.copyWidget') }}</template>
                         </button>
                     </div>
                 </div>
@@ -537,17 +539,17 @@ const getOrbStyle = (agent: Agent): Record<string, string> => {
             <!-- Empty search result -->
             <div v-else-if="searchQuery && agents.length > 0" class="empty-search">
                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <p>No agents match "<strong>{{ searchQuery }}</strong>"</p>
+                <i18n-t keypath="agents.list.noMatch" tag="p"><template #query><strong>{{ searchQuery }}</strong></template></i18n-t>
             </div>
 
             <!-- Empty state: no agents at all -->
             <div v-else-if="agents.length === 0" class="empty-state">
                 <div class="empty-orb"></div>
-                <h3>No agents yet</h3>
-                <p>Create your first AI agent to start handling conversations automatically.</p>
+                <h3>{{ t('agents.list.empty.title') }}</h3>
+                <p>{{ t('agents.list.empty.body') }}</p>
                 <button v-if="canManageAgents" class="create-agent-button" @click="handleCreateAgent">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-                    Create Agent
+                    {{ t('agents.list.create') }}
                 </button>
             </div>
         </div>
@@ -575,8 +577,8 @@ const getOrbStyle = (agent: Agent): Record<string, string> => {
 
         <UpgradeModal
             v-if="hasEnterpriseModule && showUpgradeModal"
-            title="Agent limit reached"
-            :description="`Your plan includes ${planLimits.maxAgents} agent${planLimits.maxAgents === 1 ? '' : 's'}. Upgrade to add more.`"
+            :title="t('agents.list.limitModal.title')"
+            :description="t('agents.list.limitModal.description', { count: planLimits.maxAgents ?? 0 }, planLimits.maxAgents ?? 0)"
             @close="closeUpgradeModal"
             @upgrade="handleUpgrade"
         />

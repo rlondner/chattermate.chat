@@ -18,6 +18,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import AgentPanelPreview from '@/components/agent/AgentPanelPreview.vue'
 import { PREVIEW_SAMPLE_COPY } from '@/webclient/copy'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 /**
  * The redesigned widget's dashboard preview, mounted for real (PanelWidget, and the

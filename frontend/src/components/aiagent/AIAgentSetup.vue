@@ -15,8 +15,9 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
-import { onMounted, ref, watch, defineAsyncComponent } from 'vue'
+import { computed, onMounted, ref, watch, defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
 import { notifySetupChanged } from '@/utils/setupEvents'
 
@@ -31,9 +32,12 @@ import { agentService } from '@/services/agent'
 import { permissionChecks } from '@/utils/permissions'
 import { AxiosError } from 'axios'
 
+const { t } = useI18n()
 const agentStorage = useAgentStorage()
 
-const error = ref<string | null>(null)
+// Held as a key so a language switch re-translates it
+const errorKey = ref<string | null>(null)
+const error = computed(() => (errorKey.value ? t(errorKey.value) : null))
 const isLoading = ref(false)
 const isAISetupMode = ref(false)
 // First-run guided setup: shown when the org has no agents (and didn't skip)
@@ -58,7 +62,7 @@ const checkAIConfig = async () => {
             // No AI config found
             isAISetupMode.value = true
         } else {
-            error.value = 'Failed to check AI configuration'
+            errorKey.value = 'aiSetup.agentSetup.checkConfig'
             console.error(err)
         }
     } finally {
@@ -74,7 +78,7 @@ const fetchAgents = async () => {
             agentStorage.setAgents(agents)
         }
     } catch (err) {
-        error.value = 'Failed to fetch agents'
+        errorKey.value = 'aiSetup.agentSetup.fetchAgents'
         console.error(err)
     } finally {
         isLoading.value = false
@@ -122,7 +126,7 @@ onMounted(async () => {
         // dropped into a creation wizard whose every step would 403.
         showOnboarding.value = permissionChecks.canManageAgents()
     } catch (err) {
-        error.value = 'Failed to load agents'
+        errorKey.value = 'aiSetup.agentSetup.loadAgents'
         console.error(err)
     } finally {
         isLoading.value = false
@@ -147,7 +151,7 @@ onMounted(async () => {
 
             <div v-else-if="isAISetupMode" class="setup-messages">
                 <div class="ai-provider-setup">
-                    <h3>Configure AI Provider</h3>
+                    <h3>{{ t('aiSetup.agentSetup.configureProvider') }}</h3>
                     <div class="ai-setup-container">
                         <AISetup @ai-setup-complete="checkAIConfig" />
                     </div>

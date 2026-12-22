@@ -53,7 +53,7 @@ provide(WIDGET_CTX, usePreviewController(toRef(props, 'customization'), previewS
 </script>
 
 <template>
-    <div class="cm-panel-preview" data-testid="panel-preview" role="region" aria-label="Widget preview" :style="{ width: `${width}px`, height: `${height}px` }">
+    <div class="cm-panel-preview" data-testid="panel-preview" role="region" :aria-label="$t('agents.panelPreview')" :style="{ width: `${width}px`, height: `${height}px` }">
         <PanelWidget />
     </div>
 </template>

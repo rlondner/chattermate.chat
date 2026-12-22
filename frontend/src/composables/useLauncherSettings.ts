@@ -15,6 +15,7 @@ limitations under the License.
 */
 
 import { apiErrorMessage } from '@/i18n/apiErrors'
+import { i18n } from '@/i18n'
 import { computed, ref, shallowRef, type Ref } from 'vue'
 import { agentService } from '@/services/agent'
 import { resolveUploadUrl } from '@/config/api'
@@ -66,6 +67,15 @@ export const LAUNCHER_BACKGROUNDS: { value: LauncherBackground; label: string }[
   { value: 'none', label: 'None' },
 ]
 
+
+type LauncherGroup = 'size' | 'shape' | 'icon' | 'animation' | 'background'
+
+/** An option's label in the active language; the raw value when no translation exists. Call at render time. */
+export function launcherLabel(group: LauncherGroup, value: string): string {
+  const { t, te } = i18n.global
+  const path = `agentCustomization.launcher.options.${group}.${value}`
+  return te(path) ? t(path) : value
+}
 
 export const LOGO_ACCEPT = 'image/png,image/webp,image/jpeg'
 const LOGO_MAX_BYTES = 1024 * 1024
@@ -132,7 +142,13 @@ export function useLauncherSettings(
 ) {
   const trialAnimation = ref<LauncherAnimation | null>(null)
   const pending = shallowRef<PendingLogo | null>(pendingLogos.get(agentId()) ?? null)
-  const logoError = ref<string | null>(null)
+  // A message key (so a language switch re-translates it) or text the server sent
+  const logoProblem = ref<{ key: string; params?: Record<string, unknown> } | { text: string } | null>(null)
+  const logoError = computed<string | null>(() => {
+    const problem = logoProblem.value
+    if (!problem) return null
+    return 'key' in problem ? i18n.global.t(problem.key, problem.params ?? {}) : problem.text
+  })
   const upsell = ref<'icon' | 'animation' | null>(null)
 
   const metadata = computed<Record<string, any>>(() => customization.value.customization_metadata ?? {})
@@ -166,7 +182,7 @@ export function useLauncherSettings(
     if (pending.value) return pending.value.url
     return customization.value.icon_url ? resolveUploadUrl(customization.value.icon_url) : null
   })
-  const logoName = computed(() => pending.value?.file?.name ?? 'Your logo')
+  const logoName = computed(() => pending.value?.file?.name ?? i18n.global.t('agentCustomization.launcher.yourLogo'))
   const logoTransparent = computed(() =>
     pending.value?.file ? pending.value.transparent : !!stored.value.logo_transparent)
 
@@ -210,14 +226,14 @@ export function useLauncherSettings(
     else pendingLogos.delete(agentId())
   }
 
-  const refuse = (message: string) => {
-    logoError.value = message
+  const refuse = (key: string, params?: Record<string, unknown>) => {
+    logoProblem.value = { key, params }
   }
 
   const pickFile = async (file: File) => {
-    logoError.value = null
-    if (!LOGO_ACCEPT.split(',').includes(file.type)) return refuse('Use a PNG, WebP or JPEG file.')
-    if (file.size > LOGO_MAX_BYTES) return refuse('That file is over 1 MB. Try a smaller one.')
+    logoProblem.value = null
+    if (!LOGO_ACCEPT.split(',').includes(file.type)) return refuse('agentCustomization.launcher.errors.fileType')
+    if (file.size > LOGO_MAX_BYTES) return refuse('agentCustomization.launcher.errors.tooLarge')
 
     const url = URL.createObjectURL(file)
     let facts: LogoFacts
@@ -225,11 +241,11 @@ export function useLauncherSettings(
       facts = await readLogo(url)
     } catch {
       URL.revokeObjectURL(url)
-      return refuse("That file isn't an image we can read.")
+      return refuse('agentCustomization.launcher.errors.unreadable')
     }
     if (Math.min(facts.width, facts.height) < LOGO_MIN_PIXELS) {
       URL.revokeObjectURL(url)
-      return refuse(`That image is too small. Use one at least ${LOGO_MIN_PIXELS} px wide and tall.`)
+      return refuse('agentCustomization.launcher.errors.tooSmall', { min: LOGO_MIN_PIXELS })
     }
 
     setPending({ file, url, transparent: facts.hasTransparency })
@@ -240,7 +256,7 @@ export function useLauncherSettings(
 
   const removeLogo = () => {
     setPending(customization.value.icon_url ? { file: null, url: null, transparent: false } : null)
-    logoError.value = null
+    logoProblem.value = null
     update({ icon: 'dots' })
   }
 
@@ -262,8 +278,8 @@ export function useLauncherSettings(
         customization.value.icon_url = undefined
       }
     } catch (error: any) {
-      logoError.value = apiErrorMessage(error, 'errors.fallback.saveLogo')
-      throw new Error(logoError.value)
+      logoProblem.value = { text: apiErrorMessage(error, 'errors.fallback.saveLogo') }
+      throw new Error(logoError.value ?? '')
     }
     setPending(null)
   }
@@ -320,12 +336,10 @@ export function launcherPreview(
   }
 }
 
-const labelOf = <T extends string>(options: { value: T; label: string }[], value: T) =>
-  options.find((option) => option.value === value)?.label ?? value
 
 /** One line for the closed Launcher section, e.g. "Small · Circle · Chat · Bounce". */
 export function launcherSummary(style: LauncherStyle): string {
-  const icon = style.icon === 'logo' ? 'Your logo' : labelOf(LAUNCHER_ICONS, style.icon)
-  return [labelOf(LAUNCHER_SIZES, style.size), labelOf(LAUNCHER_SHAPES, style.shape), icon,
-    labelOf(LAUNCHER_ANIMATIONS, style.animation)].join(' · ')
+  const icon = style.icon === 'logo' ? i18n.global.t('agentCustomization.launcher.yourLogo') : launcherLabel('icon', style.icon)
+  return [launcherLabel('size', style.size), launcherLabel('shape', style.shape), icon,
+    launcherLabel('animation', style.animation)].join(' · ')
 }

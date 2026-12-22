@@ -30,7 +30,7 @@ import { TicketsPage } from '../pages/tickets.page'
 import { WidgetAllowedDomainsPage } from '../pages/widget-allowed-domains.page'
 import { AgentCustomizationPage } from '../pages/agent-customization.page'
 import { unique } from '../support/ids'
-import { blockThirdParty } from './network'
+import { blockThirdParty, seedEnglish } from './network'
 
 export interface AgentSettings {
   /** Hand chats to the org's support group (Sam Agent) when the model asks to. */
@@ -171,6 +171,7 @@ async function newContext(browser: Browser, testInfo: TestInfo, options: Browser
     ...options,
   })
   await blockThirdParty(context)
+  await seedEnglish(context)
   return context
 }
 
@@ -188,6 +189,7 @@ export const test = base.extend<TestFixtures & Options, WorkerFixtures>({
 
   context: async ({ context, isMobile }, use) => {
     await blockThirdParty(context)
+    await seedEnglish(context)
     // On a phone the card covers the bottom of the dashboard, dialog buttons
     // included. Phones only run widget specs, which use the dashboard to set up.
     if (isMobile) await putOffFirstAsk(context)

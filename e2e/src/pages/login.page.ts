@@ -26,6 +26,16 @@ export class LoginPage {
     })
   }
 
+  /** The language switcher on the sign-in page. */
+  get languageSwitcher(): Locator {
+    return this.page.getByRole('radiogroup')
+  }
+
+  /** One language of the switcher, by its own name ("English", "Français"). */
+  language(name: string): Locator {
+    return this.languageSwitcher.getByRole('radio', { name, exact: true })
+  }
+
   get error(): Locator {
     return this.page.getByRole('alert')
   }

@@ -1,0 +1,65 @@
+import { test, expect, Dashboard, LoginPage, Sidebar } from '@e2e'
+
+test.describe('dashboard language', () => {
+  // A teammate made for the test, not the shared admin: the language is saved on
+  // the user, so switching the admin would turn every parallel spec French.
+  test('a signed-in teammate switches the dashboard to French, keeps it after a reload, and switches back @shell', async ({ makeMember, anonymousPage }) => {
+    const member = await makeMember()
+    const login = new LoginPage(anonymousPage)
+    const dashboard = new Dashboard(anonymousPage)
+    const sidebar = new Sidebar(anonymousPage)
+    try {
+      await login.goto()
+      await login.signIn(member.email, member.password)
+      await expect(anonymousPage).not.toHaveURL(/\/login/)
+      await dashboard.goto('/analytics')
+      await expect(sidebar.link('Inbox')).toBeVisible()
+      await expect(anonymousPage).toHaveTitle('Analytics · ChatterMate')
+
+      await sidebar.accountMenuButton.click()
+      await expect(sidebar.language('English')).toBeChecked()
+      await sidebar.language('Français').click()
+      await expect(sidebar.language('Français')).toBeChecked()
+      await expect(dashboard.documentRoot).toHaveAttribute('lang', 'fr')
+      await expect(sidebar.link('Boîte de réception')).toBeVisible()
+      await expect(sidebar.link('Inbox')).toBeHidden()
+      await expect(anonymousPage).toHaveTitle('Analyses · ChatterMate')
+
+      // The choice is saved on the user and cached in the browser: a reload stays French
+      await anonymousPage.reload()
+      await expect(sidebar.link('Boîte de réception')).toBeVisible()
+      await expect(dashboard.documentRoot).toHaveAttribute('lang', 'fr')
+      await expect(anonymousPage).toHaveTitle('Analyses · ChatterMate')
+
+      // And back to English
+      await sidebar.accountMenuButton.click()
+      await sidebar.language('English').click()
+      await expect(sidebar.language('English')).toBeChecked()
+      await expect(sidebar.link('Inbox')).toBeVisible()
+      await expect(dashboard.documentRoot).toHaveAttribute('lang', 'en')
+      await expect(anonymousPage).toHaveTitle('Analytics · ChatterMate')
+    } finally {
+      // Throwaway user, but leave nothing behind should the test die half-way
+      await member.api.patch('/users/me', { data: { language: 'EN' } })
+    }
+  })
+
+  test('the sign-in page offers the language switch and remembers the choice @shell', async ({ anonymousPage }) => {
+    const login = new LoginPage(anonymousPage)
+    const dashboard = new Dashboard(anonymousPage)
+    await login.goto()
+    await expect(login.languageSwitcher).toBeVisible()
+    await expect(login.language('English')).toBeChecked()
+
+    await login.language('Français').click()
+    await expect(login.language('Français')).toBeChecked()
+    await expect(dashboard.documentRoot).toHaveAttribute('lang', 'fr')
+    // The sign-in heading is not translated yet (the auth screens come in a later
+    // slice), so only the switch itself and its persistence are asserted here.
+    await expect.poll(() => anonymousPage.evaluate(() => localStorage.getItem('cm-locale'))).toBe('fr')
+
+    await anonymousPage.reload()
+    await expect(login.language('Français')).toBeChecked()
+    await expect(dashboard.documentRoot).toHaveAttribute('lang', 'fr')
+  })
+})

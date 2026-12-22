@@ -99,6 +99,8 @@ export default defineConfig({
     contextOptions: { reducedMotion: 'reduce' },
     // CI browsers run in UTC; pin it so a local run behaves the same.
     timezoneId: 'UTC',
+    // The dashboard follows the browser language until a person picks one; pin it to English.
+    locale: 'en-US',
   },
 
   projects,

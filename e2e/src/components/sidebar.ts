@@ -49,6 +49,16 @@ export class Sidebar {
     return this.page.getByRole('menuitemcheckbox')
   }
 
+  /** The language switcher inside the open account menu. */
+  get languageSwitcher(): Locator {
+    return this.page.getByRole('menu').getByRole('radiogroup')
+  }
+
+  /** One language of the account menu's switcher, by its own name ("English", "Français"). */
+  language(name: string): Locator {
+    return this.languageSwitcher.getByRole('radio', { name, exact: true })
+  }
+
   /** Open the Settings group so its links can be found (no-op when already open). */
   async openSettings(): Promise<void> {
     if ((await this.settingsToggle.getAttribute('aria-expanded')) !== 'true') {

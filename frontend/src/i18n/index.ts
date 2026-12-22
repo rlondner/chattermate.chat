@@ -10,6 +10,7 @@ import enWordpress from '@/locales/en/wordpress.json'
 import enInbox from '@/locales/en/inbox.json'
 import enNotifications from '@/locales/en/notifications.json'
 import enPwa from '@/locales/en/pwa.json'
+import enTickets from '@/locales/en/tickets.json'
 import { normalizeLocale, resolveLocale, type Locale } from './locale'
 import { primevueEn, primevueFr } from './primevue-fr'
 
@@ -31,6 +32,7 @@ const en = {
   inbox: enInbox,
   notifications: enNotifications,
   pwa: enPwa,
+  tickets: enTickets,
 }
 type Messages = typeof en
 

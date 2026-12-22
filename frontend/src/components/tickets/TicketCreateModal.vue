@@ -17,6 +17,7 @@ limitations under the License.
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
+import { useI18n } from 'vue-i18n'
 import { ticketService } from '@/services/tickets'
 import { peopleService } from '@/services/people'
 import type { PersonListItem } from '@/types/people'
@@ -35,6 +36,7 @@ const emit = defineEmits<{
   (e: 'created', detail: TicketDetail): void
 }>()
 
+const { t } = useI18n()
 const title = ref('')
 const description = ref('')
 const priority = ref<TicketPriority>('medium')
@@ -117,11 +119,11 @@ async function submit() {
       customer_email: !linkSession ? customerEmail.value.trim() || undefined : undefined,
       customer_name: !linkSession ? customerName.value.trim() || undefined : undefined,
     })
-    toast.success(`Ticket ${detail.ticket.display_number} created`)
+    toast.success(t('tickets.create.created', { number: detail.ticket.display_number }))
     emit('created', detail)
     emit('close')
   } catch (e: any) {
-    toast.error(e?.message || 'Failed to create the ticket')
+    toast.error(e?.message || t('errors.ticket.failedToCreateTheTicket'))
   } finally {
     isSubmitting.value = false
   }
@@ -133,8 +135,8 @@ async function submit() {
     <div v-if="open" class="modal-overlay" @click="emit('close')">
       <div class="modal" @click.stop>
         <div class="modal-header">
-          <div class="modal-title">New ticket</div>
-          <button class="close-btn" @click="emit('close')">×</button>
+          <div class="modal-title">{{ $t('tickets.newTicket') }}</div>
+          <button class="close-btn" :aria-label="$t('common.close')" @click="emit('close')">×</button>
         </div>
         <div class="modal-body">
           <div v-if="sessionId" class="source-toggle">
@@ -143,50 +145,50 @@ async function submit() {
               :class="{ active: !fromConversation }"
               @click="fromConversation = false"
             >
-              Blank
+              {{ $t('tickets.create.blank') }}
             </button>
             <button
               class="source-option"
               :class="{ active: fromConversation }"
               @click="useConversationDraft"
             >
-              From conversation
+              {{ $t('tickets.create.fromConversation') }}
             </button>
           </div>
 
           <div v-if="fromConversation" class="draft-note">
             <span class="draft-glyph">✎</span>
-            <span v-if="isDrafting">Drafting from the conversation…</span>
+            <span v-if="isDrafting">{{ $t('tickets.create.drafting') }}</span>
             <span v-else>
-              Drafted from
-              <span class="mono">{{ sessionLabel || 'the conversation' }}</span>
-              — edit anything.
+              {{ $t('tickets.create.draftedFrom') }}
+              <span class="mono">{{ sessionLabel || $t('tickets.create.theConversation') }}</span>
+              {{ $t('tickets.create.editAnything') }}
             </span>
           </div>
 
-          <label class="field-label">Title</label>
+          <label class="field-label">{{ $t('tickets.fields.title') }}</label>
           <input
             v-model="title"
             class="field-input"
-            placeholder="Short summary of the issue…"
+            :placeholder="$t('tickets.create.titlePlaceholder')"
             maxlength="500"
           />
 
-          <label class="field-label">Description</label>
+          <label class="field-label">{{ $t('tickets.fields.description') }}</label>
           <textarea
             v-model="description"
             class="field-textarea"
-            placeholder="What's happening? Include any error, customer impact, and steps…"
+            :placeholder="$t('tickets.descriptionPlaceholder')"
           ></textarea>
 
           <template v-if="!fromConversation">
-            <label class="field-label">Customer email <span class="optional">(optional — used to notify them)</span></label>
+            <label class="field-label">{{ $t('tickets.create.customerEmail') }} <span class="optional">{{ $t('tickets.create.customerEmailOptional') }}</span></label>
             <input
               v-model="customerEmail"
               class="field-input"
               type="email"
               list="ticket-customer-suggestions"
-              placeholder="customer@company.com"
+              :placeholder="$t('tickets.fields.emailPlaceholder')"
               maxlength="320"
             />
             <datalist id="ticket-customer-suggestions">
@@ -200,17 +202,17 @@ async function submit() {
             </datalist>
 
             <template v-if="customerEmail.trim()">
-              <label class="field-label">Customer name <span class="optional">(optional)</span></label>
+              <label class="field-label">{{ $t('tickets.create.customerName') }} <span class="optional">{{ $t('tickets.create.optional') }}</span></label>
               <input
                 v-model="customerName"
                 class="field-input"
-                placeholder="Jane Doe"
+                :placeholder="$t('tickets.fields.namePlaceholder')"
                 maxlength="200"
               />
             </template>
           </template>
 
-          <label class="field-label">Priority</label>
+          <label class="field-label">{{ $t('tickets.fields.priority') }}</label>
           <div class="priority-pills">
             <button
               v-for="p in PRIORITIES"
@@ -225,9 +227,9 @@ async function submit() {
           </div>
         </div>
         <div class="modal-footer">
-          <button class="btn-secondary" @click="emit('close')">Cancel</button>
+          <button class="btn-secondary" @click="emit('close')">{{ $t('common.cancel') }}</button>
           <button class="btn-primary" :disabled="!title.trim() || isSubmitting" @click="submit">
-            {{ isSubmitting ? 'Creating…' : 'Create ticket' }}
+            {{ isSubmitting ? $t('tickets.create.creating') : $t('tickets.create.submit') }}
           </button>
         </div>
       </div>

@@ -18,9 +18,11 @@ limitations under the License.
 import { apiErrorMessage } from '@/i18n/apiErrors'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { toast } from 'vue-sonner'
+import { useI18n } from 'vue-i18n'
 import { dbConnectorService } from '@/services/tickets'
 import type { DbConnector, DbConnectorTable } from '@/types/ticket'
 
+const { t } = useI18n()
 const connectors = ref<DbConnector[]>([])
 const isLoading = ref(true)
 const loadError = ref<string | null>(null)
@@ -146,11 +148,11 @@ async function discover() {
           ...sshPayload(),
         })
     if (!result.ok) {
-      discoverError.value = result.error || 'Connection failed'
+      discoverError.value = result.error || t('errors.fallback.connectionFailed')
       discoveredTables.value = null
     } else {
       discoveredTables.value = result.tables
-      toast.success(`Connected — ${result.tables.length} tables discovered`)
+      toast.success(t('tickets.db.connectedDiscovered', { count: result.tables.length }, result.tables.length))
     }
   } catch (err: any) {
     discoverError.value = apiErrorMessage(err, 'errors.fallback.connectionFailed')
@@ -181,7 +183,7 @@ function toggleMask(columnName: string, masked: boolean) {
 
 async function saveConnector() {
   if (!selectedTables.value.size) {
-    toast.error('Select at least one table — nothing is queryable otherwise')
+    toast.error(t('tickets.db.selectTable'))
     return
   }
   isSaving.value = true
@@ -195,14 +197,14 @@ async function saveConnector() {
     }
     if (editingConnector.value) {
       await dbConnectorService.update(editingConnector.value.id, policy)
-      toast.success('Connector updated')
+      toast.success(t('tickets.db.updated'))
     } else {
       await dbConnectorService.create({
         name: form.name, engine: form.engine, host: form.host, port: form.port,
         database: form.database, username: form.username, password: form.password,
         enabled: true, ...sshPayload(), ...policy,
       })
-      toast.success('Database connector created')
+      toast.success(t('tickets.db.created'))
     }
     showForm.value = false
     editingConnector.value = null
@@ -237,11 +239,11 @@ async function toggleEnabled(connector: DbConnector, enabled: boolean) {
 }
 
 async function removeConnector(connector: DbConnector) {
-  if (!confirm(`Delete connector "${connector.name}"? The AI loses this database access.`)) return
+  if (!confirm(t('tickets.db.deleteConfirm', { name: connector.name }))) return
   try {
     await dbConnectorService.remove(connector.id)
     await fetchConnectors()
-    toast.success('Connector deleted')
+    toast.success(t('tickets.db.deleted'))
   } catch (err: any) {
     toast.error(apiErrorMessage(err, 'errors.fallback.deleteConnector'))
   }
@@ -252,7 +254,7 @@ onMounted(fetchConnectors)
 
 <template>
   <div class="db-connectors">
-    <div v-if="isLoading" class="state-note">Loading…</div>
+    <div v-if="isLoading" class="state-note">{{ $t('common.loading') }}…</div>
     <div v-else-if="loadError" class="state-note">{{ loadError }}</div>
 
     <template v-else>
@@ -267,14 +269,14 @@ onMounted(fetchConnectors)
                 class="test-tag mono"
                 :class="{ ok: connector.last_test_ok }"
               >
-                {{ connector.last_test_ok ? 'connected' : 'connection failed' }}
+                {{ connector.last_test_ok ? $t('tickets.db.connected') : $t('tickets.db.connectionFailed') }}
               </span>
             </div>
             <div class="connector-sub mono">
               {{ connector.username }}@{{ connector.host }}:{{ connector.port }}/{{ connector.database }}
-              · {{ (connector.allowed_tables || []).length }} tables allowed
-              · {{ (connector.masked_columns || []).length }} masked columns
-              · {{ Object.keys(connector.row_scope || {}).length }} customer-scoped
+              · {{ $t('tickets.db.tablesAllowed', { count: (connector.allowed_tables || []).length }, (connector.allowed_tables || []).length) }}
+              · {{ $t('tickets.db.maskedColumns', { count: (connector.masked_columns || []).length }, (connector.masked_columns || []).length) }}
+              · {{ $t('tickets.db.customerScoped', { count: Object.keys(connector.row_scope || {}).length }, Object.keys(connector.row_scope || {}).length) }}
             </div>
           </div>
           <label class="enable-toggle">
@@ -283,26 +285,26 @@ onMounted(fetchConnectors)
               :checked="connector.enabled"
               @change="toggleEnabled(connector, ($event.target as HTMLInputElement).checked)"
             />
-            Active
+            {{ $t('tickets.db.active') }}
           </label>
-          <button class="small-btn" @click="editTables(connector)">Edit tables</button>
-          <button class="small-btn danger" @click="removeConnector(connector)">Delete</button>
+          <button class="small-btn" @click="editTables(connector)">{{ $t('tickets.db.editTables') }}</button>
+          <button class="small-btn danger" @click="removeConnector(connector)">{{ $t('common.delete') }}</button>
         </div>
       </div>
 
       <button v-if="!showForm" class="add-connector" @click="openCreateForm">
-        ＋ Connect a database
+        ＋ {{ $t('tickets.db.connectDatabase') }}
       </button>
 
       <div v-if="showForm" class="create-form">
         <template v-if="!editingConnector">
           <div class="form-grid">
             <label class="form-field">
-              <span class="field-label">Name</span>
-              <input v-model="form.name" class="field-input" placeholder="Production replica" />
+              <span class="field-label">{{ $t('tickets.db.name') }}</span>
+              <input v-model="form.name" class="field-input" :placeholder="$t('tickets.db.namePlaceholder')" />
             </label>
             <label class="form-field">
-              <span class="field-label">Engine</span>
+              <span class="field-label">{{ $t('tickets.db.engine') }}</span>
               <select
                 v-model="form.engine"
                 class="field-input"
@@ -313,27 +315,27 @@ onMounted(fetchConnectors)
               </select>
             </label>
             <label class="form-field">
-              <span class="field-label">Host</span>
+              <span class="field-label">{{ $t('tickets.db.host') }}</span>
               <input v-model="form.host" class="field-input mono" placeholder="db-replica.internal" />
             </label>
             <label class="form-field">
-              <span class="field-label">Port</span>
+              <span class="field-label">{{ $t('tickets.db.port') }}</span>
               <input v-model.number="form.port" type="number" class="field-input mono" />
             </label>
             <label class="form-field">
-              <span class="field-label">Database</span>
+              <span class="field-label">{{ $t('tickets.db.database') }}</span>
               <input v-model="form.database" class="field-input mono" />
             </label>
             <label class="form-field">
-              <span class="field-label">Username</span>
+              <span class="field-label">{{ $t('tickets.db.username') }}</span>
               <input v-model="form.username" class="field-input mono" placeholder="readonly_user" />
             </label>
             <label class="form-field">
-              <span class="field-label">Password</span>
+              <span class="field-label">{{ $t('tickets.db.password') }}</span>
               <input v-model="form.password" type="password" class="field-input mono" />
             </label>
             <label class="form-field">
-              <span class="field-label">Max rows per query</span>
+              <span class="field-label">{{ $t('tickets.db.maxRows') }}</span>
               <input v-model.number="form.max_rows" type="number" min="1" max="1000" class="field-input mono" />
             </label>
           </div>
@@ -342,41 +344,41 @@ onMounted(fetchConnectors)
             <label class="ssh-toggle">
               <input v-model="form.ssh_enabled" type="checkbox" />
               <span>
-                Connect through an SSH tunnel
-                <span class="ssh-hint">— for databases behind a bastion / jump host (typical in production)</span>
+                {{ $t('tickets.db.sshTunnel') }}
+                <span class="ssh-hint">{{ $t('tickets.db.sshHint') }}</span>
               </span>
             </label>
             <div v-if="form.ssh_enabled" class="ssh-fields">
               <p class="ssh-note">
-                The host and port above are resolved from the SSH host's network.
+                {{ $t('tickets.db.sshNote') }}
               </p>
               <div class="form-grid">
                 <label class="form-field">
-                  <span class="field-label">SSH host</span>
+                  <span class="field-label">{{ $t('tickets.db.sshHost') }}</span>
                   <input v-model="form.ssh_host" class="field-input mono" placeholder="bastion.example.com" />
                 </label>
                 <label class="form-field">
-                  <span class="field-label">SSH port</span>
+                  <span class="field-label">{{ $t('tickets.db.sshPort') }}</span>
                   <input v-model.number="form.ssh_port" type="number" class="field-input mono" />
                 </label>
                 <label class="form-field">
-                  <span class="field-label">SSH username</span>
+                  <span class="field-label">{{ $t('tickets.db.sshUsername') }}</span>
                   <input v-model="form.ssh_username" class="field-input mono" placeholder="ec2-user" />
                 </label>
                 <label class="form-field">
-                  <span class="field-label">Authentication</span>
+                  <span class="field-label">{{ $t('tickets.db.authentication') }}</span>
                   <select v-model="form.ssh_auth" class="field-input">
-                    <option value="key">Private key</option>
-                    <option value="password">Password</option>
+                    <option value="key">{{ $t('tickets.db.privateKeyOption') }}</option>
+                    <option value="password">{{ $t('tickets.db.password') }}</option>
                   </select>
                 </label>
                 <label v-if="form.ssh_auth === 'password'" class="form-field wide">
-                  <span class="field-label">SSH password</span>
+                  <span class="field-label">{{ $t('tickets.db.sshPassword') }}</span>
                   <input v-model="form.ssh_password" type="password" class="field-input mono" />
                 </label>
                 <template v-else>
                   <label class="form-field wide">
-                    <span class="field-label">Private key (PEM / OpenSSH)</span>
+                    <span class="field-label">{{ $t('tickets.db.privateKey') }}</span>
                     <textarea
                       v-model="form.ssh_private_key"
                       class="field-input mono key-input"
@@ -385,7 +387,7 @@ onMounted(fetchConnectors)
                     ></textarea>
                   </label>
                   <label class="form-field">
-                    <span class="field-label">Key passphrase (optional)</span>
+                    <span class="field-label">{{ $t('tickets.db.passphrase') }}</span>
                     <input v-model="form.ssh_private_key_passphrase" type="password" class="field-input mono" />
                   </label>
                 </template>
@@ -394,12 +396,13 @@ onMounted(fetchConnectors)
           </div>
 
           <p class="tip-note">
-            Tip: use a read-only replica and a database user with SELECT-only grants — a second
-            fence beneath ChatterMate's own guardrails.
+            {{ $t('tickets.db.tip') }}
           </p>
         </template>
         <div v-else class="editing-note">
-          Editing table access for <strong>{{ editingConnector.name }}</strong>
+          <i18n-t keypath="tickets.db.editingAccess" tag="span">
+            <template #name><strong>{{ editingConnector.name }}</strong></template>
+          </i18n-t>
         </div>
 
         <div class="discover-row">
@@ -408,31 +411,29 @@ onMounted(fetchConnectors)
             :disabled="isDiscovering"
             @click="discover"
           >
-            {{ isDiscovering ? 'Connecting…' : discoveredTables ? 'Re-test connection' : 'Test connection' }}
+            {{ isDiscovering ? $t('tickets.db.connecting') : discoveredTables ? $t('tickets.db.retest') : $t('tickets.db.test') }}
           </button>
           <span v-if="discoveredTables" class="discover-result">
             <font-awesome-icon :icon="['fas', 'check']" />
-            {{ discoveredTables.length }} tables discovered — select what the AI may query
+            {{ $t('tickets.db.discovered', { count: discoveredTables.length }, discoveredTables.length) }}
           </span>
           <span v-else-if="discoverError" class="discover-error">{{ discoverError }}</span>
         </div>
 
         <div v-if="discoveredTables && scopedTableCount" class="scope-key-row">
           <label class="scope-label">
-            Match the customer by
+            {{ $t('tickets.db.matchBy') }}
             <select v-model="rowScopeKey" class="scope-select">
-              <option value="email">Email address</option>
-              <option value="phone">Phone number</option>
+              <option value="email">{{ $t('tickets.db.emailAddress') }}</option>
+              <option value="phone">{{ $t('tickets.db.phoneNumber') }}</option>
             </select>
           </label>
           <span class="scope-key-hint">
             <template v-if="rowScopeKey === 'email'">
-              The ticket customer's email is matched against the column you pick per
-              table, ignoring case.
+              {{ $t('tickets.db.matchEmail') }}
             </template>
             <template v-else>
-              The ticket customer's phone is matched exactly against the column you pick
-              per table, so store it in the same format on both sides.
+              {{ $t('tickets.db.matchPhone') }}
             </template>
           </span>
         </div>
@@ -450,7 +451,7 @@ onMounted(fetchConnectors)
                     @change="toggleTable(table, ($event.target as HTMLInputElement).checked)"
                   />
                   <span class="table-name mono">{{ table.table }}</span>
-                  <span class="col-count">{{ table.columns.length }} cols</span>
+                  <span class="col-count">{{ $t('tickets.db.cols', { count: table.columns.length }, table.columns.length) }}</span>
                   <span v-if="rowScope[tableKey(table)]" class="scope-chip mono">
                     <font-awesome-icon :icon="['fas', 'user-shield']" />
                     {{ rowScope[tableKey(table)] }}
@@ -461,7 +462,7 @@ onMounted(fetchConnectors)
                   class="mask-toggle"
                   @click="expandedTable = expandedTable === tableKey(table) ? null : tableKey(table)"
                 >
-                  {{ expandedTable === tableKey(table) ? 'Hide columns' : 'Column masking' }}
+                  {{ expandedTable === tableKey(table) ? $t('tickets.db.hideColumns') : $t('tickets.db.columnMasking') }}
                 </button>
               </div>
               <div v-if="expandedTable === tableKey(table)" class="column-list">
@@ -473,33 +474,29 @@ onMounted(fetchConnectors)
                     :class="{ masked: maskedColumns.has(column.name.toLowerCase()) }"
                     @click="toggleMask(column.name, !maskedColumns.has(column.name.toLowerCase()))"
                   >
-                    {{ maskedColumns.has(column.name.toLowerCase()) ? 'Masked' : 'Visible' }}
+                    {{ maskedColumns.has(column.name.toLowerCase()) ? $t('tickets.db.masked') : $t('tickets.db.visible') }}
                   </button>
                 </div>
                 <p class="mask-hint">
-                  Masked columns are hidden before the AI ever sees them — queries referencing
-                  them are rejected outright. Masking applies by column name across this connector.
+                  {{ $t('tickets.db.maskHint') }}
                 </p>
 
                 <div class="scope-row">
                   <label class="scope-label">
-                    Restrict to the ticket's customer
+                    {{ $t('tickets.db.restrict') }}
                     <select
                       class="scope-select mono"
                       :value="rowScope[tableKey(table)] || ''"
                       @change="setRowScope(table, ($event.target as HTMLSelectElement).value)"
                     >
-                      <option value="">Not restricted — all rows readable</option>
+                      <option value="">{{ $t('tickets.db.notRestricted') }}</option>
                       <option v-for="column in table.columns" :key="column.name" :value="column.name">
                         {{ column.name }}
                       </option>
                     </select>
                   </label>
                   <p class="mask-hint">
-                    Pick the column holding the customer's identity. The AI's queries are
-                    rewritten to read only that customer's rows — it cannot widen them, and
-                    a ticket with no known customer can't query this table at all. Leave
-                    unrestricted for reference data that belongs to nobody in particular.
+                    {{ $t('tickets.db.restrictHint') }}
                   </p>
                 </div>
               </div>
@@ -508,14 +505,14 @@ onMounted(fetchConnectors)
         </div>
 
         <div class="form-actions">
-          <button class="cancel-btn" @click="showForm = false; editingConnector = null">Cancel</button>
+          <button class="cancel-btn" @click="showForm = false; editingConnector = null">{{ $t('common.cancel') }}</button>
           <button
             v-if="discoveredTables"
             class="save-btn"
             :disabled="isSaving"
             @click="saveConnector"
           >
-            {{ isSaving ? 'Saving…' : editingConnector ? 'Save changes' : 'Save connector' }}
+            {{ isSaving ? $t('tickets.db.saving') : editingConnector ? $t('tickets.db.saveChanges') : $t('tickets.db.saveConnector') }}
           </button>
         </div>
       </div>

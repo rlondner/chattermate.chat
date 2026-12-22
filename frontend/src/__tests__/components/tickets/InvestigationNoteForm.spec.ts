@@ -15,8 +15,11 @@ limitations under the License.
 */
 
 import { afterEach, describe, expect, it } from 'vitest'
-import { mount, type VueWrapper } from '@vue/test-utils'
+import { config, mount, type VueWrapper } from '@vue/test-utils'
 import InvestigationNoteForm from '@/components/tickets/InvestigationNoteForm.vue'
+import { i18n } from '@/i18n'
+
+config.global.plugins = [...(config.global.plugins ?? []), i18n]
 
 // attachTo puts the component in the real document so focus can be asserted,
 // and VTU only takes it back out on unmount — without this the forms pile up

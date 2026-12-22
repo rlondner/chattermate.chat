@@ -17,6 +17,8 @@ limitations under the License.
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { formatNumber } from '@/i18n/format'
 import type { Ticket } from '@/types/ticket'
 import { formatSlaCountdown, ticketInitials } from './ticketMeta'
 import { useUsers } from '@/composables/useUsers'
@@ -33,6 +35,7 @@ const emit = defineEmits<{
 }>()
 
 const router = useRouter()
+const { t } = useI18n()
 const { users, fetchUsers } = useUsers()
 const isPickingAssignee = ref(false)
 
@@ -75,14 +78,14 @@ const csat = computed(() => {
     return {
       state: 'scored' as const,
       score,
-      label: `${score}/5`,
+      label: t('tickets.sidePanel.csatScore', { score: formatNumber(score) }),
       color: score >= 4 ? 'var(--c-positive)' : score >= 3 ? 'var(--c-warn)' : 'var(--c-danger)',
     }
   }
   if (awaitingAnswer) {
-    return { state: 'pending' as const, score: 0, label: 'Pending', color: 'var(--muted2)' }
+    return { state: 'pending' as const, score: 0, label: t('tickets.sidePanel.pending'), color: 'var(--muted2)' }
   }
-  return { state: 'not-requested' as const, score: 0, label: 'Not requested', color: 'var(--faint)' }
+  return { state: 'not-requested' as const, score: 0, label: t('tickets.sidePanel.notRequested'), color: 'var(--faint)' }
 })
 
 function openConversation() {
@@ -102,21 +105,21 @@ function pickAssignee(userId: string | null) {
 <template>
   <aside class="side-panel">
     <div class="panel-card">
-      <div class="card-label">Assignee</div>
+      <div class="card-label">{{ $t('tickets.fields.assignee') }}</div>
       <div class="assignee-row">
         <span class="avatar" :class="{ ai: !assigneeName }">
           {{ ticketInitials(assigneeName) }}
         </span>
         <div class="assignee-info">
-          <div class="assignee-name">{{ assigneeName || 'ChatterMate AI' }}</div>
-          <div class="assignee-sub">{{ assigneeName ? 'Human agent' : 'Unassigned — AI handles' }}</div>
+          <div class="assignee-name">{{ assigneeName || $t('tickets.actors.ai') }}</div>
+          <div class="assignee-sub">{{ assigneeName ? $t('tickets.sidePanel.humanAgent') : $t('tickets.sidePanel.unassignedAi') }}</div>
         </div>
         <button v-if="canManage" class="change-btn" @click="isPickingAssignee = !isPickingAssignee">
-          Change
+          {{ $t('tickets.sidePanel.change') }}
         </button>
       </div>
       <div v-if="isPickingAssignee" class="assignee-picker">
-        <button class="picker-option" @click="pickAssignee(null)">ChatterMate AI (unassign)</button>
+        <button class="picker-option" @click="pickAssignee(null)">{{ $t('tickets.sidePanel.unassign') }}</button>
         <button
           v-for="user in users"
           :key="user.id"
@@ -130,13 +133,13 @@ function pickAssignee(userId: string | null) {
 
     <div class="panel-card">
       <div class="card-label-row">
-        <div class="card-label">Customer</div>
+        <div class="card-label">{{ $t('tickets.fields.customer') }}</div>
         <button
           v-if="canManage && !isEditingCustomer"
           class="change-btn"
           @click="startCustomerEdit"
         >
-          {{ ticket.customer ? 'Edit' : 'Add' }}
+          {{ ticket.customer ? $t('common.edit') : $t('tickets.add') }}
         </button>
       </div>
       <template v-if="isEditingCustomer">
@@ -144,23 +147,23 @@ function pickAssignee(userId: string | null) {
           v-model="customerEmailDraft"
           type="email"
           class="customer-input"
-          placeholder="customer@company.com"
+          :placeholder="$t('tickets.fields.emailPlaceholder')"
           maxlength="320"
         />
         <input
           v-model="customerNameDraft"
           class="customer-input"
-          placeholder="Name (optional)"
+          :placeholder="$t('tickets.sidePanel.namePlaceholder')"
           maxlength="200"
         />
         <div class="customer-edit-actions">
-          <button class="customer-cancel" @click="isEditingCustomer = false">Cancel</button>
+          <button class="customer-cancel" @click="isEditingCustomer = false">{{ $t('common.cancel') }}</button>
           <button
             class="customer-save"
             :disabled="!customerEmailDraft.trim()"
             @click="saveCustomer"
           >
-            Save
+            {{ $t('common.save') }}
           </button>
         </div>
       </template>
@@ -169,39 +172,39 @@ function pickAssignee(userId: string | null) {
           {{ (ticket.customer.full_name || ticket.customer.email || '?')[0]?.toUpperCase() }}
         </span>
         <div>
-          <div class="assignee-name">{{ ticket.customer.full_name || 'Customer' }}</div>
+          <div class="assignee-name">{{ ticket.customer.full_name || $t('tickets.actors.customer') }}</div>
           <div class="assignee-sub">{{ ticket.customer.email }}</div>
         </div>
       </div>
       <div v-else class="no-customer">
-        No customer linked — notifications can't be sent for this ticket.
+        {{ $t('tickets.sidePanel.noCustomer') }}
       </div>
     </div>
 
     <div v-if="linkedSessionIds.length" class="panel-card">
-      <div class="card-label">Linked conversation</div>
-      <button class="open-conversation" @click="openConversation">Open conversation →</button>
+      <div class="card-label">{{ $t('tickets.sidePanel.linkedConversation') }}</div>
+      <button class="open-conversation" @click="openConversation">{{ $t('tickets.sidePanel.openConversation') }}</button>
     </div>
 
     <div class="panel-card">
-      <div class="card-label">SLA</div>
+      <div class="card-label">{{ $t('tickets.sla.title') }}</div>
       <div class="sla-row">
-        <span class="sla-label">First response</span>
+        <span class="sla-label">{{ $t('tickets.sla.firstResponse') }}</span>
         <span class="sla-value" :style="{ color: firstResponseMet ? 'var(--c-positive)' : 'var(--muted2)' }">
           <template v-if="firstResponseMet">
-            <font-awesome-icon :icon="['fas', 'check']" /> Met
+            <font-awesome-icon :icon="['fas', 'check']" /> {{ $t('tickets.sla.met') }}
           </template>
-          <template v-else>Pending</template>
+          <template v-else>{{ $t('tickets.sidePanel.pending') }}</template>
         </span>
       </div>
       <div class="sla-row">
-        <span class="sla-label">Resolution</span>
+        <span class="sla-label">{{ $t('tickets.sla.resolution') }}</span>
         <span class="sla-value mono" :style="{ color: sla.color }">{{ sla.label }}</span>
       </div>
     </div>
 
     <div class="panel-card">
-      <div class="card-label">CSAT</div>
+      <div class="card-label">{{ $t('tickets.csat') }}</div>
       <div class="csat-row">
         <span v-if="csat.state === 'scored'" class="csat-stars" :style="{ color: csat.color }">
           <font-awesome-icon
@@ -213,28 +216,28 @@ function pickAssignee(userId: string | null) {
         <span class="sla-value" :style="{ color: csat.color }">{{ csat.label }}</span>
       </div>
       <p class="csat-note">
-        <template v-if="csat.state === 'scored'">Rated by the customer on the linked conversation.</template>
-        <template v-else-if="csat.state === 'pending'">Asked on close — waiting for the customer to rate.</template>
-        <template v-else-if="linkedSessionIds.length">Asked automatically when the ticket is closed.</template>
-        <template v-else>No linked conversation to rate, so CSAT isn't collected for this ticket.</template>
+        <template v-if="csat.state === 'scored'">{{ $t('tickets.sidePanel.csatScored') }}</template>
+        <template v-else-if="csat.state === 'pending'">{{ $t('tickets.sidePanel.csatPending') }}</template>
+        <template v-else-if="linkedSessionIds.length">{{ $t('tickets.sidePanel.csatAuto') }}</template>
+        <template v-else>{{ $t('tickets.sidePanel.csatNone') }}</template>
       </p>
     </div>
 
     <div v-if="ticket.intent || ticket.ai_summary" class="panel-card">
-      <div class="card-label">AI triage</div>
+      <div class="card-label">{{ $t('tickets.sidePanel.aiTriage') }}</div>
       <div v-if="ticket.intent" class="triage-row">
-        <span class="sla-label">Intent</span>
+        <span class="sla-label">{{ $t('tickets.sidePanel.intent') }}</span>
         <span class="sla-value mono">{{ ticket.intent }}</span>
       </div>
       <div v-if="ticket.triage_confidence != null" class="triage-row">
-        <span class="sla-label">Confidence</span>
-        <span class="sla-value mono">{{ ticket.triage_confidence.toFixed(2) }}</span>
+        <span class="sla-label">{{ $t('tickets.sidePanel.confidence') }}</span>
+        <span class="sla-value mono">{{ formatNumber(ticket.triage_confidence, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</span>
       </div>
       <p v-if="ticket.ai_summary" class="triage-summary">{{ ticket.ai_summary }}</p>
     </div>
 
     <div v-if="ticket.external_ref_id" class="panel-card">
-      <div class="card-label">External reference</div>
+      <div class="card-label">{{ $t('tickets.sidePanel.externalRef') }}</div>
       <a
         :href="ticket.external_ref_url || '#'"
         target="_blank"

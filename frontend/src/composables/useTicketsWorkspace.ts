@@ -16,6 +16,7 @@ limitations under the License.
 
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { i18n } from '@/i18n'
 import { ticketService } from '@/services/tickets'
 import { useTicketSocket } from '@/composables/useTicketSocket'
 import type { Pagination, TicketListFilters, TicketListItem, TicketStats } from '@/types/ticket'
@@ -118,7 +119,7 @@ export function useTicketsWorkspace() {
     } catch (e: any) {
       if (!silent) {
         planGated.value = /plan/i.test(e?.message || '')
-        error.value = e?.message || 'Failed to load tickets'
+        error.value = e?.message || i18n.global.t('errors.ticket.failedToLoadTickets')
       }
     } finally {
       isLoading.value = false

@@ -18,12 +18,11 @@ limitations under the License.
 import { apiErrorMessage } from '@/i18n/apiErrors'
 import { onMounted, reactive, ref } from 'vue'
 import { toast } from 'vue-sonner'
+import { useI18n } from 'vue-i18n'
 import { mcpService } from '@/services/mcp'
 import type { MCPTool, MCPToolReferences, MCPTransportType } from '@/types/mcp'
 import {
   CONNECTOR_GUIDANCE_EXAMPLE,
-  CONNECTOR_GUIDANCE_HINT,
-  CONNECTOR_GUIDANCE_LABEL,
   DEFAULT_MCP_TIMEOUT,
   SECRET_MASK,
   clampMCPTimeout,
@@ -36,6 +35,7 @@ import elasticsearchLogo from '@/assets/elasticsearch-logo.svg'
 import sentryLogo from '@/assets/sentry-logo.svg'
 import cloudwatchLogo from '@/assets/cloudwatch-logo.svg'
 
+const { t } = useI18n()
 const props = defineProps<{ selectedIds: number[] }>()
 const emit = defineEmits<{ (e: 'update:selected-ids', ids: number[]): void }>()
 
@@ -53,12 +53,14 @@ const isDeleting = ref(false)
 // One-click starting points for the common observability platforms. All
 // values are placeholders the user edits — any other platform with an MCP
 // server works through the Custom tile.
+// `descKey` is a message key, resolved at render time (and when a preset seeds the
+// form) so the text follows the active language.
 const PRESETS = [
   {
     key: 'grafana',
     name: 'Grafana',
     logo: grafanaLogo,
-    desc: 'Loki, Prometheus, Elastic & CloudWatch via your Grafana data sources',
+    descKey: 'tickets.connectors.presets.grafana',
     transport: 'http' as MCPTransportType,
     url: 'http://your-mcp-grafana-host:8000/mcp',
     envLines: '',
@@ -76,7 +78,7 @@ const PRESETS = [
     key: 'elasticsearch',
     name: 'Elasticsearch',
     logo: elasticsearchLogo,
-    desc: 'Query indices, mappings and logs via Agent Builder (Elastic 9.2+ or Serverless)',
+    descKey: 'tickets.connectors.presets.elasticsearch',
     transport: 'http' as MCPTransportType,
     url: 'https://your-kibana-host/api/agent_builder/mcp',
     headerLines: 'Authorization=ApiKey <api-key>',
@@ -88,7 +90,7 @@ const PRESETS = [
     key: 'sentry',
     name: 'Sentry',
     logo: sentryLogo,
-    desc: 'Errors, issues and traces',
+    descKey: 'tickets.connectors.presets.sentry',
     transport: 'http' as MCPTransportType,
     url: 'https://mcp.sentry.dev/mcp',
     headerLines: 'Authorization=Bearer <sentry-token>',
@@ -100,7 +102,7 @@ const PRESETS = [
     key: 'cloudwatch',
     name: 'CloudWatch',
     logo: cloudwatchLogo,
-    desc: 'AWS logs, metrics and alarms',
+    descKey: 'tickets.connectors.presets.cloudwatch',
     transport: 'stdio' as MCPTransportType,
     url: '',
     headerLines: '',
@@ -126,7 +128,7 @@ const form = reactive({
 function applyPreset(preset: (typeof PRESETS)[0] | null) {
   Object.assign(form, {
     name: preset?.name || '',
-    description: preset?.desc || '',
+    description: preset ? t(preset.descKey) : '',
     transport: preset?.transport || 'http',
     url: preset?.url || '',
     headerLines: preset?.headerLines || '',
@@ -134,7 +136,7 @@ function applyPreset(preset: (typeof PRESETS)[0] | null) {
     args: preset?.args || '',
     envLines: preset?.envLines || '',
     timeout: DEFAULT_MCP_TIMEOUT,
-    // Never seeded from the preset: its `desc` is a one-line marketing
+    // Never seeded from the preset: its description is a one-line marketing
     // subtitle, and shipping that as prompt text is the exact failure this
     // field exists to fix.
     usageGuidance: '',
@@ -204,7 +206,7 @@ async function saveConnector() {
       await fetchConnectors()
       showForm.value = false
       editingId.value = null
-      toast.success(`${updated.name} updated`)
+      toast.success(t('tickets.connectors.updated', { name: updated.name }))
       return
     }
     const created = await mcpService.createMCPTool({ ...formPayload(), enabled: true })
@@ -212,7 +214,7 @@ async function saveConnector() {
     // New investigation connectors are opted in immediately.
     emit('update:selected-ids', [...props.selectedIds, created.id])
     showForm.value = false
-    toast.success(`${created.name} connected`)
+    toast.success(t('tickets.connectors.connected', { name: created.name }))
   } catch (err: any) {
     const fallback = editingId.value !== null
       ? 'errors.fallback.updateConnector'
@@ -255,7 +257,7 @@ async function deleteConnector() {
       emit('update:selected-ids', props.selectedIds.filter((id) => id !== target.id))
     }
     deleteTarget.value = null
-    toast.success(`${target.name} removed`)
+    toast.success(t('tickets.connectors.removed', { name: target.name }))
   } catch (err: any) {
     toast.error(apiErrorMessage(err, 'errors.fallback.removeConnector'))
   } finally {
@@ -282,64 +284,64 @@ onMounted(fetchConnectors)
         class="preset-tile"
         @click="applyPreset(preset)"
       >
-        <img :src="preset.logo" :alt="`${preset.name} logo`" class="preset-logo" />
+        <img :src="preset.logo" :alt="$t('tickets.connectors.logoAlt', { name: preset.name })" class="preset-logo" />
         <span class="preset-name">{{ preset.name }}</span>
-        <span class="preset-desc">{{ preset.desc }}</span>
+        <span class="preset-desc">{{ $t(preset.descKey) }}</span>
       </button>
       <button class="preset-tile custom" @click="applyPreset(null)">
         <span class="preset-icon"><font-awesome-icon :icon="['fas', 'plus']" /></span>
-        <span class="preset-name">Add MCP connector</span>
-        <span class="preset-desc">Any platform with an MCP server — Splunk, Datadog, New Relic, your own</span>
+        <span class="preset-name">{{ $t('tickets.connectors.addMcp') }}</span>
+        <span class="preset-desc">{{ $t('tickets.connectors.addMcpDesc') }}</span>
       </button>
     </div>
 
     <div v-if="showForm" class="create-form">
-      <div v-if="editingId !== null" class="form-title">Editing {{ form.name || 'connector' }}</div>
+      <div v-if="editingId !== null" class="form-title">{{ $t('tickets.connectors.editing', { name: form.name || $t('tickets.connectors.connectorFallback') }) }}</div>
       <div class="form-grid">
         <label class="form-field">
-          <span class="field-label">Name</span>
-          <input v-model="form.name" class="field-input" placeholder="Grafana production" />
+          <span class="field-label">{{ $t('tickets.connectors.name') }}</span>
+          <input v-model="form.name" class="field-input" :placeholder="$t('tickets.connectors.namePlaceholder')" />
         </label>
         <label class="form-field">
-          <span class="field-label">Transport</span>
+          <span class="field-label">{{ $t('tickets.connectors.transport') }}</span>
           <select v-model="form.transport" class="field-input">
-            <option value="http">HTTP (streamable)</option>
+            <option value="http">{{ $t('tickets.connectors.transportHttp') }}</option>
             <option value="sse">SSE</option>
-            <option value="stdio">STDIO (local command)</option>
+            <option value="stdio">{{ $t('tickets.connectors.transportStdio') }}</option>
           </select>
         </label>
         <template v-if="form.transport !== 'stdio'">
           <label class="form-field wide">
-            <span class="field-label">Server URL</span>
+            <span class="field-label">{{ $t('tickets.connectors.serverUrl') }}</span>
             <input v-model="form.url" class="field-input mono" placeholder="https://host/mcp" />
           </label>
           <label class="form-field wide">
-            <span class="field-label">Headers (one per line, KEY=value)</span>
+            <span class="field-label">{{ $t('tickets.connectors.headers') }}</span>
             <textarea v-model="form.headerLines" class="field-input mono" rows="2"></textarea>
             <span v-if="editingId !== null" class="field-note">
-              Stored values show as {{ SECRET_MASK }} — leave them to keep the current credential.
+              {{ $t('tickets.connectors.maskNote', { mask: SECRET_MASK }) }}
             </span>
           </label>
         </template>
         <template v-else>
           <label class="form-field">
-            <span class="field-label">Command</span>
+            <span class="field-label">{{ $t('tickets.connectors.command') }}</span>
             <input v-model="form.command" class="field-input mono" placeholder="npx" />
           </label>
           <label class="form-field">
-            <span class="field-label">Arguments</span>
+            <span class="field-label">{{ $t('tickets.connectors.arguments') }}</span>
             <input v-model="form.args" class="field-input mono" placeholder="-y @elastic/mcp-server-elasticsearch" />
           </label>
           <label class="form-field wide">
-            <span class="field-label">Environment (one per line, KEY=value)</span>
+            <span class="field-label">{{ $t('tickets.connectors.environment') }}</span>
             <textarea v-model="form.envLines" class="field-input mono" rows="3"></textarea>
             <span v-if="editingId !== null" class="field-note">
-              Stored values show as {{ SECRET_MASK }} — leave them to keep the current credential.
+              {{ $t('tickets.connectors.maskNote', { mask: SECRET_MASK }) }}
             </span>
           </label>
         </template>
         <label class="form-field">
-          <span class="field-label">Timeout (seconds)</span>
+          <span class="field-label">{{ $t('tickets.connectors.timeout') }}</span>
           <input
             v-model.number="form.timeout"
             type="number"
@@ -347,28 +349,28 @@ onMounted(fetchConnectors)
             max="300"
             class="field-input"
           />
-          <span class="field-note">Handshake and per-call limit. Raise it for slow first launches.</span>
+          <span class="field-note">{{ $t('tickets.connectors.timeoutNote') }}</span>
         </label>
         <div class="form-field wide">
           <GuidanceTextarea
             v-model="form.usageGuidance"
-            :label="CONNECTOR_GUIDANCE_LABEL"
-            :hint="CONNECTOR_GUIDANCE_HINT"
+            :label="$t('tickets.connectors.guidanceLabel')"
+            :hint="$t('tickets.connectors.guidanceHint')"
             :example="CONNECTOR_GUIDANCE_EXAMPLE"
             :rows="5"
           />
         </div>
       </div>
       <div class="form-actions">
-        <button class="cancel-btn" @click="cancelForm">Cancel</button>
+        <button class="cancel-btn" @click="cancelForm">{{ $t('common.cancel') }}</button>
         <button class="connect-btn" :disabled="isSaving || !form.name.trim()" @click="saveConnector">
-          <template v-if="editingId !== null">{{ isSaving ? 'Saving…' : 'Save changes' }}</template>
-          <template v-else>{{ isSaving ? 'Connecting…' : 'Connect' }}</template>
+          <template v-if="editingId !== null">{{ isSaving ? $t('tickets.connectors.saving') : $t('tickets.connectors.saveChanges') }}</template>
+          <template v-else>{{ isSaving ? $t('tickets.connectors.connecting') : $t('tickets.connectors.connect') }}</template>
         </button>
       </div>
     </div>
 
-    <div v-if="isLoading" class="state-note">Loading connectors…</div>
+    <div v-if="isLoading" class="state-note">{{ $t('tickets.connectors.loading') }}</div>
     <div v-else-if="loadError" class="state-note">{{ loadError }}</div>
     <div v-else-if="connectors.length" class="connector-list">
       <div v-for="connector in connectors" :key="connector.id" class="connector-row">
@@ -383,43 +385,43 @@ onMounted(fetchConnectors)
             <div class="connector-name">
               {{ connector.name }}
               <span class="transport-tag mono">{{ connector.transport_type }}</span>
-              <span v-if="!connector.enabled" class="disabled-tag mono">disabled</span>
-              <span v-if="connector.usage_guidance" class="guided-tag mono" title="The AI has guidance for this source">guided</span>
+              <span v-if="!connector.enabled" class="disabled-tag mono">{{ $t('tickets.connectors.disabled') }}</span>
+              <span v-if="connector.usage_guidance" class="guided-tag mono" :title="$t('tickets.connectors.guidedTitle')">{{ $t('tickets.connectors.guided') }}</span>
             </div>
             <div class="connector-sub mono">
               {{ connector.url || [connector.command, ...(connector.args || [])].join(' ') }}
             </div>
           </div>
-          <span class="use-label">Use in investigations</span>
+          <span class="use-label">{{ $t('tickets.connectors.useInInvestigations') }}</span>
         </label>
         <div class="row-actions">
-          <button class="row-btn" @click="startEdit(connector)">Edit</button>
-          <button class="row-btn danger" @click="requestDelete(connector)">Delete</button>
+          <button class="row-btn" @click="startEdit(connector)">{{ $t('common.edit') }}</button>
+          <button class="row-btn danger" @click="requestDelete(connector)">{{ $t('common.delete') }}</button>
         </div>
       </div>
     </div>
     <div v-else class="state-note">
-      No connectors yet — connect one above so the AI can gather evidence from your logs and metrics.
+      {{ $t('tickets.connectors.none') }}
     </div>
 
     <div v-if="deleteTarget" class="confirm-overlay" @click.self="deleteTarget = null">
       <div class="confirm-box">
-        <h4 class="confirm-title">Delete {{ deleteTarget.name }}?</h4>
+        <h4 class="confirm-title">{{ $t('tickets.connectors.deleteTitle', { name: deleteTarget.name }) }}</h4>
         <p class="confirm-text">
-          Its stored credentials are deleted with it. This cannot be undone.
+          {{ $t('tickets.connectors.deleteText') }}
         </p>
         <ul v-if="deleteRefs && (deleteRefs.agents.length || deleteRefs.used_in_investigations)" class="confirm-refs">
           <li v-if="deleteRefs.used_in_investigations">
-            It is selected for investigations — it will be deselected.
+            {{ $t('tickets.connectors.deleteSelected') }}
           </li>
           <li v-if="deleteRefs.agents.length">
-            Linked to {{ deleteRefs.agents.join(', ') }} — the link will be removed.
+            {{ $t('tickets.connectors.deleteLinked', { agents: deleteRefs.agents.join(', ') }) }}
           </li>
         </ul>
         <div class="form-actions">
-          <button class="cancel-btn" @click="deleteTarget = null">Cancel</button>
+          <button class="cancel-btn" @click="deleteTarget = null">{{ $t('common.cancel') }}</button>
           <button class="danger-btn" :disabled="isDeleting" @click="deleteConnector">
-            {{ isDeleting ? 'Deleting…' : 'Delete connector' }}
+            {{ isDeleting ? $t('tickets.connectors.deleting') : $t('tickets.connectors.deleteConnector') }}
           </button>
         </div>
       </div>
@@ -427,8 +429,9 @@ onMounted(fetchConnectors)
 
     <div class="lock-note">
       <font-awesome-icon :icon="['fas', 'lock']" />
-      Read-only — connectors attach to the <strong>investigation agent only</strong>, never the
-      customer-facing chat agent.
+      <i18n-t keypath="tickets.connectors.readOnly" tag="span">
+        <template #strong><strong>{{ $t('tickets.connectors.readOnlyStrong') }}</strong></template>
+      </i18n-t>
     </div>
   </div>
 </template>

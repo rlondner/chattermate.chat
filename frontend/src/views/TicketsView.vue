@@ -17,7 +17,8 @@ limitations under the License.
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { formatDistanceToNow } from 'date-fns'
+import { useI18n } from 'vue-i18n'
+import { formatNumber, formatRelative } from '@/i18n/format'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { useTicketsWorkspace } from '@/composables/useTicketsWorkspace'
 import { formatSlaCountdown, ticketInitials } from '@/components/tickets/ticketMeta'
@@ -30,6 +31,7 @@ import TicketCreateModal from '@/components/tickets/TicketCreateModal.vue'
 import { permissionChecks } from '@/utils/permissions'
 
 const router = useRouter()
+const { t } = useI18n()
 const {
   tickets, stats, pagination, page, filters, phase,
   error, planGated, hasActiveFilters, refresh, clearFilters,
@@ -43,12 +45,15 @@ const canManage = permissionChecks.canManageTickets()
 const csatSub = computed(() => {
   const s = stats.value
   if (!s) return ''
-  const window = `last ${s.csat_window_days} days`
+  const window = t('tickets.stats.lastDays', { count: s.csat_window_days }, s.csat_window_days)
   if (!s.csat_responses) return window
   const parts: string[] = []
-  if (s.csat_ai_avg != null) parts.push(`AI ${s.csat_ai_avg.toFixed(1)}`)
-  if (s.csat_human_avg != null) parts.push(`human ${s.csat_human_avg.toFixed(1)}`)
-  return parts.length ? parts.join(' · ') : `${s.csat_responses} rated · ${window}`
+  const one = { minimumFractionDigits: 1, maximumFractionDigits: 1 }
+  if (s.csat_ai_avg != null) parts.push(t('tickets.stats.csatAi', { value: formatNumber(s.csat_ai_avg, one) }))
+  if (s.csat_human_avg != null) parts.push(t('tickets.stats.csatHuman', { value: formatNumber(s.csat_human_avg, one) }))
+  return parts.length
+    ? parts.join(' · ')
+    : t('tickets.stats.rated', { count: formatNumber(s.csat_responses), window }, s.csat_responses)
 })
 
 const csatColor = computed(() => {
@@ -58,32 +63,33 @@ const csatColor = computed(() => {
 })
 
 const statChips = computed(() => [
-  { label: 'Open', value: stats.value?.open ?? '—', color: 'var(--c-info)', alert: false },
-  { label: 'Awaiting approval', value: stats.value?.awaiting_approval ?? '—', color: 'var(--c-warn)', alert: false },
+  { label: t('tickets.stats.open'), value: stats.value?.open ?? '—', color: 'var(--c-info)', alert: false },
+  { label: t('tickets.stats.awaitingApproval'), value: stats.value?.awaiting_approval ?? '—', color: 'var(--c-warn)', alert: false },
   {
-    label: 'SLA breaching',
+    label: t('tickets.stats.slaBreaching'),
     value: stats.value?.sla_breaching ?? '—',
     color: 'var(--c-danger)',
     alert: (stats.value?.sla_breaching ?? 0) > 0,
   },
   {
-    label: 'AI-resolved',
-    value: stats.value?.ai_resolved_pct_7d != null ? `${stats.value.ai_resolved_pct_7d}%` : '—',
+    label: t('tickets.stats.aiResolved'),
+    value: stats.value?.ai_resolved_pct_7d != null ? t('tickets.stats.percent', { value: formatNumber(stats.value.ai_resolved_pct_7d) }) : '—',
     color: 'var(--c-positive)',
     alert: false,
-    sub: 'last 7 days',
+    sub: t('tickets.stats.last7Days'),
   },
   {
-    label: 'CSAT',
-    value: stats.value?.csat_avg != null ? `${stats.value.csat_avg.toFixed(1)}/5` : '—',
+    label: t('tickets.csat'),
+    value: stats.value?.csat_avg != null
+      ? t('tickets.stats.outOfFive', { value: formatNumber(stats.value.csat_avg, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })
+      : '—',
     color: csatColor.value,
     alert: false,
     sub: csatSub.value,
   },
 ])
 
-const timeAgo = (iso?: string | null) =>
-  iso ? formatDistanceToNow(new Date(iso), { addSuffix: false }) : ''
+const timeAgo = (iso?: string | null) => (iso ? formatRelative(iso) : '')
 
 function openTicket(id: string) {
   router.push(`/tickets/${id}`)
@@ -95,13 +101,11 @@ function openTicket(id: string) {
   <div class="tickets-view">
     <div class="page-header">
       <div>
-        <h1 class="page-title">Tickets</h1>
-        <p class="page-subtitle">
-          The AI investigates in the open — every conclusion traces back to evidence.
-        </p>
+        <h1 class="page-title">{{ $t('tickets.title') }}</h1>
+        <p class="page-subtitle">{{ $t('tickets.subtitle') }}</p>
       </div>
       <button v-if="canManage" class="new-ticket-btn" @click="showCreateModal = true">
-        <span class="plus">+</span> New ticket
+        <span class="plus">+</span> {{ $t('tickets.newTicket') }}
       </button>
     </div>
 
@@ -126,13 +130,13 @@ function openTicket(id: string) {
       <TicketFilterBar :filters="filters" />
 
       <div class="ticket-table">
-        <div class="table-scroll" tabindex="0" aria-label="Tickets">
+        <div class="table-scroll" tabindex="0" :aria-label="$t('tickets.title')">
           <div class="table-head">
-            <span>Ticket</span><span>Title</span><span>Status</span><span>Priority</span>
-            <span>AI state</span><span>Assignee / SLA</span><span class="right">Updated</span>
+            <span>{{ $t('tickets.columns.ticket') }}</span><span>{{ $t('tickets.fields.title') }}</span><span>{{ $t('tickets.fields.status') }}</span><span>{{ $t('tickets.fields.priority') }}</span>
+            <span>{{ $t('tickets.columns.aiState') }}</span><span>{{ $t('tickets.columns.assigneeSla') }}</span><span class="right">{{ $t('tickets.columns.updated') }}</span>
           </div>
 
-          <div v-if="phase === 'loading'" class="table-loading">Loading tickets…</div>
+          <div v-if="phase === 'loading'" class="table-loading">{{ $t('tickets.loading') }}</div>
 
           <template v-else-if="phase === 'populated'">
             <div
@@ -155,7 +159,7 @@ function openTicket(id: string) {
                 <span
                   class="avatar"
                   :class="{ 'avatar-ai': !ticket.assignee_name }"
-                  :title="ticket.assignee_name || 'ChatterMate AI'"
+                  :title="ticket.assignee_name || $t('tickets.actors.ai')"
                 >
                   {{ ticketInitials(ticket.assignee_name) }}
                 </span>
@@ -179,10 +183,10 @@ function openTicket(id: string) {
         </div>
 
         <div v-if="pagination && pagination.total_pages > 1" class="pager">
-          <button class="pager-btn" :disabled="page <= 1" @click="page--">← Prev</button>
-          <span class="pager-info">Page {{ pagination.page }} of {{ pagination.total_pages }}</span>
+          <button class="pager-btn" :disabled="page <= 1" @click="page--">{{ $t('tickets.pager.prev') }}</button>
+          <span class="pager-info">{{ $t('tickets.pager.info', { page: pagination.page, total: pagination.total_pages }) }}</span>
           <button class="pager-btn" :disabled="page >= pagination.total_pages" @click="page++">
-            Next →
+            {{ $t('tickets.pager.next') }}
           </button>
         </div>
       </div>

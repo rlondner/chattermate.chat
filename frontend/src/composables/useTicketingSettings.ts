@@ -16,6 +16,7 @@ limitations under the License.
 
 import { onMounted, ref } from 'vue'
 import { toast } from 'vue-sonner'
+import { i18n } from '@/i18n'
 import { ticketService } from '@/services/tickets'
 import type { TicketSettings } from '@/types/ticket'
 
@@ -34,7 +35,7 @@ export function useTicketingSettings() {
       planGated.value = false
     } catch (e: any) {
       planGated.value = /plan/i.test(e?.message || '')
-      error.value = e?.message || 'Failed to load ticketing settings'
+      error.value = e?.message || i18n.global.t('errors.ticket.failedToLoadTicketingSettings')
     } finally {
       isLoading.value = false
     }
@@ -47,10 +48,10 @@ export function useTicketingSettings() {
     Object.assign(settings.value, patch)
     try {
       settings.value = await ticketService.updateSettings(patch)
-      toast.success('Ticketing settings saved')
+      toast.success(i18n.global.t('tickets.settings.saved'))
     } catch (e: any) {
       settings.value = previous
-      toast.error(e?.message || 'Failed to save ticketing settings')
+      toast.error(e?.message || i18n.global.t('errors.ticket.failedToSaveTicketingSettings'))
     } finally {
       isSaving.value = false
     }

@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { formatNumber } from '@/i18n/format'
 import type { InvestigationHypothesis, TicketProposal } from '@/types/ticket'
 import InvestigationNoteForm from './InvestigationNoteForm.vue'
 
@@ -65,11 +66,8 @@ function submitReject(reason: string) {
       <div class="banner-head">
         <font-awesome-icon :icon="['fas', 'hourglass-half']" class="banner-icon pending" />
         <div>
-          <div class="banner-title">AI proposes a resolution — awaiting your approval</div>
-          <div class="banner-sub">
-            Approving resolves the ticket and sends the customer message below. ChatterMate never
-            executes infrastructure changes — any fix stays with your team.
-          </div>
+          <div class="banner-title">{{ $t('tickets.approval.pendingTitle') }}</div>
+          <div class="banner-sub">{{ $t('tickets.approval.pendingSub') }}</div>
         </div>
         <span v-if="proposal.confidence != null" class="confidence-chip mono">
           {{ proposal.confidence.toFixed(2) }}
@@ -77,16 +75,16 @@ function submitReject(reason: string) {
       </div>
 
       <div class="proposal-body">
-        <div class="block-label">Proposed resolution</div>
+        <div class="block-label">{{ $t('tickets.approval.proposedResolution') }}</div>
         <p class="proposal-text">{{ proposal.summary }}</p>
         <template v-if="proposal.customer_message">
-          <div class="block-label">Message to the customer</div>
+          <div class="block-label">{{ $t('tickets.approval.customerMessage') }}</div>
           <p class="proposal-text customer">{{ proposal.customer_message }}</p>
         </template>
         <button v-if="bestHypothesis" class="reasoning-link" @click="jumpToHypothesis">
-          Reasoning: H{{ bestHypothesis.idx }} · Validated
+          {{ $t('tickets.approval.reasoning', { idx: bestHypothesis.idx }) }}
           <template v-if="bestHypothesis.confidence != null">
-            · confidence {{ bestHypothesis.confidence.toFixed(2) }}
+            {{ $t('tickets.approval.reasoningConfidence', { value: formatNumber(bestHypothesis.confidence, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }) }}
           </template>
           <font-awesome-icon :icon="['fas', 'arrow-down']" />
         </button>
@@ -95,17 +93,17 @@ function submitReject(reason: string) {
       <div v-if="canApprove" class="banner-actions">
         <template v-if="!isRejecting">
           <button class="reject-btn" :disabled="isSubmitting" @click="isRejecting = true">
-            Reject…
+            {{ $t('tickets.approval.reject') }}
           </button>
           <button class="approve-btn" :disabled="isSubmitting" @click="approve">
             <font-awesome-icon :icon="['fas', 'check']" />
-            Approve &amp; resolve
+            {{ $t('tickets.approval.approve') }}
           </button>
         </template>
         <InvestigationNoteForm
           v-else
-          placeholder="Why is this wrong? Your note guides the next investigation…"
-          submit-label="Reject proposal"
+          :placeholder="$t('tickets.approval.rejectPlaceholder')"
+          :submit-label="$t('tickets.approval.rejectSubmit')"
           tone="danger"
           :busy="isSubmitting"
           @cancel="isRejecting = false"
@@ -113,12 +111,12 @@ function submitReject(reason: string) {
         >
           <label class="reinvestigate-row">
             <input v-model="reinvestigate" type="checkbox" />
-            Re-run the investigation with this feedback
+            {{ $t('tickets.approval.reinvestigate') }}
           </label>
         </InvestigationNoteForm>
       </div>
       <div v-else class="banner-sub">
-        You don't have permission to approve AI actions on tickets.
+        {{ $t('tickets.approval.noPermission') }}
       </div>
     </template>
 
@@ -127,11 +125,13 @@ function submitReject(reason: string) {
       <div class="banner-head">
         <font-awesome-icon :icon="['fas', 'circle-check']" class="banner-icon approved" />
         <div>
-          <div class="banner-title">Proposal approved</div>
+          <div class="banner-title">{{ $t('tickets.approval.approvedTitle') }}</div>
           <div class="banner-sub">
-            <template v-if="proposal.decided_by_name">By {{ proposal.decided_by_name }} — </template>
-            the ticket was resolved and the customer notified. Any infrastructure change is
-            performed by your team, not ChatterMate.
+            {{
+              proposal.decided_by_name
+                ? $t('tickets.approval.approvedSubBy', { name: proposal.decided_by_name })
+                : $t('tickets.approval.approvedSub')
+            }}
           </div>
         </div>
       </div>
@@ -141,9 +141,9 @@ function submitReject(reason: string) {
       <div class="banner-head">
         <font-awesome-icon :icon="['fas', 'circle-xmark']" class="banner-icon rejected" />
         <div>
-          <div class="banner-title">Proposal rejected</div>
+          <div class="banner-title">{{ $t('tickets.approval.rejectedTitle') }}</div>
           <div class="banner-sub">
-            <template v-if="proposal.decided_by_name">By {{ proposal.decided_by_name }}. </template>
+            <template v-if="proposal.decided_by_name">{{ $t('tickets.approval.rejectedBy', { name: proposal.decided_by_name }) }} </template>
             <template v-if="proposal.reject_reason">“{{ proposal.reject_reason }}”</template>
           </div>
         </div>

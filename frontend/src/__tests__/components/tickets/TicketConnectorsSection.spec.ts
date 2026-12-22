@@ -15,10 +15,13 @@ limitations under the License.
 */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount } from '@vue/test-utils'
+import { config, flushPromises, mount } from '@vue/test-utils'
 import TicketConnectorsSection from '@/components/tickets/TicketConnectorsSection.vue'
 import { mcpService } from '@/services/mcp'
 import type { MCPTool } from '@/types/mcp'
+import { i18n } from '@/i18n'
+
+config.global.plugins = [...(config.global.plugins ?? []), i18n]
 
 vi.mock('@/services/mcp', () => ({
   mcpService: {

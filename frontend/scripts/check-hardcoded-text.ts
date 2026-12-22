@@ -28,6 +28,10 @@ const CONVERTED_AREAS = [
   'components/inbox',
   'components/notifications',
   'components/pwa',
+  'views/TicketsView.vue',
+  'views/TicketDetailView.vue',
+  'views/settings/TicketingSettings.vue',
+  'components/tickets',
 ]
 
 /** Words that may stay literal: brand and product names. */

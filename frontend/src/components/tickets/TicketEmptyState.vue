@@ -23,16 +23,14 @@ const emit = defineEmits<{ (e: 'clear'): void; (e: 'create'): void }>()
   <div class="empty-state">
     <div class="glyph">∅</div>
     <template v-if="filtered">
-      <div class="title">No tickets match</div>
-      <div class="hint">Try clearing a filter, or open a fresh one.</div>
-      <button class="action" @click="emit('clear')">Clear filters</button>
+      <div class="title">{{ $t('tickets.empty.filteredTitle') }}</div>
+      <div class="hint">{{ $t('tickets.empty.filteredHint') }}</div>
+      <button class="action" @click="emit('clear')">{{ $t('tickets.empty.clearFilters') }}</button>
     </template>
     <template v-else>
-      <div class="title">No tickets yet</div>
-      <div class="hint">
-        Tickets open here when your chat AI escalates an issue — or create one yourself.
-      </div>
-      <button class="action" @click="emit('create')">New ticket</button>
+      <div class="title">{{ $t('tickets.empty.title') }}</div>
+      <div class="hint">{{ $t('tickets.empty.hint') }}</div>
+      <button class="action" @click="emit('create')">{{ $t('tickets.newTicket') }}</button>
     </template>
   </div>
 </template>

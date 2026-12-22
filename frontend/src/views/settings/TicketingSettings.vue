@@ -17,6 +17,7 @@ limitations under the License.
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
+import { useI18n } from 'vue-i18n'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { useTicketingSettings } from '@/composables/useTicketingSettings'
 import { PRIORITIES, priorityMeta } from '@/components/tickets/ticketMeta'
@@ -26,49 +27,16 @@ import { apiPath } from '@/config/api'
 import { userService } from '@/services/user'
 import type { SlaTarget, TicketPriority } from '@/types/ticket'
 
+const { t } = useI18n()
 const { settings, isLoading, isSaving, error, planGated, save } = useTicketingSettings()
 
 // Autonomy cards: each enumerates exactly what the AI may do at that level.
+// Titles and capability names are message keys, resolved in the template.
+const CAPS = ['triage', 'propose', 'message', 'close'] as const
 const AUTONOMY_CARDS = [
-  {
-    level: 1,
-    tier: 'L1',
-    title: 'Investigate only',
-    caps: [
-      { label: 'Triage & investigate', ok: true },
-      { label: 'Propose resolution', ok: false },
-      { label: 'Message customer', ok: false },
-      { label: 'Close ticket', ok: false },
-    ],
-    warn: false,
-    disabled: false,
-  },
-  {
-    level: 2,
-    tier: 'L2',
-    title: 'Propose, human approves',
-    caps: [
-      { label: 'Triage & investigate', ok: true },
-      { label: 'Propose resolution', ok: true },
-      { label: 'Message customer', ok: false },
-      { label: 'Close ticket', ok: false },
-    ],
-    warn: false,
-    disabled: false,
-  },
-  {
-    level: 3,
-    tier: 'L3',
-    title: 'Auto-resolve & notify',
-    caps: [
-      { label: 'Triage & investigate', ok: true },
-      { label: 'Propose resolution', ok: true },
-      { label: 'Message customer', ok: true },
-      { label: 'Close ticket', ok: true },
-    ],
-    warn: true,
-    disabled: false,
-  },
+  { level: 1, tier: 'L1', key: 'l1', caps: [true, false, false, false], warn: false, disabled: false },
+  { level: 2, tier: 'L2', key: 'l2', caps: [true, true, false, false], warn: false, disabled: false },
+  { level: 3, tier: 'L3', key: 'l3', caps: [true, true, true, true], warn: true, disabled: false },
 ]
 
 const webhookUrl = computed(() => {
@@ -82,7 +50,7 @@ function copyWebhookUrl() {
   if (!webhookUrl.value) return
   navigator.clipboard
     .writeText(webhookUrl.value)
-    .then(() => toast.success('Webhook URL copied'))
+    .then(() => toast.success(t('tickets.settings.webhookCopied')))
     .catch(() => {})
 }
 
@@ -113,11 +81,14 @@ watch(settings, (next) => {
   confirmationTimeout.value = next.confirmation_timeout_hours
 })
 
+// Customer-bound: these defaults are sent to customers, so they stay fixed English
+// regardless of the agent's UI language (the textareas below edit them).
 const defaultCreated =
   "Hi [customer] — we've opened ticket [ticket] about your issue and our team is on it. We'll keep you posted."
 const defaultResolved =
   "Good news [customer] — ticket [ticket] is resolved. Here's what happened and what we did to fix it. Reply if anything's still off."
 
+// Sample values for the customer-bound preview; not UI text.
 const preview = (template: string) =>
   template.replace(/\[customer\]/g, 'Northwind').replace(/\[ticket\]/g, 'TKT-2038')
 
@@ -145,23 +116,18 @@ function saveAll() {
   <DashboardLayout>
   <div class="ticketing-settings">
     <div class="page-header">
-      <h1 class="page-title">Ticketing settings</h1>
-      <p class="page-subtitle">
-        Set exactly what the AI is allowed to do — every action is gated by the autonomy level
-        you choose.
-      </p>
+      <h1 class="page-title">{{ $t('tickets.settings.title') }}</h1>
+      <p class="page-subtitle">{{ $t('tickets.settings.subtitle') }}</p>
     </div>
 
-    <div v-if="isLoading" class="state-msg">Loading…</div>
+    <div v-if="isLoading" class="state-msg">{{ $t('common.loading') }}…</div>
     <div v-else-if="planGated || error" class="state-msg">{{ error }}</div>
 
     <template v-else-if="settings">
       <!-- AUTONOMY -->
       <section class="section">
-        <h2 class="section-title">Autonomy level</h2>
-        <p class="section-hint">
-          The AI never exceeds this level. Higher levels still log every action for audit.
-        </p>
+        <h2 class="section-title">{{ $t('tickets.settings.autonomy') }}</h2>
+        <p class="section-hint">{{ $t('tickets.settings.autonomyHint') }}</p>
         <div class="autonomy-grid">
           <div
             v-for="card in AUTONOMY_CARDS"
@@ -178,23 +144,22 @@ function saveAll() {
                 <span class="radio-dot"></span>
               </span>
               <span class="tier">{{ card.tier }}</span>
-              <span v-if="card.disabled" class="soon-tag">Coming soon</span>
+              <span v-if="card.disabled" class="soon-tag">{{ $t('tickets.settings.comingSoon') }}</span>
             </div>
-            <div class="card-title">{{ card.title }}</div>
+            <div class="card-title">{{ $t(`tickets.settings.cards.${card.key}`) }}</div>
             <div class="caps">
-              <div v-for="cap in card.caps" :key="cap.label" class="cap" :class="{ off: !cap.ok }">
-                <span class="cap-icon" :class="cap.ok ? 'yes' : 'no'">
-                  <font-awesome-icon :icon="['fas', cap.ok ? 'check' : 'xmark']" />
+              <div v-for="(ok, i) in card.caps" :key="CAPS[i]" class="cap" :class="{ off: !ok }">
+                <span class="cap-icon" :class="ok ? 'yes' : 'no'">
+                  <font-awesome-icon :icon="['fas', ok ? 'check' : 'xmark']" />
                 </span>
-                {{ cap.label }}
+                {{ $t(`tickets.settings.caps.${CAPS[i]}`) }}
               </div>
             </div>
             <div
               v-if="card.warn && settings.autonomy_level === card.level"
               class="warn-note"
             >
-              ⚠ The AI can message customers and close tickets without review. Use only for
-              well-scoped, low-risk queues.
+              ⚠ {{ $t('tickets.settings.autonomyWarn') }}
             </div>
           </div>
         </div>
@@ -204,16 +169,16 @@ function saveAll() {
             :checked="settings.auto_investigate_on_create"
             @change="save({ auto_investigate_on_create: ($event.target as HTMLInputElement).checked })"
           />
-          Run AI triage automatically when a ticket is created
+          {{ $t('tickets.settings.autoInvestigate') }}
         </label>
       </section>
 
       <!-- SLA -->
       <section class="section">
-        <h2 class="section-title">SLA targets</h2>
+        <h2 class="section-title">{{ $t('tickets.settings.slaTargets') }}</h2>
         <div class="sla-table">
           <div class="sla-head">
-            <span>Priority</span><span>First response (min)</span><span>Resolution (min)</span>
+            <span>{{ $t('tickets.fields.priority') }}</span><span>{{ $t('tickets.settings.firstResponseMin') }}</span><span>{{ $t('tickets.settings.resolutionMin') }}</span>
           </div>
           <div v-for="p in PRIORITIES" :key="p" class="sla-row">
             <span class="sla-priority" :style="{ color: priorityMeta(p).color }">
@@ -229,53 +194,54 @@ function saveAll() {
       <!-- CUSTOMER COMMS -->
       <section class="section">
         <div class="section-head-row">
-          <h2 class="section-title">Customer communications</h2>
+          <h2 class="section-title">{{ $t('tickets.settings.comms') }}</h2>
           <label class="toggle-row inline">
             <input
               type="checkbox"
               :checked="settings.csat_enabled"
               @change="save({ csat_enabled: ($event.target as HTMLInputElement).checked })"
             />
-            Collect CSAT after resolution
+            {{ $t('tickets.settings.collectCsat') }}
           </label>
         </div>
         <p class="section-hint">
-          Customer emails are sent from your connected email inbox —
-          <router-link to="/settings/integrations" class="hint-link">connect one under Integrations</router-link>
-          to send from your own domain; otherwise ChatterMate's address is used.
+          <i18n-t keypath="tickets.settings.commsHint" tag="span">
+            <template #link>
+              <router-link to="/settings/integrations" class="hint-link">{{ $t('tickets.settings.commsHintLink') }}</router-link>
+            </template>
+          </i18n-t>
         </p>
         <div class="template-grid">
           <div class="template-card">
-            <div class="card-label">Template · Ticket created</div>
+            <div class="card-label">{{ $t('tickets.settings.templateCreated') }}</div>
             <textarea v-model="createdTemplate" class="template-input"></textarea>
-            <div class="card-label">Preview</div>
+            <div class="card-label">{{ $t('tickets.settings.preview') }}</div>
             <div class="template-preview">{{ preview(createdTemplate) }}</div>
           </div>
           <div class="template-card">
-            <div class="card-label">Template · Ticket resolved</div>
+            <div class="card-label">{{ $t('tickets.settings.templateResolved') }}</div>
             <textarea v-model="resolvedTemplate" class="template-input"></textarea>
-            <div class="card-label">Preview</div>
+            <div class="card-label">{{ $t('tickets.settings.preview') }}</div>
             <div class="template-preview">{{ preview(resolvedTemplate) }}</div>
           </div>
         </div>
         <div class="timeout-row">
           <span class="timeout-label">
-            Auto-close resolved tickets after
+            {{ $t('tickets.settings.autoClose') }}
           </span>
           <input v-model.number="confirmationTimeout" type="number" min="1" max="720" class="sla-input" />
-          <span class="timeout-label">hours without a customer reply</span>
+          <span class="timeout-label">{{ $t('tickets.settings.autoCloseUnit') }}</span>
         </div>
       </section>
 
       <!-- CONNECTORS -->
       <section class="section">
         <div class="section-head-row">
-          <h2 class="section-title">Investigation connectors</h2>
-          <span class="mcp-tag">via MCP</span>
+          <h2 class="section-title">{{ $t('tickets.settings.connectors') }}</h2>
+          <span class="mcp-tag">{{ $t('tickets.settings.viaMcp') }}</span>
         </div>
         <p class="section-hint">
-          Read-only access to your logs, metrics and errors so the AI can gather evidence during
-          investigations. Selected connectors are attached to every investigation run.
+          {{ $t('tickets.settings.connectorsHint') }}
         </p>
         <TicketConnectorsSection
           :selected-ids="settings.investigation_mcp_tool_ids || []"
@@ -286,16 +252,14 @@ function saveAll() {
       <!-- GUARDRAILED DATABASE ACCESS -->
       <section class="section">
         <div class="section-head-row">
-          <h2 class="section-title">Database connector</h2>
+          <h2 class="section-title">{{ $t('tickets.settings.database') }}</h2>
           <span class="lock-chip">
             <font-awesome-icon :icon="['fas', 'lock']" />
-            Read-only — the AI can never write
+            {{ $t('tickets.settings.dbReadOnly') }}
           </span>
         </div>
         <p class="section-hint">
-          Let the investigator verify facts directly in your database. Only SELECTs over tables
-          you explicitly allowlist; sensitive columns are masked before the AI ever sees them;
-          every query is validated, row-limited and audited.
+          {{ $t('tickets.settings.dbHint') }}
         </p>
         <TicketDbConnectorsSection />
       </section>
@@ -303,59 +267,56 @@ function saveAll() {
       <!-- ALERT WEBHOOK -->
       <section class="section">
         <div class="section-head-row">
-          <h2 class="section-title">Alert webhook intake</h2>
+          <h2 class="section-title">{{ $t('tickets.settings.alertWebhook') }}</h2>
           <label class="toggle-row inline">
             <input
               type="checkbox"
               :checked="settings.alert_webhook_enabled"
               @change="save({ alert_webhook_enabled: ($event.target as HTMLInputElement).checked })"
             />
-            Enabled
+            {{ $t('tickets.settings.enabled') }}
           </label>
         </div>
         <p class="section-hint">
-          Point Grafana, Datadog or CloudWatch alert webhooks here — alerts open tickets and
-          trigger investigation proactively, before a customer reports the issue. Re-fired
-          alerts attach to the existing open ticket.
+          {{ $t('tickets.settings.alertWebhookHint') }}
         </p>
         <div v-if="webhookUrl" class="webhook-row">
           <code class="webhook-url">{{ webhookUrl }}</code>
-          <button class="copy-webhook" @click="copyWebhookUrl">Copy</button>
+          <button class="copy-webhook" @click="copyWebhookUrl">{{ $t('tickets.copy') }}</button>
         </div>
       </section>
 
       <!-- JIRA ESCALATION -->
       <section class="section">
         <div class="section-head-row">
-          <h2 class="section-title">Jira escalation</h2>
+          <h2 class="section-title">{{ $t('tickets.settings.jira') }}</h2>
           <label class="toggle-row inline">
             <input
               type="checkbox"
               :checked="settings.jira_escalation_enabled"
               @change="save({ jira_escalation_enabled: ($event.target as HTMLInputElement).checked })"
             />
-            Enabled
+            {{ $t('tickets.settings.enabled') }}
           </label>
         </div>
         <p class="section-hint">
-          One-way sync: tickets at or above the chosen priority also open a Jira issue (using
-          your connected Jira and the agent's project). ChatterMate stays the source of truth.
+          {{ $t('tickets.settings.jiraHint') }}
         </p>
         <div v-if="settings.jira_escalation_enabled" class="jira-row">
-          <span class="timeout-label">Escalate tickets with priority</span>
+          <span class="timeout-label">{{ $t('tickets.settings.jiraEscalate') }}</span>
           <select
             class="sla-input jira-select"
             :value="settings.jira_escalation_priority || 'urgent'"
             @change="save({ jira_escalation_priority: ($event.target as HTMLSelectElement).value as TicketPriority })"
           >
-            <option v-for="p in PRIORITIES" :key="p" :value="p">{{ priorityMeta(p).label }} or higher</option>
+            <option v-for="p in PRIORITIES" :key="p" :value="p">{{ $t('tickets.settings.orHigher', { priority: priorityMeta(p).label }) }}</option>
           </select>
         </div>
       </section>
 
       <div class="save-bar" v-if="isDirty">
         <button class="save-btn" :disabled="isSaving" @click="saveAll">
-          {{ isSaving ? 'Saving…' : 'Save changes' }}
+          {{ isSaving ? $t('tickets.settings.saving') : $t('tickets.settings.saveChanges') }}
         </button>
       </div>
     </template>

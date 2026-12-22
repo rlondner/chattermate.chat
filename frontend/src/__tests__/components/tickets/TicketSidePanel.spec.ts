@@ -15,7 +15,7 @@ limitations under the License.
 */
 
 import { describe, it, expect, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { config, mount } from '@vue/test-utils'
 
 const push = vi.hoisted(() => vi.fn())
 vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }))
@@ -25,6 +25,9 @@ vi.mock('@/composables/useUsers', () => ({
 
 import TicketSidePanel from '../../../components/tickets/TicketSidePanel.vue'
 import type { Ticket } from '../../../types/ticket'
+import { i18n } from '@/i18n'
+
+config.global.plugins = [...(config.global.plugins ?? []), i18n]
 
 const baseTicket = {
   id: 't1',

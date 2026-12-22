@@ -16,7 +16,8 @@ limitations under the License.
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { formatDistanceToNow } from 'date-fns'
+import { useI18n } from 'vue-i18n'
+import { formatRelative } from '@/i18n/format'
 import type { TicketActivity } from '@/types/ticket'
 import { ticketInitials } from './ticketMeta'
 
@@ -29,6 +30,7 @@ defineProps<{
 }>()
 const emit = defineEmits<{ (e: 'comment', body: string, isInternal: boolean): void }>()
 
+const { t, te } = useI18n()
 const draft = ref('')
 const customerVisible = ref(false)
 
@@ -39,18 +41,21 @@ function submit() {
   customerVisible.value = false
 }
 
-const timeAgo = (iso?: string | null) =>
-  iso ? formatDistanceToNow(new Date(iso), { addSuffix: true }) : ''
+const timeAgo = (iso?: string | null) => (iso ? formatRelative(iso) : '')
+
+// Display label for a stored activity type; an unknown type shows its own name.
+const activityTypeLabel = (type: string) =>
+  te(`tickets.activity.types.${type}`) ? t(`tickets.activity.types.${type}`) : type.replace(/_/g, ' ')
 
 function actorName(activity: TicketActivity): string {
   if (activity.actor_name) return activity.actor_name
-  if (activity.actor_type === 'ai') return 'ChatterMate AI'
-  if (activity.actor_type === 'customer') return 'Customer'
-  return 'System'
+  if (activity.actor_type === 'ai') return t('tickets.actors.ai')
+  if (activity.actor_type === 'customer') return t('tickets.actors.customer')
+  return t('tickets.actors.system')
 }
 
 function avatarText(activity: TicketActivity): string {
-  if (activity.actor_type === 'ai') return 'AI'
+  if (activity.actor_type === 'ai') return t('tickets.actors.aiTag')
   if (activity.actor_type === 'system') return '◇'
   return ticketInitials(actorName(activity))
 }
@@ -58,9 +63,9 @@ function avatarText(activity: TicketActivity): string {
 
 <template>
   <div class="activity-feed">
-    <div class="feed-header">Activity</div>
+    <div class="feed-header">{{ $t('tickets.activity.title') }}</div>
     <div class="feed-body">
-      <div v-if="!activities.length" class="feed-empty">No activity yet.</div>
+      <div v-if="!activities.length" class="feed-empty">{{ $t('tickets.activity.empty') }}</div>
       <div v-for="activity in activities" :key="activity.id" class="feed-item">
         <span
           class="avatar"
@@ -71,24 +76,24 @@ function avatarText(activity: TicketActivity): string {
         <div class="item-main">
           <div class="item-header">
             <span class="author">{{ actorName(activity) }}</span>
-            <span v-if="activity.actor_type === 'ai'" class="ai-tag">AI</span>
+            <span v-if="activity.actor_type === 'ai'" class="ai-tag">{{ $t('tickets.actors.aiTag') }}</span>
             <span
               v-if="activity.activity_type === 'comment' && !activity.is_internal"
               class="visible-tag"
             >
-              sent to customer
+              {{ $t('tickets.activity.sentToCustomer') }}
             </span>
             <span
               v-if="activity.activity_type === 'customer_replied'
                 && activity.activity_metadata?.channel === 'email'"
               class="visible-tag"
             >
-              replied by email
+              {{ $t('tickets.activity.repliedByEmail') }}
             </span>
             <span class="time">{{ timeAgo(activity.created_at) }}</span>
           </div>
           <div class="item-text" :class="{ muted: activity.actor_type === 'system' }">
-            {{ activity.body || activity.activity_type.replace(/_/g, ' ') }}
+            {{ activity.body || activityTypeLabel(activity.activity_type) }}
           </div>
         </div>
       </div>
@@ -97,18 +102,18 @@ function avatarText(activity: TicketActivity): string {
       <textarea
         v-model="draft"
         class="composer-input"
-        :placeholder="customerVisible ? 'Reply to the customer…' : 'Add an internal comment…'"
+        :placeholder="customerVisible ? $t('tickets.activity.replyPlaceholder') : $t('tickets.activity.internalPlaceholder')"
         @keydown.meta.enter="submit"
         @keydown.ctrl.enter="submit"
       ></textarea>
       <div class="composer-actions">
         <label v-if="canMessageCustomer" class="visibility-toggle">
           <input v-model="customerVisible" type="checkbox" />
-          Send to customer
+          {{ $t('tickets.activity.sendToCustomer') }}
         </label>
-        <span v-else class="no-customer-note">Internal note — no customer linked</span>
+        <span v-else class="no-customer-note">{{ $t('tickets.activity.internalNote') }}</span>
         <button class="post-btn" :disabled="!draft.trim() || isSaving" @click="submit">
-          {{ isSaving ? 'Posting…' : 'Comment' }}
+          {{ isSaving ? $t('tickets.activity.posting') : $t('tickets.activity.comment') }}
         </button>
       </div>
     </div>

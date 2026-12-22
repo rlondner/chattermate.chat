@@ -15,10 +15,13 @@ limitations under the License.
 */
 
 import { describe, it, expect } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { config, mount } from '@vue/test-utils'
 
 import TicketInvestigationPanel from '../../../components/tickets/TicketInvestigationPanel.vue'
 import type { InvestigationDetail, InvestigationRun } from '../../../types/ticket'
+import { i18n } from '@/i18n'
+
+config.global.plugins = [...(config.global.plugins ?? []), i18n]
 
 const baseRun: InvestigationRun = {
   id: 'r1',

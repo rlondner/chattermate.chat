@@ -16,6 +16,7 @@ limitations under the License.
 
 import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
+import { i18n } from '@/i18n'
 import { ticketService } from '@/services/tickets'
 import { useTicketSocket } from '@/composables/useTicketSocket'
 import type {
@@ -31,6 +32,8 @@ import type {
 // Poll fallback cadence: brisk while an AI run is active, relaxed otherwise.
 const ACTIVE_POLL_MS = 3000
 const IDLE_POLL_MS = 15000
+
+const t = (key: string) => i18n.global.t(key)
 
 export function useTicketDetail(ticketId: Ref<string>) {
   const detail = ref<TicketDetail | null>(null)
@@ -62,13 +65,13 @@ export function useTicketDetail(ticketId: Ref<string>) {
       investigation.value = investigationData
       error.value = null
     } catch (e: any) {
-      if (!silent) error.value = e?.message || 'Failed to load the ticket'
+      if (!silent) error.value = e?.message || t('errors.ticket.failedToLoadTheTicket')
     } finally {
       isLoading.value = false
     }
   }
 
-  async function patch(patchPayload: TicketUpdatePayload, failureMessage: string) {
+  async function patch(patchPayload: TicketUpdatePayload, failureMessageKey: string) {
     if (!detail.value) return
     const previous = { ...detail.value.ticket }
     Object.assign(detail.value.ticket, patchPayload)
@@ -77,18 +80,18 @@ export function useTicketDetail(ticketId: Ref<string>) {
       await refresh(true)
     } catch (e: any) {
       detail.value.ticket = previous
-      toast.error(e?.message || failureMessage)
+      toast.error(e?.message || t(failureMessageKey))
     }
   }
 
-  const setStatus = (status: TicketStatus) => patch({ status }, 'Failed to change the status')
-  const setPriority = (priority: TicketPriority) => patch({ priority }, 'Failed to change the priority')
-  const setSeverity = (severity: number) => patch({ severity }, 'Failed to change the severity')
-  const setTitle = (title: string) => patch({ title }, 'Failed to rename the ticket')
+  const setStatus = (status: TicketStatus) => patch({ status }, 'tickets.toast.changeStatusFailed')
+  const setPriority = (priority: TicketPriority) => patch({ priority }, 'tickets.toast.changePriorityFailed')
+  const setSeverity = (severity: number) => patch({ severity }, 'tickets.toast.changeSeverityFailed')
+  const setTitle = (title: string) => patch({ title }, 'tickets.toast.renameFailed')
   const setDescription = (description: string) =>
-    patch({ description }, 'Failed to update the description')
+    patch({ description }, 'tickets.toast.updateDescriptionFailed')
   const setAssignee = (assignee_user_id: string | null) =>
-    patch({ assignee_user_id }, 'Failed to assign the ticket')
+    patch({ assignee_user_id }, 'tickets.toast.assignFailed')
 
   async function setCustomer(email: string, name?: string) {
     if (!detail.value || !email.trim()) return
@@ -98,9 +101,9 @@ export function useTicketDetail(ticketId: Ref<string>) {
         customer_name: name?.trim() || undefined,
       })
       await refresh(true)
-      toast.success('Customer linked')
+      toast.success(t('tickets.toast.customerLinked'))
     } catch (e: any) {
-      toast.error(e?.message || 'Failed to link the customer')
+      toast.error(e?.message || t('tickets.toast.linkCustomerFailed'))
     }
   }
 
@@ -111,7 +114,7 @@ export function useTicketDetail(ticketId: Ref<string>) {
       await ticketService.addComment(detail.value.ticket.id, body.trim(), isInternal)
       await refresh(true)
     } catch (e: any) {
-      toast.error(e?.message || 'Failed to post the comment')
+      toast.error(e?.message || t('errors.ticket.failedToPostTheComment'))
     } finally {
       isSavingComment.value = false
     }
@@ -122,9 +125,9 @@ export function useTicketDetail(ticketId: Ref<string>) {
     try {
       await ticketService.resolveTicket(detail.value.ticket.id, payload)
       await refresh(true)
-      toast.success('Ticket resolved — customer notified')
+      toast.success(t('tickets.toast.resolved'))
     } catch (e: any) {
-      toast.error(e?.message || 'Failed to resolve the ticket')
+      toast.error(e?.message || t('errors.ticket.failedToResolveTheTicket'))
     }
   }
 
@@ -134,7 +137,7 @@ export function useTicketDetail(ticketId: Ref<string>) {
       await ticketService.reopenTicket(detail.value.ticket.id, reason)
       await refresh(true)
     } catch (e: any) {
-      toast.error(e?.message || 'Failed to reopen the ticket')
+      toast.error(e?.message || t('errors.ticket.failedToReopenTheTicket'))
     }
   }
 
@@ -146,9 +149,9 @@ export function useTicketDetail(ticketId: Ref<string>) {
         context_note: contextNote,
       })
       await refresh(true)
-      toast.success('AI investigation queued')
+      toast.success(t('tickets.toast.investigationQueued'))
     } catch (e: any) {
-      toast.error(e?.message || 'Failed to start the AI run')
+      toast.error(e?.message || t('errors.ticket.failedToStartTheAiRun'))
     }
   }
 
@@ -161,9 +164,9 @@ export function useTicketDetail(ticketId: Ref<string>) {
         mark_reviewed: true,
       })
       await refresh(true)
-      toast.success('Draft saved')
+      toast.success(t('tickets.toast.draftSaved'))
     } catch (e: any) {
-      toast.error(e?.message || 'Failed to save the draft')
+      toast.error(e?.message || t('tickets.toast.saveDraftFailed'))
     } finally {
       isRcaBusy.value = false
     }
@@ -184,9 +187,9 @@ export function useTicketDetail(ticketId: Ref<string>) {
       }
       await ticketService.sendRcaToCustomer(detail.value.ticket.id)
       await refresh(true)
-      toast.success('Summary sent to the customer')
+      toast.success(t('tickets.toast.summarySent'))
     } catch (e: any) {
-      toast.error(e?.message || 'Failed to send the summary')
+      toast.error(e?.message || t('errors.ticket.failedToSendTheSummaryToTheCustomer'))
     } finally {
       isRcaBusy.value = false
     }
@@ -197,9 +200,9 @@ export function useTicketDetail(ticketId: Ref<string>) {
     try {
       await ticketService.approveProposal(detail.value.ticket.id)
       await refresh(true)
-      toast.success('Proposal approved — ticket resolved, customer notified')
+      toast.success(t('tickets.toast.proposalApproved'))
     } catch (e: any) {
-      toast.error(e?.message || 'Failed to approve the proposal')
+      toast.error(e?.message || t('errors.ticket.failedToApproveTheProposal'))
     }
   }
 
@@ -208,9 +211,9 @@ export function useTicketDetail(ticketId: Ref<string>) {
     try {
       await ticketService.rejectProposal(detail.value.ticket.id, reason, reinvestigate)
       await refresh(true)
-      toast.success(reinvestigate ? 'Rejected — a refined investigation is queued' : 'Proposal rejected')
+      toast.success(reinvestigate ? t('tickets.toast.rejectedReinvestigate') : t('tickets.toast.proposalRejected'))
     } catch (e: any) {
-      toast.error(e?.message || 'Failed to reject the proposal')
+      toast.error(e?.message || t('errors.ticket.failedToRejectTheProposal'))
     }
   }
 

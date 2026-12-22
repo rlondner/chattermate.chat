@@ -18,6 +18,7 @@ limitations under the License.
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
+import { useI18n } from 'vue-i18n'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { useTicketDetail } from '@/composables/useTicketDetail'
 import { SELECTABLE_STATUSES, statusMeta, PRIORITIES, priorityMeta } from '@/components/tickets/ticketMeta'
@@ -31,6 +32,7 @@ import TicketApprovalBanner from '@/components/tickets/TicketApprovalBanner.vue'
 import { permissionChecks } from '@/utils/permissions'
 import type { TicketPriority, TicketStatus } from '@/types/ticket'
 
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const ticketId = computed(() => String(route.params.id))
@@ -49,7 +51,7 @@ const canEditSettings = permissionChecks.canManageOrganization()
 
 // Shared by the header's Investigate button and the panel's guided re-run, so
 // the two can't drift into disagreeing about why a run is unavailable.
-const RESOLVED_TOOLTIP = 'This ticket is resolved — reopen it to investigate again'
+const RESOLVED_TOOLTIP = computed(() => t('tickets.detail.resolvedTooltip'))
 
 // The banner shows a pending proposal always; a decided one only while the
 // ticket still reflects that decision (approved → resolved states).
@@ -69,13 +71,8 @@ const showResolvePanel = ref(false)
 const resolveOutcome = ref('fixed')
 const resolveCustomerMessage = ref('')
 
-const RESOLVE_OUTCOMES = [
-  ['fixed', 'Fixed'],
-  ['workaround', 'Workaround provided'],
-  ['not_a_bug', 'Not a bug'],
-  ['duplicate', 'Duplicate'],
-  ['cannot_reproduce', 'Cannot reproduce'],
-] as const
+// Stored outcome values go to the API unchanged; only the labels are translated.
+const RESOLVE_OUTCOMES = ['fixed', 'workaround', 'not_a_bug', 'duplicate', 'cannot_reproduce'] as const
 
 const isReopenable = computed(() =>
   ['resolved', 'closed', 'resolved_pending_confirmation'].includes(ticket.value?.status || ''),
@@ -108,7 +105,7 @@ function commitTitle() {
 function copyLink() {
   navigator.clipboard
     .writeText(window.location.href)
-    .then(() => toast.success('Link copied'))
+    .then(() => toast.success(t('tickets.detail.linkCopied')))
     .catch(() => {})
 }
 
@@ -134,10 +131,10 @@ async function submitResolve() {
 <template>
   <DashboardLayout>
   <div class="ticket-detail-view">
-    <div v-if="isLoading && !ticket" class="loading-state">Loading ticket…</div>
+    <div v-if="isLoading && !ticket" class="loading-state">{{ $t('tickets.detail.loading') }}</div>
     <div v-else-if="error && !ticket" class="error-state">
       {{ error }}
-      <button class="back-btn" @click="router.push('/tickets')">← Back to tickets</button>
+      <button class="back-btn" @click="router.push('/tickets')">{{ $t('tickets.detail.back') }}</button>
     </div>
 
     <div v-else-if="ticket" class="detail-grid">
@@ -145,31 +142,31 @@ async function submitResolve() {
       <div class="main-col">
         <div class="detail-header">
           <div class="header-chips">
-            <button class="back-chip" @click="router.push('/tickets')">← Tickets</button>
+            <button class="back-chip" @click="router.push('/tickets')">{{ $t('tickets.detail.backChip') }}</button>
             <span class="ticket-number">{{ ticket.display_number }}</span>
             <TicketStatusBadge :status="ticket.status" />
             <TicketAiStateChip :state="ticket.ai_state" />
-            <button class="copy-link" @click="copyLink">Copy link</button>
+            <button class="copy-link" @click="copyLink">{{ $t('tickets.detail.copyLink') }}</button>
           </div>
 
           <input
             class="title-input"
             :value="titleDraft ?? ticket.title"
             :readonly="!canManage"
-            :title="canManage ? 'Click to edit the title' : undefined"
+            :title="canManage ? $t('tickets.detail.editTitle') : undefined"
             @input="titleDraft = ($event.target as HTMLInputElement).value"
             @blur="commitTitle"
             @keydown.enter="($event.target as HTMLInputElement).blur()"
           />
           <div v-if="ticket.original_title && ticket.original_title !== ticket.title" class="original-title">
-            Originally: “{{ ticket.original_title }}”
+            {{ $t('tickets.detail.originally', { title: ticket.original_title }) }}
           </div>
 
           <div class="control-row">
             <div class="control">
-              <span class="control-label">Status</span>
+              <span class="control-label">{{ $t('tickets.fields.status') }}</span>
               <select
-                aria-label="Status"
+                :aria-label="$t('tickets.fields.status')"
                 :value="ticket.status"
                 :disabled="!canManage"
                 class="control-select"
@@ -184,9 +181,9 @@ async function submitResolve() {
               </select>
             </div>
             <div class="control">
-              <span class="control-label">Priority</span>
+              <span class="control-label">{{ $t('tickets.fields.priority') }}</span>
               <select
-                aria-label="Priority"
+                :aria-label="$t('tickets.fields.priority')"
                 :value="ticket.priority"
                 :disabled="!canManage"
                 class="control-select"
@@ -197,9 +194,9 @@ async function submitResolve() {
               </select>
             </div>
             <div class="control">
-              <span class="control-label">Severity</span>
+              <span class="control-label">{{ $t('tickets.fields.severity') }}</span>
               <select
-                aria-label="Severity"
+                :aria-label="$t('tickets.fields.severity')"
                 :value="ticket.severity ?? ''"
                 :disabled="!canManage"
                 class="control-select"
@@ -220,26 +217,26 @@ async function submitResolve() {
                 :title="
                   isReopenable
                     ? RESOLVED_TOOLTIP
-                    : 'Run an AI investigation (hypotheses + evidence + RCA)'
+                    : $t('tickets.detail.investigateTitle')
                 "
                 @click="investigate()"
               >
                 <font-awesome-icon :icon="['fas', 'bolt']" />
-                Investigate
+                {{ $t('tickets.detail.investigate') }}
               </button>
               <button
                 v-if="canManage && isReopenable"
                 class="action-btn"
                 @click="reopen()"
               >
-                Reopen
+                {{ $t('tickets.detail.reopen') }}
               </button>
               <button
                 v-if="canManage && !isReopenable"
                 class="action-btn resolve"
                 @click="showResolvePanel = !showResolvePanel"
               >
-                Resolve…
+                {{ $t('tickets.detail.resolveButton') }}
               </button>
             </div>
           </div>
@@ -257,70 +254,69 @@ async function submitResolve() {
 
         <div v-if="hasActiveRun" class="run-banner">
           <span class="run-dot"></span>
-          AI is working on this ticket — triage and classification update live.
+          {{ $t('tickets.detail.aiWorking') }}
         </div>
 
         <div v-if="showResolvePanel" class="resolve-panel">
-          <div class="resolve-title">Resolve {{ ticket.display_number }}</div>
-          <label class="field-label">Outcome</label>
+          <div class="resolve-title">{{ $t('tickets.detail.resolveTitle', { number: ticket.display_number }) }}</div>
+          <label class="field-label">{{ $t('tickets.detail.outcome') }}</label>
           <select v-model="resolveOutcome" class="control-select outcome-select">
-            <option v-for="[value, label] in RESOLVE_OUTCOMES" :key="value" :value="value">
-              {{ label }}
+            <option v-for="value in RESOLVE_OUTCOMES" :key="value" :value="value">
+              {{ $t(`tickets.detail.outcomes.${value}`) }}
             </option>
           </select>
           <template v-if="canNotifyCustomer">
-            <label class="field-label">Message to the customer (plain language)</label>
+            <label class="field-label">{{ $t('tickets.detail.customerMessage') }}</label>
             <textarea
               v-model="resolveCustomerMessage"
               class="resolve-textarea"
-              placeholder="What happened and what was done to fix it…"
+              :placeholder="$t('tickets.detail.customerMessagePlaceholder')"
             ></textarea>
           </template>
           <div class="resolve-actions">
-            <button class="action-btn" @click="showResolvePanel = false">Cancel</button>
+            <button class="action-btn" @click="showResolvePanel = false">{{ $t('common.cancel') }}</button>
             <button class="resolve-submit" :disabled="isResolving" @click="submitResolve">
-              {{ isResolving ? 'Resolving…' : (canNotifyCustomer ? 'Resolve & notify customer' : 'Resolve') }}
+              {{ isResolving ? $t('tickets.detail.resolving') : (canNotifyCustomer ? $t('tickets.detail.resolveNotify') : $t('tickets.detail.resolve')) }}
             </button>
           </div>
           <div class="resolve-hint">
             <template v-if="canNotifyCustomer">
-              The ticket waits for customer confirmation and closes automatically after the
-              configured timeout.
+              {{ $t('tickets.detail.resolveHintNotify') }}
             </template>
             <template v-else>
-              No customer is linked to this ticket, so no notification will be sent.
+              {{ $t('tickets.detail.resolveHintNoCustomer') }}
             </template>
           </div>
         </div>
 
         <div v-if="ticket.description || canManage" class="description-card">
           <div class="card-header-row">
-            <div class="card-label">Description</div>
+            <div class="card-label">{{ $t('tickets.fields.description') }}</div>
             <button
               v-if="canManage && !isEditingDescription"
               class="edit-btn"
               @click="startDescriptionEdit"
             >
-              {{ ticket.description ? 'Edit' : 'Add' }}
+              {{ ticket.description ? $t('common.edit') : $t('tickets.add') }}
             </button>
           </div>
           <template v-if="isEditingDescription">
             <textarea
               v-model="descriptionDraft"
               class="description-editor"
-              placeholder="What's happening? Include any error, customer impact, and steps…"
+              :placeholder="$t('tickets.descriptionPlaceholder')"
             ></textarea>
             <div class="edit-actions">
-              <button class="action-btn" @click="isEditingDescription = false">Cancel</button>
-              <button class="edit-save" @click="saveDescription">Save</button>
+              <button class="action-btn" @click="isEditingDescription = false">{{ $t('common.cancel') }}</button>
+              <button class="edit-save" @click="saveDescription">{{ $t('common.save') }}</button>
             </div>
           </template>
           <p v-else-if="ticket.description" class="description-text">{{ ticket.description }}</p>
-          <p v-else class="description-empty">No description yet.</p>
+          <p v-else class="description-empty">{{ $t('tickets.detail.noDescription') }}</p>
         </div>
 
         <div v-if="ticket.ai_summary" class="summary-card">
-          <div class="card-label">AI summary</div>
+          <div class="card-label">{{ $t('tickets.detail.aiSummary') }}</div>
           <p class="description-text">{{ ticket.ai_summary }}</p>
         </div>
 

@@ -60,18 +60,18 @@ const confidencePct = computed(() =>
 
     <div v-if="isExpanded" class="hypo-body">
       <p v-if="hypothesis.rationale" class="hypo-text">
-        <span class="text-label">Rationale · </span>{{ hypothesis.rationale }}
+        <span class="text-label">{{ $t('tickets.hypothesis.rationale') }} </span>{{ hypothesis.rationale }}
       </p>
       <p v-if="hypothesis.conclusion" class="hypo-text">
-        <span class="text-label">Conclusion · </span>{{ hypothesis.conclusion }}
+        <span class="text-label">{{ $t('tickets.hypothesis.conclusion') }} </span>{{ hypothesis.conclusion }}
       </p>
       <template v-if="evidence.length">
-        <div class="evidence-label">Evidence — {{ evidence.length }} tool {{ evidence.length === 1 ? 'call' : 'calls' }}</div>
+        <div class="evidence-label">{{ $t('tickets.hypothesis.evidence', { count: evidence.length }, evidence.length) }}</div>
         <div class="evidence-list">
           <EvidenceCitationRow v-for="event in evidence" :key="event.id" :event="event" />
         </div>
       </template>
-      <p v-else class="no-evidence">No tool evidence — tested by reasoning over the ticket context.</p>
+      <p v-else class="no-evidence">{{ $t('tickets.hypothesis.noEvidence') }}</p>
     </div>
   </div>
 </template>

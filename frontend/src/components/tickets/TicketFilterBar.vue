@@ -15,27 +15,29 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { TicketListFilters } from '@/types/ticket'
 import { useUsers } from '@/composables/useUsers'
 
 defineProps<{ filters: TicketListFilters }>()
 
-const STATUS_PILLS = [
-  { value: 'all', label: 'All' },
-  { value: 'open', label: 'Open' },
-  { value: 'awaiting', label: 'Awaiting' },
-  { value: 'breaching', label: 'SLA breaching' },
-  { value: 'resolved', label: 'Resolved' },
-]
+const { t } = useI18n()
 
-const AI_PILLS = [
-  { value: 'all', label: 'All AI', color: 'var(--muted)' },
-  { value: 'investigating', label: 'Investigating', color: 'var(--c-info)' },
-  { value: 'awaiting', label: 'Awaiting human', color: 'var(--c-warn)' },
-  { value: 'human', label: 'Human-owned', color: 'var(--c-neutral)' },
-  { value: 'resolved', label: 'AI-resolved', color: 'var(--c-positive)' },
-]
+const STATUS_PILLS = computed(() =>
+  ['all', 'open', 'awaiting', 'breaching', 'resolved'].map((value) => ({
+    value,
+    label: t(`tickets.filters.status.${value}`),
+  })),
+)
+
+const AI_PILLS = computed(() => [
+  { value: 'all', label: t('tickets.filters.ai.all'), color: 'var(--muted)' },
+  { value: 'investigating', label: t('tickets.aiState.investigating'), color: 'var(--c-info)' },
+  { value: 'awaiting', label: t('tickets.aiState.awaiting'), color: 'var(--c-warn)' },
+  { value: 'human', label: t('tickets.aiState.human'), color: 'var(--c-neutral)' },
+  { value: 'resolved', label: t('tickets.aiState.resolved'), color: 'var(--c-positive)' },
+])
 
 const { users, fetchUsers } = useUsers()
 onMounted(() => {
@@ -57,17 +59,17 @@ onMounted(() => {
       </button>
     </div>
 
-    <select v-model="filters.priority" class="filter-select" aria-label="Filter by priority">
-      <option value="all">Priority · All</option>
-      <option value="urgent">Urgent</option>
-      <option value="high">High</option>
-      <option value="medium">Medium</option>
-      <option value="low">Low</option>
+    <select v-model="filters.priority" class="filter-select" :aria-label="$t('tickets.filters.byPriority')">
+      <option value="all">{{ $t('tickets.filters.priorityAll') }}</option>
+      <option value="urgent">{{ $t('tickets.priority.urgent') }}</option>
+      <option value="high">{{ $t('tickets.priority.high') }}</option>
+      <option value="medium">{{ $t('tickets.priority.medium') }}</option>
+      <option value="low">{{ $t('tickets.priority.low') }}</option>
     </select>
 
-    <select v-model="filters.assignee" class="filter-select" aria-label="Filter by assignee">
-      <option value="all">Assignee · All</option>
-      <option value="unassigned">Unassigned / AI</option>
+    <select v-model="filters.assignee" class="filter-select" :aria-label="$t('tickets.filters.byAssignee')">
+      <option value="all">{{ $t('tickets.filters.assigneeAll') }}</option>
+      <option value="unassigned">{{ $t('tickets.filters.unassigned') }}</option>
       <option v-for="user in users" :key="user.id" :value="user.id">
         {{ user.full_name || user.email }}
       </option>
@@ -87,13 +89,13 @@ onMounted(() => {
 
     <div class="search-wrap">
       <span class="search-glyph"></span>
-      <input v-model="filters.search" class="search-input" placeholder="Search tickets…" />
+      <input v-model="filters.search" class="search-input" :placeholder="$t('tickets.filters.search')" />
     </div>
 
-    <select v-model="filters.sort" class="filter-select" aria-label="Sort tickets">
-      <option value="updated">Sort · Updated</option>
-      <option value="created">Newest</option>
-      <option value="priority">Priority</option>
+    <select v-model="filters.sort" class="filter-select" :aria-label="$t('tickets.filters.sortTickets')">
+      <option value="updated">{{ $t('tickets.filters.sortUpdated') }}</option>
+      <option value="created">{{ $t('tickets.filters.sortNewest') }}</option>
+      <option value="priority">{{ $t('tickets.filters.sortPriority') }}</option>
     </select>
   </div>
 </template>

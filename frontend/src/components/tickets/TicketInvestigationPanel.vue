@@ -16,9 +16,13 @@ limitations under the License.
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { formatNumber } from '@/i18n/format'
 import type { InvestigationDetail } from '@/types/ticket'
 import HypothesisCard from './HypothesisCard.vue'
 import InvestigationNoteForm from './InvestigationNoteForm.vue'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   investigation: InvestigationDetail
@@ -46,26 +50,35 @@ function submitRerun(note: string) {
 const run = computed(() => props.investigation.run)
 const isActive = computed(() => ['pending', 'running'].includes(run.value?.status || ''))
 
-const RUN_STATUS_META: Record<string, { label: string; color: string }> = {
-  pending: { label: 'Queued', color: 'var(--c-neutral)' },
-  running: { label: 'Investigating', color: 'var(--c-info)' },
-  completed: { label: 'Completed', color: 'var(--c-positive)' },
-  failed: { label: 'Failed', color: 'var(--c-danger)' },
-  cancelled: { label: 'Cancelled', color: 'var(--c-neutral)' },
-  budget_exceeded: { label: 'Partial · budget', color: 'var(--c-warn)' },
+const RUN_STATUS_COLORS: Record<string, string> = {
+  pending: 'var(--c-neutral)',
+  running: 'var(--c-info)',
+  completed: 'var(--c-positive)',
+  failed: 'var(--c-danger)',
+  cancelled: 'var(--c-neutral)',
+  budget_exceeded: 'var(--c-warn)',
 }
-const statusMeta = computed(
-  () => RUN_STATUS_META[run.value?.status || ''] || RUN_STATUS_META.pending,
-)
+const statusMeta = computed(() => {
+  const status = run.value?.status || ''
+  const known = Object.prototype.hasOwnProperty.call(RUN_STATUS_COLORS, status)
+  return {
+    // Unknown statuses read as queued, as before.
+    label: t(`tickets.runStatus.${known ? status : 'pending'}`),
+    color: known ? RUN_STATUS_COLORS[status] : RUN_STATUS_COLORS.pending,
+  }
+})
 
 // "What the AI is doing now": the newest event, phrased for humans.
 const tickerLine = computed(() => {
   if (!isActive.value) return null
   const events = props.investigation.events
   const latest = events[events.length - 1]
-  if (!latest) return 'Starting the investigation…'
+  if (!latest) return t('tickets.investigation.starting')
   if (latest.event_type === 'phase') return latest.label
-  return `Querying ${latest.connector_name || 'connector'} · ${latest.tool_name}`
+  return t('tickets.investigation.querying', {
+    connector: latest.connector_name || t('tickets.investigation.connector'),
+    tool: latest.tool_name,
+  })
 })
 
 const toolCallCount = computed(
@@ -77,7 +90,9 @@ const toolCallCount = computed(
 const tokenLabel = computed(() => {
   const total = (run.value?.input_tokens || 0) + (run.value?.output_tokens || 0)
   if (!total) return ''
-  return total >= 1000 ? `${(total / 1000).toFixed(1)}k tokens` : `${total} tokens`
+  return total >= 1000
+    ? t('tickets.investigation.tokensK', { value: formatNumber(total / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })
+    : t('tickets.investigation.tokens', { count: formatNumber(total) })
 })
 
 // How many of the run's tool calls failed. Surfaced because a verdict resting
@@ -107,17 +122,17 @@ const connectorWarning = computed(() => {
   <div v-if="run" class="investigation-panel">
     <div class="panel-head">
       <div class="head-left">
-        <span class="panel-title">AI investigation</span>
+        <span class="panel-title">{{ $t('tickets.investigation.title') }}</span>
         <span class="run-chip" :style="{ color: statusMeta.color, borderColor: statusMeta.color }">
           <span v-if="isActive" class="pulse-dot" :style="{ background: statusMeta.color }"></span>
           {{ statusMeta.label }}
         </span>
       </div>
       <div class="head-meta mono">
-        <span>{{ investigation.hypotheses.length }} hypotheses</span>
+        <span>{{ $t('tickets.investigation.hypotheses', { count: investigation.hypotheses.length }, investigation.hypotheses.length) }}</span>
         <span>·</span>
-        <span>{{ toolCallCount }}/{{ run.max_tool_calls || '—' }} tool calls</span>
-        <span v-if="run.llm_calls">· {{ run.llm_calls }} LLM calls</span>
+        <span>{{ $t('tickets.investigation.toolCalls', { used: toolCallCount, max: run.max_tool_calls || '—' }) }}</span>
+        <span v-if="run.llm_calls">· {{ $t('tickets.investigation.llmCalls', { count: run.llm_calls }, run.llm_calls) }}</span>
         <span v-if="tokenLabel">· {{ tokenLabel }}</span>
         <span v-if="run.model_name">· {{ run.model_name }}</span>
       </div>
@@ -134,11 +149,10 @@ const connectorWarning = computed(() => {
 
     <div v-if="connectorWarning" class="connector-warning">
       <div v-if="connectorWarning.loaded < connectorWarning.configured">
-        Ran with {{ connectorWarning.loaded }} of {{ connectorWarning.configured }} configured
-        connector{{ connectorWarning.configured === 1 ? '' : 's' }} — findings may be missing evidence.
+        {{ $t('tickets.investigation.partialConnectors', { loaded: connectorWarning.loaded, configured: connectorWarning.configured }, connectorWarning.configured) }}
       </div>
       <div v-else>
-        Connectors came up, but their tools couldn't be used — findings may be missing evidence.
+        {{ $t('tickets.investigation.toolsUnusable') }}
       </div>
       <ul v-if="connectorWarning.failed.length" class="connector-warning__list">
         <li v-for="f in connectorWarning.failed" :key="f.name">
@@ -149,9 +163,9 @@ const connectorWarning = computed(() => {
         <li v-for="reason in connectorWarning.provider_errors" :key="reason">{{ reason }}</li>
       </ul>
       <div v-if="erroredCalls" class="connector-warning__calls">
-        {{ erroredCalls }} of {{ totalCalls }} tool call{{ totalCalls === 1 ? '' : 's' }} errored<template
+        {{ $t('tickets.investigation.callsErrored', { errored: erroredCalls, total: totalCalls }, totalCalls) }}<template
           v-if="allCallsFailed"
-        > — nothing was gathered, so no finding here is evidence-backed</template>.
+        > {{ $t('tickets.investigation.nothingGathered') }}</template>
       </div>
     </div>
 
@@ -163,30 +177,30 @@ const connectorWarning = computed(() => {
         :events="investigation.events"
       />
     </div>
-    <p v-else-if="!isActive" class="empty-note">No hypotheses were generated in this run.</p>
+    <p v-else-if="!isActive" class="empty-note">{{ $t('tickets.investigation.noHypotheses') }}</p>
 
     <div v-if="canReinvestigate" class="panel-foot">
       <button
         v-if="!isNoting"
         class="rerun-btn"
         :disabled="!!reinvestigateBlockedReason"
-        :title="reinvestigateBlockedReason || 'Run again with a note telling the AI what to do differently'"
+        :title="reinvestigateBlockedReason || $t('tickets.investigation.rerunTitle')"
         @click="isNoting = true"
       >
         <font-awesome-icon :icon="['fas', 'rotate-right']" />
-        Re-run with guidance…
+        {{ $t('tickets.investigation.rerun') }}
       </button>
       <template v-else>
         <InvestigationNoteForm
-          placeholder="What should the AI do differently this time? e.g. &quot;The order id is fields.order_ref, not order_id — search app-logs-* from 14:00 UTC on the 3rd.&quot;"
-          submit-label="Re-run investigation"
+:placeholder="$t('tickets.investigation.rerunPlaceholder')"
+          :submit-label="$t('tickets.investigation.rerunSubmit')"
           @cancel="isNoting = false"
           @submit="submitRerun"
         />
         <p class="rerun-scope">
-          Applies to this run only. To tell the AI this every time, put it on the connector under
-          <router-link v-if="canEditSettings" to="/settings/ticketing">Ticketing settings</router-link>
-          <span v-else>Ticketing settings</span>.
+          {{ $t('tickets.investigation.rerunScope') }}
+          <router-link v-if="canEditSettings" to="/settings/ticketing">{{ $t('tickets.settings.title') }}</router-link>
+          <span v-else>{{ $t('tickets.settings.title') }}</span>.
         </p>
       </template>
     </div>

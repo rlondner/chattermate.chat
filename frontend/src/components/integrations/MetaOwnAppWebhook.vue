@@ -18,30 +18,32 @@ limitations under the License.
      Page or Instagram account connected from the customer's own Meta app. -->
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { ChannelAccount } from '@/services/channels'
 import CopyField from './CopyField.vue'
 
 const props = defineProps<{ account: ChannelAccount }>()
+const { t } = useI18n()
 
 const hint = computed(() => {
   if (props.account.channel_type === 'messenger') {
-    return 'In your Meta app, add these under Messenger → Settings → Webhooks, then subscribe your Page to messages.'
+    return t('integrations.ownApp.hintMessenger')
   }
   if (props.account.channel_type === 'instagram') {
-    return 'In your Meta app, add these under Webhooks → Instagram, then subscribe to messages.'
+    return t('integrations.ownApp.hintInstagram')
   }
-  return props.account.webhook_auto_configured
-    ? 'Messages from this number come to ChatterMate. Nothing to set up.'
-    : 'Add these in your Meta app under WhatsApp → Configuration so messages reach ChatterMate.'
+  return t(props.account.webhook_auto_configured
+    ? 'integrations.ownApp.hintAuto'
+    : 'integrations.ownApp.hintWhatsapp')
 })
 </script>
 
 <template>
   <div class="own-app-webhook">
     <p class="own-app-hint">{{ hint }}</p>
-    <CopyField field-id="own-app-callback-url" label="Callback URL" name="Callback URL"
+    <CopyField field-id="own-app-callback-url" :label="t('integrations.ownApp.callbackUrl')" :name="t('integrations.ownApp.callbackUrl')"
                :value="account.webhook_url || ''" />
-    <CopyField field-id="own-app-verify-token" label="Verify token" name="Verify token"
+    <CopyField field-id="own-app-verify-token" :label="t('integrations.ownApp.verifyToken')" :name="t('integrations.ownApp.verifyToken')"
                :value="account.webhook_verify_token || ''" />
   </div>
 </template>

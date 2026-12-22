@@ -44,7 +44,7 @@ const emit = defineEmits<{ (e: 'reconnect'): void }>()
     <ul v-if="advice.notes.length" class="spg-notes">
       <li v-for="note in advice.notes" :key="note">{{ note }}</li>
     </ul>
-    <p class="spg-meta">Meta says: “{{ advice.meta_message }}”</p>
+    <p class="spg-meta">{{ $t('integrations.sendProblem.metaSays', { message: advice.meta_message }) }}</p>
     <div class="spg-actions">
       <button
         v-if="canReconnect && advice.reconnect"
@@ -52,7 +52,7 @@ const emit = defineEmits<{ (e: 'reconnect'): void }>()
         class="spg-btn spg-btn-primary"
         @click="emit('reconnect')"
       >
-        Reconnect
+        {{ $t('integrations.common.reconnect') }}
       </button>
       <a
         :href="advice.action_url"
@@ -64,7 +64,7 @@ const emit = defineEmits<{ (e: 'reconnect'): void }>()
         {{ advice.action_label }}
         <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" class="spg-ext" aria-hidden="true" />
       </a>
-      <a :href="advice.help_url" target="_blank" rel="noopener noreferrer" class="spg-link">Full guide</a>
+      <a :href="advice.help_url" target="_blank" rel="noopener noreferrer" class="spg-link">{{ $t('integrations.sendProblem.fullGuide') }}</a>
     </div>
   </section>
 </template>

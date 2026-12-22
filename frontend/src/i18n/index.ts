@@ -26,6 +26,7 @@ import enPlans from '@/locales/en/plans.json'
 import enSettings from '@/locales/en/settings.json'
 import enWidgetApps from '@/locales/en/widgetApps.json'
 import enJira from '@/locales/en/jira.json'
+import enIntegrations from '@/locales/en/integrations.json'
 import { normalizeLocale, resolveLocale, type Locale } from './locale'
 import { primevueEn, primevueFr } from './primevue-fr'
 
@@ -63,6 +64,7 @@ const en = {
   settings: enSettings,
   widgetApps: enWidgetApps,
   jira: enJira,
+  integrations: enIntegrations,
 }
 type Messages = typeof en
 

@@ -20,8 +20,10 @@ limitations under the License.
      business typed, '' to let the server pick. -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import channelsService, { type EmailAddressName } from '@/services/channels'
 
+const { t } = useI18n()
 const props = defineProps<{ inboundAddress: string }>()
 const chosen = defineModel<string>({ default: '' })
 
@@ -110,15 +112,15 @@ onBeforeUnmount(() => { if (timer) clearTimeout(timer) })
 
 <template>
   <div v-if="shown" class="email-name" data-testid="email-address-name">
-    <label class="email-name-label" for="cc-address-name">Forwarding address</label>
+    <label class="email-name-label" for="cc-address-name">{{ t('integrations.emailName.label') }}</label>
     <template v-if="kept && result">
       <p class="email-name-kept" data-testid="email-address-name-kept"><strong>{{ result.address }}</strong></p>
-      <span class="email-name-hint">Kept from before, so your forwarding still works.</span>
+      <span class="email-name-hint">{{ t('integrations.emailName.kept') }}</span>
     </template>
     <template v-else>
       <div class="email-name-box">
         <input id="cc-address-name" class="email-name-input" :value="text" :maxlength="NAME_MAX"
-               placeholder="yourcompany" autocomplete="off" spellcheck="false"
+               :placeholder="t('integrations.emailName.placeholder')" autocomplete="off" spellcheck="false"
                aria-describedby="cc-address-name-hint" @input="onInput" />
         <span v-if="domain" class="email-name-domain">{{ suffixed ? `-${SUFFIX_PREVIEW}` : '' }}@{{ domain }}</span>
       </div>
@@ -126,16 +128,16 @@ onBeforeUnmount(() => { if (timer) clearTimeout(timer) })
         <template v-if="verdict && !verdict.available">
           <span class="is-bad">{{ verdict.message }}</span>
           <button v-if="verdict.suggestion" type="button" class="email-name-suggest" @click="useSuggestion">
-            Use {{ verdict.suggestion }}
+            {{ t('integrations.emailName.use', { suggestion: verdict.suggestion }) }}
           </button>
         </template>
         <template v-else-if="verdict?.suffixed">
-          Customers see {{ preview }}. A few random characters are added.
+          {{ t('integrations.emailName.suffixed', { preview }) }}
         </template>
         <template v-else-if="verdict">
-          <span class="is-ok">{{ preview }} is free.</span>
+          <span class="is-ok">{{ t('integrations.emailName.free', { preview }) }}</span>
         </template>
-        <template v-else-if="!text">Leave it empty and we'll pick one.</template>
+        <template v-else-if="!text">{{ t('integrations.emailName.empty') }}</template>
       </span>
     </template>
   </div>

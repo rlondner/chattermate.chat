@@ -56,6 +56,7 @@ const CONVERTED_AREAS = [
   'components/jira',
   'components/common/LockedNote.vue',
   'components/common/UpgradeModal.vue',
+  'components/integrations',
 ]
 
 /** Words that may stay literal: brand and product names. */

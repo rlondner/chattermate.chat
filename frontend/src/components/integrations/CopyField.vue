@@ -18,6 +18,7 @@ limitations under the License.
      (a webhook URL, a verify token). -->
 <script setup lang="ts">
 import { toast } from 'vue-sonner'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
   fieldId: string
@@ -27,13 +28,15 @@ const props = defineProps<{
   value: string
 }>()
 
+const { t } = useI18n()
+
 const copy = async () => {
   try {
     await navigator.clipboard.writeText(props.value)
-    toast.success(`${props.name} copied`)
+    toast.success(t('integrations.copy.copied', { name: props.name }))
   } catch {
     // No clipboard on plain-http origins: the field stays selectable
-    toast.error('Could not copy. Select the text and copy it instead.')
+    toast.error(t('integrations.copy.failed'))
   }
 }
 </script>
@@ -43,7 +46,7 @@ const copy = async () => {
     <label class="copy-label" :for="fieldId">{{ label }}</label>
     <div class="copy-row">
       <input :id="fieldId" class="copy-input" :value="value" readonly />
-      <button class="copy-btn" type="button" @click="copy">Copy</button>
+      <button class="copy-btn" type="button" @click="copy">{{ $t('integrations.copy.button') }}</button>
     </div>
   </div>
 </template>

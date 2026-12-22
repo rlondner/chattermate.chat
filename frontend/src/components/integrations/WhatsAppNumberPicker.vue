@@ -21,6 +21,7 @@ limitations under the License.
 -->
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { WhatsAppNumberOption, WhatsAppNumberState } from '@/services/channels'
 
 defineProps<{
@@ -32,11 +33,12 @@ const emit = defineEmits<{
   (e: 'select', phoneNumberId: string): void
 }>()
 
-const NOTES: Record<WhatsAppNumberState, string> = {
-  ready: '',
-  connected: 'Already connected here. Choosing it reconnects it.',
-  elsewhere: 'Connected to another ChatterMate workspace',
-  not_verified: 'Not verified with Meta yet',
+const { t, te } = useI18n()
+
+// A state with no note (ready, or one added later) shows none
+const noteFor = (status: WhatsAppNumberState): string => {
+  const key = `integrations.numberPicker.notes.${status}`
+  return te(key) ? t(key) : ''
 }
 
 const choosable = (option: WhatsAppNumberOption) => option.status === 'ready' || option.status === 'connected'
@@ -52,7 +54,7 @@ const choose = (option: WhatsAppNumberOption) => {
 
 <template>
   <div class="picker" data-testid="whatsapp-number-picker">
-    <p class="picker-intro">Which number should ChatterMate answer?</p>
+    <p class="picker-intro">{{ t('integrations.numberPicker.intro') }}</p>
     <ul class="picker-list">
       <li v-for="option in numbers" :key="option.id">
         <button
@@ -67,8 +69,8 @@ const choose = (option: WhatsAppNumberOption) => {
             <span v-if="option.name || option.account" class="picker-name" dir="auto">
               {{ [option.name, option.account].filter(Boolean).join(' · ') }}
             </span>
-            <span v-if="NOTES[option.status]" class="picker-note">{{ NOTES[option.status] }}</span>
-            <span v-if="option.name_in_review" class="picker-note">Meta is still reviewing its display name</span>
+            <span v-if="noteFor(option.status)" class="picker-note">{{ noteFor(option.status) }}</span>
+            <span v-if="option.name_in_review" class="picker-note">{{ t('integrations.numberPicker.nameInReview') }}</span>
           </span>
           <font-awesome-icon
             v-if="connecting && pendingId === option.id"

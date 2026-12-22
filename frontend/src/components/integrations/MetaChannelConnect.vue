@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import channelsService, { type ChannelAccount } from '@/services/channels'
 import NoAgentNotice from './NoAgentNotice.vue'
@@ -33,7 +34,9 @@ import type { SignupVariant } from '@/utils/metaSdk'
 import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
 import { useMetaSignup } from '@/composables/useMetaSignup'
 import { useChannelAgentPicker } from '@/composables/useChannelAgentPicker'
-import { apiErrorMessage } from '@/utils/apiError'
+import { channelErrorMessage } from '@/utils/channelErrors'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   channel: 'whatsapp' | 'messenger' | 'instagram'
@@ -52,54 +55,54 @@ const META_APPS_URL = 'https://developers.facebook.com/apps/'
 // Meta signs your own app's webhooks with its secret: without it a number or
 // Page from your app can send but never receives, so it's required.
 const APP_SECRET_FIELD = {
-  key: 'app_secret', label: 'App secret', placeholder: 'App settings → Basic', secret: true,
+  key: 'app_secret', labelKey: 'appSecret', placeholderKey: 'appSecretPlaceholder', secret: true,
 } as const
-
-// Per-channel copy + credential fields. The intro is split around the link
-// rather than carrying markup, so it renders as escaped text.
+// Per-channel credential fields. The wording (title, intro, labels) is looked up
+// by key in `form` below, so it follows the language; the intro carries the
+// link as a slot rather than markup.
 const META_FORMS = {
   whatsapp: {
-    title: 'Connect WhatsApp',
-    introBefore: 'From your Meta app (',
-    introAfter: ' → WhatsApp → API Setup), copy the phone number ID and a permanent access token, and the app secret from App settings → Basic.',
     fields: [
-      { key: 'phone_number_id', label: 'Phone number ID', placeholder: '1234567890', secret: false },
-      { key: 'access_token', label: 'Access token', placeholder: 'EAAG…', secret: true },
-      { key: 'waba_id', label: 'WhatsApp Business Account ID (optional)', placeholder: 'for webhook auto-subscribe', secret: false, optional: true },
+      { key: 'phone_number_id', labelKey: 'phoneNumberId', placeholder: '1234567890', secret: false },
+      { key: 'access_token', labelKey: 'accessToken', placeholder: 'EAAG…', secret: true },
+      { key: 'waba_id', labelKey: 'wabaId', placeholderKey: 'wabaIdPlaceholder', secret: false, optional: true },
       APP_SECRET_FIELD,
     ],
   },
   messenger: {
-    title: 'Connect Messenger',
-    introBefore: 'From your Meta app (',
-    introAfter: ' → Messenger → Settings), generate a page access token for the Facebook Page you want to connect, and copy the app secret from App settings → Basic.',
     fields: [
-      { key: 'page_id', label: 'Facebook Page ID', placeholder: '1234567890', secret: false },
-      { key: 'page_access_token', label: 'Page access token', placeholder: 'EAAG…', secret: true },
+      { key: 'page_id', labelKey: 'pageId', placeholder: '1234567890', secret: false },
+      { key: 'page_access_token', labelKey: 'pageAccessToken', placeholder: 'EAAG…', secret: true },
       APP_SECRET_FIELD,
     ],
   },
   instagram: {
-    title: 'Connect Instagram',
-    introBefore: 'Your Instagram account must be a professional account linked to a Facebook Page. From your Meta app (',
-    introAfter: '), generate an access token for that Page with instagram_basic and instagram_manage_messages, and copy the app secret from App settings → Basic.',
     fields: [
-      { key: 'ig_id', label: 'Instagram account ID', placeholder: '17841400000000000', secret: false },
-      { key: 'page_access_token', label: 'Linked page access token', placeholder: 'EAAG…', secret: true },
+      { key: 'ig_id', labelKey: 'igId', placeholder: '17841400000000000', secret: false },
+      { key: 'page_access_token', labelKey: 'linkedPageAccessToken', placeholder: 'EAAG…', secret: true },
       APP_SECRET_FIELD,
     ],
   },
 } as const
 
-const form = computed(() => META_FORMS[props.channel])
+const formDef = computed(() => META_FORMS[props.channel])
+const formTitle = computed(() => t(`integrations.meta.title.${props.channel}`))
 // Reconnecting an account that isn't from the customer's own app (one-click
 // signup): its token is ChatterMate's, so there's no secret of theirs to enter.
 // Own-app accounts carry their webhook address, so they're the ones without it.
 const secretOptional = Boolean(props.existingAccount && !props.existingAccount.webhook_url)
-const fields = computed(() => form.value.fields.map(field => (
-  field.key === APP_SECRET_FIELD.key && secretOptional
-    ? { ...field, label: 'App secret (only if from your own Meta app)', optional: true }
-    : field)))
+const fields = computed(() => formDef.value.fields.map(def => {
+  const field = {
+    key: def.key,
+    label: t(`integrations.meta.field.${def.labelKey}`),
+    placeholder: 'placeholderKey' in def ? t(`integrations.meta.field.${def.placeholderKey}`) : def.placeholder,
+    secret: def.secret,
+    optional: 'optional' in def ? def.optional : false,
+  }
+  return def.key === APP_SECRET_FIELD.key && secretOptional
+    ? { ...field, label: t('integrations.meta.field.appSecretOptional'), optional: true }
+    : field
+}))
 const values = ref<Record<string, string>>({})
 const connecting = ref(false)
 const account = ref<ChannelAccount | null>(props.existingAccount ?? null)
@@ -167,9 +170,9 @@ onMounted(async () => {
 })
 
 const connect = async () => {
-  const missing = fields.value.filter(f => !('optional' in f && f.optional) && !values.value[f.key]?.trim())
+  const missing = fields.value.filter(f => !f.optional && !values.value[f.key]?.trim())
   if (missing.length > 0) {
-    toast.error(`Please fill in: ${missing.map(f => f.label).join(', ')}`)
+    toast.error(t('integrations.common.fillIn', { fields: missing.map(f => f.label).join(', ') }))
     return
   }
   try {
@@ -186,9 +189,11 @@ const connect = async () => {
     } else {
       account.value = await channelsService.connectInstagram(payload)
     }
-    toast.success(`Connected ${account.value.display_name || form.value.title.replace('Connect ', '')}`)
+    toast.success(t('integrations.signup.toast.connected', {
+      name: account.value.display_name || t(`integrations.channelNames.${props.channel}`),
+    }))
   } catch (error: any) {
-    toast.error(apiErrorMessage(error, `Failed to connect ${props.channel}`))
+    toast.error(channelErrorMessage(error, 'errors.fallback.connectChannel', { channel: props.channel }))
   } finally {
     connecting.value = false
   }
@@ -214,10 +219,10 @@ const saveAgent = async () => {
   try {
     savingAgent.value = true
     const updated = await channelsService.setAccountAgent(account.value.id, selectedAgentId.value)
-    toast.success('Agent assigned — this channel is live!')
+    toast.success(t('integrations.common.agentAssignedChannelLive'))
     emit('connected', updated)
   } catch (error: any) {
-    toast.error(apiErrorMessage(error, 'Failed to assign agent'))
+    toast.error(channelErrorMessage(error, 'errors.fallback.assignAgent'))
   } finally {
     savingAgent.value = false
   }
@@ -226,10 +231,10 @@ const saveAgent = async () => {
 
 <template>
   <div class="meta-modal" @click.self="emit('close')">
-    <div class="meta-modal-content" role="dialog" aria-modal="true" :aria-label="form.title">
+    <div class="meta-modal-content" role="dialog" aria-modal="true" :aria-label="formTitle">
       <div class="meta-modal-header">
-        <h3>{{ form.title }}</h3>
-        <button class="meta-close-btn" aria-label="Close" @click="emit('close')">×</button>
+        <h3>{{ formTitle }}</h3>
+        <button class="meta-close-btn" :aria-label="t('integrations.common.close')" @click="emit('close')">×</button>
       </div>
 
       <!-- Step 1: credentials -->
@@ -259,7 +264,7 @@ const saveAgent = async () => {
 
         <!-- Until we know whether one-click is offered, neither form: showing
              the manual one first makes it flash before one-click replaces it. -->
-        <div v-else-if="!signupChecked" class="meta-signup-checking" role="status" aria-label="Loading">
+        <div v-else-if="!signupChecked" class="meta-signup-checking" role="status" :aria-label="t('integrations.common.loading')">
           <font-awesome-icon icon="fa-solid fa-spinner" spin />
         </div>
 
@@ -274,7 +279,7 @@ const saveAgent = async () => {
             :current="signupStep"
             :finishing="finishingConnection"
           >
-            <button v-if="canGoBack" class="meta-btn meta-signup-back" @click="goBack">Back</button>
+            <button v-if="canGoBack" class="meta-btn meta-signup-back" @click="goBack">{{ t('integrations.common.back') }}</button>
           </SignupProgress>
           <!-- Hidden, not removed, while it runs: the number's choice is part of the signup -->
           <div v-show="!signingUp" class="meta-signup-start">
@@ -287,7 +292,7 @@ const saveAgent = async () => {
               @variant="chooseVariant"
             />
             <!-- Read before Meta's window takes the screen (WhatsApp's last page needs its button) -->
-            <SignupSteps :steps="signupSteps" :current="signupStep" title="How it works" />
+            <SignupSteps :steps="signupSteps" :current="signupStep" :title="t('integrations.signup.howItWorks')" />
             <p v-if="signupError" class="meta-signup-error" role="alert">{{ signupError }}</p>
             <!-- The notice's business login is the way forward, so this steps back -->
             <button
@@ -299,19 +304,23 @@ const saveAgent = async () => {
               {{ signupCopy.cta }}
             </button>
             <button class="meta-link-btn" @click="showManualForm = true">
-              Enter credentials manually instead
+              {{ t('integrations.signup.manual') }}
             </button>
           </div>
         </div>
 
         <template v-else>
         <p class="meta-intro">
-          {{ form.introBefore }}<a
-            :href="META_APPS_URL"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="meta-intro-link"
-          >developers.facebook.com</a>{{ form.introAfter }}
+          <i18n-t :keypath="`integrations.meta.intro.${channel}`" scope="global">
+            <template #link>
+              <a
+                :href="META_APPS_URL"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="meta-intro-link"
+              >developers.facebook.com</a>
+            </template>
+          </i18n-t>
         </p>
         <div v-for="field in fields" :key="field.key" class="meta-field">
           <label class="meta-label" :for="`meta-${field.key}`">{{ field.label }}</label>
@@ -326,9 +335,9 @@ const saveAgent = async () => {
           />
         </div>
         <div class="meta-actions">
-          <button class="meta-btn meta-btn-secondary" @click="emit('close')">Cancel</button>
+          <button class="meta-btn meta-btn-secondary" @click="emit('close')">{{ t('integrations.common.cancel') }}</button>
           <button class="meta-btn meta-btn-primary" :disabled="connecting" @click="connect">
-            {{ connecting ? 'Connecting…' : 'Connect' }}
+            {{ connecting ? t('integrations.common.connecting') : t('integrations.common.connect') }}
           </button>
         </div>
         </template>
@@ -337,8 +346,8 @@ const saveAgent = async () => {
       <!-- Step 2: route to an agent -->
       <div v-else class="meta-modal-body">
         <div v-if="accessExpired" class="meta-reconnect">
-          <p class="meta-reconnect-text">Meta stopped accepting this account's access. Reconnect to resume replies.</p>
-          <button class="meta-btn meta-btn-primary" @click="reconnect">Reconnect</button>
+          <p class="meta-reconnect-text">{{ t('integrations.meta.accessExpired') }}</p>
+          <button class="meta-btn meta-btn-primary" @click="reconnect">{{ t('integrations.common.reconnect') }}</button>
         </div>
         <SendProblemGuide
           v-else-if="sendAdvice"
@@ -348,14 +357,16 @@ const saveAgent = async () => {
           @reconnect="reconnect"
         />
         <p class="meta-intro">
-          <strong>{{ account.display_name }}</strong> is connected.
+          <i18n-t keypath="integrations.common.isConnected" scope="global">
+            <template #name><strong>{{ account.display_name }}</strong></template>
+          </i18n-t>
         </p>
         <WhatsAppNumberStatus v-if="account.number_status" :status="account.number_status" />
         <component :is="WhatsAppPhoneAppSettings" v-if="account.phone_app" :account="account" />
         <MetaOwnAppWebhook v-if="account.webhook_url && account.webhook_verify_token" :account="account" />
         <NoAgentNotice v-if="!account.agent_id" />
-        <p class="meta-intro">Choose which AI agent answers its messages:</p>
-        <label class="meta-label" for="meta-agent">AI agent</label>
+        <p class="meta-intro">{{ t('integrations.common.chooseAgentForMessages') }}</p>
+        <label class="meta-label" for="meta-agent">{{ t('integrations.common.aiAgent') }}</label>
         <select id="meta-agent" v-model="selectedAgentId" class="meta-input">
           <option v-for="agent in agents" :key="String(agent.id)" :value="String(agent.id)">
             {{ agent.display_name || agent.name }}
@@ -367,7 +378,7 @@ const saveAgent = async () => {
             {{ leaveLabel }}
           </button>
           <button class="meta-btn meta-btn-primary" :disabled="savingAgent || !selectedAgentId" @click="saveAgent">
-            {{ savingAgent ? 'Saving…' : 'Assign agent' }}
+            {{ savingAgent ? t('integrations.common.saving') : t('integrations.common.assignAgent') }}
           </button>
         </div>
       </div>

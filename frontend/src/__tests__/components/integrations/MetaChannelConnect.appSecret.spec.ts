@@ -21,6 +21,10 @@ import { mount, flushPromises } from '@vue/test-utils'
 import MetaChannelConnect from '../../../components/integrations/MetaChannelConnect.vue'
 import channelsService from '../../../services/channels'
 import { toast } from 'vue-sonner'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 vi.mock('@/services/knowledge', () => import('../../stubs/knowledgeService'))
 vi.mock('vue-sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))

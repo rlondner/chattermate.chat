@@ -15,6 +15,7 @@ limitations under the License.
 */
 
 import type { ChannelAccount } from '@/services/channels'
+import { i18n } from '@/i18n'
 
 /** The public guide to blocked WhatsApp replies: the same page every piece of
  *  the backend's advice links (whatsapp_send_problems.HELP_URL). Here for the
@@ -22,7 +23,7 @@ import type { ChannelAccount } from '@/services/channels'
 export const WHATSAPP_BLOCKED_HELP_URL = 'https://docs.chattermate.chat/features/channels/whatsapp-replies-not-delivered'
 
 /** A reply Meta refused because of the sending number, not the message */
-export const BLOCKED_REPLY_TEXT = 'Not delivered: Meta blocked this reply'
+export const blockedReplyText = (): string => i18n.global.t('integrations.sendProblem.blockedReply')
 
 /** Why one message didn't reach the customer, and the fix (backend
  *  app.channels.send_failures), kept on the message as delivery_advice */

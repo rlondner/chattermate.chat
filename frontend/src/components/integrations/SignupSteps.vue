@@ -31,7 +31,7 @@ defineProps<{
 <template>
   <section class="signup-steps" :class="{ 'signup-steps--card': title }">
     <h4 v-if="title" class="signup-steps__title">{{ title }}</h4>
-    <ol class="signup-steps__list" aria-label="What to do in Meta's window">
+    <ol class="signup-steps__list" :aria-label="$t('integrations.signup.stepsAria')">
       <li
         v-for="(text, index) in steps"
         :key="index"

@@ -58,8 +58,6 @@ const POPUP_POLL_MS = 500
 /** How often to ask the server while a login is under way and this page in view */
 export const SERVER_POLL_MS = 3000
 
-export const POPUP_BLOCKED = 'Popup blocked — allow pop-ups for this site and try again'
-
 type StartDetails = Pick<PendingSignup, 'accountId' | 'variant' | 'viaBusiness'>
 
 /** How the server says a login is going; any other status is its end. */

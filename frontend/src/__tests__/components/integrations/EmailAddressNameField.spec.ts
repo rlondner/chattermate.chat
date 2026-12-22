@@ -18,6 +18,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import EmailAddressNameField from '../../../components/integrations/EmailAddressNameField.vue'
 import type { EmailAddressName } from '../../../services/channels'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const { checkEmailAddressName } = vi.hoisted(() => ({ checkEmailAddressName: vi.fn() }))
 vi.mock('@/services/channels', () => ({ default: { checkEmailAddressName } }))

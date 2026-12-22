@@ -15,7 +15,15 @@ limitations under the License.
 */
 
 import type { ChannelAccount } from '@/services/channels'
+import { i18n } from '@/i18n'
 import { isTestNumberProblem } from './sendProblem'
+
+// Every text below is resolved when a function is called (they run inside
+// computeds), so it follows the active language and never freezes at load.
+const t = (key: string, named?: Record<string, unknown>, plural?: number): string =>
+  (plural === undefined
+    ? i18n.global.t(key, named ?? {})
+    : i18n.global.t(key, named ?? {}, plural))
 
 const accountName = (a: ChannelAccount) => a.display_name || a.external_account_id
 
@@ -27,22 +35,17 @@ export const accountWarning = (accounts: ChannelAccount[]): string | undefined =
   const refused = accounts.filter(a => !a.needs_reconnect && a.send_problem)
   const blocked = refused.filter(a => !isTestNumberProblem(a))
   const testNumbers = refused.filter(isTestNumberProblem)
+  const names = (list: ChannelAccount[]) => ({ names: list.map(accountName).join(', ') })
   const warnings = [
-    expired.length
-      ? `Access expired for ${expired.map(accountName).join(', ')} — reconnect to resume replies.`
-      : '',
-    blocked.length
-      ? `Meta is blocking replies from ${blocked.map(accountName).join(', ')}. Open it for the fix.`
-      : '',
-    testNumbers.length
-      ? `Meta test numbers can't message your customers: ${testNumbers.map(accountName).join(', ')}. Connect your own number.`
-      : '',
+    expired.length ? t('integrations.accounts.warning.expired', names(expired)) : '',
+    blocked.length ? t('integrations.accounts.warning.blocked', names(blocked)) : '',
+    testNumbers.length ? t('integrations.accounts.warning.testNumbers', names(testNumbers)) : '',
   ].filter(Boolean)
   return warnings.length ? warnings.join(' ') : undefined
 }
 
 /** Copy shown wherever an account has no agent: inbound messages wait for the team, unanswered by the AI. */
-export const NO_AGENT_TEXT = "No agent: messages wait in your inbox."
+export const noAgentText = (): string => t('integrations.noAgent.text')
 
 /** Connected accounts no AI agent answers. */
 export const accountsWithoutAgent = (accounts: ChannelAccount[]): ChannelAccount[] =>
@@ -53,8 +56,8 @@ export const accountsWithoutAgent = (accounts: ChannelAccount[]): ChannelAccount
 export const noAgentWarning = (accounts: ChannelAccount[]): string | undefined => {
   const missing = accountsWithoutAgent(accounts)
   if (!missing.length) return undefined
-  if (accounts.length === 1) return NO_AGENT_TEXT
-  return `No agent on ${missing.map(accountName).join(', ')}: messages wait in your inbox.`
+  if (accounts.length === 1) return noAgentText()
+  return t('integrations.accounts.noAgentOn', { names: missing.map(accountName).join(', ') })
 }
 
 /** The account a card's Manage opens: one that needs fixing first, so the
@@ -73,19 +76,20 @@ export const accountToManage = (accounts: ChannelAccount[]): ChannelAccount | nu
 export const accountNamesSummary = (accounts: ChannelAccount[], shown = 2): string => {
   const names = accounts.map(a => a.display_name).filter(Boolean) as string[]
   if (names.length <= shown + 1) return names.join(', ')
-  return `${names.slice(0, shown).join(', ')} and ${names.length - shown} more`
+  return t('integrations.accounts.namesSummary', {
+    names: names.slice(0, shown).join(', '),
+    count: names.length - shown,
+  })
 }
 
-/** What a capped channel's accounts are called, and the word that names them
- *  in the plan's limit ("2 WhatsApp numbers", "1 email inbox"). */
+/** The capped channel's accounts, named in the plan's limit ("2 WhatsApp
+ *  numbers", "1 email inbox"). Its wording lives in integrations.accounts.limit.<key>. */
 export interface AccountNoun {
-  one: string
-  many: string
-  qualifier: string
+  key: 'whatsapp' | 'email'
 }
 
-export const WHATSAPP_NUMBER: AccountNoun = { one: 'number', many: 'numbers', qualifier: 'WhatsApp' }
-export const EMAIL_INBOX: AccountNoun = { one: 'inbox', many: 'inboxes', qualifier: 'email' }
+export const WHATSAPP_NUMBER: AccountNoun = { key: 'whatsapp' }
+export const EMAIL_INBOX: AccountNoun = { key: 'email' }
 
 export interface AccountLimitState {
   /** "1 of 2 numbers on your plan", or "2 numbers connected" with no limit */
@@ -100,17 +104,17 @@ export interface AccountLimitState {
 export const accountLimitState = (
   connected: number, limit: number | null, noun: AccountNoun,
 ): AccountLimitState => {
-  const plural = (n: number) => (n === 1 ? noun.one : noun.many)
+  const base = `integrations.accounts.limit.${noun.key}`
   if (limit === null) {
-    return { usage: `${connected} ${plural(connected)} connected`, atLimit: false, limitText: '' }
+    return { usage: t(`${base}.connected`, { count: connected }, connected), atLimit: false, limitText: '' }
   }
   // Past the limit after a downgrade: every account keeps working, none can be added
   const usage = connected > limit
-    ? `${connected} ${plural(connected)} connected · your plan includes ${limit}`
-    : `${connected} of ${limit} ${plural(limit)} on your plan`
+    ? t(`${base}.overLimit`, { count: connected, limit }, connected)
+    : t(`${base}.ofLimit`, { connected, limit }, limit)
   return {
     usage,
     atLimit: connected >= limit,
-    limitText: `Your plan includes ${limit} ${noun.qualifier} ${plural(limit)}.`,
+    limitText: t(`${base}.included`, { limit }, limit),
   }
 }

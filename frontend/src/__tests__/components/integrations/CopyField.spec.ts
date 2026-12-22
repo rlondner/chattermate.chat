@@ -19,6 +19,10 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { toast } from 'vue-sonner'
 
 import CopyField from '../../../components/integrations/CopyField.vue'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 vi.mock('vue-sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 

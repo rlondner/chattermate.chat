@@ -43,7 +43,7 @@ const choose = (pageId: string) => {
 
 <template>
   <div class="picker">
-    <p class="picker-intro">Choose the account to connect:</p>
+    <p class="picker-intro">{{ $t('integrations.pagePicker.intro') }}</p>
     <ul class="picker-list">
       <li v-for="page in pages" :key="page.id">
         <button

@@ -18,6 +18,7 @@ import { computed, onMounted, ref, watch, type Ref } from 'vue'
 import type { ChannelAccount } from '@/services/channels'
 import { agentService } from '@/services/agent'
 import type { Agent } from '@/types/agent'
+import { i18n } from '@/i18n'
 
 /** The agent picker of a channel's connect dialog. It shows the agent that
  *  answers the account: the server gives a new account the organization's
@@ -26,7 +27,7 @@ export function useChannelAgentPicker(account: Ref<ChannelAccount | null>) {
   const agents = ref<Agent[]>([])
   const selectedAgentId = ref('')
   // An account an agent already answers is done; one without can be left for now
-  const leaveLabel = computed(() => (account.value?.agent_id ? 'Done' : 'Skip for now'))
+  const leaveLabel = computed(() => i18n.global.t(account.value?.agent_id ? 'integrations.common.done' : 'integrations.common.skipForNow'))
 
   watch(() => account.value?.agent_id, (agentId) => {
     if (agentId) selectedAgentId.value = String(agentId)

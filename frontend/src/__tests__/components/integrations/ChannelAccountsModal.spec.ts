@@ -20,6 +20,10 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { toast } from 'vue-sonner'
 import ChannelAccountsModal from '../../../components/integrations/ChannelAccountsModal.vue'
 import type { ChannelAccount } from '../../../services/channels'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const { disconnectMeta, disconnectEmail } = vi.hoisted(() => ({ disconnectMeta: vi.fn(), disconnectEmail: vi.fn() }))
 vi.mock('vue-sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))

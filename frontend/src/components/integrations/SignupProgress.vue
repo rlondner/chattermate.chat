@@ -19,6 +19,7 @@ limitations under the License.
  * one it is on, and the dialog's own way out in its slot (Back).
  */
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import SignupSteps from '@/components/integrations/SignupSteps.vue'
 
 const props = defineProps<{
@@ -30,10 +31,13 @@ const props = defineProps<{
   finishing: boolean
 }>()
 
-const title = computed(() => (props.finishing ? `Connecting ${props.label}` : 'Waiting for Facebook'))
-const detail = computed(() => (props.finishing
-  ? 'This takes a few seconds.'
-  : "Follow these steps in Facebook's window."))
+const { t } = useI18n()
+const title = computed(() => (props.finishing
+  ? t('integrations.signup.connecting', { label: props.label })
+  : t('integrations.signup.waitingFacebook')))
+const detail = computed(() => t(props.finishing
+  ? 'integrations.signup.takesSeconds'
+  : 'integrations.signup.followSteps'))
 </script>
 
 <template>
@@ -47,7 +51,7 @@ const detail = computed(() => (props.finishing
         <p class="signup-progress__detail">{{ detail }}</p>
       </div>
     </div>
-    <SignupSteps :steps="steps" :current="current" title="What to do" />
+    <SignupSteps :steps="steps" :current="current" :title="t('integrations.signup.whatToDo')" />
     <slot />
   </section>
 </template>

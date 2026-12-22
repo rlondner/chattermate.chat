@@ -60,6 +60,10 @@ vi.mock('@/composables/useEnterpriseFeatures', () => ({
 import channelsService from '@/services/channels'
 import { toast } from 'vue-sonner'
 import MetaChannelConnect from '../../../components/integrations/MetaChannelConnect.vue'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const ACCOUNT = { id: 'acc1', channel_type: 'whatsapp', external_account_id: 'PN1', display_name: 'Shop', is_active: true }
 const say = (event: string, data: unknown = {}, origin = 'https://www.facebook.com') =>

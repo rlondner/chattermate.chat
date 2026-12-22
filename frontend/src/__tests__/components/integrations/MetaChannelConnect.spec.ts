@@ -41,6 +41,10 @@ import { knowledgeService } from '@/services/knowledge'
 import { toast } from 'vue-sonner'
 import MetaChannelConnect from '../../../components/integrations/MetaChannelConnect.vue'
 import type { ChannelAccount } from '@/services/channels'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const ACCOUNT: ChannelAccount = {
   id: 'acc1', channel_type: 'whatsapp', external_account_id: 'PN1',

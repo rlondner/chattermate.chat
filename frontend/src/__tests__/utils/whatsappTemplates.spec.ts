@@ -29,7 +29,7 @@ import {
   buildTemplateComponents,
   templateKey,
   isSameTemplate,
-  AUTH_DESCRIPTION,
+  authDescription,
 } from '../../utils/whatsappTemplates'
 
 const template = (text: string, extra: Partial<WhatsAppTemplate> = {}): WhatsAppTemplate => ({
@@ -228,7 +228,7 @@ describe('authentication templates', () => {
     // Meta writes and localises the real sentence — Spanish puts the code
     // mid-sentence — so anything spelled out here would be wrong for most
     // languages. The create form fetches the real rendering from Meta.
-    expect(templatePreviewText(authTemplate())).toBe(AUTH_DESCRIPTION)
+    expect(templatePreviewText(authTemplate())).toBe(authDescription())
     expect(previewTemplate(authTemplate(), { 1: '123456' })).toContain('123456')
     expect(previewTemplate(authTemplate(), { 1: '123456' })).not.toContain(
       'is your verification code',

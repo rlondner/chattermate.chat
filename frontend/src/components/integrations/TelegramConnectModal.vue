@@ -17,11 +17,14 @@ limitations under the License.
 <script setup lang="ts">
 import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import channelsService, { type ChannelAccount } from '@/services/channels'
 import NoAgentNotice from './NoAgentNotice.vue'
 import AgentKnowledgeNotice from './AgentKnowledgeNotice.vue'
 import { useChannelAgentPicker } from '@/composables/useChannelAgentPicker'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   existingAccount?: ChannelAccount | null
@@ -41,13 +44,15 @@ const savingAgent = ref(false)
 
 const connect = async () => {
   if (!botToken.value.trim()) {
-    toast.error('Paste the bot token from @BotFather')
+    toast.error(t('integrations.telegram.pasteToken', { botfather: '@BotFather' }))
     return
   }
   try {
     connecting.value = true
     account.value = await channelsService.connectTelegram(botToken.value.trim())
-    toast.success(`Connected ${account.value.display_name || 'Telegram bot'}`)
+    toast.success(t('integrations.signup.toast.connected', {
+      name: account.value.display_name || t('integrations.channelNames.telegram'),
+    }))
   } catch (error: any) {
     const detail = apiErrorMessage(error, 'errors.fallback.connectTelegram')
     toast.error(detail)
@@ -61,7 +66,7 @@ const saveAgent = async () => {
   try {
     savingAgent.value = true
     const updated = await channelsService.setAccountAgent(account.value.id, selectedAgentId.value)
-    toast.success('Agent assigned — your bot is live!')
+    toast.success(t('integrations.telegram.agentLive'))
     emit('connected', updated)
   } catch (error: any) {
     toast.error(apiErrorMessage(error, 'errors.fallback.assignAgent'))
@@ -75,18 +80,23 @@ const saveAgent = async () => {
   <div class="tg-modal" @click.self="emit('close')">
     <div class="tg-modal-content">
       <div class="tg-modal-header">
-        <h3>Connect Telegram</h3>
+        <h3>{{ t('integrations.telegram.title') }}</h3>
         <button class="tg-close-btn" @click="emit('close')">×</button>
       </div>
 
       <!-- Step 1: bot token -->
       <div v-if="!account" class="tg-modal-body">
         <ol class="tg-steps">
-          <li>Open <strong>@BotFather</strong> in Telegram and send <code>/newbot</code></li>
-          <li>Follow the prompts to name your bot</li>
-          <li>Copy the bot token and paste it below</li>
+          <li>
+            <i18n-t keypath="integrations.telegram.step1" scope="global">
+              <template #botfather><strong>@BotFather</strong></template>
+              <template #command><code>/newbot</code></template>
+            </i18n-t>
+          </li>
+          <li>{{ t('integrations.telegram.step2') }}</li>
+          <li>{{ t('integrations.telegram.step3') }}</li>
         </ol>
-        <label class="tg-label" for="tg-token">Bot token</label>
+        <label class="tg-label" for="tg-token">{{ t('integrations.telegram.botToken') }}</label>
         <input
           id="tg-token"
           v-model="botToken"
@@ -98,9 +108,9 @@ const saveAgent = async () => {
           @keyup.enter="connect"
         />
         <div class="tg-actions">
-          <button class="tg-btn tg-btn-secondary" @click="emit('close')">Cancel</button>
+          <button class="tg-btn tg-btn-secondary" @click="emit('close')">{{ t('integrations.common.cancel') }}</button>
           <button class="tg-btn tg-btn-primary" :disabled="connecting" @click="connect">
-            {{ connecting ? 'Connecting…' : 'Connect' }}
+            {{ connecting ? t('integrations.common.connecting') : t('integrations.common.connect') }}
           </button>
         </div>
       </div>
@@ -108,15 +118,16 @@ const saveAgent = async () => {
       <!-- Step 2: route to an agent -->
       <div v-else class="tg-modal-body">
         <div v-if="account.needs_reconnect" class="tg-reconnect" data-testid="telegram-reconnect">
-          <p>Telegram stopped accepting this bot's token. Reconnect to resume replies.</p>
-          <button class="tg-btn tg-btn-primary" @click="account = null">Reconnect</button>
+          <p>{{ t('integrations.telegram.reconnectNote') }}</p>
+          <button class="tg-btn tg-btn-primary" @click="account = null">{{ t('integrations.common.reconnect') }}</button>
         </div>
         <p class="tg-connected-note">
-          <strong>{{ account.display_name }}</strong> is connected.
-          Choose which AI agent answers its messages:
+          <i18n-t keypath="integrations.telegram.connectedChoose" scope="global">
+            <template #name><strong>{{ account.display_name }}</strong></template>
+          </i18n-t>
         </p>
         <NoAgentNotice v-if="!account.agent_id" />
-        <label class="tg-label" for="tg-agent">AI agent</label>
+        <label class="tg-label" for="tg-agent">{{ t('integrations.common.aiAgent') }}</label>
         <select id="tg-agent" v-model="selectedAgentId" class="tg-input">
           <option v-for="agent in agents" :key="String(agent.id)" :value="String(agent.id)">
             {{ agent.display_name || agent.name }}
@@ -126,7 +137,7 @@ const saveAgent = async () => {
         <div class="tg-actions">
           <button class="tg-btn tg-btn-secondary" @click="emit('connected', account)">{{ leaveLabel }}</button>
           <button class="tg-btn tg-btn-primary" :disabled="savingAgent || !selectedAgentId" @click="saveAgent">
-            {{ savingAgent ? 'Saving…' : 'Assign agent' }}
+            {{ savingAgent ? t('integrations.common.saving') : t('integrations.common.assignAgent') }}
           </button>
         </div>
       </div>

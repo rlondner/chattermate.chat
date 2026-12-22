@@ -20,6 +20,10 @@ import { flushPromises, mount } from '@vue/test-utils'
 import EmailInboxSetup from '../../../components/integrations/EmailInboxSetup.vue'
 import ChannelConnectModal from '../../../components/integrations/ChannelConnectModal.vue'
 import type { ChannelAccount, EmailStatus } from '../../../services/channels'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const { service, toast } = vi.hoisted(() => ({
   service: {

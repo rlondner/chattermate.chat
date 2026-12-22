@@ -44,7 +44,7 @@ const emit = defineEmits<{
       @click="emit('business-login')"
     >
       <font-awesome-icon v-if="busy" icon="fa-solid fa-spinner" spin />
-      Connect through your business portfolio
+      {{ $t('integrations.pageNotice.businessLogin') }}
     </button>
   </div>
 </template>

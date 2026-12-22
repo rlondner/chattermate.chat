@@ -36,6 +36,9 @@ import { SERVER_POLL_MS } from '@/composables/useSignupHandoff'
 import { channelLabel } from '@/utils/channelGlyphs'
 import { clearPendingSignup, pendingSignup, signupResultFor, type PendingSignup } from '@/utils/metaSignupHandoff'
 import { onPageReturn } from '@/utils/pageReturn'
+import { i18n } from '@/i18n'
+
+const t = (key: string, named?: Record<string, unknown>) => i18n.global.t(key, named ?? {})
 
 /** What the watcher asks of the server about a login. */
 export interface SignupWatchServer {
@@ -68,7 +71,7 @@ export function useSignupWatcher(server: SignupWatchServer) {
     offered = pending.state
     toast(message, {
       id: offerId(pending.state),
-      action: { label: 'Continue', onClick: () => void router.push(pending.returnTo) },
+      action: { label: t('integrations.signupWatcher.continue'), onClick: () => void router.push(pending.returnTo) },
       duration: Infinity,
       closeButton: true,
       onDismiss: () => {
@@ -114,7 +117,7 @@ export function useSignupWatcher(server: SignupWatchServer) {
     if (pendingSignup()?.state !== pending.state || settled.has(pending.state)) return
     if (found === null) {
       // Not the server's: what came back here is for this browser to finish
-      if (signupResultFor(pending.state)) offer(pending, `Finish connecting ${label}`)
+      if (signupResultFor(pending.state)) offer(pending, t('integrations.signupWatcher.finish', { label }))
       else {
         withdraw()
         settled.add(pending.state)
@@ -122,15 +125,15 @@ export function useSignupWatcher(server: SignupWatchServer) {
     } else if (found.status === 'connected') {
       withdraw()
       ended(pending)
-      toast.success(`${label} connected`)
+      toast.success(t('integrations.signupWatcher.connected', { label }))
     } else if (found.status === 'failed') {
       withdraw()
       ended(pending)
-      toast.error(`${label} wasn't connected`, { description: found.error })
+      toast.error(t('integrations.signupWatcher.failed', { label }), { description: found.error })
     } else if (found.status === 'pick_page') {
-      offer(pending, `Choose your Page to finish connecting ${label}`)
+      offer(pending, t('integrations.signupWatcher.pickPage', { label }))
     } else if (found.status === 'pick_number') {
-      offer(pending, `Choose your number to finish connecting ${label}`)
+      offer(pending, t('integrations.signupWatcher.pickNumber', { label }))
     }
   }
 

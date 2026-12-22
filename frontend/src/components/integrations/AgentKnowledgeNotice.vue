@@ -55,8 +55,8 @@ watch(() => props.agentId, check, { immediate: true })
 
 <template>
   <p v-if="bare" class="agent-knowledge-notice" role="status" data-testid="agent-knowledge-notice">
-    This agent has no knowledge yet, so it can only give general answers.
-    <a :href="knowledgeHref" target="_blank" rel="noopener">Add knowledge</a>
+    {{ $t('integrations.knowledgeNotice.text') }}
+    <a :href="knowledgeHref" target="_blank" rel="noopener">{{ $t('integrations.knowledgeNotice.add') }}</a>
   </p>
 </template>
 

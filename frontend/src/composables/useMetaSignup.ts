@@ -28,9 +28,10 @@ limitations under the License.
  */
 
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
-import { POPUP_BLOCKED, useSignupHandoff } from '@/composables/useSignupHandoff'
+import { useSignupHandoff } from '@/composables/useSignupHandoff'
 import { toast } from 'vue-sonner'
-import { apiErrorMessage } from '@/utils/apiError'
+import { channelErrorMessage } from '@/utils/channelErrors'
+import { i18n } from '@/i18n'
 import { isTestNumberProblem } from '@/utils/sendProblem'
 import channelsService, {
   type ChannelAccount,
@@ -66,21 +67,23 @@ import {
 import { dashboardSignupServer } from '@/utils/metaSignupServer'
 import { finishStep, signupSteps, whatsAppNothingBack, whatsAppSignupWindow } from '@/utils/metaSignupSteps'
 
-/** Copy for the one-click pane, per channel. */
+const t = (key: string, named?: Record<string, unknown>): string => i18n.global.t(key, named ?? {})
+
+/** Copy for the one-click pane, per channel: the keys of its intro and button.
+ *  Resolved when read, so the pane follows the active language. */
 const SIGNUP_COPY: Record<SignupChannel, { intro: string; cta: string }> = {
-  whatsapp: {
-    intro: 'Sign in with Facebook to connect your WhatsApp Business number.',
-    cta: 'Continue with Facebook',
-  },
-  messenger: {
-    intro: 'Sign in with Facebook to connect your Page.',
-    cta: 'Continue with Facebook',
-  },
-  instagram: {
-    intro: 'Sign in with Instagram to connect your professional account.',
-    cta: 'Continue with Instagram',
-  },
+  whatsapp: { intro: 'integrations.signup.intro.whatsapp', cta: 'integrations.signup.cta.facebook' },
+  messenger: { intro: 'integrations.signup.intro.messenger', cta: 'integrations.signup.cta.facebook' },
+  instagram: { intro: 'integrations.signup.intro.instagram', cta: 'integrations.signup.cta.instagram' },
 }
+
+/** What the pane keeps on screen after a failure: a message key (with the values it
+ *  names), Meta's or the server's own words, or an API error resolved when read. */
+type SignupFailure =
+  | { key: string; params?: () => Record<string, unknown> }
+  | { raw: string }
+  | { text: () => string }
+  | { error: unknown; fallbackKey: string }
 
 export interface MetaSignupOptions {
   channel: SignupChannel
@@ -134,14 +137,32 @@ export function useMetaSignup({ channel, existingAccount, onConnected }: MetaSig
 
   // The last login failure, kept on screen: a toast is gone before it is read,
   // and the next click on the button is all the customer has to go on.
-  const signupError = ref('')
+  const failure = shallowRef<SignupFailure | null>(null)
+  // Stored as keys and resolved here, so a failure on screen follows the language
+  const signupError = computed<string>({
+    get: () => {
+      const f = failure.value
+      if (!f) return ''
+      if ('raw' in f) return f.raw
+      if ('text' in f) return f.text()
+      if ('error' in f) return channelErrorMessage(f.error, f.fallbackKey)
+      return t(f.key, f.params?.())
+    },
+    // Meta's own words (or the server's), or '' to clear
+    set: (text: string) => { failure.value = text ? { raw: text } : null },
+  })
+  const failWith = (key: string, params?: () => Record<string, unknown>) => { failure.value = { key, params } }
+  const failFrom = (error: unknown, fallbackKey: string) => { failure.value = { error, fallbackKey } }
 
-  const copy = SIGNUP_COPY[channel]
+  const copy = {
+    get intro() { return t(SIGNUP_COPY[channel].intro) },
+    get cta() { return t(SIGNUP_COPY[channel].cta) },
+  }
 
   // Manage mode: a login here reconnects this account, so it must bring the
   // same number or Page back rather than connect another one beside it
   const reconnecting = existingAccount ?? null
-  const reconnectName = () => reconnecting?.display_name || reconnecting?.external_account_id || 'this account'
+  const reconnectName = () => reconnecting?.display_name || reconnecting?.external_account_id || t('integrations.signup.reconnectName')
 
   // A login of this channel is under way on the server, or came back while the
   // page wasn't listening (a phone reloaded it): open on the signup pane to
@@ -233,7 +254,7 @@ export function useMetaSignup({ channel, existingAccount, onConnected }: MetaSig
     const session = signupSession.value
     // Reconnecting: only the same number puts that account back to work
     if (reconnecting && session && session.phone_number_id !== reconnecting.external_account_id) {
-      signupError.value = `That's a different number, not ${reconnectName()}. Sign in again and choose the same number to reconnect it.`
+      failWith('integrations.signup.differentNumber', () => ({ name: reconnectName() }))
       return
     }
     const named = session ?? (reconnecting ? { phone_number_id: reconnecting.external_account_id } : {})
@@ -263,12 +284,12 @@ export function useMetaSignup({ channel, existingAccount, onConnected }: MetaSig
       numberChoice.value = null
       whatsAppConnected(account)
     } catch (error: any) {
-      const reason = apiErrorMessage(error, 'Could not connect that number')
+      const reason = channelErrorMessage(error, 'integrations.signup.fallback.number')
       const status = error?.response?.status
       if (status === 400 || status === 409) {
         // The choice is gone (expired or used): the signup pane says why, by its button
         numberChoice.value = null
-        signupError.value = reason
+        failFrom(error, 'integrations.signup.fallback.number')
       } else {
         // Offline, or the server failed: the same choice can be tried again
         toast.error(reason)
@@ -280,13 +301,13 @@ export function useMetaSignup({ channel, existingAccount, onConnected }: MetaSig
 
   const whatsAppConnected = (account: ChannelAccount) => {
     onConnected(account)
-    const name = account.display_name || 'WhatsApp'
+    const name = account.display_name || t('integrations.channelNames.whatsapp')
     if (isTestNumberProblem(account)) {
-      toast.warning(`Connected ${name}. It's a Meta test number, so it can't message your customers.`)
+      toast.warning(t('integrations.signup.toast.testNumber', { name }))
     } else if (account.send_problem) {
-      toast.warning(`Connected ${name}, but Meta is blocking replies from it. See the fix below.`)
+      toast.warning(t('integrations.signup.toast.blocked', { name }))
     } else {
-      toast.success(`Connected ${name}`)
+      toast.success(t('integrations.signup.toast.connected', { name }))
     }
   }
 
@@ -299,7 +320,7 @@ export function useMetaSignup({ channel, existingAccount, onConnected }: MetaSig
 
   const messengerConnected = (account: ChannelAccount) => {
     onConnected(account)
-    toast.success(`Connected ${account.display_name || 'Messenger'}`)
+    toast.success(t('integrations.signup.toast.connected', { name: account.display_name || t('integrations.channelNames.messenger') }))
   }
 
   /** The Pages a login can connect, for the customer to pick one. */
@@ -318,7 +339,7 @@ export function useMetaSignup({ channel, existingAccount, onConnected }: MetaSig
       if (!pages.some((page) => page.id === reconnecting.external_account_id)) {
         // A missing Page explains itself in the notice, with its own way in
         if (!signupNotice.value) {
-          signupError.value = `That login didn't include ${reconnectName()}. Sign in again and select that Page to reconnect it.`
+          failWith('integrations.signup.missingPage', () => ({ name: reconnectName() }))
         }
         return
       }
@@ -340,7 +361,7 @@ export function useMetaSignup({ channel, existingAccount, onConnected }: MetaSig
       connectingPage.value = true
       await connectPickedPage(pageId)
     } catch (error: any) {
-      toast.error(apiErrorMessage(error, 'Could not connect that account'))
+      toast.error(channelErrorMessage(error, 'integrations.signup.fallback.account'))
     } finally {
       connectingPage.value = false
     }
@@ -355,12 +376,15 @@ export function useMetaSignup({ channel, existingAccount, onConnected }: MetaSig
     // Instagram Login names its account only once it's connected: say so if it
     // isn't the one being reconnected, which still needs it
     if (reconnecting && account.external_account_id !== reconnecting.external_account_id) {
-      toast.warning(`Connected ${account.display_name || 'another account'}, not ${reconnectName()}`, {
-        description: `${reconnectName()} still needs reconnecting: sign in to that account.`,
+      toast.warning(t('integrations.signup.toast.notExpected', {
+        name: account.display_name || t('integrations.common.otherAccount'),
+        expected: reconnectName(),
+      }), {
+        description: t('integrations.signup.toast.stillNeeds', { expected: reconnectName() }),
       })
       return
     }
-    toast.success(`Connected ${account.display_name || 'Instagram'}`)
+    toast.success(t('integrations.signup.toast.connected', { name: account.display_name || t('integrations.channelNames.instagram') }))
   }
 
   /** Run a login's finishing step, keeping its failure on screen. */
@@ -371,14 +395,12 @@ export function useMetaSignup({ channel, existingAccount, onConnected }: MetaSig
     try {
       await step()
     } catch (error: any) {
-      signupError.value = apiErrorMessage(error, 'Could not finish connecting')
+      failFrom(error, 'integrations.signup.fallback.finish')
     } finally {
       busy.value = false
       connectingHere.value = false
     }
   }
-
-  const RESTART = "Setup didn't finish. Please start again."
 
   // Our own popup came back (see useSignupHandoff)
   const finishPopupSignup = async (pending: PendingSignup, { code, error }: SignupResult) => {
@@ -390,7 +412,7 @@ export function useMetaSignup({ channel, existingAccount, onConnected }: MetaSig
     // Started the extension's way but it couldn't be restored: the ordinary way
     // registers the number, which would sign the owner's phone app out
     if (pending.variant && !signupVariant.value) {
-      signupError.value = RESTART
+      failWith('integrations.signup.restart')
       return
     }
     await finishing(async () => {
@@ -421,7 +443,10 @@ export function useMetaSignup({ channel, existingAccount, onConnected }: MetaSig
 
   // WhatsApp's last page sends it back only through its button, which is easily missed
   const whatsAppNothingBackHere = () => {
-    if (channel === 'whatsapp') signupError.value = whatsAppNothingBack(isTouchDevice() ? 'phone' : 'computer')
+    if (channel === 'whatsapp') {
+      const where = isTouchDevice() ? 'phone' : 'computer'
+      failure.value = { text: () => whatsAppNothingBack(where) }
+    }
   }
 
   // A resumed signup finished here that went the extension's way waits until it is restored
@@ -467,7 +492,7 @@ export function useMetaSignup({ channel, existingAccount, onConnected }: MetaSig
       variant: variant ? variant.saved() : null,
       viaBusiness,
     })
-    if (!opened) signupError.value = POPUP_BLOCKED
+    if (!opened) failWith('integrations.signup.popupBlocked')
   }
 
   const popupConfig = (redirectUri: string) => ({

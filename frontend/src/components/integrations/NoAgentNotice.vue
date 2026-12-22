@@ -17,12 +17,14 @@ limitations under the License.
 <!-- Shown in a channel's connect/manage dialog while no AI agent answers the
      account: inbound messages are dropped until one is assigned below. -->
 <script setup lang="ts">
-import { NO_AGENT_TEXT } from '@/utils/channelAccounts'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 </script>
 
 <template>
   <p class="no-agent-notice" role="alert" data-testid="no-agent-notice">
-    {{ NO_AGENT_TEXT }} Assign one below.
+    {{ t('integrations.noAgent.text') }} {{ t('integrations.noAgent.assignBelow') }}
   </p>
 </template>
 

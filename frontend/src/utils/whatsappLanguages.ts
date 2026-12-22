@@ -14,6 +14,8 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { i18n } from '@/i18n'
+
 /**
  * The languages Meta accepts for a WhatsApp message template, transcribed from
  * https://developers.facebook.com/docs/whatsapp/business-management-api/message-templates/supported-languages
@@ -153,7 +155,38 @@ export const DEFAULT_LANGUAGE = 'en_US'
 
 const BY_CODE = new Map(WHATSAPP_LANGUAGES.map((language) => [language.code, language.label]))
 
+/** Meta's code as a BCP 47 tag for Intl ("pt_BR" -> "pt-BR"). */
+const toTag = (code: string): string => code.replace('_', '-')
+
+const namers = new Map<string, Intl.DisplayNames | null>()
+const namerFor = (locale: string): Intl.DisplayNames | null => {
+  if (!namers.has(locale)) {
+    try {
+      namers.set(locale, new Intl.DisplayNames([locale], { type: 'language', languageDisplay: 'standard' }))
+    } catch {
+      namers.set(locale, null)
+    }
+  }
+  return namers.get(locale) ?? null
+}
+
 /** The display name for a code, falling back to the code itself — a template
  *  may use a language Meta added after this list was written, and showing the
- *  raw code beats showing nothing. */
-export const languageLabel = (code: string): string => BY_CODE.get(code) ?? code
+ *  raw code beats showing nothing. In English it is Meta's own name; in another
+ *  language the name comes from the browser's Intl data, and a code Intl can't
+ *  name (Meta's three-letter regions such as es_CRI) keeps Meta's name. The code
+ *  itself is never changed: it is what is sent to Meta. */
+export const languageLabel = (code: string): string => {
+  const meta = BY_CODE.get(code)
+  const locale = i18n.global.locale.value
+  // Only the codes Meta lists get a translated name: any other keeps its raw code
+  if (locale !== 'en' && meta) {
+    try {
+      const named = namerFor(locale)?.of(toTag(code))
+      if (named && named !== toTag(code)) return named
+    } catch {
+      // not a tag Intl knows: Meta's name below
+    }
+  }
+  return meta ?? code
+}

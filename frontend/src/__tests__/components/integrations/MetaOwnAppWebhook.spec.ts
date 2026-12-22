@@ -19,6 +19,10 @@ import { mount } from '@vue/test-utils'
 
 import MetaOwnAppWebhook from '../../../components/integrations/MetaOwnAppWebhook.vue'
 import type { ChannelAccount } from '../../../services/channels'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 vi.mock('vue-sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 

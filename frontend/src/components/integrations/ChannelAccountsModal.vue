@@ -20,11 +20,12 @@ limitations under the License.
      this only says which account. -->
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import BaseModal from '@/components/common/BaseModal.vue'
 import type { ChannelAccount } from '@/services/channels'
 import { agentService } from '@/services/agent'
-import { apiErrorMessage } from '@/utils/apiError'
+import { channelErrorMessage } from '@/utils/channelErrors'
 import { accountLimitState } from '@/utils/channelAccounts'
 import { ACCOUNT_LISTS, type AccountListChannel } from '@/utils/channelAccountLists'
 
@@ -44,6 +45,7 @@ const emit = defineEmits<{
   (e: 'disconnected', account: ChannelAccount): void
 }>()
 
+const { t } = useI18n()
 const list = computed(() => ACCOUNT_LISTS[props.channel])
 const agentNames = ref<Record<string, string>>({})
 const confirmingId = ref<string | null>(null)
@@ -66,17 +68,17 @@ const nameOf = (account: ChannelAccount) => account.display_name || account.exte
 // Only reached for an account with an agent: the list's problem() covers one without
 const agentLabel = (account: ChannelAccount) => {
   const name = agentNames.value[String(account.agent_id)]
-  return [name ? `Answered by ${name}` : 'Agent assigned', list.value.detail(account)].filter(Boolean).join(' · ')
+  return [name ? t('integrations.accountsModal.answeredBy', { name }) : t('integrations.accountsModal.agentAssigned'), list.value.detail(account)].filter(Boolean).join(' · ')
 }
 
 const disconnect = async (account: ChannelAccount) => {
   disconnectingId.value = account.id
   try {
     await list.value.disconnect(account.id)
-    toast.success(`${nameOf(account)} disconnected`, { description: list.value.afterDisconnect(account) ?? undefined })
+    toast.success(t('integrations.accountsModal.disconnected', { name: nameOf(account) }), { description: list.value.afterDisconnect(account) ?? undefined })
     emit('disconnected', account)
   } catch (error) {
-    toast.error(apiErrorMessage(error, `Could not disconnect the ${list.value.noun.one}`))
+    toast.error(channelErrorMessage(error, `integrations.accountsModal.disconnectFailed.${list.value.noun.key}`))
   } finally {
     disconnectingId.value = null
     confirmingId.value = null
@@ -104,16 +106,16 @@ const disconnect = async (account: ChannelAccount) => {
         </div>
 
         <div v-if="confirmingId === account.id" class="ca-actions">
-          <span class="ca-confirm-text">Disconnect?</span>
+          <span class="ca-confirm-text">{{ t('integrations.accountsModal.confirm') }}</span>
           <button
             type="button"
             class="ca-btn ca-btn-danger"
             :disabled="disconnectingId === account.id"
             @click="disconnect(account)"
           >
-            {{ disconnectingId === account.id ? 'Disconnecting…' : 'Disconnect' }}
+            {{ disconnectingId === account.id ? t('integrations.common.disconnecting') : t('integrations.common.disconnect') }}
           </button>
-          <button type="button" class="ca-btn" @click="confirmingId = null">Cancel</button>
+          <button type="button" class="ca-btn" @click="confirmingId = null">{{ t('integrations.common.cancel') }}</button>
         </div>
         <div v-else class="ca-actions">
           <!-- An account that can't answer leads straight to its fix -->
@@ -121,7 +123,7 @@ const disconnect = async (account: ChannelAccount) => {
             type="button"
             class="ca-btn"
             :class="{ 'ca-btn-primary': list.problem(account) }"
-            :aria-label="`${list.actionLabel(account)} ${nameOf(account)}`"
+            :aria-label="t('integrations.accountsModal.actionAria', { action: list.actionLabel(account), name: nameOf(account) })"
             @click="emit('manage', account)"
           >
             {{ list.actionLabel(account) }}
@@ -129,10 +131,10 @@ const disconnect = async (account: ChannelAccount) => {
           <button
             type="button"
             class="ca-btn ca-btn-quiet"
-            :aria-label="`Disconnect ${nameOf(account)}`"
+            :aria-label="t('integrations.accountsModal.disconnectAria', { name: nameOf(account) })"
             @click="confirmingId = account.id"
           >
-            Disconnect
+            {{ t('integrations.common.disconnect') }}
           </button>
         </div>
       </li>
@@ -142,7 +144,7 @@ const disconnect = async (account: ChannelAccount) => {
       <div class="ca-footer">
         <span class="ca-usage" :data-testid="`${list.testid}-usage`">{{ state.usage }}</span>
         <div class="ca-footer-actions">
-          <a v-if="state.atLimit" class="ca-upgrade" :href="SUBSCRIPTION_PATH">Upgrade for more</a>
+          <a v-if="state.atLimit" class="ca-upgrade" :href="SUBSCRIPTION_PATH">{{ t('integrations.accountsModal.upgrade') }}</a>
           <button
             type="button"
             class="ca-btn ca-btn-primary"

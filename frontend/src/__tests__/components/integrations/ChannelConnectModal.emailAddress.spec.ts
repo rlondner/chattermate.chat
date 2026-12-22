@@ -19,6 +19,10 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { toast } from 'vue-sonner'
 import ChannelConnectModal from '../../../components/integrations/ChannelConnectModal.vue'
 import type { ChannelAccount } from '../../../services/channels'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const { connectEmail, checkEmailAddressName } = vi.hoisted(() => ({
   connectEmail: vi.fn(), checkEmailAddressName: vi.fn(),

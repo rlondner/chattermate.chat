@@ -17,6 +17,7 @@ limitations under the License.
 <script setup lang="ts">
 import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, watch, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import channelsService, {
   type ChannelAccount,
   type WhatsAppTemplate,
@@ -24,6 +25,12 @@ import channelsService, {
 import BaseModal from '@/components/common/BaseModal.vue'
 import { templatePreviewText, templateKey } from '@/utils/whatsappTemplates'
 import { languageLabel } from '@/utils/whatsappLanguages'
+
+const { t, te } = useI18n()
+
+// Status and category are Meta's own values: shown translated when known, else as sent
+const statusLabel = (status: string) => (te(`integrations.templates.statuses.${status}`) ? t(`integrations.templates.statuses.${status}`) : status)
+const categoryLabel = (category: string) => (te(`integrations.templates.categories.${category}`) ? t(`integrations.templates.categories.${category}`) : category)
 
 const props = defineProps<{
   accounts: ChannelAccount[]
@@ -111,14 +118,13 @@ watch(accountId, () => {
 </script>
 
 <template>
-  <BaseModal title="WhatsApp templates" width="620px" @close="emit('close')">
+  <BaseModal :title="t('integrations.templates.title')" width="620px" @close="emit('close')">
     <p class="wtm-intro">
-      Templates reopen a conversation after the customer's 24-hour window closes. You write them
-      in WhatsApp Manager; once Meta approves one, it appears here and your agents can send it.
+      {{ t('integrations.templates.intro') }}
     </p>
 
     <label v-if="accounts.length > 1" class="wtm-field">
-      <span class="wtm-label">Number</span>
+      <span class="wtm-label">{{ t('integrations.templates.number') }}</span>
       <select v-model="accountId" class="wtm-input">
         <option v-for="account in accounts" :key="account.id" :value="account.id">
           {{ account.display_name || account.external_account_id }}
@@ -137,7 +143,7 @@ watch(accountId, () => {
       </div>
 
       <div v-else-if="templates.length === 0" class="wtm-empty">
-        <p>No templates yet.</p>
+        <p>{{ t('integrations.templates.empty') }}</p>
       </div>
 
       <ul v-else class="wtm-list">
@@ -148,11 +154,11 @@ watch(accountId, () => {
             <div class="wtm-row-head">
               <span class="wtm-name">{{ template.name }}</span>
               <span v-if="template.status" class="wtm-pill" :class="template.status.toLowerCase()">
-                {{ template.status }}
+                {{ statusLabel(template.status) }}
               </span>
             </div>
             <div class="wtm-row-meta">
-              <span v-if="template.category">{{ template.category }}</span>
+              <span v-if="template.category">{{ categoryLabel(template.category) }}</span>
               <span v-if="template.language">· {{ languageLabel(template.language) }}</span>
             </div>
             <p class="wtm-row-body">{{ templatePreviewText(template) }}</p>
@@ -164,13 +170,24 @@ watch(accountId, () => {
     <!-- Meta's Template Library is where these get written: ~150 pre-written,
          pre-localised templates, already shaped to pass its review. -->
     <div v-if="accountId && !loading" class="wtm-create-guide">
-      <h4 class="wtm-guide-title">Add a template</h4>
+      <h4 class="wtm-guide-title">{{ t('integrations.templates.addTitle') }}</h4>
       <ol class="wtm-steps">
-        <li>Open WhatsApp Manager and go to <strong>Template library</strong>.</li>
-        <li>Pick a ready-made template, or choose <strong>Create template</strong> to write one.</li>
         <li>
-          Come back and <button type="button" class="wtm-link" @click="load">refresh</button>
-          once Meta approves it.
+          <i18n-t keypath="integrations.templates.step1" scope="global">
+            <template #library><strong>{{ t('integrations.templates.step1Library') }}</strong></template>
+          </i18n-t>
+        </li>
+        <li>
+          <i18n-t keypath="integrations.templates.step2" scope="global">
+            <template #create><strong>{{ t('integrations.templates.step2Create') }}</strong></template>
+          </i18n-t>
+        </li>
+        <li>
+          <i18n-t keypath="integrations.templates.step3" scope="global">
+            <template #refresh>
+              <button type="button" class="wtm-link" @click="load">{{ t('integrations.templates.step3Refresh') }}</button>
+            </template>
+          </i18n-t>
         </li>
       </ol>
       <a
@@ -180,7 +197,7 @@ watch(accountId, () => {
         target="_blank"
         rel="noopener noreferrer"
       >
-        Open WhatsApp Manager
+        {{ t('integrations.templates.openManager') }}
         <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" />
       </a>
     </div>

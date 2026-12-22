@@ -20,6 +20,10 @@ import WhatsAppNumberStatus from '@/components/integrations/WhatsAppNumberStatus
 import type { NumberStatus } from '@/services/channels'
 import { ACCOUNT_LISTS } from '@/utils/channelAccountLists'
 import type { ChannelAccount } from '@/services/channels'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const status = (over: Partial<NumberStatus>): NumberStatus => ({
   state: 'ready', headline: 'Ready: can reply to customers.', details: [], test_number: false, ...over,

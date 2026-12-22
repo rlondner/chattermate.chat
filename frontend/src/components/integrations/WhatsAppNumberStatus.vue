@@ -36,7 +36,7 @@ const icon = computed(() => ICONS[props.status.state] ?? 'fa-solid fa-circle-inf
 </script>
 
 <template>
-  <section class="wns" :class="`wns-${status.state}`" role="status" aria-label="Number status" :data-state="status.state">
+  <section class="wns" :class="`wns-${status.state}`" role="status" :aria-label="$t('integrations.numberStatus.ariaLabel')" :data-state="status.state">
     <p class="wns-headline">
       <font-awesome-icon :icon="icon" class="wns-icon" aria-hidden="true" />
       <span>{{ status.headline }}</span>

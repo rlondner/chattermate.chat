@@ -41,6 +41,10 @@ import { toast } from 'vue-sonner'
 import channelsService from '@/services/channels'
 import MetaChannelConnect from '../../../components/integrations/MetaChannelConnect.vue'
 import type { ChannelAccount, SendProblemAdvice } from '@/services/channels'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 // As the backend sends it (whatsapp_send_problems): PIN mismatch → reset, reconnect
 const pinAdvice = (overrides: Partial<SendProblemAdvice> = {}): SendProblemAdvice => ({

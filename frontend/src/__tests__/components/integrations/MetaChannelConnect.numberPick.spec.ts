@@ -70,6 +70,10 @@ import { toast } from 'vue-sonner'
 import { SIGNUP_RESULT_KEY, clearPendingSignup } from '@/utils/metaSignupHandoff'
 import MetaChannelConnect from '../../../components/integrations/MetaChannelConnect.vue'
 import { fakeMetaLogin } from '../../stubs/metaLoginPopup'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 enableAutoUnmount(afterEach)
 

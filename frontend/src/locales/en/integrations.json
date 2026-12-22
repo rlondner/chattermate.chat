@@ -1,0 +1,394 @@
+{
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "connect": "Connect",
+    "connecting": "Connecting…",
+    "save": "Save",
+    "saving": "Saving…",
+    "done": "Done",
+    "skipForNow": "Skip for now",
+    "assignAgent": "Assign agent",
+    "aiAgent": "AI agent",
+    "aiAgentForChannel": "AI agent that answers this channel",
+    "reconnect": "Reconnect",
+    "disconnect": "Disconnect",
+    "disconnecting": "Disconnecting…",
+    "manage": "Manage",
+    "back": "Back",
+    "loading": "Loading",
+    "chooseAgentForMessages": "Choose which AI agent answers its messages:",
+    "agentAssignedChannelLive": "Agent assigned — this channel is live!",
+    "fillIn": "Please fill in: {fields}",
+    "isConnected": "{name} is connected.",
+    "otherAccount": "another account"
+  },
+  "channelNames": {
+    "email": "Email",
+    "sms": "SMS",
+    "line": "LINE",
+    "slack": "Slack",
+    "telegram": "Telegram bot",
+    "whatsapp": "WhatsApp",
+    "messenger": "Messenger",
+    "instagram": "Instagram"
+  },
+  "knowledgeNotice": {
+    "text": "This agent has no knowledge yet, so it can only give general answers.",
+    "add": "Add knowledge"
+  },
+  "noAgent": {
+    "text": "No agent: messages wait in your inbox.",
+    "assignBelow": "Assign one below.",
+    "notice": "No agent: messages wait in your inbox. Assign one below."
+  },
+  "copy": {
+    "button": "Copy",
+    "copied": "{name} copied",
+    "failed": "Could not copy. Select the text and copy it instead."
+  },
+  "accounts": {
+    "warning": {
+      "expired": "Access expired for {names} — reconnect to resume replies.",
+      "blocked": "Meta is blocking replies from {names}. Open it for the fix.",
+      "testNumbers": "Meta test numbers can't message your customers: {names}. Connect your own number."
+    },
+    "noAgentOn": "No agent on {names}: messages wait in your inbox.",
+    "namesSummary": "{names} and {count} more",
+    "limit": {
+      "whatsapp": {
+        "connected": "{count} number connected | {count} numbers connected",
+        "overLimit": "{count} number connected · your plan includes {limit} | {count} numbers connected · your plan includes {limit}",
+        "ofLimit": "{connected} of {limit} number on your plan | {connected} of {limit} numbers on your plan",
+        "included": "Your plan includes {limit} WhatsApp number. | Your plan includes {limit} WhatsApp numbers."
+      },
+      "email": {
+        "connected": "{count} inbox connected | {count} inboxes connected",
+        "overLimit": "{count} inbox connected · your plan includes {limit} | {count} inboxes connected · your plan includes {limit}",
+        "ofLimit": "{connected} of {limit} inbox on your plan | {connected} of {limit} inboxes on your plan",
+        "included": "Your plan includes {limit} email inbox. | Your plan includes {limit} email inboxes."
+      }
+    },
+    "testNumber": "Test number: can't message your customers",
+    "whatsapp": {
+      "title": "WhatsApp numbers",
+      "intro": "Each number is answered by one AI agent, so different numbers can go to different agents.",
+      "add": "Add number",
+      "expired": "Access expired: reconnect to resume replies",
+      "blocked": "Meta is blocking replies: open it for the fix",
+      "phoneApp": "Also in the WhatsApp Business app",
+      "afterDisconnect": "To finish, open WhatsApp Business > Settings > Account > Business Platform and disconnect ChatterMate."
+    },
+    "email": {
+      "title": "Email inboxes",
+      "intro": "Each inbox is answered by one AI agent, so different addresses can go to different agents.",
+      "add": "Add inbox",
+      "waitingWebhook": "No mail yet: finish the webhook setup to start answering",
+      "waitingForwarding": "No mail yet: finish forwarding to start answering",
+      "finishSetup": "Finish setup"
+    }
+  },
+  "accountsModal": {
+    "disconnectFailed": {
+      "whatsapp": "Could not disconnect the number",
+      "email": "Could not disconnect the inbox"
+    },
+    "answeredBy": "Answered by {name}",
+    "agentAssigned": "Agent assigned",
+    "confirm": "Disconnect?",
+    "disconnectAria": "Disconnect {name}",
+    "actionAria": "{action} {name}",
+    "disconnected": "{name} disconnected",
+    "upgrade": "Upgrade for more"
+  },
+  "sendProblem": {
+    "blockedReply": "Not delivered: Meta blocked this reply",
+    "metaSays": "Meta says: “{message}”",
+    "fullGuide": "Full guide"
+  },
+  "numberStatus": {
+    "ariaLabel": "Number status"
+  },
+  "numberPicker": {
+    "intro": "Which number should ChatterMate answer?",
+    "notes": {
+      "connected": "Already connected here. Choosing it reconnects it.",
+      "elsewhere": "Connected to another ChatterMate workspace",
+      "not_verified": "Not verified with Meta yet"
+    },
+    "nameInReview": "Meta is still reviewing its display name"
+  },
+  "pagePicker": {
+    "intro": "Choose the account to connect:"
+  },
+  "pageNotice": {
+    "businessLogin": "Connect through your business portfolio"
+  },
+  "ownApp": {
+    "hintMessenger": "In your Meta app, add these under Messenger → Settings → Webhooks, then subscribe your Page to messages.",
+    "hintInstagram": "In your Meta app, add these under Webhooks → Instagram, then subscribe to messages.",
+    "hintAuto": "Messages from this number come to ChatterMate. Nothing to set up.",
+    "hintWhatsapp": "Add these in your Meta app under WhatsApp → Configuration so messages reach ChatterMate.",
+    "callbackUrl": "Callback URL",
+    "verifyToken": "Verify token"
+  },
+  "signup": {
+    "connecting": "Connecting {label}",
+    "waitingFacebook": "Waiting for Facebook",
+    "takesSeconds": "This takes a few seconds.",
+    "followSteps": "Follow these steps in Facebook's window.",
+    "whatToDo": "What to do",
+    "howItWorks": "How it works",
+    "stepsAria": "What to do in Meta's window",
+    "manual": "Enter credentials manually instead",
+    "intro": {
+      "whatsapp": "Sign in with Facebook to connect your WhatsApp Business number.",
+      "messenger": "Sign in with Facebook to connect your Page.",
+      "instagram": "Sign in with Instagram to connect your professional account."
+    },
+    "cta": {
+      "facebook": "Continue with Facebook",
+      "instagram": "Continue with Instagram"
+    },
+    "reconnectName": "this account",
+    "differentNumber": "That's a different number, not {name}. Sign in again and choose the same number to reconnect it.",
+    "missingPage": "That login didn't include {name}. Sign in again and select that Page to reconnect it.",
+    "popupBlocked": "Popup blocked — allow pop-ups for this site and try again",
+    "restart": "Setup didn't finish. Please start again.",
+    "fallback": {
+      "number": "Could not connect that number",
+      "account": "Could not connect that account",
+      "finish": "Could not finish connecting"
+    },
+    "toast": {
+      "connected": "Connected {name}",
+      "testNumber": "Connected {name}. It's a Meta test number, so it can't message your customers.",
+      "blocked": "Connected {name}, but Meta is blocking replies from it. See the fix below.",
+      "notExpected": "Connected {name}, not {expected}",
+      "stillNeeds": "{expected} still needs reconnecting: sign in to that account."
+    },
+    "meta": {
+      "accountConnected": "Your account is connected",
+      "lastButton": "Continue to feature setup",
+      "continueOrNext": "Continue or Next",
+      "continue": "Continue"
+    },
+    "steps": {
+      "whatsapp": {
+        "first1": "Sign in to Facebook and choose your business.",
+        "first2Tap": "Pick or add your WhatsApp number, then tap {button} to the end.",
+        "first2Click": "Pick or add your WhatsApp number, then click {button} to the end.",
+        "lastPhone": "When Facebook says \"{page}\", tap \"{button}\", not Back.",
+        "lastSdk": "When Facebook says \"{page}\", close its window if it stays open.",
+        "lastComputer": "When Facebook says \"{page}\", click \"{button}\"."
+      },
+      "messenger": {
+        "first1": "Sign in to Facebook.",
+        "first2Tap": "Choose your Page, then tap {button} to the end.",
+        "first2Click": "Choose your Page, then click {button} to the end.",
+        "lastPhone": "If Facebook stays on its last page, press Back to return to ChatterMate.",
+        "lastWindow": "Facebook's window closes by itself when you're done."
+      },
+      "instagram": {
+        "first1": "Sign in to Instagram.",
+        "first2Tap": "Choose your account and allow ChatterMate, then tap {button} to the end.",
+        "first2Click": "Choose your account and allow ChatterMate, then click {button} to the end.",
+        "lastPhone": "If Instagram stays on its last page, press Back to return to ChatterMate.",
+        "lastWindow": "Instagram's window closes by itself when you're done."
+      },
+      "finishes": "ChatterMate finishes the connection by itself.",
+      "fromManager": "Facebook opens WhatsApp Manager: come back to ChatterMate, which finishes the connection by itself.",
+      "nothingBackTap": "Facebook didn't send the connection back. Run it again and tap \"{button}\" at the end.",
+      "nothingBackClick": "Facebook didn't send the connection back. Run it again and click \"{button}\" at the end."
+    }
+  },
+  "signupWatcher": {
+    "continue": "Continue",
+    "finish": "Finish connecting {label}",
+    "connected": "{label} connected",
+    "failed": "{label} wasn't connected",
+    "pickPage": "Choose your Page to finish connecting {label}",
+    "pickNumber": "Choose your number to finish connecting {label}"
+  },
+  "telegram": {
+    "title": "Connect Telegram",
+    "step1": "Open {botfather} in Telegram and send {command}",
+    "step2": "Follow the prompts to name your bot",
+    "step3": "Copy the bot token and paste it below",
+    "botToken": "Bot token",
+    "pasteToken": "Paste the bot token from {botfather}",
+    "reconnectNote": "Telegram stopped accepting this bot's token. Reconnect to resume replies.",
+    "connectedChoose": "{name} is connected. Choose which AI agent answers its messages:",
+    "agentLive": "Agent assigned — your bot is live!"
+  },
+  "connect": {
+    "title": {
+      "email": "Connect Email",
+      "sms": "Connect SMS",
+      "line": "Connect LINE",
+      "slack": "Slack"
+    },
+    "manageTitle": {
+      "email": "Manage Email",
+      "sms": "Manage SMS",
+      "line": "Manage LINE",
+      "slack": "Slack"
+    },
+    "intro": {
+      "email": "Enter the address customers email. Next, you forward its mail to ChatterMate.",
+      "sms": "Choose your SMS provider, enter the number to send from, and its API credentials. After connecting, set the URL shown as the number’s inbound-message webhook (SNS uses an HTTPS topic subscription).",
+      "line": "From the LINE Developers console (Messaging API channel), copy the channel secret and issue a channel access token. The webhook is configured automatically.",
+      "slack": "Choose which AI agent answers your Slack mentions and DMs.",
+      "emailManage": "Change how this inbox receives mail and sends replies."
+    },
+    "field": {
+      "inboundAddress": "Support email address",
+      "smtpHost": "SMTP host",
+      "smtpPort": "SMTP port",
+      "smtpUsername": "SMTP username",
+      "smtpPassword": "SMTP password",
+      "fromEmail": "From address (optional)",
+      "fromEmailPlaceholder": "defaults to the support address",
+      "phoneNumber": "Phone number / sender ID",
+      "channelSecret": "Channel secret",
+      "channelAccessToken": "Channel access token",
+      "channelAccessTokenPlaceholder": "long-lived token"
+    },
+    "smsProvider": "SMS provider",
+    "addressLocked": "To answer another address, add an inbox.",
+    "ownSmtp": "Send replies from my own mail server",
+    "ownSmtpHint": "Optional. Replies then come from your address exactly.",
+    "useWebhook": "Receive through an inbound-parse webhook",
+    "useWebhookHint": "Advanced. For SendGrid, Mailgun or Brevo inbound parse, instead of forwarding.",
+    "emailAdded": "{name} is added. Finish forwarding so your agent gets its mail.",
+    "webhookLabel": "Webhook URL — set this on your provider",
+    "webhookName": "Webhook URL",
+    "saved": "Saved {name}",
+    "slackExpired": "Slack stopped accepting this connection. Reconnect to resume replies.",
+    "slackOutdated": "Reconnect Slack so the agent can follow the threads it's mentioned in.",
+    "dmThreads": "Thread each direct message",
+    "dmThreadsHint": "Every new DM to the bot starts its own conversation, answered in that message's thread. Replies in the thread continue it.",
+    "dmThreadsOn": "Each direct message now gets its own thread.",
+    "dmThreadsOff": "Direct messages now continue one conversation.",
+    "reconfigure": "Reconfigure credentials"
+  },
+  "meta": {
+    "title": {
+      "whatsapp": "Connect WhatsApp",
+      "messenger": "Connect Messenger",
+      "instagram": "Connect Instagram"
+    },
+    "intro": {
+      "whatsapp": "From your Meta app ({link} → WhatsApp → API Setup), copy the phone number ID and a permanent access token, and the app secret from App settings → Basic.",
+      "messenger": "From your Meta app ({link} → Messenger → Settings), generate a page access token for the Facebook Page you want to connect, and copy the app secret from App settings → Basic.",
+      "instagram": "Your Instagram account must be a professional account linked to a Facebook Page. From your Meta app ({link}), generate an access token for that Page with instagram_basic and instagram_manage_messages, and copy the app secret from App settings → Basic."
+    },
+    "field": {
+      "phoneNumberId": "Phone number ID",
+      "accessToken": "Access token",
+      "wabaId": "WhatsApp Business Account ID (optional)",
+      "wabaIdPlaceholder": "for webhook auto-subscribe",
+      "appSecret": "App secret",
+      "appSecretOptional": "App secret (only if from your own Meta app)",
+      "appSecretPlaceholder": "App settings → Basic",
+      "pageId": "Facebook Page ID",
+      "pageAccessToken": "Page access token",
+      "igId": "Instagram account ID",
+      "linkedPageAccessToken": "Linked page access token"
+    },
+    "accessExpired": "Meta stopped accepting this account's access. Reconnect to resume replies."
+  },
+  "emailSetup": {
+    "hint": {
+      "sender_rewritten": "Mail arrives with your own address as the sender, so we can't tell who wrote. Use your provider's forwarding setting, not a Forward rule.",
+      "address_taken": "Another ChatterMate account already uses this address."
+    },
+    "providers": {
+      "other": "Other"
+    },
+    "gmail": {
+      "step1": "In Gmail, open Settings → See all settings → Forwarding and POP/IMAP.",
+      "step2": "Click Add a forwarding address and paste the address above.",
+      "step3": "Gmail asks to confirm the address. We confirm it for you, then reload Gmail's settings.",
+      "step4": "Choose Forward a copy of incoming mail, keep Gmail's copy, and save."
+    },
+    "outlook": {
+      "step1": "In the Microsoft 365 admin center, open Users → Active users and pick the mailbox.",
+      "step2": "Under Mail → Email forwarding, forward all email to the address above and keep a copy.",
+      "step3": "If the test doesn't arrive, allow external forwarding in Defender's outbound spam policy."
+    },
+    "other": {
+      "step1": "In your mail provider's settings, forward all mail for this address to the address above.",
+      "step2": "Keep a copy in the mailbox."
+    },
+    "verified": "Forwarding works. Customer emails will reach your agent.",
+    "notArrived": "The test email hasn't arrived. Check forwarding and send another.",
+    "testSent": "Test email sent to {to}",
+    "stateReceiving": "Connected: receiving email",
+    "stateWaiting": "Waiting for the test email…",
+    "stateNot": "Not receiving email yet",
+    "stateReceivingNote": "Customer emails reach your agent.",
+    "stateNotNote": "Finish forwarding below, then send a test email.",
+    "forwardTo": "Forward {address} to",
+    "forwardingAddress": "Forwarding address",
+    "gmailConfirmed": "We confirmed Gmail's forwarding request. Reload Gmail's settings to turn it on.",
+    "gmailLinkSent": "Gmail sent a confirmation link",
+    "confirmInGmail": "Confirm in Gmail",
+    "gmailCode": "Gmail confirmation code",
+    "gmailMessage": "Gmail sent this to confirm forwarding. Follow its steps:",
+    "webhookLabel": "Webhook URL — set this as your provider's inbound-parse URL",
+    "webhookName": "Webhook URL",
+    "sending": "Sending…",
+    "sendAnother": "Send another test",
+    "sendTest": "Send test email",
+    "watching": "We email {address} and watch for it to come back.",
+    "sentViaSmtp": "Replies are sent from {from} through your mail server.",
+    "sentViaPlatformReplyTo": "Replies are sent from {from}, with replies going to {replyTo}.",
+    "sentFrom": "Replies are sent from {from}.",
+    "useDefaultSender": "Use the default sender",
+    "repliesCounted": "Each AI email reply uses one of your plan's AI replies, even with your own AI key."
+  },
+  "emailName": {
+    "label": "Forwarding address",
+    "kept": "Kept from before, so your forwarding still works.",
+    "placeholder": "yourcompany",
+    "use": "Use {suggestion}",
+    "suffixed": "Customers see {preview}. A few random characters are added.",
+    "free": "{preview} is free.",
+    "empty": "Leave it empty and we'll pick one."
+  },
+  "templates": {
+    "title": "WhatsApp templates",
+    "intro": "Templates reopen a conversation after the customer's 24-hour window closes. You write them in WhatsApp Manager; once Meta approves one, it appears here and your agents can send it.",
+    "number": "Number",
+    "empty": "No templates yet.",
+    "addTitle": "Add a template",
+    "step1": "Open WhatsApp Manager and go to {library}.",
+    "step1Library": "Template library",
+    "step2": "Pick a ready-made template, or choose {create} to write one.",
+    "step2Create": "Create template",
+    "step3": "Come back and {refresh} once Meta approves it.",
+    "step3Refresh": "refresh",
+    "openManager": "Open WhatsApp Manager",
+    "authDescription": "WhatsApp’s own verification-code message",
+    "authSend": "WhatsApp will send its verification-code message with the code {code}.",
+    "authSendBare": "WhatsApp will send its own verification-code message.",
+    "statuses": {
+      "APPROVED": "APPROVED",
+      "PENDING": "PENDING",
+      "REJECTED": "REJECTED",
+      "PAUSED": "PAUSED",
+      "DISABLED": "DISABLED",
+      "IN_APPEAL": "IN_APPEAL",
+      "FLAGGED": "FLAGGED",
+      "LIMIT_EXCEEDED": "LIMIT_EXCEEDED",
+      "DELETED": "DELETED",
+      "ARCHIVED": "ARCHIVED"
+    },
+    "categories": {
+      "MARKETING": "MARKETING",
+      "UTILITY": "UTILITY",
+      "AUTHENTICATION": "AUTHENTICATION"
+    }
+  }
+}

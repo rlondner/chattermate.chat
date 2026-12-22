@@ -39,6 +39,10 @@ vi.mock('@/utils/metaSdk', async (original) => ({
 import channelsService from '@/services/channels'
 import MetaChannelConnect from '../../../components/integrations/MetaChannelConnect.vue'
 import { fakeMetaLogin } from '../../stubs/metaLoginPopup'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 // A dialog left mounted would take the next test's login
 enableAutoUnmount(afterEach)

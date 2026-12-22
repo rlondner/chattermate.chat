@@ -17,6 +17,7 @@ limitations under the License.
 <script setup lang="ts">
 import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import channelsService, { type ChannelAccount, type EmailStatus, type SmsProviderInfo } from '@/services/channels'
 import NoAgentNotice from './NoAgentNotice.vue'
@@ -25,6 +26,8 @@ import { useChannelAgentPicker } from '@/composables/useChannelAgentPicker'
 import CopyField from './CopyField.vue'
 import EmailInboxSetup from './EmailInboxSetup.vue'
 import EmailAddressNameField from './EmailAddressNameField.vue'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   channel: 'email' | 'sms' | 'line' | 'slack'
@@ -40,17 +43,18 @@ const emit = defineEmits<{
   (e: 'updated', account: ChannelAccount): void
 }>()
 
+// What each channel asks for. Labels, placeholders and intros are keys, resolved
+// in `form` / `activeFields` below so they follow the language; the payloads
+// built here never contain any of that text.
 const FORMS = {
   email: {
-    title: 'Connect Email',
-    intro: 'Enter the address customers email. Next, you forward its mail to ChatterMate.',
     fields: [
-      { key: 'inbound_address', label: 'Support email address', placeholder: 'support@yourcompany.com', secret: false },
-      { key: 'smtp_host', label: 'SMTP host', placeholder: 'smtp.yourprovider.com', secret: false, smtp: true },
-      { key: 'smtp_port', label: 'SMTP port', placeholder: '587', secret: false, optional: true, smtp: true },
-      { key: 'smtp_username', label: 'SMTP username', placeholder: 'apikey / user', secret: false, smtp: true },
-      { key: 'smtp_password', label: 'SMTP password', placeholder: '••••••••', secret: true, smtp: true },
-      { key: 'from_email', label: 'From address (optional)', placeholder: 'defaults to the support address', secret: false, optional: true, smtp: true },
+      { key: 'inbound_address', labelKey: 'inboundAddress', placeholder: 'support@yourcompany.com', secret: false },
+      { key: 'smtp_host', labelKey: 'smtpHost', placeholder: 'smtp.yourprovider.com', secret: false, smtp: true },
+      { key: 'smtp_port', labelKey: 'smtpPort', placeholder: '587', secret: false, optional: true, smtp: true },
+      { key: 'smtp_username', labelKey: 'smtpUsername', placeholder: 'apikey / user', secret: false, smtp: true },
+      { key: 'smtp_password', labelKey: 'smtpPassword', placeholder: '••••••••', secret: true, smtp: true },
+      { key: 'from_email', labelKey: 'fromEmail', placeholderKey: 'fromEmailPlaceholder', secret: false, optional: true, smtp: true },
     ],
     connect: (v: Record<string, string>) => {
       const payload: any = { inbound_address: v.inbound_address }
@@ -69,8 +73,6 @@ const FORMS = {
     },
   },
   sms: {
-    title: 'Connect SMS',
-    intro: 'Choose your SMS provider, enter the number to send from, and its API credentials. After connecting, set the URL shown as the number’s inbound-message webhook (SNS uses an HTTPS topic subscription).',
     // Fields are provider-specific and resolved dynamically (see activeFields)
     fields: [],
     connect: (v: Record<string, string>) => {
@@ -87,11 +89,9 @@ const FORMS = {
     },
   },
   line: {
-    title: 'Connect LINE',
-    intro: 'From the LINE Developers console (Messaging API channel), copy the channel secret and issue a channel access token. The webhook is configured automatically.',
     fields: [
-      { key: 'channel_secret', label: 'Channel secret', placeholder: '••••••••', secret: true },
-      { key: 'channel_access_token', label: 'Channel access token', placeholder: 'long-lived token', secret: true },
+      { key: 'channel_secret', labelKey: 'channelSecret', placeholder: '••••••••', secret: true },
+      { key: 'channel_access_token', labelKey: 'channelAccessToken', placeholderKey: 'channelAccessTokenPlaceholder', secret: true },
     ],
     connect: (v: Record<string, string>) => channelsService.connectLine({
       channel_secret: v.channel_secret, channel_access_token: v.channel_access_token }),
@@ -99,14 +99,23 @@ const FORMS = {
   slack: {
     // Slack connects via OAuth (no credential form); this modal is only used
     // in manage mode to pick the answering agent.
-    title: 'Slack',
-    intro: 'Choose which AI agent answers your Slack mentions and DMs.',
     fields: [],
     connect: async () => { throw new Error('Slack connects via OAuth') },
   },
 } as const
 
+interface FieldDef {
+  key: string
+  label: string
+  placeholder?: string
+  secret: boolean
+  optional?: boolean
+}
+
 const form = computed(() => FORMS[props.channel])
+const title = computed(() => t(`integrations.${isManage.value ? 'connect.manageTitle' : 'connect.title'}.${props.channel}`))
+// What a toast calls the channel: its connected account's name, else the channel's
+const channelName = computed(() => t(`integrations.channelNames.${props.channel}`))
 // Email: an inbox keeps its address; another address is another inbox (Add inbox)
 const lockedAddress = props.channel === 'email' ? props.existingAccount?.external_account_id ?? null : null
 const values = ref<Record<string, string>>(lockedAddress ? { inbound_address: lockedAddress } : {})
@@ -129,19 +138,27 @@ const addressName = ref('')
 const offerAddressName = computed(() => !useWebhook.value && !props.existingAccount?.email?.forward_address)
 
 // The credential fields to render: dynamic for SMS, static otherwise
-const activeFields = computed(() => {
-  if (props.channel === 'email') return form.value.fields.filter(f => ownSmtp.value || !(f as any).smtp)
-  if (props.channel !== 'sms') return form.value.fields
+const staticFields = computed((): FieldDef[] => form.value.fields.map((f: any) => ({
+  key: f.key,
+  label: t(`integrations.connect.field.${f.labelKey}`),
+  placeholder: f.placeholderKey ? t(`integrations.connect.field.${f.placeholderKey}`) : f.placeholder,
+  secret: f.secret,
+  optional: f.optional,
+  smtp: f.smtp,
+})))
+const activeFields = computed((): FieldDef[] => {
+  if (props.channel === 'email') return staticFields.value.filter(f => ownSmtp.value || !(f as any).smtp)
+  if (props.channel !== 'sms') return staticFields.value
   const info = smsProviders.value.find(p => p.name === selectedProvider.value)
   return [
-    { key: 'phone_number', label: 'Phone number / sender ID', placeholder: '+15551234567', secret: false },
+    { key: 'phone_number', label: t('integrations.connect.field.phoneNumber'), placeholder: '+15551234567', secret: false },
+    // The provider names its own fields (backend text)
     ...(info?.fields || []).map(f => ({
       key: f.key, label: f.label, placeholder: f.secret ? '••••••••' : '',
       secret: f.secret, optional: f.optional,
     })),
   ]
 })
-
 const { agents, selectedAgentId, leaveLabel } = useChannelAgentPicker(account)
 const savingAgent = ref(false)
 
@@ -155,9 +172,9 @@ onMounted(async () => {
 })
 
 const connect = async () => {
-  const missing = activeFields.value.filter(f => !(f as any).optional && !values.value[f.key]?.trim())
+  const missing = activeFields.value.filter(f => !f.optional && !values.value[f.key]?.trim())
   if (missing.length > 0) {
-    toast.error(`Please fill in: ${missing.map(f => f.label).join(', ')}`)
+    toast.error(t('integrations.common.fillIn', { fields: missing.map(f => f.label).join(', ') }))
     return
   }
   try {
@@ -167,8 +184,10 @@ const connect = async () => {
     account.value = await form.value.connect(trimmed)
     // Connected now, even if the dialog is closed before an agent is picked
     emit('updated', account.value)
-    const name = account.value.display_name || form.value.title.replace('Connect ', '')
-    toast.success(lockedAddress ? `Saved ${name}` : `Connected ${name}`)
+    const name = account.value.display_name || channelName.value
+    toast.success(lockedAddress
+      ? t('integrations.connect.saved', { name })
+      : t('integrations.signup.toast.connected', { name }))
   } catch (error: any) {
     toast.error(apiErrorMessage(error, 'errors.fallback.connectChannel', { channel: props.channel }))
   } finally {
@@ -190,7 +209,7 @@ const saveDmThreads = async () => {
     savingDmThreads.value = true
     account.value = await channelsService.setSlackDmThreads(account.value.id, wanted)
     emit('updated', account.value)
-    toast.success(wanted ? 'Each direct message now gets its own thread.' : 'Direct messages now continue one conversation.')
+    toast.success(t(wanted ? 'integrations.connect.dmThreadsOn' : 'integrations.connect.dmThreadsOff'))
   } catch (error: any) {
     dmThreads.value = !wanted
     toast.error(apiErrorMessage(error, 'errors.fallback.saveSlack'))
@@ -209,7 +228,7 @@ const saveAgent = async () => {
   try {
     savingAgent.value = true
     const updated = await channelsService.setAccountAgent(account.value.id, selectedAgentId.value)
-    toast.success('Agent assigned — this channel is live!')
+    toast.success(t('integrations.common.agentAssignedChannelLive'))
     emit('connected', updated)
   } catch (error: any) {
     toast.error(apiErrorMessage(error, 'errors.fallback.assignAgent'))
@@ -225,17 +244,17 @@ const saveAgent = async () => {
   <div class="cc-modal">
     <div class="cc-modal-content" role="dialog" aria-modal="true" aria-labelledby="cc-modal-title">
       <div class="cc-modal-header">
-        <h3 id="cc-modal-title">{{ isManage ? form.title.replace('Connect', 'Manage') : form.title }}</h3>
-        <button class="cc-close-btn" aria-label="Close" @click="emit('close')">×</button>
+        <h3 id="cc-modal-title">{{ title }}</h3>
+        <button class="cc-close-btn"  :aria-label="t('integrations.common.close')" @click="emit('close')">×</button>
       </div>
 
       <!-- Step 1: credentials -->
       <div v-if="!account" class="cc-modal-body">
-        <p class="cc-intro">{{ lockedAddress ? 'Change how this inbox receives mail and sends replies.' : form.intro }}</p>
+        <p class="cc-intro">{{ lockedAddress ? t('integrations.connect.intro.emailManage') : t(`integrations.connect.intro.${channel}`) }}</p>
 
         <!-- SMS provider picker -->
         <div v-if="channel === 'sms'" class="cc-field">
-          <label class="cc-label" for="cc-provider">SMS provider</label>
+          <label class="cc-label" for="cc-provider">{{ t('integrations.connect.smsProvider') }}</label>
           <select id="cc-provider" v-model="selectedProvider" class="cc-input">
             <option v-for="p in smsProviders" :key="p.name" :value="p.name">{{ p.label }}</option>
           </select>
@@ -248,13 +267,13 @@ const saveAgent = async () => {
             v-model="values[field.key]"
             :type="field.secret ? 'password' : 'text'"
             class="cc-input"
-            :placeholder="(field as any).placeholder"
+            :placeholder="field.placeholder"
             :name="`cc-${channel}-${field.key}`"
             :autocomplete="field.secret ? 'new-password' : 'off'"
             :readonly="field.key === 'inbound_address' && !!lockedAddress"
           />
           <span v-if="field.key === 'inbound_address' && lockedAddress" class="cc-check-hint" data-testid="email-address-locked">
-            To answer another address, add an inbox.
+            {{ t('integrations.connect.addressLocked') }}
           </span>
         </div>
         <EmailAddressNameField v-if="channel === 'email' && offerAddressName" v-model="addressName"
@@ -262,22 +281,22 @@ const saveAgent = async () => {
         <label v-if="channel === 'email'" class="cc-check" for="cc-own-smtp">
           <input id="cc-own-smtp" v-model="ownSmtp" type="checkbox" />
           <span>
-            <strong>Send replies from my own mail server</strong>
-            <span class="cc-check-hint">Optional. Replies then come from your address exactly.</span>
+            <strong>{{ t('integrations.connect.ownSmtp') }}</strong>
+            <span class="cc-check-hint">{{ t('integrations.connect.ownSmtpHint') }}</span>
           </span>
         </label>
         <label v-if="channel === 'email' && offerWebhook" class="cc-check" for="cc-email-webhook">
           <input id="cc-email-webhook" v-model="useWebhook" type="checkbox" />
           <span>
-            <strong>Receive through an inbound-parse webhook</strong>
-            <span class="cc-check-hint">Advanced. For SendGrid, Mailgun or Brevo inbound parse, instead of forwarding.</span>
+            <strong>{{ t('integrations.connect.useWebhook') }}</strong>
+            <span class="cc-check-hint">{{ t('integrations.connect.useWebhookHint') }}</span>
           </span>
         </label>
         <div class="cc-actions">
-          <button class="cc-btn cc-btn-secondary" @click="emit('close')">Cancel</button>
+          <button class="cc-btn cc-btn-secondary" @click="emit('close')">{{ t('integrations.common.cancel') }}</button>
           <button class="cc-btn cc-btn-primary" :disabled="connecting" @click="connect">
-            <template v-if="lockedAddress">{{ connecting ? 'Saving…' : 'Save' }}</template>
-            <template v-else>{{ connecting ? 'Connecting…' : 'Connect' }}</template>
+            <template v-if="lockedAddress">{{ connecting ? t('integrations.common.saving') : t('integrations.common.save') }}</template>
+            <template v-else>{{ connecting ? t('integrations.common.connecting') : t('integrations.common.connect') }}</template>
           </button>
         </div>
       </div>
@@ -285,23 +304,25 @@ const saveAgent = async () => {
       <!-- Step 2: webhook URL (if applicable) + agent routing -->
       <div v-else class="cc-modal-body">
         <p class="cc-intro">
-          <strong>{{ account.display_name }}</strong>
-          {{ channel === 'email' && account.email?.state !== 'receiving' ? 'is added. Finish forwarding so your agent gets its mail.' : 'is connected.' }}
+          <i18n-t
+            :keypath="channel === 'email' && account.email?.state !== 'receiving' ? 'integrations.connect.emailAdded' : 'integrations.common.isConnected'"
+            scope="global"
+          >
+            <template #name><strong>{{ account.display_name }}</strong></template>
+          </i18n-t>
         </p>
         <EmailInboxSetup v-if="channel === 'email' && account.email" :account-id="account.id"
                          :address="account.external_account_id" :status="account.email"
                          @status="setEmailStatus" />
         <CopyField v-else-if="account.webhook_url" class="cc-field" field-id="cc-webhook-url"
-                   label="Webhook URL — set this on your provider" name="Webhook URL"
+                   :label="t('integrations.connect.webhookLabel')" :name="t('integrations.connect.webhookName')"
                    :value="account.webhook_url" />
         <NoAgentNotice v-if="!account.agent_id" />
         <p v-if="channel === 'slack' && (account.needs_reconnect || account.permissions_outdated)" class="cc-reconnect" data-testid="slack-reconnect">
-          <span>{{ account.needs_reconnect
-            ? 'Slack stopped accepting this connection. Reconnect to resume replies.'
-            : 'Reconnect Slack so the agent can follow the threads it\'s mentioned in.' }}</span>
-          <a class="cc-btn cc-btn-secondary" :href="slackInstallUrl">Reconnect</a>
+          <span>{{ t(account.needs_reconnect ? 'integrations.connect.slackExpired' : 'integrations.connect.slackOutdated') }}</span>
+          <a class="cc-btn cc-btn-secondary" :href="slackInstallUrl">{{ t('integrations.common.reconnect') }}</a>
         </p>
-        <label class="cc-label" for="cc-agent">AI agent that answers this channel</label>
+        <label class="cc-label" for="cc-agent">{{ t('integrations.common.aiAgentForChannel') }}</label>
         <select id="cc-agent" v-model="selectedAgentId" class="cc-input">
           <option v-for="agent in agents" :key="String(agent.id)" :value="String(agent.id)">
             {{ agent.display_name || agent.name }}
@@ -312,17 +333,17 @@ const saveAgent = async () => {
           <input id="cc-dm-threads" v-model="dmThreads" type="checkbox"
                  :disabled="savingDmThreads" @change="saveDmThreads" />
           <span>
-            <strong>Thread each direct message</strong>
-            <span class="cc-check-hint">Every new DM to the bot starts its own conversation, answered in that message's thread. Replies in the thread continue it.</span>
+            <strong>{{ t('integrations.connect.dmThreads') }}</strong>
+            <span class="cc-check-hint">{{ t('integrations.connect.dmThreadsHint') }}</span>
           </span>
         </label>
         <div class="cc-actions">
           <button v-if="isManage && channel !== 'slack'" class="cc-btn cc-btn-secondary" @click="account = null">
-            Reconfigure credentials
+            {{ t('integrations.connect.reconfigure') }}
           </button>
           <button v-else class="cc-btn cc-btn-secondary" @click="emit('connected', account)">{{ leaveLabel }}</button>
           <button class="cc-btn cc-btn-primary" :disabled="savingAgent || !selectedAgentId" @click="saveAgent">
-            {{ savingAgent ? 'Saving…' : 'Assign agent' }}
+            {{ savingAgent ? t('integrations.common.saving') : t('integrations.common.assignAgent') }}
           </button>
         </div>
       </div>

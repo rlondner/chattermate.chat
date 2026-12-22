@@ -15,10 +15,15 @@ limitations under the License.
 */
 
 import channelsService, { type ChannelAccount } from '@/services/channels'
-import { EMAIL_INBOX, NO_AGENT_TEXT, WHATSAPP_NUMBER, type AccountNoun } from './channelAccounts'
+import { i18n } from '@/i18n'
+import { EMAIL_INBOX, noAgentText, WHATSAPP_NUMBER, type AccountNoun } from './channelAccounts'
 import { isTestNumberProblem } from './sendProblem'
 
-const TEST_NUMBER_TEXT = "Test number: can't message your customers"
+// Resolved on access, never at module load: the lists are read from computeds
+// and templates, which must follow the active language.
+const t = (key: string): string => i18n.global.t(key)
+
+const testNumberText = () => t('integrations.accounts.testNumber')
 
 /** Channels a workspace connects several accounts of, each listed in its own dialog */
 export type AccountListChannel = 'whatsapp' | 'email'
@@ -49,52 +54,52 @@ export interface AccountList {
 
 export const ACCOUNT_LISTS: Record<AccountListChannel, AccountList> = {
   whatsapp: {
-    title: 'WhatsApp numbers',
-    intro: 'Each number is answered by one AI agent, so different numbers can go to different agents.',
+    get title() { return t('integrations.accounts.whatsapp.title') },
+    get intro() { return t('integrations.accounts.whatsapp.intro') },
     noun: WHATSAPP_NUMBER,
-    addLabel: 'Add number',
+    get addLabel() { return t('integrations.accounts.whatsapp.add') },
     testid: 'whatsapp-numbers',
     rowTestid: 'whatsapp-number',
     problem: account => {
-      if (account.needs_reconnect) return 'Access expired: reconnect to resume replies'
-      if (isTestNumberProblem(account)) return TEST_NUMBER_TEXT
-      if (account.send_problem) return 'Meta is blocking replies: open it for the fix'
-      if (account.number_status?.state === 'test') return TEST_NUMBER_TEXT
-      if (!account.agent_id) return NO_AGENT_TEXT
+      if (account.needs_reconnect) return t('integrations.accounts.whatsapp.expired')
+      if (isTestNumberProblem(account)) return testNumberText()
+      if (account.send_problem) return t('integrations.accounts.whatsapp.blocked')
+      if (account.number_status?.state === 'test') return testNumberText()
+      if (!account.agent_id) return noAgentText()
       return null
     },
     actionLabel: account => {
-      if (account.needs_reconnect) return 'Reconnect'
-      if (!account.send_problem && !account.agent_id) return 'Assign agent'
-      return 'Manage'
+      if (account.needs_reconnect) return t('integrations.common.reconnect')
+      if (!account.send_problem && !account.agent_id) return t('integrations.common.assignAgent')
+      return t('integrations.common.manage')
     },
-    detail: account => account.phone_app ? 'Also in the WhatsApp Business app' : null,
+    detail: account => account.phone_app ? t('integrations.accounts.whatsapp.phoneApp') : null,
     afterDisconnect: account => account.phone_app
-      ? 'To finish, open WhatsApp Business > Settings > Account > Business Platform and disconnect ChatterMate.'
+      ? t('integrations.accounts.whatsapp.afterDisconnect')
       : null,
     disconnect: accountId => channelsService.disconnectMeta(accountId),
   },
   email: {
-    title: 'Email inboxes',
-    intro: 'Each inbox is answered by one AI agent, so different addresses can go to different agents.',
+    get title() { return t('integrations.accounts.email.title') },
+    get intro() { return t('integrations.accounts.email.intro') },
     noun: EMAIL_INBOX,
-    addLabel: 'Add inbox',
+    get addLabel() { return t('integrations.accounts.email.add') },
     testid: 'email-inboxes',
     rowTestid: 'email-inbox',
     problem: account => {
       if (account.email?.state === 'waiting') {
         // Webhook inboxes are fed by a provider, not by forwarding
         return account.email.inbound_mode === 'webhook'
-          ? 'No mail yet: finish the webhook setup to start answering'
-          : 'No mail yet: finish forwarding to start answering'
+          ? t('integrations.accounts.email.waitingWebhook')
+          : t('integrations.accounts.email.waitingForwarding')
       }
-      if (!account.agent_id) return NO_AGENT_TEXT
+      if (!account.agent_id) return noAgentText()
       return null
     },
     actionLabel: account => {
-      if (account.email?.state === 'waiting') return 'Finish setup'
-      if (!account.agent_id) return 'Assign agent'
-      return 'Manage'
+      if (account.email?.state === 'waiting') return t('integrations.accounts.email.finishSetup')
+      if (!account.agent_id) return t('integrations.common.assignAgent')
+      return t('integrations.common.manage')
     },
     detail: () => null,
     afterDisconnect: () => null,

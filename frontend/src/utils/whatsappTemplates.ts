@@ -15,6 +15,7 @@ limitations under the License.
 */
 
 import type { TemplateComponent, WhatsAppTemplate } from '@/services/channels'
+import { i18n } from '@/i18n'
 
 const PLACEHOLDER = /\{\{(\d+)\}\}/g
 
@@ -33,12 +34,12 @@ const AUTH_CODE_INDEX = 1
  * wrong for most templates. The create form fetches the real rendering from
  * Meta's template-previews API.
  */
-export const AUTH_DESCRIPTION = 'WhatsApp’s own verification-code message'
+export const authDescription = (): string => i18n.global.t('integrations.templates.authDescription')
 
 export const authSendSummary = (code: string): string =>
   code.trim()
-    ? `WhatsApp will send its verification-code message with the code ${code.trim()}.`
-    : 'WhatsApp will send its own verification-code message.'
+    ? i18n.global.t('integrations.templates.authSend', { code: code.trim() })
+    : i18n.global.t('integrations.templates.authSendBare')
 
 const placeholdersIn = (text: string): number[] => {
   const found = new Set<number>()
@@ -140,7 +141,7 @@ export const templateVariables = (template: WhatsAppTemplate): number[] =>
  *  body text, and its real copy is Meta's and language-specific, so it is
  *  named rather than quoted. */
 export const templatePreviewText = (template: WhatsAppTemplate): string =>
-  isAuthentication(template) ? AUTH_DESCRIPTION : templateBody(template)
+  isAuthentication(template) ? authDescription() : templateBody(template)
 
 /** Body text with the agent's values substituted, for previewing before sending. */
 export const previewTemplate = (

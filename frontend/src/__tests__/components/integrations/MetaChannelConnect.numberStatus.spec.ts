@@ -31,6 +31,10 @@ vi.mock('@/services/channels', () => ({
 import channelsService from '@/services/channels'
 import MetaChannelConnect from '../../../components/integrations/MetaChannelConnect.vue'
 import type { ChannelAccount } from '@/services/channels'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const number = (overrides: Partial<ChannelAccount> = {}): ChannelAccount => ({
   id: 'acc1', channel_type: 'whatsapp', external_account_id: 'PN1',

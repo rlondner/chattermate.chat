@@ -20,10 +20,13 @@ limitations under the License.
 <script setup lang="ts">
 import { apiErrorMessage } from '@/i18n/apiErrors'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import channelsService, { type EmailStatus } from '@/services/channels'
 import CopyField from './CopyField.vue'
 import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
+
+const { t, te } = useI18n()
 
 const props = defineProps<{
   accountId: string
@@ -37,32 +40,16 @@ const emit = defineEmits<{ (e: 'status', status: EmailStatus): void }>()
 const POLL_MS = 4000
 const POLL_LIMIT_MS = 10 * 60 * 1000
 
-const HINTS: Record<string, string> = {
-  sender_rewritten: 'Mail arrives with your own address as the sender, so we can\'t tell who wrote. Use your provider\'s forwarding setting, not a Forward rule.',
-  address_taken: 'Another ChatterMate account already uses this address.',
-}
-
+// The steps of each provider, as message keys under integrations.emailSetup
 const PROVIDERS = [
-  { id: 'gmail', label: 'Gmail', steps: [
-    'In Gmail, open Settings → See all settings → Forwarding and POP/IMAP.',
-    'Click Add a forwarding address and paste the address above.',
-    'Gmail asks to confirm the address. We confirm it for you, then reload Gmail\'s settings.',
-    'Choose Forward a copy of incoming mail, keep Gmail\'s copy, and save.',
-  ] },
-  { id: 'outlook', label: 'Outlook / Microsoft 365', steps: [
-    'In the Microsoft 365 admin center, open Users → Active users and pick the mailbox.',
-    'Under Mail → Email forwarding, forward all email to the address above and keep a copy.',
-    'If the test doesn\'t arrive, allow external forwarding in Defender\'s outbound spam policy.',
-  ] },
-  { id: 'other', label: 'Other', steps: [
-    'In your mail provider\'s settings, forward all mail for this address to the address above.',
-    'Keep a copy in the mailbox.',
-  ] },
+  { id: 'gmail', label: 'Gmail', steps: ['gmail.step1', 'gmail.step2', 'gmail.step3', 'gmail.step4'] },
+  { id: 'outlook', label: 'Outlook / Microsoft 365', steps: ['outlook.step1', 'outlook.step2', 'outlook.step3'] },
+  { id: 'other', labelKey: 'providers.other', steps: ['other.step1', 'other.step2'] },
 ] as const
-
+const providerLabel = (p: (typeof PROVIDERS)[number]) => ('labelKey' in p ? t(`integrations.emailSetup.${p.labelKey}`) : p.label)
 const provider = ref<(typeof PROVIDERS)[number]['id']>('gmail')
-const providerSteps = computed(() => PROVIDERS.find(p => p.id === provider.value)!.steps)
-
+const providerSteps = computed(() => PROVIDERS.find(p => p.id === provider.value)!.steps
+  .map(step => t(`integrations.emailSetup.${step}`)))
 const hosted = computed(() => props.status.inbound_mode === 'hosted')
 const forwardCode = computed(() => props.status.forward_code)
 // Gmail's email as it came: only Google's own https links are made clickable
@@ -70,12 +57,16 @@ const GOOGLE_LINK = /^https:\/\/([a-z0-9-]+\.)*google\.com\//i
 const messageParts = computed(() => (forwardCode.value?.message ?? '').split(/(https:\/\/\S+)/)
   .filter(Boolean).map(text => ({ text, link: GOOGLE_LINK.test(text) })))
 const receiving = computed(() => props.status.state === 'receiving')
-const hint = computed(() => (props.status.hint && HINTS[props.status.hint]) || '')
+// A hint the dashboard has no wording for (a newer backend) shows nothing
+const hint = computed(() => {
+  const key = `integrations.emailSetup.hint.${props.status.hint}`
+  return props.status.hint && te(key) ? t(key) : ''
+})
 const sendingLine = computed(() => {
   const s = props.status
-  if (s.send_mode === 'smtp') return `Replies are sent from ${s.from_address} through your mail server.`
-  if (s.send_mode === 'platform' && s.reply_to) return `Replies are sent from ${s.from_address}, with replies going to ${s.reply_to}.`
-  return `Replies are sent from ${s.from_address}.`
+  if (s.send_mode === 'smtp') return t('integrations.emailSetup.sentViaSmtp', { from: s.from_address })
+  if (s.send_mode === 'platform' && s.reply_to) return t('integrations.emailSetup.sentViaPlatformReplyTo', { from: s.from_address, replyTo: s.reply_to })
+  return t('integrations.emailSetup.sentFrom', { from: s.from_address })
 })
 
 // On a plan with an AI-reply allowance, email replies always count toward it:
@@ -110,7 +101,7 @@ const poll = async () => {
     const passed = !!status.verified_at && status.verified_at !== verifiedAtSend
     if (passed || (status.hint && status.hint !== hintAtSend)) {
       stopPolling()
-      if (passed) toast.success('Forwarding works. Customer emails will reach your agent.')
+      if (passed) toast.success(t('integrations.emailSetup.verified'))
       return
     }
   } catch {
@@ -118,7 +109,7 @@ const poll = async () => {
   }
   if (Date.now() > pollUntil) {
     stopPolling()
-    toast.error('The test email hasn\'t arrived. Check forwarding and send another.')
+    toast.error(t('integrations.emailSetup.notArrived'))
     return
   }
   pollTimer = setTimeout(poll, POLL_MS)
@@ -128,7 +119,7 @@ const sendTest = async () => {
   try {
     sending.value = true
     const sent = await channelsService.sendEmailCheck(props.accountId)
-    toast.success(`Test email sent to ${sent.sent_to}`)
+    toast.success(t('integrations.emailSetup.testSent', { to: sent.sent_to }))
     stopPolling()
     hintAtSend = props.status.hint ?? null
     verifiedAtSend = props.status.verified_at ?? null
@@ -165,32 +156,32 @@ onBeforeUnmount(stopPolling)
     <div class="email-state" :class="receiving ? 'is-ok' : 'is-waiting'" role="status" data-testid="email-state">
       <span class="email-dot" aria-hidden="true" />
       <div>
-        <strong v-if="receiving" data-testid="email-state-title">Connected: receiving email</strong>
-        <strong v-else-if="waitingForTest" data-testid="email-state-title">Waiting for the test email…</strong>
-        <strong v-else data-testid="email-state-title">Not receiving email yet</strong>
-        <span v-if="receiving">Customer emails reach your agent.</span>
-        <span v-else-if="!waitingForTest">Finish forwarding below, then send a test email.</span>
+        <strong v-if="receiving" data-testid="email-state-title">{{ t('integrations.emailSetup.stateReceiving') }}</strong>
+        <strong v-else-if="waitingForTest" data-testid="email-state-title">{{ t('integrations.emailSetup.stateWaiting') }}</strong>
+        <strong v-else data-testid="email-state-title">{{ t('integrations.emailSetup.stateNot') }}</strong>
+        <span v-if="receiving">{{ t('integrations.emailSetup.stateReceivingNote') }}</span>
+        <span v-else-if="!waitingForTest">{{ t('integrations.emailSetup.stateNotNote') }}</span>
       </div>
     </div>
 
     <p v-if="hint" class="email-hint" role="alert">{{ hint }}</p>
 
     <template v-if="hosted && status.forward_address">
-      <CopyField field-id="email-forward-address" :label="`Forward ${address} to`"
-                 name="Forwarding address" :value="status.forward_address" />
+      <CopyField field-id="email-forward-address" :label="t('integrations.emailSetup.forwardTo', { address })"
+                 :name="t('integrations.emailSetup.forwardingAddress')" :value="status.forward_address" />
 
       <div v-if="forwardCode && !receiving" class="email-code" data-testid="email-forward-code">
-        <span v-if="forwardCode.confirmed_at">We confirmed Gmail's forwarding request. Reload Gmail's settings to turn it on.</span>
+        <span v-if="forwardCode.confirmed_at">{{ t('integrations.emailSetup.gmailConfirmed') }}</span>
         <template v-else-if="forwardCode.confirm_url">
-          <span>Gmail sent a confirmation link</span>
-          <a class="email-btn" :href="forwardCode.confirm_url" target="_blank" rel="noopener noreferrer">Confirm in Gmail</a>
+          <span>{{ t('integrations.emailSetup.gmailLinkSent') }}</span>
+          <a class="email-btn" :href="forwardCode.confirm_url" target="_blank" rel="noopener noreferrer">{{ t('integrations.emailSetup.confirmInGmail') }}</a>
         </template>
         <template v-else-if="forwardCode.code">
-          <span>Gmail confirmation code</span>
+          <span>{{ t('integrations.emailSetup.gmailCode') }}</span>
           <strong>{{ forwardCode.code }}</strong>
         </template>
         <div v-else-if="forwardCode.message" class="email-message">
-          <span>Gmail sent this to confirm forwarding. Follow its steps:</span>
+          <span>{{ t('integrations.emailSetup.gmailMessage') }}</span>
           <p><template v-for="(part, i) in messageParts" :key="i"><a v-if="part.link" :href="part.text" target="_blank"
                rel="noopener noreferrer">{{ part.text }}</a><template v-else>{{ part.text }}</template></template></p>
         </div>
@@ -201,7 +192,7 @@ onBeforeUnmount(stopPolling)
           <button v-for="p in PROVIDERS" :key="p.id" type="button" role="tab"
                   :aria-selected="provider === p.id" :class="{ active: provider === p.id }"
                   @click="provider = p.id">
-            {{ p.label }}
+            {{ providerLabel(p) }}
           </button>
         </div>
         <ol>
@@ -211,25 +202,25 @@ onBeforeUnmount(stopPolling)
     </template>
 
     <CopyField v-else-if="status.webhook_url" field-id="email-webhook-url"
-               label="Webhook URL — set this as your provider's inbound-parse URL" name="Webhook URL"
+:label="t('integrations.emailSetup.webhookLabel')" :name="t('integrations.emailSetup.webhookName')"
                :value="status.webhook_url" />
 
     <div class="email-test">
       <button type="button" class="email-btn" :disabled="sending || waitingForTest" @click="sendTest">
-        {{ sending ? 'Sending…' : receiving ? 'Send another test' : 'Send test email' }}
+        {{ sending ? t('integrations.emailSetup.sending') : receiving ? t('integrations.emailSetup.sendAnother') : t('integrations.emailSetup.sendTest') }}
       </button>
-      <span class="email-note">We email {{ address }} and watch for it to come back.</span>
+      <span class="email-note">{{ t('integrations.emailSetup.watching', { address }) }}</span>
     </div>
 
     <p class="email-note" data-testid="email-sending">
       {{ sendingLine }}
       <button v-if="status.send_mode === 'smtp'" type="button" class="email-link"
               :disabled="switchingSender" @click="useDefaultSender">
-        Use the default sender
+        {{ t('integrations.emailSetup.useDefaultSender') }}
       </button>
     </p>
     <p v-if="repliesCounted" class="email-note" data-testid="email-replies-counted">
-      Each AI email reply uses one of your plan's AI replies, even with your own AI key.
+      {{ t('integrations.emailSetup.repliesCounted') }}
     </p>
   </div>
 </template>

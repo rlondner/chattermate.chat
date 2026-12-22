@@ -18,6 +18,10 @@ import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 
 import MessengerPagePicker from '../../../components/integrations/MessengerPagePicker.vue'
+import { config as i18nTestConfig } from '@vue/test-utils'
+import { i18n } from '@/i18n'
+
+i18nTestConfig.global.plugins = [...(i18nTestConfig.global.plugins ?? []), i18n]
 
 const PAGES = [
   { id: 'PAGE1', name: 'Acme Support' },

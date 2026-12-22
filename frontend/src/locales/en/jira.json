@@ -1,0 +1,47 @@
+{
+  "modal": {
+    "title": "Create Jira Ticket",
+    "checking": "Checking Jira connection...",
+    "notConnected": "Jira is not connected. Please connect Jira in the settings.",
+    "connect": "Connect Jira",
+    "project": "Project *",
+    "loadingProjects": "Loading projects...",
+    "selectProject": "Select a project",
+    "issueType": "Issue Type *",
+    "loadingIssueTypes": "Loading issue types...",
+    "selectIssueType": "Select an issue type",
+    "checkingPriority": "Checking priority availability...",
+    "priority": "Priority",
+    "loadingPriorities": "Loading priorities...",
+    "selectPriority": "Select a priority",
+    "priorityUnavailable": "Priority field is not available for this project/issue type",
+    "summary": "Summary *",
+    "summaryPlaceholder": "Enter a summary for the ticket",
+    "description": "Description",
+    "descriptionPlaceholder": "Enter a description for the ticket",
+    "cancel": "Cancel",
+    "create": "Create Ticket",
+    "creating": "Creating...",
+    "created": "Ticket created: {key}"
+  },
+  "toast": {
+    "loadProjects": "Failed to load Jira projects",
+    "loadIssueTypes": "Failed to load issue types",
+    "loadPriorities": "Failed to load priorities",
+    "fillRequired": "Please fill in all required fields",
+    "created": "Ticket {key} created successfully",
+    "createFailed": "Failed to create ticket"
+  },
+  "integration": {
+    "loadProjects": "Failed to load Jira projects",
+    "loadIssueTypes": "Failed to load Jira issue types",
+    "notConnected": "Cannot enable ticket creation: Jira is not connected",
+    "notConnectedHint": "Please connect Jira in the Integrations settings first.",
+    "disabled": "Ticket creation disabled",
+    "enabled": "Ticket creation enabled",
+    "toggleFailed": "Failed to update ticket creation setting",
+    "pickBoth": "Please select a project and issue type",
+    "saved": "Jira configuration saved",
+    "saveFailed": "Failed to save Jira configuration"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "list": {
+    "noPermission": "You don't have permission to manage widget apps.",
+    "title": "Widget Apps",
+    "premium": "Premium Feature",
+    "lockedDesc": "Unlock Widget Apps to create secure API keys for authenticating your chat widgets across multiple platforms and applications.",
+    "features": {
+      "keysTitle": "Secure API Keys",
+      "keysDesc": "Generate unique keys for each integration",
+      "accessTitle": "Access Control",
+      "accessDesc": "Manage and revoke access anytime",
+      "platformTitle": "Multi-Platform",
+      "platformDesc": "Deploy widgets across multiple sites"
+    },
+    "subtitle": "Generate secure API keys to authenticate your chat widgets.",
+    "count": "{count} app | {count} apps",
+    "createApp": "Create app",
+    "showInactive": "Show inactive apps",
+    "loading": "Loading widget apps...",
+    "retry": "Retry",
+    "emptyTitle": "No widget apps yet",
+    "emptyDesc": "Widget apps let you generate secure API keys for authenticating your chat widgets. Create your first to get started.",
+    "createFirst": "Create your first app",
+    "table": {
+      "name": "NAME",
+      "description": "DESCRIPTION",
+      "created": "CREATED",
+      "updated": "UPDATED",
+      "actions": "ACTIONS"
+    },
+    "active": "Active",
+    "inactive": "Inactive",
+    "edit": "Edit",
+    "regenerate": "Regenerate key",
+    "revoke": "Revoke",
+    "allInactive": "All widget apps are currently inactive.",
+    "createTitle": "Create widget app",
+    "editTitle": "Edit Widget App",
+    "deleteTitle": "Delete Widget App",
+    "deleteConfirm": "Are you sure you want to delete {name}?",
+    "deleteWarning": "This will invalidate the API key immediately.",
+    "delete": "Delete",
+    "cancel": "Cancel"
+  },
+  "form": {
+    "name": "Name",
+    "namePlaceholder": "e.g. Marketing Site",
+    "nameHint": "A descriptive name for this widget app",
+    "description": "Description",
+    "descPlaceholder": "Where will this widget live?",
+    "descHint": "Optional description of this app's purpose",
+    "nameRequired": "Name is required",
+    "nameTooLong": "Name must be less than 100 characters",
+    "descTooLong": "Description must be less than 500 characters",
+    "cancel": "Cancel",
+    "update": "Update app",
+    "create": "Create app"
+  },
+  "apiKey": {
+    "title": "API Key Created",
+    "saveNow": "⚠️ Save this key now!",
+    "onlyTime": "This is the only time you'll see this API key. It cannot be retrieved later.",
+    "label": "API Key:",
+    "copy": "Copy to clipboard",
+    "copied": "Copied!",
+    "nextSteps": "Next Steps:",
+    "step1": "Copy this API key and store it securely",
+    "step2": "Use it to authenticate widget token generation requests",
+    "step3": "Include it in the Authorization header: {code}",
+    "saved": "I've saved the key",
+    "copiedToast": "API key copied to clipboard",
+    "copyFailed": "Failed to copy",
+    "copyManually": "Please copy manually"
+  },
+  "toast": {
+    "success": "Success",
+    "error": "Error",
+    "loadFailed": "Failed to load widget apps",
+    "created": "Widget app created successfully. Save the API key now!",
+    "updated": "Widget app updated successfully",
+    "deleted": "Widget app deleted successfully",
+    "regenerated": "API key regenerated. Save the new key now!"
+  },
+  "error": {
+    "load": "Failed to load widget apps",
+    "create": "Failed to create widget app",
+    "update": "Failed to update widget app",
+    "delete": "Failed to delete widget app",
+    "regenerate": "Failed to regenerate API key"
+  },
+  "confirmRegenerate": "Are you sure? This will invalidate the current API key immediately."
+}

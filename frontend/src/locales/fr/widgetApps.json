@@ -1,0 +1,92 @@
+{
+  "list": {
+    "noPermission": "Vous n'avez pas la permission de gérer les Widget Apps.",
+    "title": "Widget Apps",
+    "premium": "Fonctionnalité premium",
+    "lockedDesc": "Débloquez les Widget Apps pour créer des clés d'API sécurisées qui authentifient vos widgets de chat sur plusieurs plateformes et applications.",
+    "features": {
+      "keysTitle": "Clés d'API sécurisées",
+      "keysDesc": "Générez une clé unique pour chaque intégration",
+      "accessTitle": "Contrôle d'accès",
+      "accessDesc": "Gérez et révoquez les accès à tout moment",
+      "platformTitle": "Multiplateforme",
+      "platformDesc": "Déployez vos widgets sur plusieurs sites"
+    },
+    "subtitle": "Générez des clés d'API sécurisées pour authentifier vos widgets de chat.",
+    "count": "{count} app | {count} apps",
+    "createApp": "Créer une app",
+    "showInactive": "Afficher les apps inactives",
+    "loading": "Chargement des Widget Apps…",
+    "retry": "Réessayer",
+    "emptyTitle": "Aucune Widget App pour le moment",
+    "emptyDesc": "Les Widget Apps vous permettent de générer des clés d'API sécurisées pour authentifier vos widgets de chat. Créez la première pour commencer.",
+    "createFirst": "Créer votre première app",
+    "table": {
+      "name": "NOM",
+      "description": "DESCRIPTION",
+      "created": "CRÉÉE LE",
+      "updated": "MISE À JOUR LE",
+      "actions": "ACTIONS"
+    },
+    "active": "Active",
+    "inactive": "Inactive",
+    "edit": "Modifier",
+    "regenerate": "Régénérer la clé",
+    "revoke": "Révoquer",
+    "allInactive": "Toutes les Widget Apps sont actuellement inactives.",
+    "createTitle": "Créer une Widget App",
+    "editTitle": "Modifier la Widget App",
+    "deleteTitle": "Supprimer la Widget App",
+    "deleteConfirm": "Voulez-vous vraiment supprimer {name} ?",
+    "deleteWarning": "La clé d'API sera immédiatement invalidée.",
+    "delete": "Supprimer",
+    "cancel": "Annuler"
+  },
+  "form": {
+    "name": "Nom",
+    "namePlaceholder": "p. ex. Site marketing",
+    "nameHint": "Un nom descriptif pour cette Widget App",
+    "description": "Description",
+    "descPlaceholder": "Où ce widget sera-t-il utilisé ?",
+    "descHint": "Description facultative de l'objectif de cette app",
+    "nameRequired": "Le nom est obligatoire",
+    "nameTooLong": "Le nom doit comporter moins de 100 caractères",
+    "descTooLong": "La description doit comporter moins de 500 caractères",
+    "cancel": "Annuler",
+    "update": "Mettre à jour l'app",
+    "create": "Créer l'app"
+  },
+  "apiKey": {
+    "title": "Clé d'API créée",
+    "saveNow": "⚠️ Enregistrez cette clé maintenant !",
+    "onlyTime": "C'est la seule fois où vous verrez cette clé d'API. Elle ne pourra pas être récupérée par la suite.",
+    "label": "Clé d'API :",
+    "copy": "Copier dans le presse-papiers",
+    "copied": "Copié !",
+    "nextSteps": "Étapes suivantes :",
+    "step1": "Copiez cette clé d'API et conservez-la en lieu sûr",
+    "step2": "Utilisez-la pour authentifier les demandes de génération de jeton de widget",
+    "step3": "Ajoutez-la dans l'en-tête Authorization : {code}",
+    "saved": "J'ai enregistré la clé",
+    "copiedToast": "Clé d'API copiée dans le presse-papiers",
+    "copyFailed": "Échec de la copie",
+    "copyManually": "Veuillez la copier manuellement"
+  },
+  "toast": {
+    "success": "Succès",
+    "error": "Erreur",
+    "loadFailed": "Impossible de charger les Widget Apps",
+    "created": "Widget App créée. Enregistrez la clé d'API maintenant !",
+    "updated": "Widget App mise à jour",
+    "deleted": "Widget App supprimée",
+    "regenerated": "Clé d'API régénérée. Enregistrez la nouvelle clé maintenant !"
+  },
+  "error": {
+    "load": "Impossible de charger les Widget Apps",
+    "create": "Impossible de créer la Widget App",
+    "update": "Impossible de mettre à jour la Widget App",
+    "delete": "Impossible de supprimer la Widget App",
+    "regenerate": "Impossible de régénérer la clé d'API"
+  },
+  "confirmRegenerate": "Êtes-vous sûr ? La clé d'API actuelle sera immédiatement invalidée."
+}

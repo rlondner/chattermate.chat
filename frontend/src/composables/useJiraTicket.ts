@@ -16,6 +16,7 @@ limitations under the License.
 
 import { ref, computed } from 'vue'
 import { toast } from 'vue-sonner'
+import { i18n } from '@/i18n'
 import { 
   checkJiraConnection, 
   getJiraProjects, 
@@ -74,7 +75,7 @@ export function useJiraTicket() {
       jiraProjects.value = projects
     } catch (error) {
       console.error('Error fetching Jira projects:', error)
-      toast.error('Failed to load Jira projects')
+      toast.error(i18n.global.t('jira.toast.loadProjects'))
     } finally {
       loadingProjects.value = false
     }
@@ -90,7 +91,7 @@ export function useJiraTicket() {
       jiraIssueTypes.value = issueTypes
     } catch (error) {
       console.error('Error fetching Jira issue types:', error)
-      toast.error('Failed to load issue types')
+      toast.error(i18n.global.t('jira.toast.loadIssueTypes'))
     } finally {
       loadingIssueTypes.value = false
     }
@@ -106,7 +107,7 @@ export function useJiraTicket() {
       jiraPriorities.value = priorities
     } catch (error) {
       console.error('Error fetching Jira priorities:', error)
-      toast.error('Failed to load priorities')
+      toast.error(i18n.global.t('jira.toast.loadPriorities'))
     } finally {
       loadingPriorities.value = false
     }
@@ -183,7 +184,7 @@ export function useJiraTicket() {
   // Create Jira ticket
   const submitTicket = async (chatId?: string) => {
     if (!selectedProject.value || !selectedIssueType.value || !ticketSummary.value) {
-      toast.error('Please fill in all required fields')
+      toast.error(i18n.global.t('jira.toast.fillRequired'))
       return
     }
 
@@ -199,11 +200,11 @@ export function useJiraTicket() {
       })
       
       createdTicketKey.value = response.key
-      toast.success(`Ticket ${response.key} created successfully`)
+      toast.success(i18n.global.t('jira.toast.created', { key: response.key }))
       return response.key
     } catch (error) {
       console.error('Error creating ticket:', error)
-      toast.error('Failed to create ticket')
+      toast.error(i18n.global.t('jira.toast.createFailed'))
       return null
     } finally {
       creatingTicket.value = false

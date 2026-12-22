@@ -1,0 +1,184 @@
+{
+  "organization": {
+    "title": "Organisation",
+    "subtitle": "Le profil de votre espace de travail, vos horaires d'ouverture et un aperçu de votre équipe.",
+    "stats": {
+      "members": "MEMBRES",
+      "membersSub": "{admins} admins · {agents} agents",
+      "activeNow": "ACTIFS MAINTENANT",
+      "activeSub": "en ligne aujourd'hui",
+      "aiAgents": "AGENTS IA",
+      "aiAgentsSub": "{live} actifs · {draft} en brouillon",
+      "conversations": "CONVERSATIONS · 30 J",
+      "vsPrev": "{pct} vs période préc."
+    },
+    "profile": {
+      "title": "Profil",
+      "desc": "Comment votre espace de travail apparaît à votre équipe et à vos clients.",
+      "name": "Nom de l'organisation",
+      "namePlaceholder": "Nom de l'organisation",
+      "website": "Site web",
+      "websitePlaceholder": "example.com",
+      "websiteHint": "Les sites où le widget de chat peut apparaître se définissent pour chaque widget, sous « Domaines autorisés ».",
+      "timezone": "Fuseau horaire",
+      "timezoneHint": "Utilisé pour les horaires d'ouverture, les rapports et les horodatages dans tout l'espace de travail."
+    },
+    "hours": {
+      "title": "Horaires d'ouverture",
+      "desc": "Quand votre équipe humaine est disponible. En dehors de ces horaires, l'IA gère toutes les conversations.",
+      "weekday": "En semaine 9 h–17 h",
+      "everyday": "Tous les jours 9 h–18 h",
+      "always": "24 h/24, 7 j/7",
+      "clear": "Tout effacer",
+      "to": "à",
+      "open": "Ouvert",
+      "closed": "Fermé"
+    },
+    "danger": {
+      "title": "Zone de danger",
+      "transferTitle": "Transférer la propriété",
+      "transferDesc": "Confiez cet espace de travail à un autre administrateur.",
+      "transfer": "Transférer",
+      "deleteTitle": "Supprimer l'organisation",
+      "deleteDesc": "Supprimez définitivement cet espace de travail et toutes ses données.",
+      "delete": "Supprimer",
+      "transferAlert": "Pour transférer la propriété, veuillez contacter {email}.",
+      "deleteConfirm": "Supprimer définitivement cette organisation et toutes ses données ? Cette action est irréversible.",
+      "deleteAlert": "La suppression de l'organisation doit être effectuée par le support — veuillez contacter {email}."
+    },
+    "saveBar": {
+      "unsaved": "Vous avez des modifications non enregistrées",
+      "discard": "Abandonner",
+      "saving": "Enregistrement…",
+      "save": "Enregistrer les modifications"
+    },
+    "messages": {
+      "noChanges": "Aucune modification à enregistrer",
+      "updated": "Organisation mise à jour",
+      "loadFailed": "Impossible de charger les données de l'organisation"
+    }
+  },
+  "integrations": {
+    "title": "Intégrations",
+    "subtitle": "Connectez ChatterMate aux outils que votre équipe utilise déjà.",
+    "searchLabel": "Rechercher des intégrations",
+    "searchPlaceholder": "Rechercher des intégrations…",
+    "summary": "{connected}/{total} connectées",
+    "logoAlt": "Logo {name}",
+    "categories": {
+      "projectManagement": "GESTION DE PROJET",
+      "ecommerce": "E-COMMERCE",
+      "messaging": "MESSAGERIE",
+      "crm": "CRM",
+      "support": "SUPPORT"
+    },
+    "descriptions": {
+      "jira": "Connectez Jira pour créer des tickets directement depuis ChatterMate.",
+      "shopify": "Installez l'application depuis le Shopify App Store pour intégrer votre boutique à ChatterMate.",
+      "wordpress": "Obtenez le plugin ChatterMate Chat sur WordPress.org. Il ajoute le chat à votre site et, avec WooCommerce, il trouve des produits, remplit le panier et consulte les commandes.",
+      "slack": "Connectez un espace de travail Slack pour que vos utilisateurs puissent discuter avec votre agent IA via les {'@'}mentions et les messages privés.",
+      "telegram": "Connectez un bot Telegram pour que vos clients puissent discuter avec votre agent IA sur Telegram.",
+      "whatsapp": "Permettez à vos clients d'écrire à votre agent IA sur WhatsApp Business.",
+      "messenger": "Permettez à vos clients de discuter avec votre agent IA sur Facebook Messenger.",
+      "instagram": "Permettez à vos clients d'écrire à votre agent IA en message privé sur Instagram.",
+      "email": "Connectez une boîte de support pour que votre agent IA réponde aux conversations par e-mail.",
+      "sms": "Connectez un numéro Twilio pour que vos clients puissent envoyer des SMS à votre agent IA.",
+      "line": "Connectez un compte officiel LINE pour que vos clients puissent discuter avec votre agent IA sur LINE.",
+      "hubspot": "Envoyez les prospects capturés vers HubSpot sous forme de contacts, dédoublonnés par e-mail, avec le résumé de l'IA joint.",
+      "pipedrive": "Envoyez les prospects capturés vers Pipedrive sous forme de personnes et de leads, dédoublonnés par e-mail, avec le résumé de l'IA joint.",
+      "aiTicketing": "Des tickets natifs triés et analysés par l'IA, sans outil de suivi externe.",
+      "zendesk": "Connectez Zendesk pour gérer vos tickets de support client."
+    },
+    "names": {
+      "aiTicketing": "Tickets IA"
+    },
+    "getPlugin": "Obtenir le plugin",
+    "templates": "Modèles",
+    "connected": "Connectée",
+    "notConnected": "Non connectée",
+    "soon": "Bientôt",
+    "visitSite": "↗ Visiter le site {name}",
+    "visitShopifyAdmin": "↗ Ouvrir l'administration Shopify",
+    "assignAgent": "Attribuer un agent",
+    "loading": "Chargement…",
+    "manage": "Gérer",
+    "disconnect": "Déconnecter",
+    "comingSoon": "Bientôt disponible",
+    "install": "Installer",
+    "connect": "Connecter",
+    "empty": "Aucune intégration ne correspond à votre recherche.",
+    "crm": {
+      "expired": "La connexion a expiré — reconnectez-vous pour reprendre la synchronisation des prospects.",
+      "failures": "{count} prospect n'a pas pu être synchronisé ces 7 derniers jours. | {count} prospects n'ont pas pu être synchronisés ces 7 derniers jours."
+    },
+    "disconnectModal": {
+      "title": "Déconnecter l'intégration",
+      "confirm": "Voulez-vous vraiment déconnecter cette intégration ?",
+      "warning": "Cela supprimera toutes les connexions et configurations associées à cette intégration.",
+      "allWhatsapp": "Cela déconnecte les {count} numéros WhatsApp. Pour n'en retirer qu'un, utilisez Gérer.",
+      "allEmail": "Cela déconnecte les {count} boîtes e-mail. Pour n'en retirer qu'une, utilisez Gérer.",
+      "disconnectNamed": "Déconnecter {name}",
+      "openShopifyAdmin": "Ouvrir l'administration Shopify",
+      "jira": {
+        "intro": "Déconnecter Jira va :",
+        "b1": "Supprimer toutes les configurations Jira de vos agents",
+        "b2": "Désactiver la création de tickets",
+        "b3": "Vous obliger à reconnecter et reconfigurer Jira si vous souhaitez l'utiliser à nouveau"
+      },
+      "shopify": {
+        "intro": "Pour déconnecter Shopify :",
+        "b1": "Vous serez redirigé vers votre administration Shopify",
+        "b2": "Désinstallez l'application ChatterMate de votre boutique Shopify",
+        "b3": "Cela garantit que la déconnexion est synchronisée sur les deux plateformes",
+        "b4": "Vous devrez réinstaller l'application si vous souhaitez l'utiliser à nouveau"
+      },
+      "slack": {
+        "intro": "Déconnecter Slack va :",
+        "b1": "Supprimer toutes les configurations de canaux Slack",
+        "b2": "Désactiver le chat dans Slack",
+        "b3": "Supprimer les données de conversation stockées, conformément au RGPD",
+        "b4": "Vous obliger à reconnecter et reconfigurer Slack si vous souhaitez l'utiliser à nouveau"
+      },
+      "telegram": {
+        "intro": "Déconnecter Telegram va :",
+        "b1": "Supprimer le webhook du bot pour qu'il cesse de recevoir des messages",
+        "b2": "Supprimer l'attribution d'agent pour ce bot",
+        "b3": "Vous obliger à reconnecter le jeton du bot pour l'utiliser à nouveau"
+      },
+      "meta": {
+        "intro": "Déconnecter ce canal va :",
+        "b1": "Empêcher l'agent IA de recevoir et de traiter ses messages",
+        "b2": "Supprimer l'attribution d'agent pour le compte connecté",
+        "b3": "Vous obliger à saisir à nouveau les identifiants pour l'utiliser à nouveau"
+      },
+      "crm": {
+        "intro": "Déconnecter ce CRM va :",
+        "b1": "Arrêter l'envoi des prospects capturés (les envois en attente sont annulés)",
+        "b2": "Révoquer les jetons d'accès de ChatterMate",
+        "b3": "Conserver le paramètre « Synchroniser avec le CRM » des agents — il reste inactif jusqu'à la reconnexion"
+      }
+    },
+    "toast": {
+      "connectedTo": "Connecté à {name}",
+      "disconnected": "{name} a été déconnecté",
+      "connectSuccess": "{name} est connecté.",
+      "shopifyConnected": "Shopify est connecté.",
+      "slackConnected": "Slack est connecté — choisissez quel agent doit répondre.",
+      "jiraConnectError": "Erreur lors de la connexion à Jira",
+      "jiraDisconnected": "Jira a été déconnecté",
+      "jiraDisconnectError": "Erreur lors de la déconnexion de Jira",
+      "shopifyRedirected": "Redirection vers Shopify pour l'installation de l'application. Une fois l'installation terminée, actualisez cette page pour voir l'état de la connexion.",
+      "shopifyInstallError": "Impossible d'ouvrir la page d'installation de Shopify",
+      "shopifyUninstall": "Veuillez désinstaller l'application ChatterMate depuis votre administration Shopify pour terminer la déconnexion.",
+      "shopifyAdminError": "Impossible d'ouvrir l'administration Shopify"
+    },
+    "failure": {
+      "generic": "Échec de la connexion à {name}",
+      "cancelled": "La connexion à {name} a été annulée",
+      "planRequired": "Votre offre n'inclut pas les canaux. Passez à une offre supérieure pour en connecter un.",
+      "invalidState": "La session d'authentification a expiré ou n'est pas valide",
+      "unauthorized": "L'autorisation a échoué. Vérifiez vos permissions",
+      "reason": "Échec de la connexion à {name} : {reason}"
+    }
+  }
+}

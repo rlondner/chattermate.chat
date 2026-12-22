@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts">
 import { formatNumber } from '@/i18n/format'
+import { useI18n } from 'vue-i18n'
 import { ref, onMounted } from 'vue'
 import { useOrganizationSettings } from '@/composables/useOrganizationSettings'
 // @ts-ignore
@@ -29,20 +30,27 @@ const {
   stats,
   hasChanges,
   days,
+  dayLabel,
   timeOptions,
   loadOrganizationData,
   updateOrganization
 } = useOrganizationSettings()
 
+const { t } = useI18n()
+const SUPPORT_EMAIL = 'support@chattermate.chat'
+
 const timezones = ref(timezoneOptions())
+
+// 12 -> "12%" / "12 %"
+const formatPct = (pct: number) => formatNumber(Math.abs(pct) / 100, { style: 'percent', maximumFractionDigits: 2 })
 
 // Danger zone — no destructive API yet; route the user to support.
 const onTransferOwnership = () => {
-  window.alert('To transfer ownership, please contact support@chattermate.chat.')
+  window.alert(t('settings.organization.danger.transferAlert', { email: SUPPORT_EMAIL }))
 }
 const onDeleteOrganization = () => {
-  if (window.confirm('Permanently delete this organization and all its data? This cannot be undone.')) {
-    window.alert('Organization deletion must be completed by support — please contact support@chattermate.chat.')
+  if (window.confirm(t('settings.organization.danger.deleteConfirm'))) {
+    window.alert(t('settings.organization.danger.deleteAlert', { email: SUPPORT_EMAIL }))
   }
 }
 
@@ -93,33 +101,33 @@ onMounted(async () => {
     <div v-else class="org-page">
       <!-- Page header -->
       <header class="org-header">
-        <h1 class="org-title">Organization</h1>
-        <p class="org-subtitle">Your workspace profile, hours of operation and team overview.</p>
+        <h1 class="org-title">{{ t('settings.organization.title') }}</h1>
+        <p class="org-subtitle">{{ t('settings.organization.subtitle') }}</p>
       </header>
 
       <!-- Stats strip -->
       <div v-if="stats" class="stats-strip">
         <div class="stat-card">
-          <span class="stat-label">MEMBERS</span>
+          <span class="stat-label">{{ t('settings.organization.stats.members') }}</span>
           <span class="stat-value">{{ stats.members_total ?? stats.total_users ?? 0 }}</span>
-          <span class="stat-sub members">{{ stats.members_admins ?? 0 }} admins · {{ stats.members_agents ?? 0 }} agents</span>
+          <span class="stat-sub members">{{ t('settings.organization.stats.membersSub', { admins: stats.members_admins ?? 0, agents: stats.members_agents ?? 0 }) }}</span>
         </div>
         <div class="stat-card">
-          <span class="stat-label">ACTIVE NOW</span>
+          <span class="stat-label">{{ t('settings.organization.stats.activeNow') }}</span>
           <span class="stat-value">{{ stats.active_now ?? 0 }}</span>
-          <span class="stat-sub active">online today</span>
+          <span class="stat-sub active">{{ t('settings.organization.stats.activeSub') }}</span>
         </div>
         <div class="stat-card">
-          <span class="stat-label">AI AGENTS</span>
+          <span class="stat-label">{{ t('settings.organization.stats.aiAgents') }}</span>
           <span class="stat-value">{{ stats.agents_total ?? 0 }}</span>
-          <span class="stat-sub agents">{{ stats.agents_live ?? 0 }} live · {{ stats.agents_draft ?? 0 }} draft</span>
+          <span class="stat-sub agents">{{ t('settings.organization.stats.aiAgentsSub', { live: stats.agents_live ?? 0, draft: stats.agents_draft ?? 0 }) }}</span>
         </div>
         <div class="stat-card">
-          <span class="stat-label">CONVERSATIONS · 30D</span>
+          <span class="stat-label">{{ t('settings.organization.stats.conversations') }}</span>
           <span class="stat-value">{{ formatNumber(stats.conversations_30d ?? 0) }}</span>
           <span class="stat-sub conversations">
             {{ (stats.conversations_change_pct ?? 0) >= 0 ? '▲' : '▼' }}
-            {{ Math.abs(stats.conversations_change_pct ?? 0) }}% vs prev
+            {{ t('settings.organization.stats.vsPrev', { pct: formatPct(stats.conversations_change_pct ?? 0) }) }}
           </span>
         </div>
       </div>
@@ -128,33 +136,33 @@ onMounted(async () => {
         <!-- PROFILE -->
         <section class="card">
           <div class="card-head">
-            <h3 class="card-title">Profile</h3>
-            <p class="card-desc">How your workspace appears to your team and customers.</p>
+            <h3 class="card-title">{{ t('settings.organization.profile.title') }}</h3>
+            <p class="card-desc">{{ t('settings.organization.profile.desc') }}</p>
           </div>
 
           <div class="field-grid">
             <div class="field">
-              <label>Organization name</label>
+              <label>{{ t('settings.organization.profile.name') }}</label>
               <input
                 type="text"
                 v-model="formData.name"
-                placeholder="Organization name"
+                :placeholder="t('settings.organization.profile.namePlaceholder')"
               >
             </div>
             <div class="field">
-              <label>Website</label>
+              <label>{{ t('settings.organization.profile.website') }}</label>
               <input
                 type="text"
                 class="mono"
                 v-model="formData.domain"
-                placeholder="example.com"
+                :placeholder="t('settings.organization.profile.websitePlaceholder')"
               >
-              <p class="field-hint">Where the chat widget can appear is set per widget, under Allowed domains.</p>
+              <p class="field-hint">{{ t('settings.organization.profile.websiteHint') }}</p>
             </div>
           </div>
 
           <div class="field">
-            <label>Timezone</label>
+            <label>{{ t('settings.organization.profile.timezone') }}</label>
             <select class="select" v-model="formData.timezone">
               <option
                 v-for="tz in timezones"
@@ -164,7 +172,7 @@ onMounted(async () => {
                 {{ tz.label }}
               </option>
             </select>
-            <p class="field-hint">Used for business hours, reports and timestamps across the workspace.</p>
+            <p class="field-hint">{{ t('settings.organization.profile.timezoneHint') }}</p>
           </div>
         </section>
 
@@ -172,14 +180,14 @@ onMounted(async () => {
         <section class="card">
           <div class="card-head-row">
             <div>
-              <h3 class="card-title">Business hours</h3>
-              <p class="card-desc">When your human team is available. Outside these hours, AI handles every chat.</p>
+              <h3 class="card-title">{{ t('settings.organization.hours.title') }}</h3>
+              <p class="card-desc">{{ t('settings.organization.hours.desc') }}</p>
             </div>
             <div class="presets">
-              <button type="button" class="preset" @click="applyPreset('weekday')">Weekdays 9–5</button>
-              <button type="button" class="preset" @click="applyPreset('everyday')">Every day 9–6</button>
-              <button type="button" class="preset" @click="applyPreset('always')">24/7</button>
-              <button type="button" class="preset preset-ghost" @click="applyPreset('clear')">Clear all</button>
+              <button type="button" class="preset" @click="applyPreset('weekday')">{{ t('settings.organization.hours.weekday') }}</button>
+              <button type="button" class="preset" @click="applyPreset('everyday')">{{ t('settings.organization.hours.everyday') }}</button>
+              <button type="button" class="preset" @click="applyPreset('always')">{{ t('settings.organization.hours.always') }}</button>
+              <button type="button" class="preset preset-ghost" @click="applyPreset('clear')">{{ t('settings.organization.hours.clear') }}</button>
             </div>
           </div>
 
@@ -198,7 +206,7 @@ onMounted(async () => {
               <span
                 class="day-label"
                 :class="{ off: !formData.business_hours[day.key].enabled }"
-              >{{ day.label }}</span>
+              >{{ dayLabel(day.key) }}</span>
               <select
                 class="time-select"
                 v-model="formData.business_hours[day.key].start"
@@ -206,7 +214,7 @@ onMounted(async () => {
               >
                 <option v-for="time in timeOptions" :key="time" :value="time">{{ time }}</option>
               </select>
-              <span class="time-sep">to</span>
+              <span class="time-sep">{{ t('settings.organization.hours.to') }}</span>
               <select
                 class="time-select"
                 v-model="formData.business_hours[day.key].end"
@@ -217,27 +225,27 @@ onMounted(async () => {
               <span
                 class="day-state"
                 :class="formData.business_hours[day.key].enabled ? 'open' : 'closed'"
-              >{{ formData.business_hours[day.key].enabled ? 'Open' : 'Closed' }}</span>
+              >{{ formData.business_hours[day.key].enabled ? t('settings.organization.hours.open') : t('settings.organization.hours.closed') }}</span>
             </div>
           </div>
         </section>
 
         <!-- DANGER ZONE -->
         <section class="card danger-card">
-          <h3 class="danger-title">Danger zone</h3>
+          <h3 class="danger-title">{{ t('settings.organization.danger.title') }}</h3>
           <div class="danger-row">
             <div>
-              <div class="danger-row-title">Transfer ownership</div>
-              <div class="danger-row-desc">Hand this workspace to another admin.</div>
+              <div class="danger-row-title">{{ t('settings.organization.danger.transferTitle') }}</div>
+              <div class="danger-row-desc">{{ t('settings.organization.danger.transferDesc') }}</div>
             </div>
-            <button type="button" class="danger-btn" @click="onTransferOwnership">Transfer</button>
+            <button type="button" class="danger-btn" @click="onTransferOwnership">{{ t('settings.organization.danger.transfer') }}</button>
           </div>
           <div class="danger-row last">
             <div>
-              <div class="danger-row-title">Delete organization</div>
-              <div class="danger-row-desc">Permanently remove this workspace and all its data.</div>
+              <div class="danger-row-title">{{ t('settings.organization.danger.deleteTitle') }}</div>
+              <div class="danger-row-desc">{{ t('settings.organization.danger.deleteDesc') }}</div>
             </div>
-            <button type="button" class="danger-btn delete" @click="onDeleteOrganization">Delete</button>
+            <button type="button" class="danger-btn delete" @click="onDeleteOrganization">{{ t('settings.organization.danger.delete') }}</button>
           </div>
         </section>
 
@@ -249,11 +257,11 @@ onMounted(async () => {
     <!-- Sticky save bar -->
     <Transition name="save-bar">
       <div v-if="hasChanges" class="save-bar">
-        <span class="save-bar-text">You have unsaved changes</span>
+        <span class="save-bar-text">{{ t('settings.organization.saveBar.unsaved') }}</span>
         <div class="save-bar-actions">
-          <button type="button" class="btn-discard" @click="discardChanges" :disabled="loading">Discard</button>
+          <button type="button" class="btn-discard" @click="discardChanges" :disabled="loading">{{ t('settings.organization.saveBar.discard') }}</button>
           <button type="button" class="btn-save" @click="updateOrganization" :disabled="loading">
-            {{ loading ? 'Saving…' : 'Save changes' }}
+            {{ loading ? t('settings.organization.saveBar.saving') : t('settings.organization.saveBar.save') }}
           </button>
         </div>
       </div>

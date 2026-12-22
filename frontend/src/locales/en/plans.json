@@ -1,0 +1,13 @@
+{
+  "upgradeTo": "Upgrade to {plan}",
+  "upgradeGeneric": "Upgrade your plan",
+  "seePlans": "See plans",
+  "notNow": "Not now",
+  "days": "{count} day | {count} days",
+  "endsInDays": "in {days}",
+  "today": "today",
+  "trial": "Trial",
+  "trialNamed": "{plan} trial",
+  "trialLeft": "{name} · {count} day left | {name} · {count} days left",
+  "trialEndsToday": "{name} ends today"
+}

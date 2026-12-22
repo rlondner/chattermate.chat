@@ -16,6 +16,7 @@ limitations under the License.
 
 import { ref } from 'vue'
 import { toast } from 'vue-sonner'
+import { i18n } from '@/i18n'
 import { 
   checkJiraConnection, 
   getJiraProjects, 
@@ -23,6 +24,8 @@ import {
   saveAgentJiraConfig, 
   getAgentJiraConfig 
 } from '@/services/jira'
+
+const t = (key: string) => i18n.global.t(key)
 
 export function useJiraIntegration(agentId: string) {
   // Jira integration state
@@ -68,7 +71,7 @@ export function useJiraIntegration(agentId: string) {
       jiraProjects.value = projects
     } catch (error) {
       console.error('Failed to fetch Jira projects:', error)
-      toast.error('Failed to load Jira projects')
+      toast.error(t('jira.integration.loadProjects'))
     } finally {
       loadingProjects.value = false
     }
@@ -89,7 +92,7 @@ export function useJiraIntegration(agentId: string) {
       jiraIssueTypes.value = issueTypes
     } catch (error) {
       console.error('Failed to fetch Jira issue types:', error)
-      toast.error('Failed to load Jira issue types')
+      toast.error(t('jira.integration.loadIssueTypes'))
     } finally {
       loadingIssueTypes.value = false
     }
@@ -101,8 +104,8 @@ export function useJiraIntegration(agentId: string) {
   const toggleCreateTicket = async () => {
     // If enabling and Jira is not connected, show error
     if (!createTicketEnabled.value && !jiraConnected.value) {
-      toast.error('Cannot enable ticket creation: Jira is not connected', {
-        description: 'Please connect Jira in the Integrations settings first.',
+      toast.error(t('jira.integration.notConnected'), {
+        description: t('jira.integration.notConnectedHint'),
         duration: 5000
       })
       return
@@ -116,7 +119,7 @@ export function useJiraIntegration(agentId: string) {
       if (!newValue) {
         await saveAgentJiraConfig(agentId, { enabled: false })
         createTicketEnabled.value = false
-        toast.success('Ticket creation disabled')
+        toast.success(t('jira.integration.disabled'))
         return
       }
       
@@ -139,10 +142,10 @@ export function useJiraIntegration(agentId: string) {
       })
       
       createTicketEnabled.value = true
-      toast.success('Ticket creation enabled')
+      toast.success(t('jira.integration.enabled'))
     } catch (error) {
       console.error('Failed to toggle ticket creation:', error)
-      toast.error('Failed to update ticket creation setting')
+      toast.error(t('jira.integration.toggleFailed'))
     }
   }
 
@@ -155,7 +158,7 @@ export function useJiraIntegration(agentId: string) {
     const issueTypeToUse = issueTypeId || selectedIssueType.value
     
     if (!projectToUse || !issueTypeToUse) {
-      toast.error('Please select a project and issue type')
+      toast.error(t('jira.integration.pickBoth'))
       return
     }
     
@@ -170,10 +173,10 @@ export function useJiraIntegration(agentId: string) {
       selectedProject.value = projectToUse
       selectedIssueType.value = issueTypeToUse
       
-      toast.success('Jira configuration saved')
+      toast.success(t('jira.integration.saved'))
     } catch (error) {
       console.error('Failed to save Jira config:', error)
-      toast.error('Failed to save Jira configuration')
+      toast.error(t('jira.integration.saveFailed'))
     }
   }
 
@@ -206,7 +209,7 @@ export function useJiraIntegration(agentId: string) {
             }
           } catch (error) {
             console.error('Failed to fetch Jira projects:', error)
-            toast.error('Failed to load Jira projects')
+            toast.error(t('jira.integration.loadProjects'))
           } finally {
             loadingProjects.value = false
           }

@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { ClipboardIcon, CheckIcon } from '@heroicons/vue/24/outline'
 import Modal from '@/components/common/Modal.vue'
 import { toast } from 'vue-sonner'
@@ -28,22 +29,23 @@ const emit = defineEmits<{
   close: []
 }>()
 
+const { t } = useI18n()
 const copied = ref(false)
 
 const copyToClipboard = async () => {
   try {
     await navigator.clipboard.writeText(props.apiKey)
     copied.value = true
-    toast.success('Copied!', {
-      description: 'API key copied to clipboard',
+    toast.success(t('widgetApps.apiKey.copied'), {
+      description: t('widgetApps.apiKey.copiedToast'),
       duration: 2000
     })
     setTimeout(() => {
       copied.value = false
     }, 2000)
   } catch (err) {
-    toast.error('Failed to copy', {
-      description: 'Please copy manually',
+    toast.error(t('widgetApps.apiKey.copyFailed'), {
+      description: t('widgetApps.apiKey.copyManually'),
       duration: 2000
     })
   }
@@ -52,22 +54,22 @@ const copyToClipboard = async () => {
 
 <template>
   <Modal @close="emit('close')">
-    <template #title>API Key Created</template>
+    <template #title>{{ t('widgetApps.apiKey.title') }}</template>
     <template #content>
       <div class="api-key-modal">
         <div class="warning-banner">
-          <strong>⚠️ Save this key now!</strong>
-          <p>This is the only time you'll see this API key. It cannot be retrieved later.</p>
+          <strong>{{ t('widgetApps.apiKey.saveNow') }}</strong>
+          <p>{{ t('widgetApps.apiKey.onlyTime') }}</p>
         </div>
 
         <div class="key-container">
-          <label>API Key:</label>
+          <label>{{ t('widgetApps.apiKey.label') }}</label>
           <div class="key-display">
             <code class="api-key">{{ apiKey }}</code>
             <button
               class="copy-button"
               @click="copyToClipboard"
-              :title="copied ? 'Copied!' : 'Copy to clipboard'"
+              :title="copied ? t('widgetApps.apiKey.copied') : t('widgetApps.apiKey.copy')"
             >
               <CheckIcon v-if="copied" class="icon success" />
               <ClipboardIcon v-else class="icon" />
@@ -76,17 +78,21 @@ const copyToClipboard = async () => {
         </div>
 
         <div class="instructions">
-          <h4>Next Steps:</h4>
+          <h4>{{ t('widgetApps.apiKey.nextSteps') }}</h4>
           <ol>
-            <li>Copy this API key and store it securely</li>
-            <li>Use it to authenticate widget token generation requests</li>
-            <li>Include it in the Authorization header: <code>Bearer {{ apiKey.substring(0, 20) }}...</code></li>
+            <li>{{ t('widgetApps.apiKey.step1') }}</li>
+            <li>{{ t('widgetApps.apiKey.step2') }}</li>
+            <li>
+              <i18n-t keypath="widgetApps.apiKey.step3" scope="global">
+                <template #code><code>Bearer {{ apiKey.substring(0, 20) }}...</code></template>
+              </i18n-t>
+            </li>
           </ol>
         </div>
 
         <div class="modal-actions">
           <button class="btn btn-primary" @click="emit('close')">
-            I've saved the key
+            {{ t('widgetApps.apiKey.saved') }}
           </button>
         </div>
       </div>

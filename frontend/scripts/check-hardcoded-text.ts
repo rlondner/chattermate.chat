@@ -47,6 +47,15 @@ const CONVERTED_AREAS = [
   'views/PeopleView.vue',
   'components/analytics',
   'components/people',
+  'views/settings/AIConfigSettings.vue',
+  'views/settings/IntegrationsSettings.vue',
+  'views/settings/OrganizationSettings.vue',
+  'views/settings/WidgetAppsSettings.vue',
+  'components/organization',
+  'components/widget-app',
+  'components/jira',
+  'components/common/LockedNote.vue',
+  'components/common/UpgradeModal.vue',
 ]
 
 /** Words that may stay literal: brand and product names. */

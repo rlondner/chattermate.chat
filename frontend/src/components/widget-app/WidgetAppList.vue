@@ -15,7 +15,8 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
-import { formatDate as formatLocaleDate } from '@/i18n/format'
+import { formatDate as formatLocaleDate, formatNumber } from '@/i18n/format'
+import { useI18n } from 'vue-i18n'
 import { onMounted, computed } from 'vue'
 import { useWidgetApps } from '@/composables/useWidgetApps'
 import { PlusIcon } from '@heroicons/vue/24/outline'
@@ -28,6 +29,8 @@ import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
 import { useUpgradePlan } from '@/composables/useUpgradePlan'
 
 const API_ACCESS_FEATURE = 'api_access'
+
+const { t } = useI18n()
 
 const subscriptionStorage = useSubscriptionStorage()
 const { hasEnterpriseModule } = useEnterpriseFeatures()
@@ -103,7 +106,7 @@ const formatDate = (dateString: string) => {
 
 <template>
   <div v-if="!canManage" class="no-permission">
-    <p>You don't have permission to manage widget apps.</p>
+    <p>{{ t('widgetApps.list.noPermission') }}</p>
   </div>
 
   <div v-else class="widget-app-list">
@@ -121,18 +124,17 @@ const formatDate = (dateString: string) => {
               </svg>
             </div>
           </div>
-          <h2>Widget Apps</h2>
+          <h2>{{ t('widgetApps.list.title') }}</h2>
           <div class="locked-badge">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="badge-icon">
               <path fill-rule="evenodd" d="M12 1.5a5.25 5.25 0 00-5.25 5.25v3a3 3 0 00-3 3v6.75a3 3 0 003 3h10.5a3 3 0 003-3v-6.75a3 3 0 00-3-3v-3c0-2.9-2.35-5.25-5.25-5.25zm3.75 8.25v-3a3.75 3.75 0 10-7.5 0v3h7.5z" clip-rule="evenodd" />
             </svg>
-            <span>Premium Feature</span>
+            <span>{{ t('widgetApps.list.premium') }}</span>
           </div>
         </div>
 
         <p class="locked-description">
-          Unlock Widget Apps to create secure API keys for authenticating your chat widgets
-          across multiple platforms and applications.
+          {{ t('widgetApps.list.lockedDesc') }}
         </p>
 
         <div class="locked-features">
@@ -144,8 +146,8 @@ const formatDate = (dateString: string) => {
               </svg>
             </div>
             <div class="feature-content">
-              <span class="feature-title">Secure API Keys</span>
-              <span class="feature-desc">Generate unique keys for each integration</span>
+              <span class="feature-title">{{ t('widgetApps.list.features.keysTitle') }}</span>
+              <span class="feature-desc">{{ t('widgetApps.list.features.keysDesc') }}</span>
             </div>
           </div>
           <div class="feature-item">
@@ -155,8 +157,8 @@ const formatDate = (dateString: string) => {
               </svg>
             </div>
             <div class="feature-content">
-              <span class="feature-title">Access Control</span>
-              <span class="feature-desc">Manage and revoke access anytime</span>
+              <span class="feature-title">{{ t('widgetApps.list.features.accessTitle') }}</span>
+              <span class="feature-desc">{{ t('widgetApps.list.features.accessDesc') }}</span>
             </div>
           </div>
           <div class="feature-item">
@@ -166,8 +168,8 @@ const formatDate = (dateString: string) => {
               </svg>
             </div>
             <div class="feature-content">
-              <span class="feature-title">Multi-Platform</span>
-              <span class="feature-desc">Deploy widgets across multiple sites</span>
+              <span class="feature-title">{{ t('widgetApps.list.features.platformTitle') }}</span>
+              <span class="feature-desc">{{ t('widgetApps.list.features.platformDesc') }}</span>
             </div>
           </div>
         </div>
@@ -186,15 +188,15 @@ const formatDate = (dateString: string) => {
       <!-- Header -->
       <header class="page-header">
         <div class="page-header-text">
-          <h1>Widget Apps</h1>
+          <h1>{{ t('widgetApps.list.title') }}</h1>
           <p class="subtitle">
-            Generate secure API keys to authenticate your chat widgets.
-            <span v-if="hasAnyApps" class="subtitle-count">{{ apps.length }} {{ apps.length === 1 ? 'app' : 'apps' }}</span>
+            {{ t('widgetApps.list.subtitle') }}
+            <span v-if="hasAnyApps" class="subtitle-count">{{ t('widgetApps.list.count', { count: formatNumber(apps.length) }, apps.length) }}</span>
           </p>
         </div>
         <button v-if="hasAnyApps" class="btn btn-primary" @click="showCreateModal = true">
           <PlusIcon class="icon" />
-          Create app
+          {{ t('widgetApps.list.createApp') }}
         </button>
       </header>
 
@@ -205,20 +207,20 @@ const formatDate = (dateString: string) => {
           type="checkbox"
           v-model="showInactive"
         />
-        Show inactive apps
+        {{ t('widgetApps.list.showInactive') }}
       </label>
     </div>
 
     <!-- Loading state -->
     <div v-if="loading" class="loading-state">
       <div class="spinner"></div>
-      <p>Loading widget apps...</p>
+      <p>{{ t('widgetApps.list.loading') }}</p>
     </div>
 
     <!-- Error state -->
     <div v-else-if="error" class="error-state">
       <p>{{ error }}</p>
-      <button class="btn btn-secondary" @click="fetchApps">Retry</button>
+      <button class="btn btn-secondary" @click="fetchApps">{{ t('widgetApps.list.retry') }}</button>
     </div>
 
     <!-- Empty state (only when no apps at all) -->
@@ -232,14 +234,13 @@ const formatDate = (dateString: string) => {
             <rect x="13" y="13" width="7" height="7" rx="2"/>
           </svg>
         </div>
-        <h2>No widget apps yet</h2>
+        <h2>{{ t('widgetApps.list.emptyTitle') }}</h2>
         <p class="empty-description">
-          Widget apps let you generate secure API keys for authenticating your chat widgets.
-          Create your first to get started.
+          {{ t('widgetApps.list.emptyDesc') }}
         </p>
         <button class="btn btn-primary create-btn" @click="showCreateModal = true">
           <PlusIcon class="icon" />
-          Create your first app
+          {{ t('widgetApps.list.createFirst') }}
         </button>
       </div>
     </div>
@@ -247,11 +248,11 @@ const formatDate = (dateString: string) => {
     <!-- Table -->
     <div v-else-if="apps.length > 0" class="table-container">
       <div class="table-head">
-        <span class="col-name">NAME</span>
-        <span class="col-desc">DESCRIPTION</span>
-        <span class="col-created">CREATED</span>
-        <span class="col-updated">UPDATED</span>
-        <span class="col-actions">ACTIONS</span>
+        <span class="col-name">{{ t('widgetApps.list.table.name') }}</span>
+        <span class="col-desc">{{ t('widgetApps.list.table.description') }}</span>
+        <span class="col-created">{{ t('widgetApps.list.table.created') }}</span>
+        <span class="col-updated">{{ t('widgetApps.list.table.updated') }}</span>
+        <span class="col-actions">{{ t('widgetApps.list.table.actions') }}</span>
       </div>
       <div
         v-for="app in apps"
@@ -262,7 +263,7 @@ const formatDate = (dateString: string) => {
           <div class="app-name">{{ app.name }}</div>
           <span :class="['status-badge', app.is_active ? 'active' : 'inactive']">
             <span class="status-dot"></span>
-            {{ app.is_active ? 'Active' : 'Inactive' }}
+            {{ app.is_active ? t('widgetApps.list.active') : t('widgetApps.list.inactive') }}
           </span>
         </div>
         <div class="cell-desc">{{ app.description || '—' }}</div>
@@ -271,21 +272,21 @@ const formatDate = (dateString: string) => {
         <div class="cell-actions">
           <button
             class="action-btn"
-            title="Edit"
+            :title="t('widgetApps.list.edit')"
             @click="handleEditApp(app)"
           >
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
           </button>
           <button
             class="action-btn"
-            title="Regenerate key"
+            :title="t('widgetApps.list.regenerate')"
             @click="handleRegenerateKey(app)"
           >
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
           </button>
           <button
             class="action-btn action-btn-danger"
-            title="Revoke"
+            :title="t('widgetApps.list.revoke')"
             @click="handleDeleteApp(app)"
           >
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M6 6l1 14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-14"/></svg>
@@ -296,15 +297,15 @@ const formatDate = (dateString: string) => {
 
     <!-- All apps filtered state (all inactive and showInactive is false) -->
     <div v-else-if="hasAnyApps && apps.length === 0" class="filtered-state">
-      <p>All widget apps are currently inactive.</p>
+      <p>{{ t('widgetApps.list.allInactive') }}</p>
       <button class="btn btn-secondary" @click="showInactive = true">
-        Show inactive apps
+        {{ t('widgetApps.list.showInactive') }}
       </button>
     </div>
 
     <!-- Create Modal -->
     <Modal v-if="showCreateModal" @close="showCreateModal = false">
-      <template #title>Create widget app</template>
+      <template #title>{{ t('widgetApps.list.createTitle') }}</template>
       <template #content>
         <WidgetAppForm
           @submit="handleCreateApp"
@@ -315,7 +316,7 @@ const formatDate = (dateString: string) => {
 
     <!-- Edit Modal -->
     <Modal v-if="showEditModal && selectedApp" @close="showEditModal = false">
-      <template #title>Edit Widget App</template>
+      <template #title>{{ t('widgetApps.list.editTitle') }}</template>
       <template #content>
         <WidgetAppForm
           :app="selectedApp"
@@ -327,17 +328,19 @@ const formatDate = (dateString: string) => {
 
     <!-- Delete Confirmation Modal -->
     <Modal v-if="showDeleteModal && selectedApp" @close="showDeleteModal = false">
-      <template #title>Delete Widget App</template>
+      <template #title>{{ t('widgetApps.list.deleteTitle') }}</template>
       <template #content>
         <div class="confirm-delete">
-          <p>Are you sure you want to delete <strong>{{ selectedApp.name }}</strong>?</p>
-          <p class="warning">This will invalidate the API key immediately.</p>
+          <i18n-t keypath="widgetApps.list.deleteConfirm" tag="p">
+            <template #name><strong>{{ selectedApp.name }}</strong></template>
+          </i18n-t>
+          <p class="warning">{{ t('widgetApps.list.deleteWarning') }}</p>
           <div class="modal-actions">
             <button class="btn btn-danger" @click="confirmDeleteApp">
-              Delete
+              {{ t('widgetApps.list.delete') }}
             </button>
             <button class="btn btn-secondary" @click="showDeleteModal = false">
-              Cancel
+              {{ t('widgetApps.list.cancel') }}
             </button>
           </div>
         </div>

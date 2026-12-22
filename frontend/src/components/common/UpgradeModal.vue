@@ -24,6 +24,7 @@ limitations under the License.
  * The default slot sits under the list (a live promo offer, for example).
  */
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
 import { useUpgradePlan } from '@/composables/useUpgradePlan'
 
@@ -39,8 +40,9 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ (e: 'close'): void; (e: 'upgrade'): void }>()
 
 // Only a feature has a plan to name; a limit points at the plans page.
+const { t } = useI18n()
 const upgradeText = props.feature ? useUpgradePlan(props.feature).upgradeText : null
-const buttonLabel = computed(() => upgradeText?.value ?? 'See plans')
+const buttonLabel = computed(() => upgradeText?.value ?? t('plans.seePlans'))
 </script>
 
 <template>
@@ -56,7 +58,7 @@ const buttonLabel = computed(() => upgradeText?.value ?? 'See plans')
     </ul>
     <slot />
     <template #actions>
-      <button type="button" class="btn btn-ghost" @click="emit('close')">Not now</button>
+      <button type="button" class="btn btn-ghost" @click="emit('close')">{{ t('plans.notNow') }}</button>
       <button type="button" class="btn btn-primary" data-autofocus @click="emit('upgrade')">
         {{ buttonLabel }}
       </button>

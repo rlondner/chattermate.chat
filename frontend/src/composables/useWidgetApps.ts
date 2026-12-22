@@ -15,6 +15,7 @@ limitations under the License.
 */
 
 import { apiErrorMessage } from '@/i18n/apiErrors'
+import { i18n } from '@/i18n'
 import { ref, computed } from 'vue'
 import { toast } from 'vue-sonner'
 import { widgetAppService } from '@/services/widget-app'
@@ -23,7 +24,10 @@ import type { WidgetApp, WidgetAppCreate, WidgetAppUpdate } from '@/types/widget
 export function useWidgetApps() {
   const allApps = ref<WidgetApp[]>([])
   const loading = ref(false)
-  const error = ref<string | null>(null)
+  // Held as a key and translated when read, so it follows a language switch
+  const errorKey = ref<string | null>(null)
+  const error = computed(() => (errorKey.value ? i18n.global.t(errorKey.value) : null))
+  const t = (key: string) => i18n.global.t(key)
 
   // Modal states
   const showCreateModal = ref(false)
@@ -56,14 +60,14 @@ export function useWidgetApps() {
   const fetchApps = async () => {
     try {
       loading.value = true
-      error.value = null
+      errorKey.value = null
       const response = await widgetAppService.listApps(true) // Always fetch all
       allApps.value = response.apps
     } catch (err: any) {
-      error.value = 'Failed to load widget apps'
+      errorKey.value = 'widgetApps.error.load'
       console.error('Error loading widget apps:', err)
-      toast.error('Error', {
-        description: 'Failed to load widget apps',
+      toast.error(t('widgetApps.toast.error'), {
+        description: t('widgetApps.toast.loadFailed'),
         duration: 4000,
         closeButton: true
       })
@@ -76,7 +80,7 @@ export function useWidgetApps() {
   const handleCreateApp = async (appData: WidgetAppCreate) => {
     try {
       loading.value = true
-      error.value = null
+      errorKey.value = null
       const result = await widgetAppService.createApp(appData)
 
       // Add new app to list
@@ -98,14 +102,14 @@ export function useWidgetApps() {
       showCreateModal.value = false
       showApiKeyModal.value = true
 
-      toast.success('Success', {
-        description: 'Widget app created successfully. Save the API key now!',
+      toast.success(t('widgetApps.toast.success'), {
+        description: t('widgetApps.toast.created'),
         duration: 4000,
         closeButton: true
       })
     } catch (err: any) {
-      error.value = 'Failed to create widget app'
-      toast.error('Error', {
+      errorKey.value = 'widgetApps.error.create'
+      toast.error(t('widgetApps.toast.error'), {
         description: apiErrorMessage(err, 'errors.fallback.createWidgetApp'),
         duration: 4000,
         closeButton: true
@@ -128,7 +132,7 @@ export function useWidgetApps() {
 
     try {
       loading.value = true
-      error.value = null
+      errorKey.value = null
       const updatedApp = await widgetAppService.updateApp(selectedApp.value.id, appData)
 
       // Update in list
@@ -140,14 +144,14 @@ export function useWidgetApps() {
       showEditModal.value = false
       selectedApp.value = null
 
-      toast.success('Success', {
-        description: 'Widget app updated successfully',
+      toast.success(t('widgetApps.toast.success'), {
+        description: t('widgetApps.toast.updated'),
         duration: 4000,
         closeButton: true
       })
     } catch (err: any) {
-      error.value = 'Failed to update widget app'
-      toast.error('Error', {
+      errorKey.value = 'widgetApps.error.update'
+      toast.error(t('widgetApps.toast.error'), {
         description: apiErrorMessage(err, 'errors.fallback.updateWidgetApp'),
         duration: 4000,
         closeButton: true
@@ -169,7 +173,7 @@ export function useWidgetApps() {
 
     try {
       loading.value = true
-      error.value = null
+      errorKey.value = null
       await widgetAppService.deleteApp(selectedApp.value.id)
 
       // Remove from list
@@ -178,14 +182,14 @@ export function useWidgetApps() {
       showDeleteModal.value = false
       selectedApp.value = null
 
-      toast.success('Success', {
-        description: 'Widget app deleted successfully',
+      toast.success(t('widgetApps.toast.success'), {
+        description: t('widgetApps.toast.deleted'),
         duration: 4000,
         closeButton: true
       })
     } catch (err: any) {
-      error.value = 'Failed to delete widget app'
-      toast.error('Error', {
+      errorKey.value = 'widgetApps.error.delete'
+      toast.error(t('widgetApps.toast.error'), {
         description: apiErrorMessage(err, 'errors.fallback.deleteWidgetApp'),
         duration: 4000,
         closeButton: true
@@ -197,13 +201,13 @@ export function useWidgetApps() {
 
   // Regenerate API key
   const handleRegenerateKey = async (app: WidgetApp) => {
-    if (!confirm('Are you sure? This will invalidate the current API key immediately.')) {
+    if (!confirm(t('widgetApps.confirmRegenerate'))) {
       return
     }
 
     try {
       loading.value = true
-      error.value = null
+      errorKey.value = null
       const result = await widgetAppService.regenerateApiKey(app.id)
 
       // Update app in list
@@ -225,14 +229,14 @@ export function useWidgetApps() {
       newApiKey.value = result.api_key
       showApiKeyModal.value = true
 
-      toast.success('Success', {
-        description: 'API key regenerated. Save the new key now!',
+      toast.success(t('widgetApps.toast.success'), {
+        description: t('widgetApps.toast.regenerated'),
         duration: 4000,
         closeButton: true
       })
     } catch (err: any) {
-      error.value = 'Failed to regenerate API key'
-      toast.error('Error', {
+      errorKey.value = 'widgetApps.error.regenerate'
+      toast.error(t('widgetApps.toast.error'), {
         description: apiErrorMessage(err, 'errors.fallback.regenerateKey'),
         duration: 4000,
         closeButton: true

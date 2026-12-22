@@ -22,6 +22,10 @@ import enKnowledge from '@/locales/en/knowledge.json'
 import enFaq from '@/locales/en/faq.json'
 import enAnalytics from '@/locales/en/analytics.json'
 import enPeople from '@/locales/en/people.json'
+import enPlans from '@/locales/en/plans.json'
+import enSettings from '@/locales/en/settings.json'
+import enWidgetApps from '@/locales/en/widgetApps.json'
+import enJira from '@/locales/en/jira.json'
 import { normalizeLocale, resolveLocale, type Locale } from './locale'
 import { primevueEn, primevueFr } from './primevue-fr'
 
@@ -55,6 +59,10 @@ const en = {
   faq: enFaq,
   analytics: enAnalytics,
   people: enPeople,
+  plans: enPlans,
+  settings: enSettings,
+  widgetApps: enWidgetApps,
+  jira: enJira,
 }
 type Messages = typeof en
 

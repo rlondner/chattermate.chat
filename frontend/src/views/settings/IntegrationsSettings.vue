@@ -16,6 +16,8 @@ limitations under the License.
 
 <script setup lang="ts">
 import { apiErrorMessage } from '@/i18n/apiErrors'
+import { formatNumber } from '@/i18n/format'
+import { useI18n } from 'vue-i18n'
 import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -60,6 +62,8 @@ import pipedriveLogo from '@/assets/pipedrive-logo.svg'
 import wordpressLogo from '@/assets/wordpress-logo.svg'
 import { WORDPRESS_PLUGIN_URL } from '@/config/docs'
 
+const { t } = useI18n()
+
 // Define interface for Shopify shop
 interface ShopifyShop {
   id: string
@@ -101,7 +105,8 @@ const CRM_PROVIDERS: CrmProvider[] = ['hubspot', 'pipedrive']
 const crmConnections = ref<CrmConnection[]>([])
 const crmLoading = ref(true)
 // 403 from the connections endpoint = plan doesn't include crm_sync
-const crmUpgradeMessage = ref<string | null>(null)
+// Kept as the error and turned into text when shown, so it follows the language
+const crmUpgradeError = ref<unknown>(null)
 
 const crmFor = (provider: CrmProvider) =>
   crmConnections.value.find(c => c.provider === provider) ?? null
@@ -110,10 +115,10 @@ const fetchCrmConnections = async () => {
   try {
     crmLoading.value = true
     crmConnections.value = await crmService.listConnections()
-    crmUpgradeMessage.value = null
+    crmUpgradeError.value = null
   } catch (error: any) {
     if (error?.response?.status === 403) {
-      crmUpgradeMessage.value = apiErrorMessage(error, 'errors.fallback.crmUnavailable')
+      crmUpgradeError.value = error
     } else {
       console.error('Error loading CRM connections:', error)
     }
@@ -123,8 +128,8 @@ const fetchCrmConnections = async () => {
 }
 
 const connectCrm = (provider: CrmProvider) => {
-  if (crmUpgradeMessage.value) {
-    toast.error(crmUpgradeMessage.value)
+  if (crmUpgradeError.value) {
+    toast.error(apiErrorMessage(crmUpgradeError.value, 'errors.fallback.crmUnavailable'))
     return
   }
   window.location.href = crmService.getInstallUrl(provider)
@@ -134,9 +139,9 @@ const testCrm = async (provider: CrmProvider) => {
   try {
     const result = await crmService.testConnection(provider)
     if (result.ok) {
-      toast.success(`Connected to ${result.account_name || provider}`)
+      toast.success(t('settings.integrations.toast.connectedTo', { name: result.account_name || provider }))
     } else {
-      toast.error(result.error || `${provider} connection check failed`)
+      toast.error(result.error || t('errors.fallback.connectionCheck', { provider }))
     }
   } catch (error: any) {
     toast.error(apiErrorMessage(error, 'errors.fallback.connectionCheck', { provider }))
@@ -148,7 +153,7 @@ const handleDisconnectCrm = async (provider: CrmProvider) => {
     crmLoading.value = true
     await crmService.disconnect(provider)
     crmConnections.value = crmConnections.value.filter(c => c.provider !== provider)
-    toast.success(`${provider === 'hubspot' ? 'HubSpot' : 'Pipedrive'} disconnected successfully`)
+    toast.success(t('settings.integrations.toast.disconnected', { name: provider === 'hubspot' ? 'HubSpot' : 'Pipedrive' }))
   } catch (error: any) {
     toast.error(apiErrorMessage(error, 'errors.fallback.disconnect', { provider }))
   } finally {
@@ -161,10 +166,10 @@ const handleDisconnectCrm = async (provider: CrmProvider) => {
 const crmCardWarning = (connection: CrmConnection | null): string | undefined => {
   if (!connection) return undefined
   if (connection.status !== 'active') {
-    return 'Connection expired — reconnect to resume lead sync.'
+    return t('settings.integrations.crm.expired')
   }
   if (connection.recent_failures > 0) {
-    return `${connection.recent_failures} lead${connection.recent_failures === 1 ? '' : 's'} failed to sync in the last 7 days.`
+    return t('settings.integrations.crm.failures', { count: formatNumber(connection.recent_failures) }, connection.recent_failures)
   }
   return undefined
 }
@@ -293,7 +298,7 @@ const disconnectChannelAccounts = async (channelType: string, label: string) => 
       // Off the list as soon as it's gone, so a later failure leaves only the rest
       channelAccounts.value = channelAccounts.value.filter(a => a.id !== account.id)
     }
-    toast.success(`${label} disconnected successfully`)
+    toast.success(t('settings.integrations.toast.disconnected', { name: label }))
   } catch (error: any) {
     toast.error(apiErrorMessage(error, 'errors.fallback.disconnect', { provider: label }))
   } finally {
@@ -324,7 +329,8 @@ const showDisconnectConfirm = ref(false)
 const disconnectingIntegration = ref<string | null>(null)
 // OAuth connect error, tagged with the integration it belongs to so the banner
 // renders on that card rather than always on Jira's.
-const connectionError = ref<{ integration: string; message: string } | null>(null)
+// Held as a message key + params so it follows a language switch.
+const connectionError = ref<{ integration: string; key: string; params: Record<string, string> } | null>(null)
 
 // Check if Jira is connected
 const fetchJiraStatus = async () => {
@@ -349,7 +355,7 @@ const connectJira = () => {
     window.location.href = getJiraAuthUrl()
   } catch (error) {
     console.error('Error connecting to Jira:', error)
-    toast.error('Error connecting to Jira')
+    toast.error(t('settings.integrations.toast.jiraConnectError'))
   }
 }
 
@@ -372,15 +378,11 @@ const handleDisconnectJira = async () => {
     await disconnectJira()
     jiraConnected.value = false
     jiraSiteUrl.value = ''
-    toast.success('Jira disconnected successfully')
+    toast.success(t('settings.integrations.toast.jiraDisconnected'))
   } catch (error: any) {
     console.error('Error disconnecting from Jira:', error)
-    let errorMessage = 'Error disconnecting from Jira'
-    
-    // Try to extract a more detailed error message if available
-    if (error.response && error.response.data && error.response.data.detail) {
-      errorMessage = error.response.data.detail
-    }
+    // The API's own message when it sends one
+    const errorMessage = apiErrorMessage(error, 'settings.integrations.toast.jiraDisconnectError')
     
     toast.error(errorMessage)
   } finally {
@@ -416,10 +418,10 @@ const openShopifyInstallation = () => {
     window.open(installUrl, '_blank')
     
     // Show helpful message
-    toast.info('Redirected to Shopify for app installation. After installation, refresh this page to see the connection status.')
+    toast.info(t('settings.integrations.toast.shopifyRedirected'))
   } catch (error: any) {
     console.error('Error opening Shopify installation:', error)
-    toast.error('Error opening Shopify installation page')
+    toast.error(t('settings.integrations.toast.shopifyInstallError'))
   }
 }
 
@@ -435,10 +437,10 @@ const handleDisconnectShopify = () => {
     window.open(shopifyAdminUrl, '_blank')
 
     // Show a helpful toast message
-    toast.info('Please uninstall the ChatterMate app from your Shopify admin to complete the disconnection.')
+    toast.info(t('settings.integrations.toast.shopifyUninstall'))
   } catch (error: any) {
     console.error('Error opening Shopify admin:', error)
-    toast.error('Error opening Shopify admin')
+    toast.error(t('settings.integrations.toast.shopifyAdminError'))
     showDisconnectConfirm.value = false
     disconnectingIntegration.value = null
   }
@@ -456,6 +458,7 @@ interface IntegrationCard {
   shopDomain?: string;
   teamName?: string;
   comingSoon?: boolean;
+  /** The raw category id (MESSAGING, CRM…); the label shown is translated. */
   category?: string;
   color?: string;
   /** Inline warning under the description (expired connection, sync failures). */
@@ -477,7 +480,7 @@ const availableIntegrations = computed<IntegrationCard[]>(() => [
   {
     id: 'jira',
     name: 'Jira',
-    description: 'Connect to Jira to create issues directly from ChatterMate.',
+    description: t('settings.integrations.descriptions.jira'),
     logo: jiraLogo,
     category: 'PROJECT MANAGEMENT',
     color: 'purple',
@@ -490,7 +493,7 @@ const availableIntegrations = computed<IntegrationCard[]>(() => [
   {
     id: 'shopify',
     name: 'Shopify',
-    description: 'Install from Shopify App Store to integrate your store with ChatterMate.',
+    description: t('settings.integrations.descriptions.shopify'),
     logo: shopifyLogo,
     category: 'E-COMMERCE',
     color: 'teal',
@@ -502,18 +505,18 @@ const availableIntegrations = computed<IntegrationCard[]>(() => [
   {
     id: 'wordpress',
     name: 'WordPress + WooCommerce',
-    description: 'Get the ChatterMate Chat plugin from WordPress.org. It adds the chat to your site, and on WooCommerce it finds products, adds to the cart and checks orders.',
+    description: t('settings.integrations.descriptions.wordpress'),
     logo: wordpressLogo,
     category: 'E-COMMERCE',
     color: 'accent',
     connected: false,
     externalUrl: WORDPRESS_PLUGIN_URL,
-    externalLabel: 'Get the plugin'
+    externalLabel: t('settings.integrations.getPlugin')
   },
   {
     id: 'slack',
     name: 'Slack',
-    description: 'Connect a Slack workspace so users can chat with your AI agent via @mentions and DMs.',
+    description: t('settings.integrations.descriptions.slack'),
     logo: slackLogo,
     category: 'MESSAGING',
     color: 'accent',
@@ -528,7 +531,7 @@ const availableIntegrations = computed<IntegrationCard[]>(() => [
   {
     id: 'telegram',
     name: 'Telegram',
-    description: 'Connect a Telegram bot so customers can chat with your AI agent on Telegram.',
+    description: t('settings.integrations.descriptions.telegram'),
     logo: telegramLogo,
     category: 'MESSAGING',
     color: 'accent',
@@ -543,13 +546,13 @@ const availableIntegrations = computed<IntegrationCard[]>(() => [
   ...(['whatsapp', 'messenger', 'instagram'] as const).map(channel => {
     const meta = {
       whatsapp: { name: 'WhatsApp', logo: whatsappLogo, color: 'teal',
-        description: 'Let customers message your AI agent on WhatsApp Business.',
+        description: t('settings.integrations.descriptions.whatsapp'),
         disconnect: handleDisconnectWhatsApp },
       messenger: { name: 'Messenger', logo: messengerLogo, color: 'accent',
-        description: 'Let customers chat with your AI agent on Facebook Messenger.',
+        description: t('settings.integrations.descriptions.messenger'),
         disconnect: handleDisconnectMessenger },
       instagram: { name: 'Instagram', logo: instagramLogo, color: 'purple',
-        description: 'Let customers DM your AI agent on Instagram.',
+        description: t('settings.integrations.descriptions.instagram'),
         disconnect: handleDisconnectInstagram },
     }[channel]
     const accounts = accountsFor(channel)
@@ -569,20 +572,20 @@ const availableIntegrations = computed<IntegrationCard[]>(() => [
       disconnectAction: meta.disconnect,
       // Templates are WhatsApp-only — the other Meta channels have no equivalent.
       ...(channel === 'whatsapp' && accounts.length > 0
-        ? { extraActionLabel: 'Templates', extraAction: () => { showTemplateManager.value = true } }
+        ? { extraActionLabel: t('settings.integrations.templates'), extraAction: () => { showTemplateManager.value = true } }
         : {})
     }
   }),
   ...(['email', 'sms', 'line'] as const).map(channel => {
     const meta = {
       email: { name: 'Email', logo: emailLogo, color: 'purple',
-        description: 'Connect a support inbox so email conversations are answered by your AI agent.',
+        description: t('settings.integrations.descriptions.email'),
         disconnect: handleDisconnectEmail },
       sms: { name: 'SMS', logo: smsLogo, color: 'coral',
-        description: 'Connect a Twilio number so customers can text your AI agent.',
+        description: t('settings.integrations.descriptions.sms'),
         disconnect: handleDisconnectSms },
       line: { name: 'LINE', logo: lineLogo, color: 'teal',
-        description: 'Connect a LINE Official Account so customers can chat with your AI agent on LINE.',
+        description: t('settings.integrations.descriptions.line'),
         disconnect: handleDisconnectLine },
     }[channel]
     const accounts = accountsFor(channel)
@@ -605,9 +608,9 @@ const availableIntegrations = computed<IntegrationCard[]>(() => [
   ...CRM_PROVIDERS.map(provider => {
     const meta = {
       hubspot: { name: 'HubSpot', logo: hubspotLogo, color: 'coral',
-        description: 'Push captured leads into HubSpot as contacts, deduped by email, with the AI summary attached.' },
+        description: t('settings.integrations.descriptions.hubspot') },
       pipedrive: { name: 'Pipedrive', logo: pipedriveLogo, color: 'teal',
-        description: 'Push captured leads into Pipedrive as persons and leads, deduped by email, with the AI summary attached.' },
+        description: t('settings.integrations.descriptions.pipedrive') },
     }[provider]
     const connection = crmFor(provider)
     return {
@@ -628,8 +631,8 @@ const availableIntegrations = computed<IntegrationCard[]>(() => [
   // Native AI ticketing (built-in) — the card links to its settings page.
   {
     id: 'ai-ticketing',
-    name: 'AI Ticketing',
-    description: 'Native tickets triaged and investigated by AI — no external tracker needed.',
+    name: t('settings.integrations.names.aiTicketing'),
+    description: t('settings.integrations.descriptions.aiTicketing'),
     logo: chattermateLogo,
     category: 'SUPPORT',
     color: 'lime',
@@ -641,7 +644,7 @@ const availableIntegrations = computed<IntegrationCard[]>(() => [
   {
     id: 'zendesk',
     name: 'Zendesk',
-    description: 'Connect to Zendesk to manage customer support tickets.',
+    description: t('settings.integrations.descriptions.zendesk'),
     logo: zendeskLogo,
     category: 'SUPPORT',
     color: 'coral',
@@ -653,13 +656,26 @@ const availableIntegrations = computed<IntegrationCard[]>(() => [
 // Search + summary
 const intQuery = ref('')
 
+const CATEGORY_KEYS: Record<string, string> = {
+  'PROJECT MANAGEMENT': 'projectManagement',
+  'E-COMMERCE': 'ecommerce',
+  MESSAGING: 'messaging',
+  CRM: 'crm',
+  SUPPORT: 'support',
+}
+/** The category as shown: translated for the known ids, as it is for any other. */
+const categoryLabel = (category?: string) => {
+  const key = category ? CATEGORY_KEYS[category] : undefined
+  return key ? t(`settings.integrations.categories.${key}`) : (category || '')
+}
+
 const filteredIntegrations = computed(() => {
   const q = intQuery.value.trim().toLowerCase()
   if (!q) return availableIntegrations.value
   return availableIntegrations.value.filter(it =>
     it.name.toLowerCase().includes(q) ||
     it.description.toLowerCase().includes(q) ||
-    (it.category || '').toLowerCase().includes(q)
+    categoryLabel(it.category).toLowerCase().includes(q)
   )
 })
 
@@ -676,7 +692,7 @@ const intSummary = computed(() => {
   const connectable = availableIntegrations.value.filter(it => !it.externalUrl)
   const total = connectable.length
   const connected = connectable.filter(it => it.connected).length
-  return `${connected}/${total} connected`
+  return t('settings.integrations.summary', { connected, total })
 })
 
 // Display name for an ?integration= id, taken from the card list so a new
@@ -701,10 +717,10 @@ onMounted(async () => {
   if (route.query.status) {
     if (route.query.status === 'success') {
       if (route.query.integration === 'shopify') {
-        toast.success('Shopify connected successfully!')
+        toast.success(t('settings.integrations.toast.shopifyConnected'))
       } 
       else if (route.query.integration === 'slack') {
-        toast.success('Slack connected — choose which agent should answer.')
+        toast.success(t('settings.integrations.toast.slackConnected'))
         // Open the agent picker for the just-connected Slack workspace
         const slackAcc = accountsFor('slack')[0]
         if (slackAcc) {
@@ -713,7 +729,7 @@ onMounted(async () => {
         }
       }
       else {
-        toast.success(`${integrationName(route.query.integration as string)} connected successfully!`)
+        toast.success(t('settings.integrations.toast.connectSuccess', { name: integrationName(route.query.integration as string) }))
       }
       connectionError.value = null
     } else if (route.query.status === 'failure') {
@@ -722,23 +738,25 @@ onMounted(async () => {
       const name = integrationName(failedIntegration)
       const reason = route.query.reason as string || 'unknown'
 
-      let errorMessage = `Failed to connect to ${name}`
+      let failureKey = 'settings.integrations.failure.generic'
+      const failureParams: Record<string, string> = { name }
 
       // Map common error reasons to user-friendly messages
       if (reason === 'cancelled') {
-        errorMessage = `${name} connection was cancelled`
+        failureKey = 'settings.integrations.failure.cancelled'
       } else if (reason === 'plan_required') {
-        errorMessage = "Your plan doesn't include channels. Upgrade to connect one."
+        failureKey = 'settings.integrations.failure.planRequired'
       } else if (reason === 'invalid_state') {
-        errorMessage = 'Authentication session expired or is invalid'
+        failureKey = 'settings.integrations.failure.invalidState'
       } else if (reason.includes('unauthorized')) {
-        errorMessage = 'Authorization failed. Please check your permissions'
+        failureKey = 'settings.integrations.failure.unauthorized'
       } else if (reason) {
-        errorMessage = `Failed to connect to ${name}: ${reason.replace(/_/g, ' ')}`
+        failureKey = 'settings.integrations.failure.reason'
+        failureParams.reason = reason.replace(/_/g, ' ')
       }
 
-      toast.error(errorMessage)
-      connectionError.value = { integration: failedIntegration, message: errorMessage }
+      toast.error(t(failureKey, failureParams))
+      connectionError.value = { integration: failedIntegration, key: failureKey, params: failureParams }
     }
     
     // Remove the query parameters to avoid showing the toast on refresh
@@ -772,8 +790,8 @@ onMounted(async () => {
       <!-- Page header + search -->
       <div class="int-page-header">
         <div class="int-page-titles">
-          <h1 class="int-title">Integrations</h1>
-          <p class="int-subtitle">Connect ChatterMate with the tools your team already uses.</p>
+          <h1 class="int-title">{{ t('settings.integrations.title') }}</h1>
+          <p class="int-subtitle">{{ t('settings.integrations.subtitle') }}</p>
         </div>
         <div class="int-search">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -785,8 +803,8 @@ onMounted(async () => {
             type="search"
             name="integration-search"
             autocomplete="off"
-            aria-label="Search integrations"
-            placeholder="Search integrations…"
+            :aria-label="t('settings.integrations.searchLabel')"
+            :placeholder="t('settings.integrations.searchPlaceholder')"
           />
         </div>
       </div>
@@ -810,51 +828,51 @@ onMounted(async () => {
               <img
                 v-if="integration.logo"
                 :src="integration.logo"
-                :alt="`${integration.name} Logo`"
+                :alt="t('settings.integrations.logoAlt', { name: integration.name })"
                 class="integration-logo"
               />
               <span v-else>{{ integration.name.charAt(0) }}</span>
             </div>
             <div class="integration-info">
               <div class="integration-name">{{ integration.name }}</div>
-              <div class="integration-cat">{{ integration.category }}</div>
+              <div class="integration-cat">{{ categoryLabel(integration.category) }}</div>
             </div>
             <span
               v-if="integration.connected"
               class="status-badge connected"
             >
               <span class="status-dot"></span>
-              Connected
+              {{ t('settings.integrations.connected') }}
             </span>
             <span
               v-else-if="!integration.comingSoon && !integration.externalUrl"
               class="status-badge not-connected"
             >
               <span class="status-dot"></span>
-              Not connected
+              {{ t('settings.integrations.notConnected') }}
             </span>
             <span
               v-else-if="integration.comingSoon"
               class="status-badge soon"
             >
-              Soon
+              {{ t('settings.integrations.soon') }}
             </span>
           </div>
 
           <p class="integration-desc">{{ integration.description }}</p>
 
           <div v-if="integration.connected && integration.siteUrl" class="integration-meta">
-            <a :href="integration.siteUrl" target="_blank" class="meta-link">↗ Visit {{ integration.name }} Site</a>
+            <a :href="integration.siteUrl" target="_blank" class="meta-link">{{ t('settings.integrations.visitSite', { name: integration.name }) }}</a>
           </div>
           <div v-else-if="integration.connected && integration.shopDomain" class="integration-meta">
             <span class="meta-text">{{ integration.shopDomain }}</span>
-            <a :href="`https://${integration.shopDomain}/admin`" target="_blank" class="meta-link">↗ Visit Shopify Admin</a>
+            <a :href="`https://${integration.shopDomain}/admin`" target="_blank" class="meta-link">{{ t('settings.integrations.visitShopifyAdmin') }}</a>
           </div>
           <div v-else-if="integration.connected && integration.teamName" class="integration-meta">
             <span class="meta-text">{{ integration.teamName }}</span>
           </div>
           <div v-else-if="!integration.connected && connectionError && connectionError.integration === integration.id" class="integration-meta">
-            <span class="meta-error">⚠️ {{ connectionError.message }}</span>
+            <span class="meta-error">⚠️ {{ t(connectionError.key, connectionError.params) }}</span>
           </div>
           <div v-if="integration.warning" class="integration-meta">
             <span class="meta-error">⚠️ {{ integration.warning }}</span>
@@ -866,7 +884,7 @@ onMounted(async () => {
             <span class="meta-error meta-error-action" :data-testid="`no-agent-${integration.id}`">
               <span>⚠️ {{ integration.agentWarning }}</span>
               <button type="button" class="meta-error-btn" @click="assignAgent(integration)">
-                Assign agent
+                {{ t('settings.integrations.assignAgent') }}
               </button>
             </span>
           </div>
@@ -878,12 +896,12 @@ onMounted(async () => {
             disabled
           >
             <span class="loading-spinner"></span>
-            Loading…
+            {{ t('settings.integrations.loading') }}
           </button>
 
           <!-- Connected: Manage + Disconnect -->
           <div v-else-if="integration.connected" class="int-actions">
-            <button class="int-btn int-btn-manage" @click="manageIntegration(integration)">Manage</button>
+            <button class="int-btn int-btn-manage" @click="manageIntegration(integration)">{{ t('settings.integrations.manage') }}</button>
             <button
               v-if="integration.extraAction"
               class="int-btn int-btn-manage"
@@ -892,7 +910,7 @@ onMounted(async () => {
               {{ integration.extraActionLabel }}
             </button>
             <button class="int-btn int-btn-disconnect" @click="showDisconnectConfirmation(integration.id)">
-              Disconnect
+              {{ t('settings.integrations.disconnect') }}
             </button>
           </div>
 
@@ -902,7 +920,7 @@ onMounted(async () => {
             class="int-btn int-btn-soon"
             disabled
           >
-            Coming soon
+            {{ t('settings.integrations.comingSoon') }}
           </button>
 
           <!-- Set up outside the app: open its page -->
@@ -928,14 +946,14 @@ onMounted(async () => {
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
               <path d="M12 5v14M5 12h14"></path>
             </svg>
-            {{ integration.id === 'shopify' ? 'Install' : 'Connect' }}
+            {{ integration.id === 'shopify' ? t('settings.integrations.install') : t('settings.integrations.connect') }}
           </button>
         </div>
       </div>
 
       <!-- Empty state -->
       <div v-if="intEmpty" class="int-empty">
-        No integrations match your search.
+        {{ t('settings.integrations.empty') }}
       </div>
     </div>
   </DashboardLayout>
@@ -944,15 +962,15 @@ onMounted(async () => {
   <div v-if="showDisconnectConfirm" class="disconnect-modal">
     <div class="disconnect-modal-content">
       <div class="disconnect-modal-header">
-        <h3>Disconnect Integration</h3>
+        <h3>{{ t('settings.integrations.disconnectModal.title') }}</h3>
         <button class="close-modal-btn" @click="cancelDisconnect">
           <span>×</span>
         </button>
       </div>
       <div class="disconnect-modal-body">
         <div class="warning-icon">⚠️</div>
-        <p>Are you sure you want to disconnect this integration?</p>
-        <p class="warning-text">This will remove all connections and configurations associated with this integration.</p>
+        <p>{{ t('settings.integrations.disconnectModal.confirm') }}</p>
+        <p class="warning-text">{{ t('settings.integrations.disconnectModal.warning') }}</p>
         
         <!-- The card's Disconnect removes every number; one at a time is in Manage -->
         <div
@@ -960,74 +978,74 @@ onMounted(async () => {
           class="integration-specific-warning"
           data-testid="whatsapp-disconnect-all"
         >
-          <p>This disconnects all {{ accountsFor('whatsapp').length }} WhatsApp numbers. To remove just one, use Manage.</p>
+          <p>{{ t('settings.integrations.disconnectModal.allWhatsapp', { count: accountsFor('whatsapp').length }) }}</p>
         </div>
         <div
           v-if="disconnectingIntegration === 'email' && accountsFor('email').length > 1"
           class="integration-specific-warning"
           data-testid="email-disconnect-all"
         >
-          <p>This disconnects all {{ accountsFor('email').length }} email inboxes. To remove just one, use Manage.</p>
+          <p>{{ t('settings.integrations.disconnectModal.allEmail', { count: accountsFor('email').length }) }}</p>
         </div>
 
         <div v-if="disconnectingIntegration === 'jira'" class="integration-specific-warning">
-          <p>Disconnecting Jira will:</p>
+          <p>{{ t('settings.integrations.disconnectModal.jira.intro') }}</p>
           <ul>
-            <li>Remove all Jira configurations from your agents</li>
-            <li>Disable ticket creation functionality</li>
-            <li>Require you to reconnect and reconfigure Jira settings if you want to use it again</li>
+            <li>{{ t('settings.integrations.disconnectModal.jira.b1') }}</li>
+            <li>{{ t('settings.integrations.disconnectModal.jira.b2') }}</li>
+            <li>{{ t('settings.integrations.disconnectModal.jira.b3') }}</li>
           </ul>
         </div>
         
         <div v-if="disconnectingIntegration === 'shopify'" class="integration-specific-warning">
-          <p>To disconnect Shopify:</p>
+          <p>{{ t('settings.integrations.disconnectModal.shopify.intro') }}</p>
           <ul>
-            <li>You'll be redirected to your Shopify admin</li>
-            <li>Uninstall the ChatterMate app from your Shopify store</li>
-            <li>This ensures the disconnection is synchronized on both platforms</li>
-            <li>You'll need to reinstall the app if you want to use it again</li>
+            <li>{{ t('settings.integrations.disconnectModal.shopify.b1') }}</li>
+            <li>{{ t('settings.integrations.disconnectModal.shopify.b2') }}</li>
+            <li>{{ t('settings.integrations.disconnectModal.shopify.b3') }}</li>
+            <li>{{ t('settings.integrations.disconnectModal.shopify.b4') }}</li>
           </ul>
         </div>
 
         <div v-if="disconnectingIntegration === 'slack'" class="integration-specific-warning">
-          <p>Disconnecting Slack will:</p>
+          <p>{{ t('settings.integrations.disconnectModal.slack.intro') }}</p>
           <ul>
-            <li>Remove all Slack channel configurations</li>
-            <li>Disable chat functionality in Slack</li>
-            <li>Delete stored conversation data for GDPR compliance</li>
-            <li>Require you to reconnect and reconfigure if you want to use it again</li>
+            <li>{{ t('settings.integrations.disconnectModal.slack.b1') }}</li>
+            <li>{{ t('settings.integrations.disconnectModal.slack.b2') }}</li>
+            <li>{{ t('settings.integrations.disconnectModal.slack.b3') }}</li>
+            <li>{{ t('settings.integrations.disconnectModal.slack.b4') }}</li>
           </ul>
         </div>
 
         <div v-if="disconnectingIntegration === 'telegram'" class="integration-specific-warning">
-          <p>Disconnecting Telegram will:</p>
+          <p>{{ t('settings.integrations.disconnectModal.telegram.intro') }}</p>
           <ul>
-            <li>Remove the bot's webhook so it stops receiving messages</li>
-            <li>Remove the agent routing for this bot</li>
-            <li>Require you to reconnect the bot token to use it again</li>
+            <li>{{ t('settings.integrations.disconnectModal.telegram.b1') }}</li>
+            <li>{{ t('settings.integrations.disconnectModal.telegram.b2') }}</li>
+            <li>{{ t('settings.integrations.disconnectModal.telegram.b3') }}</li>
           </ul>
         </div>
 
         <div v-if="disconnectingIntegration === 'whatsapp' || disconnectingIntegration === 'messenger' || disconnectingIntegration === 'instagram'" class="integration-specific-warning">
-          <p>Disconnecting this channel will:</p>
+          <p>{{ t('settings.integrations.disconnectModal.meta.intro') }}</p>
           <ul>
-            <li>Stop the AI agent from receiving and answering its messages</li>
-            <li>Remove the agent routing for the connected account</li>
-            <li>Require re-entering credentials to use it again</li>
+            <li>{{ t('settings.integrations.disconnectModal.meta.b1') }}</li>
+            <li>{{ t('settings.integrations.disconnectModal.meta.b2') }}</li>
+            <li>{{ t('settings.integrations.disconnectModal.meta.b3') }}</li>
           </ul>
         </div>
 
         <div v-if="disconnectingIntegration === 'hubspot' || disconnectingIntegration === 'pipedrive'" class="integration-specific-warning">
-          <p>Disconnecting this CRM will:</p>
+          <p>{{ t('settings.integrations.disconnectModal.crm.intro') }}</p>
           <ul>
-            <li>Stop pushing captured leads to it (queued pushes are cancelled)</li>
-            <li>Revoke ChatterMate's access tokens</li>
-            <li>Leave agents' "Sync to CRM" setting in place — it stays inactive until you reconnect</li>
+            <li>{{ t('settings.integrations.disconnectModal.crm.b1') }}</li>
+            <li>{{ t('settings.integrations.disconnectModal.crm.b2') }}</li>
+            <li>{{ t('settings.integrations.disconnectModal.crm.b3') }}</li>
           </ul>
         </div>
       </div>
       <div class="disconnect-modal-actions">
-        <button class="btn-cancel" @click="cancelDisconnect">Cancel</button>
+        <button class="btn-cancel" @click="cancelDisconnect">{{ t('common.cancel') }}</button>
         <button 
           v-if="disconnectingIntegration === 'jira'" 
           class="btn-disconnect" 
@@ -1035,7 +1053,7 @@ onMounted(async () => {
           :disabled="isLoading"
         >
           <span v-if="isLoading" class="loading-spinner"></span>
-          <span v-else>Disconnect Jira</span>
+          <span v-else>{{ t('settings.integrations.disconnectModal.disconnectNamed', { name: 'Jira' }) }}</span>
         </button>
         <button
           v-if="disconnectingIntegration === 'shopify'"
@@ -1043,7 +1061,7 @@ onMounted(async () => {
           @click="handleDisconnectShopify"
         >
           <span class="btn-icon">↗</span>
-          <span>Open Shopify Admin</span>
+          <span>{{ t('settings.integrations.disconnectModal.openShopifyAdmin') }}</span>
         </button>
         <button
           v-if="disconnectingIntegration === 'slack'"
@@ -1052,7 +1070,7 @@ onMounted(async () => {
           :disabled="channelsLoading"
         >
           <span v-if="channelsLoading" class="loading-spinner"></span>
-          <span v-else>Disconnect Slack</span>
+          <span v-else>{{ t('settings.integrations.disconnectModal.disconnectNamed', { name: 'Slack' }) }}</span>
         </button>
         <button
           v-if="disconnectingIntegration === 'telegram'"
@@ -1061,7 +1079,7 @@ onMounted(async () => {
           :disabled="channelsLoading"
         >
           <span v-if="channelsLoading" class="loading-spinner"></span>
-          <span v-else>Disconnect Telegram</span>
+          <span v-else>{{ t('settings.integrations.disconnectModal.disconnectNamed', { name: 'Telegram' }) }}</span>
         </button>
         <button
           v-if="disconnectingIntegration === 'email' || disconnectingIntegration === 'sms' || disconnectingIntegration === 'line'"
@@ -1070,7 +1088,7 @@ onMounted(async () => {
           :disabled="channelsLoading"
         >
           <span v-if="channelsLoading" class="loading-spinner"></span>
-          <span v-else>Disconnect {{ disconnectingIntegration === 'email' ? 'Email' : disconnectingIntegration === 'sms' ? 'SMS' : 'LINE' }}</span>
+          <span v-else>{{ t('settings.integrations.disconnectModal.disconnectNamed', { name: disconnectingIntegration === 'email' ? 'Email' : disconnectingIntegration === 'sms' ? 'SMS' : 'LINE' }) }}</span>
         </button>
         <button
           v-if="disconnectingIntegration === 'whatsapp' || disconnectingIntegration === 'messenger' || disconnectingIntegration === 'instagram'"
@@ -1079,7 +1097,7 @@ onMounted(async () => {
           :disabled="channelsLoading"
         >
           <span v-if="channelsLoading" class="loading-spinner"></span>
-          <span v-else>Disconnect {{ disconnectingIntegration === 'whatsapp' ? 'WhatsApp' : disconnectingIntegration === 'messenger' ? 'Messenger' : 'Instagram' }}</span>
+          <span v-else>{{ t('settings.integrations.disconnectModal.disconnectNamed', { name: disconnectingIntegration === 'whatsapp' ? 'WhatsApp' : disconnectingIntegration === 'messenger' ? 'Messenger' : 'Instagram' }) }}</span>
         </button>
         <button
           v-if="disconnectingIntegration === 'hubspot' || disconnectingIntegration === 'pipedrive'"
@@ -1088,7 +1106,7 @@ onMounted(async () => {
           :disabled="crmLoading"
         >
           <span v-if="crmLoading" class="loading-spinner"></span>
-          <span v-else>Disconnect {{ disconnectingIntegration === 'hubspot' ? 'HubSpot' : 'Pipedrive' }}</span>
+          <span v-else>{{ t('settings.integrations.disconnectModal.disconnectNamed', { name: disconnectingIntegration === 'hubspot' ? 'HubSpot' : 'Pipedrive' }) }}</span>
         </button>
       </div>
     </div>

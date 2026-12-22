@@ -1,0 +1,47 @@
+{
+  "modal": {
+    "title": "Créer un ticket Jira",
+    "checking": "Vérification de la connexion Jira…",
+    "notConnected": "Jira n'est pas connecté. Veuillez connecter Jira dans les paramètres.",
+    "connect": "Connecter Jira",
+    "project": "Projet *",
+    "loadingProjects": "Chargement des projets…",
+    "selectProject": "Sélectionnez un projet",
+    "issueType": "Type de ticket *",
+    "loadingIssueTypes": "Chargement des types de ticket…",
+    "selectIssueType": "Sélectionnez un type de ticket",
+    "checkingPriority": "Vérification de la disponibilité de la priorité…",
+    "priority": "Priorité",
+    "loadingPriorities": "Chargement des priorités…",
+    "selectPriority": "Sélectionnez une priorité",
+    "priorityUnavailable": "Le champ Priorité n'est pas disponible pour ce projet et ce type de ticket",
+    "summary": "Résumé *",
+    "summaryPlaceholder": "Saisissez un résumé pour le ticket",
+    "description": "Description",
+    "descriptionPlaceholder": "Saisissez une description pour le ticket",
+    "cancel": "Annuler",
+    "create": "Créer le ticket",
+    "creating": "Création…",
+    "created": "Ticket créé : {key}"
+  },
+  "toast": {
+    "loadProjects": "Impossible de charger les projets Jira",
+    "loadIssueTypes": "Impossible de charger les types de ticket",
+    "loadPriorities": "Impossible de charger les priorités",
+    "fillRequired": "Veuillez renseigner tous les champs obligatoires",
+    "created": "Le ticket {key} a été créé",
+    "createFailed": "Impossible de créer le ticket"
+  },
+  "integration": {
+    "loadProjects": "Impossible de charger les projets Jira",
+    "loadIssueTypes": "Impossible de charger les types de ticket Jira",
+    "notConnected": "Impossible d'activer la création de tickets : Jira n'est pas connecté",
+    "notConnectedHint": "Veuillez d'abord connecter Jira dans les paramètres Intégrations.",
+    "disabled": "Création de tickets désactivée",
+    "enabled": "Création de tickets activée",
+    "toggleFailed": "Impossible de modifier le paramètre de création de tickets",
+    "pickBoth": "Veuillez sélectionner un projet et un type de ticket",
+    "saved": "Configuration Jira enregistrée",
+    "saveFailed": "Impossible d'enregistrer la configuration Jira"
+  }
+}

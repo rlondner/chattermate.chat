@@ -1,0 +1,184 @@
+{
+  "organization": {
+    "title": "Organization",
+    "subtitle": "Your workspace profile, hours of operation and team overview.",
+    "stats": {
+      "members": "MEMBERS",
+      "membersSub": "{admins} admins · {agents} agents",
+      "activeNow": "ACTIVE NOW",
+      "activeSub": "online today",
+      "aiAgents": "AI AGENTS",
+      "aiAgentsSub": "{live} live · {draft} draft",
+      "conversations": "CONVERSATIONS · 30D",
+      "vsPrev": "{pct} vs prev"
+    },
+    "profile": {
+      "title": "Profile",
+      "desc": "How your workspace appears to your team and customers.",
+      "name": "Organization name",
+      "namePlaceholder": "Organization name",
+      "website": "Website",
+      "websitePlaceholder": "example.com",
+      "websiteHint": "Where the chat widget can appear is set per widget, under Allowed domains.",
+      "timezone": "Timezone",
+      "timezoneHint": "Used for business hours, reports and timestamps across the workspace."
+    },
+    "hours": {
+      "title": "Business hours",
+      "desc": "When your human team is available. Outside these hours, AI handles every chat.",
+      "weekday": "Weekdays 9–5",
+      "everyday": "Every day 9–6",
+      "always": "24/7",
+      "clear": "Clear all",
+      "to": "to",
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "danger": {
+      "title": "Danger zone",
+      "transferTitle": "Transfer ownership",
+      "transferDesc": "Hand this workspace to another admin.",
+      "transfer": "Transfer",
+      "deleteTitle": "Delete organization",
+      "deleteDesc": "Permanently remove this workspace and all its data.",
+      "delete": "Delete",
+      "transferAlert": "To transfer ownership, please contact {email}.",
+      "deleteConfirm": "Permanently delete this organization and all its data? This cannot be undone.",
+      "deleteAlert": "Organization deletion must be completed by support — please contact {email}."
+    },
+    "saveBar": {
+      "unsaved": "You have unsaved changes",
+      "discard": "Discard",
+      "saving": "Saving…",
+      "save": "Save changes"
+    },
+    "messages": {
+      "noChanges": "No changes to save",
+      "updated": "Organization updated successfully",
+      "loadFailed": "Failed to load organization data"
+    }
+  },
+  "integrations": {
+    "title": "Integrations",
+    "subtitle": "Connect ChatterMate with the tools your team already uses.",
+    "searchLabel": "Search integrations",
+    "searchPlaceholder": "Search integrations…",
+    "summary": "{connected}/{total} connected",
+    "logoAlt": "{name} Logo",
+    "categories": {
+      "projectManagement": "PROJECT MANAGEMENT",
+      "ecommerce": "E-COMMERCE",
+      "messaging": "MESSAGING",
+      "crm": "CRM",
+      "support": "SUPPORT"
+    },
+    "descriptions": {
+      "jira": "Connect to Jira to create issues directly from ChatterMate.",
+      "shopify": "Install from Shopify App Store to integrate your store with ChatterMate.",
+      "wordpress": "Get the ChatterMate Chat plugin from WordPress.org. It adds the chat to your site, and on WooCommerce it finds products, adds to the cart and checks orders.",
+      "slack": "Connect a Slack workspace so users can chat with your AI agent via {'@'}mentions and DMs.",
+      "telegram": "Connect a Telegram bot so customers can chat with your AI agent on Telegram.",
+      "whatsapp": "Let customers message your AI agent on WhatsApp Business.",
+      "messenger": "Let customers chat with your AI agent on Facebook Messenger.",
+      "instagram": "Let customers DM your AI agent on Instagram.",
+      "email": "Connect a support inbox so email conversations are answered by your AI agent.",
+      "sms": "Connect a Twilio number so customers can text your AI agent.",
+      "line": "Connect a LINE Official Account so customers can chat with your AI agent on LINE.",
+      "hubspot": "Push captured leads into HubSpot as contacts, deduped by email, with the AI summary attached.",
+      "pipedrive": "Push captured leads into Pipedrive as persons and leads, deduped by email, with the AI summary attached.",
+      "aiTicketing": "Native tickets triaged and investigated by AI — no external tracker needed.",
+      "zendesk": "Connect to Zendesk to manage customer support tickets."
+    },
+    "names": {
+      "aiTicketing": "AI Ticketing"
+    },
+    "getPlugin": "Get the plugin",
+    "templates": "Templates",
+    "connected": "Connected",
+    "notConnected": "Not connected",
+    "soon": "Soon",
+    "visitSite": "↗ Visit {name} Site",
+    "visitShopifyAdmin": "↗ Visit Shopify Admin",
+    "assignAgent": "Assign agent",
+    "loading": "Loading…",
+    "manage": "Manage",
+    "disconnect": "Disconnect",
+    "comingSoon": "Coming soon",
+    "install": "Install",
+    "connect": "Connect",
+    "empty": "No integrations match your search.",
+    "crm": {
+      "expired": "Connection expired — reconnect to resume lead sync.",
+      "failures": "{count} lead failed to sync in the last 7 days. | {count} leads failed to sync in the last 7 days."
+    },
+    "disconnectModal": {
+      "title": "Disconnect Integration",
+      "confirm": "Are you sure you want to disconnect this integration?",
+      "warning": "This will remove all connections and configurations associated with this integration.",
+      "allWhatsapp": "This disconnects all {count} WhatsApp numbers. To remove just one, use Manage.",
+      "allEmail": "This disconnects all {count} email inboxes. To remove just one, use Manage.",
+      "disconnectNamed": "Disconnect {name}",
+      "openShopifyAdmin": "Open Shopify Admin",
+      "jira": {
+        "intro": "Disconnecting Jira will:",
+        "b1": "Remove all Jira configurations from your agents",
+        "b2": "Disable ticket creation functionality",
+        "b3": "Require you to reconnect and reconfigure Jira settings if you want to use it again"
+      },
+      "shopify": {
+        "intro": "To disconnect Shopify:",
+        "b1": "You'll be redirected to your Shopify admin",
+        "b2": "Uninstall the ChatterMate app from your Shopify store",
+        "b3": "This ensures the disconnection is synchronized on both platforms",
+        "b4": "You'll need to reinstall the app if you want to use it again"
+      },
+      "slack": {
+        "intro": "Disconnecting Slack will:",
+        "b1": "Remove all Slack channel configurations",
+        "b2": "Disable chat functionality in Slack",
+        "b3": "Delete stored conversation data for GDPR compliance",
+        "b4": "Require you to reconnect and reconfigure if you want to use it again"
+      },
+      "telegram": {
+        "intro": "Disconnecting Telegram will:",
+        "b1": "Remove the bot's webhook so it stops receiving messages",
+        "b2": "Remove the agent routing for this bot",
+        "b3": "Require you to reconnect the bot token to use it again"
+      },
+      "meta": {
+        "intro": "Disconnecting this channel will:",
+        "b1": "Stop the AI agent from receiving and answering its messages",
+        "b2": "Remove the agent routing for the connected account",
+        "b3": "Require re-entering credentials to use it again"
+      },
+      "crm": {
+        "intro": "Disconnecting this CRM will:",
+        "b1": "Stop pushing captured leads to it (queued pushes are cancelled)",
+        "b2": "Revoke ChatterMate's access tokens",
+        "b3": "Leave agents' \"Sync to CRM\" setting in place — it stays inactive until you reconnect"
+      }
+    },
+    "toast": {
+      "connectedTo": "Connected to {name}",
+      "disconnected": "{name} disconnected successfully",
+      "connectSuccess": "{name} connected successfully!",
+      "shopifyConnected": "Shopify connected successfully!",
+      "slackConnected": "Slack connected — choose which agent should answer.",
+      "jiraConnectError": "Error connecting to Jira",
+      "jiraDisconnected": "Jira disconnected successfully",
+      "jiraDisconnectError": "Error disconnecting from Jira",
+      "shopifyRedirected": "Redirected to Shopify for app installation. After installation, refresh this page to see the connection status.",
+      "shopifyInstallError": "Error opening Shopify installation page",
+      "shopifyUninstall": "Please uninstall the ChatterMate app from your Shopify admin to complete the disconnection.",
+      "shopifyAdminError": "Error opening Shopify admin"
+    },
+    "failure": {
+      "generic": "Failed to connect to {name}",
+      "cancelled": "{name} connection was cancelled",
+      "planRequired": "Your plan doesn't include channels. Upgrade to connect one.",
+      "invalidState": "Authentication session expired or is invalid",
+      "unauthorized": "Authorization failed. Please check your permissions",
+      "reason": "Failed to connect to {name}: {reason}"
+    }
+  }
+}

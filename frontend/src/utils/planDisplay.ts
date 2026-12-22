@@ -14,6 +14,8 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { i18n } from '@/i18n'
+
 /** The plan fields a label is built from. */
 export interface NamedPlan {
   name?: string | null
@@ -60,16 +62,18 @@ export const daysUntil = (date: string | Date | null | undefined, now: Date = ne
   return Math.max(0, Math.round((startOfDay(end) - startOfDay(now)) / DAY_MS))
 }
 
-/** "1 day", "3 days". */
-export const dayCount = (days: number): string => `${days} day${days === 1 ? '' : 's'}`
+/** "1 day", "3 days". Read at call time, so it follows the language. */
+export const dayCount = (days: number): string => i18n.global.t('plans.days', { count: days }, days)
 
 /** "in 3 days", or "today" on the last one. */
-export const endsIn = (daysLeft: number): string => (daysLeft > 0 ? `in ${dayCount(daysLeft)}` : 'today')
+export const endsIn = (daysLeft: number): string =>
+  daysLeft > 0 ? i18n.global.t('plans.endsInDays', { days: dayCount(daysLeft) }) : i18n.global.t('plans.today')
 
 /** "Growth trial · 3 days left", or "Growth trial ends today". */
 export const trialLabel = (planName: string, daysLeft: number): string => {
-  const name = planName ? `${planName} trial` : 'Trial'
-  return daysLeft > 0 ? `${name} · ${dayCount(daysLeft)} left` : `${name} ends today`
+  const { t } = i18n.global
+  const name = planName ? t('plans.trialNamed', { plan: planName }) : t('plans.trial')
+  return daysLeft > 0 ? t('plans.trialLeft', { name, count: daysLeft }, daysLeft) : t('plans.trialEndsToday', { name })
 }
 
 /** The cheapest paid plan billed at `interval` that passes `test`, or null.
@@ -92,6 +96,7 @@ export const cheapestPaidPlan = <T extends CatalogPlan>(
 export const lowestPlanWith = <T extends CatalogPlan>(plans: readonly T[], feature: string): T | null =>
   cheapestPaidPlan(plans, (plan) => plan.features?.[feature] === true)
 
-/** "Upgrade to Growth", or a generic line when the plan isn't known. */
+/** "Upgrade to Growth", or a generic line when the plan isn't known. The plan
+ *  name is a brand name and stays as it is in every language. */
 export const upgradeLabel = (planName: string | null): string =>
-  planName ? `Upgrade to ${planName}` : 'Upgrade your plan'
+  planName ? i18n.global.t('plans.upgradeTo', { plan: planName }) : i18n.global.t('plans.upgradeGeneric')

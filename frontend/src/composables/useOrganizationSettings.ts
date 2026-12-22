@@ -16,6 +16,8 @@ limitations under the License.
 
 import { apiErrorMessage } from '@/i18n/apiErrors'
 import { ref, computed } from 'vue'
+import { i18n } from '@/i18n'
+import { formatDate } from '@/i18n/format'
 import { useAuth } from '@/composables/useAuth'
 import { organizationService } from '@/services/organization'
 import type { Organization, BusinessHoursDict } from '@/types/organization'
@@ -48,16 +50,24 @@ export function useOrganizationSettings() {
     settings: {} as Record<string, any>
   })
 
-  // Add helper functions for business hours
+  // Day ids are values sent to the server and never change with the language
   const days = [
-    { key: 'monday', label: 'Monday' },
-    { key: 'tuesday', label: 'Tuesday' },
-    { key: 'wednesday', label: 'Wednesday' },
-    { key: 'thursday', label: 'Thursday' },
-    { key: 'friday', label: 'Friday' },
-    { key: 'saturday', label: 'Saturday' },
-    { key: 'sunday', label: 'Sunday' }
+    { key: 'monday' },
+    { key: 'tuesday' },
+    { key: 'wednesday' },
+    { key: 'thursday' },
+    { key: 'friday' },
+    { key: 'saturday' },
+    { key: 'sunday' }
   ] as const
+
+  /** The day's name in the active language ("Monday" / "Lundi"); read at render time. */
+  const dayLabel = (key: (typeof days)[number]['key']): string => {
+    // 2024-01-01 was a Monday
+    const date = new Date(Date.UTC(2024, 0, 1 + days.findIndex((day) => day.key === key)))
+    const name = formatDate(date, { weekday: 'long', timeZone: 'UTC' })
+    return name.charAt(0).toUpperCase() + name.slice(1)
+  }
 
   const timeOptions = Array.from({ length: 24 * 4 }, (_, i) => {
     const hour = Math.floor(i / 4)
@@ -66,8 +76,22 @@ export function useOrganizationSettings() {
   })
 
   const loading = ref(false)
-  const message = ref('')
-  const error = ref('')
+  // Messages are held as keys (or the API's own error) and translated when read,
+  // so they follow a language switch.
+  const messageKey = ref('')
+  type ErrorState =
+    | { kind: 'key'; key: string }
+    | { kind: 'text'; text: string }
+    | { kind: 'api'; err: unknown; fallbackKey: string }
+  const errorState = ref<ErrorState | null>(null)
+  const message = computed(() => (messageKey.value ? i18n.global.t(messageKey.value) : ''))
+  const error = computed(() => {
+    const state = errorState.value
+    if (!state) return ''
+    if (state.kind === 'key') return i18n.global.t(state.key)
+    if (state.kind === 'text') return state.text
+    return apiErrorMessage(state.err, state.fallbackKey)
+  })
   const stats = ref<any>(null)
 
   const originalData = ref({
@@ -107,7 +131,9 @@ export function useOrganizationSettings() {
         
         stats.value = orgStats
       } catch (err: any) {
-        error.value = err.message || 'Failed to load organization data'
+        errorState.value = err.message
+          ? { kind: 'text', text: err.message }
+          : { kind: 'key', key: 'settings.organization.messages.loadFailed' }
       } finally {
         loading.value = false
       }
@@ -116,13 +142,13 @@ export function useOrganizationSettings() {
 
   const updateOrganization = async () => {
     if (!user.value?.organization_id || !hasChanges.value) {
-      message.value = 'No changes to save'
+      messageKey.value = 'settings.organization.messages.noChanges'
       return
     }
 
     loading.value = true
-    error.value = ''
-    message.value = ''
+    errorState.value = null
+    messageKey.value = ''
 
     try {
       const updateData: Partial<Organization> = {}
@@ -148,15 +174,15 @@ export function useOrganizationSettings() {
       }
 
       await organizationService.updateOrganization(user.value.organization_id, updateData)
-      message.value = 'Organization updated successfully'
+      messageKey.value = 'settings.organization.messages.updated'
       
       originalData.value = JSON.parse(JSON.stringify(formData.value))
     } catch (err: any) {
       // Show the API's own message (e.g. a website it can't use, like localhost)
       const detail = err.response?.data?.detail
-      error.value = typeof detail === 'string'
-        ? apiErrorMessage(err, 'errors.fallback.updateOrganization')
-        : err.message || apiErrorMessage(err, 'errors.fallback.updateOrganization')
+      errorState.value = typeof detail === 'string' || !err.message
+        ? { kind: 'api', err, fallbackKey: 'errors.fallback.updateOrganization' }
+        : { kind: 'text', text: err.message }
     } finally {
       loading.value = false
     }
@@ -170,6 +196,7 @@ export function useOrganizationSettings() {
     stats,
     hasChanges,
     days,
+    dayLabel,
     timeOptions,
     loadOrganizationData,
     updateOrganization

@@ -15,7 +15,10 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { useJiraTicket } from '@/composables/useJiraTicket'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   chatId: string
@@ -83,7 +86,7 @@ initModal()
   <div class="ticket-modal">
     <div class="ticket-modal-content">
       <div class="ticket-modal-header">
-        <h3>Create Jira Ticket</h3>
+        <h3>{{ t('jira.modal.title') }}</h3>
         <button class="close-modal-btn" @click="handleClose">
           <font-awesome-icon icon="fa-solid fa-times" />
         </button>
@@ -91,22 +94,22 @@ initModal()
 
       <div v-if="jiraLoading" class="ticket-loading">
         <font-awesome-icon icon="fa-solid fa-spinner" spin />
-        Checking Jira connection...
+        {{ t('jira.modal.checking') }}
       </div>
 
       <div v-else-if="!jiraConnected" class="ticket-not-connected">
         <font-awesome-icon icon="fa-solid fa-exclamation-triangle" />
-        <p>Jira is not connected. Please connect Jira in the settings.</p>
+        <p>{{ t('jira.modal.notConnected') }}</p>
         <router-link to="/settings/integrations" class="connect-jira-btn">
-          Connect Jira
+          {{ t('jira.modal.connect') }}
         </router-link>
       </div>
 
       <div v-else class="ticket-form">
         <div class="form-group">
-          <label for="ticket-project">Project *</label>
+          <label for="ticket-project">{{ t('jira.modal.project') }}</label>
           <div v-if="loadingProjects" class="loading-indicator">
-            <font-awesome-icon icon="fa-solid fa-spinner" spin /> Loading projects...
+            <font-awesome-icon icon="fa-solid fa-spinner" spin /> {{ t('jira.modal.loadingProjects') }}
           </div>
           <select 
             v-else
@@ -114,7 +117,7 @@ initModal()
             v-model="selectedProject"
             @change="handleProjectChange(selectedProject)"
           >
-            <option value="">Select a project</option>
+            <option value="">{{ t('jira.modal.selectProject') }}</option>
             <option 
               v-for="project in jiraProjects" 
               :key="project.id" 
@@ -126,9 +129,9 @@ initModal()
         </div>
 
         <div class="form-group">
-          <label for="ticket-issue-type">Issue Type *</label>
+          <label for="ticket-issue-type">{{ t('jira.modal.issueType') }}</label>
           <div v-if="loadingIssueTypes" class="loading-indicator">
-            <font-awesome-icon icon="fa-solid fa-spinner" spin /> Loading issue types...
+            <font-awesome-icon icon="fa-solid fa-spinner" spin /> {{ t('jira.modal.loadingIssueTypes') }}
           </div>
           <select 
             v-else
@@ -137,7 +140,7 @@ initModal()
             :disabled="!selectedProject"
             @change="handleIssueTypeChange(selectedIssueType)"
           >
-            <option value="">Select an issue type</option>
+            <option value="">{{ t('jira.modal.selectIssueType') }}</option>
             <option 
               v-for="issueType in jiraIssueTypes" 
               :key="issueType.id" 
@@ -150,20 +153,20 @@ initModal()
 
         <div v-if="selectedProject && selectedIssueType" class="form-group">
           <div v-if="checkingPriorityAvailability" class="loading-indicator">
-            <font-awesome-icon icon="fa-solid fa-spinner" spin /> Checking priority availability...
+            <font-awesome-icon icon="fa-solid fa-spinner" spin /> {{ t('jira.modal.checkingPriority') }}
           </div>
           
           <template v-else-if="priorityAvailable">
-            <label for="ticket-priority">Priority</label>
+            <label for="ticket-priority">{{ t('jira.modal.priority') }}</label>
             <div v-if="loadingPriorities" class="loading-indicator">
-              <font-awesome-icon icon="fa-solid fa-spinner" spin /> Loading priorities...
+              <font-awesome-icon icon="fa-solid fa-spinner" spin /> {{ t('jira.modal.loadingPriorities') }}
             </div>
             <select 
               v-else
               id="ticket-priority" 
               v-model="selectedPriority"
             >
-              <option value="">Select a priority</option>
+              <option value="">{{ t('jira.modal.selectPriority') }}</option>
               <option 
                 v-for="priority in jiraPriorities" 
                 :key="priority.id" 
@@ -176,45 +179,47 @@ initModal()
           
           <div v-else class="priority-unavailable">
             <font-awesome-icon icon="fa-solid fa-info-circle" />
-            Priority field is not available for this project/issue type
+            {{ t('jira.modal.priorityUnavailable') }}
           </div>
         </div>
 
         <div class="form-group">
-          <label for="ticket-summary">Summary *</label>
+          <label for="ticket-summary">{{ t('jira.modal.summary') }}</label>
           <input 
             type="text" 
             id="ticket-summary" 
             v-model="ticketSummary"
-            placeholder="Enter a summary for the ticket"
+            :placeholder="t('jira.modal.summaryPlaceholder')"
           >
         </div>
 
         <div class="form-group">
-          <label for="ticket-description">Description</label>
+          <label for="ticket-description">{{ t('jira.modal.description') }}</label>
           <textarea 
             id="ticket-description" 
             v-model="ticketDescription"
-            placeholder="Enter a description for the ticket"
+            :placeholder="t('jira.modal.descriptionPlaceholder')"
             rows="4"
           ></textarea>
         </div>
 
         <div class="ticket-actions">
-          <button class="cancel-btn" @click="handleClose">Cancel</button>
+          <button class="cancel-btn" @click="handleClose">{{ t('jira.modal.cancel') }}</button>
           <button 
             class="create-btn" 
             @click="handleSubmit"
             :disabled="!isFormValid || creatingTicket"
           >
             <font-awesome-icon v-if="creatingTicket" icon="fa-solid fa-spinner" spin />
-            {{ creatingTicket ? 'Creating...' : 'Create Ticket' }}
+            {{ creatingTicket ? t('jira.modal.creating') : t('jira.modal.create') }}
           </button>
         </div>
 
         <div v-if="createdTicketKey" class="ticket-created">
           <font-awesome-icon icon="fa-solid fa-check-circle" />
-          Ticket created: <strong>{{ createdTicketKey }}</strong>
+          <i18n-t keypath="jira.modal.created" scope="global">
+            <template #key><strong>{{ createdTicketKey }}</strong></template>
+          </i18n-t>
         </div>
       </div>
     </div>

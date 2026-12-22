@@ -15,7 +15,8 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { WidgetApp, WidgetAppCreate } from '@/types/widget-app'
 
 const props = defineProps<{
@@ -31,23 +32,26 @@ const emit = defineEmits<{
 
 const name = ref(props.app?.name || '')
 const description = ref(props.app?.description || '')
-const error = ref('')
+const { t } = useI18n()
+// Held as a key so a language switch re-renders it
+const errorKey = ref('')
+const error = computed(() => (errorKey.value ? t(errorKey.value) : ''))
 
 const handleSubmit = () => {
-  error.value = ''
+  errorKey.value = ''
 
   if (!name.value.trim()) {
-    error.value = 'Name is required'
+    errorKey.value = 'widgetApps.form.nameRequired'
     return
   }
 
   if (name.value.length > 100) {
-    error.value = 'Name must be less than 100 characters'
+    errorKey.value = 'widgetApps.form.nameTooLong'
     return
   }
 
   if (description.value && description.value.length > 500) {
-    error.value = 'Description must be less than 500 characters'
+    errorKey.value = 'widgetApps.form.descTooLong'
     return
   }
 
@@ -61,38 +65,38 @@ const handleSubmit = () => {
 <template>
   <form @submit.prevent="handleSubmit" class="widget-app-form">
     <div class="form-group">
-      <label for="name">Name <span class="required">*</span></label>
+      <label for="name">{{ t('widgetApps.form.name') }} <span class="required">*</span></label>
       <input
         id="name"
         v-model="name"
         type="text"
-        placeholder="e.g. Marketing Site"
+        :placeholder="t('widgetApps.form.namePlaceholder')"
         maxlength="100"
         required
       />
-      <span class="hint">A descriptive name for this widget app</span>
+      <span class="hint">{{ t('widgetApps.form.nameHint') }}</span>
     </div>
 
     <div class="form-group">
-      <label for="description">Description</label>
+      <label for="description">{{ t('widgetApps.form.description') }}</label>
       <textarea
         id="description"
         v-model="description"
-        placeholder="Where will this widget live?"
+        :placeholder="t('widgetApps.form.descPlaceholder')"
         maxlength="500"
         rows="3"
       />
-      <span class="hint">Optional description of this app's purpose</span>
+      <span class="hint">{{ t('widgetApps.form.descHint') }}</span>
     </div>
 
     <div v-if="error" class="error-message">{{ error }}</div>
 
     <div class="form-actions">
       <button type="button" class="btn btn-secondary" @click="emit('cancel')">
-        Cancel
+        {{ t('widgetApps.form.cancel') }}
       </button>
       <button type="submit" class="btn btn-primary">
-        {{ app ? 'Update app' : 'Create app' }}
+        {{ app ? t('widgetApps.form.update') : t('widgetApps.form.create') }}
       </button>
     </div>
   </form>

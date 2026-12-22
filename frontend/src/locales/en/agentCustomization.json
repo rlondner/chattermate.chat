@@ -214,5 +214,9 @@
       "custom": "Custom window"
     }
   },
-  "everyPageOrExample": "Every page, or e.g. /products/*"
+  "everyPageOrExample": "Every page, or e.g. /products/*",
+  "chatbotLanguages": {
+    "EN": "English",
+    "FR": "French"
+  }
 }

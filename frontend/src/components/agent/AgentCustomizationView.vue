@@ -1136,8 +1136,8 @@ const loadDefaultQuickActions = () => {
 
                     <label class="citations-toggle">
                         <select v-model="customization.language" class="language-select">
-                            <option value="EN">English</option>
-                            <option value="FR">French</option>
+                            <option value="EN">{{ t('agentCustomization.chatbotLanguages.EN') }}</option>
+                            <option value="FR">{{ t('agentCustomization.chatbotLanguages.FR') }}</option>
                         </select>
                         <span class="citations-toggle-text">
                             <span class="citations-toggle-title">{{ t('agentCustomization.chatbotLanguage') }}</span>

@@ -182,7 +182,8 @@
       "looksGood": "Looks good",
       "startFailed": "Could not start a test session for this agent.",
       "connectFailed": "Could not connect to the agent. Please try again.",
-      "needsAuth": "This agent requires authenticated chat. Test it from the live widget instead."
+      "needsAuth": "This agent requires authenticated chat. Test it from the live widget instead.",
+      "placeholder": "Type a message…"
     },
     "launch": {
       "title": "Go live",

@@ -40,25 +40,30 @@ const resolvedTheme = window.location.pathname.startsWith(SHOPIFY_APP_PATH_PREFI
     : savedTheme
 document.documentElement.setAttribute('data-theme', resolvedTheme)
 
-const app = createApp(App)
+// Not a top-level await: the production build targets browsers without it.
+async function start() {
+  const app = createApp(App)
 
-await initI18n()
+  await initI18n()
 
-app.use(createPinia())
-app.use(router)
-app.use(i18n)
-// Icons and charts load with the first page that shows one
-registerLazyGlobals(app)
-app.use(FloatingVue)
+  app.use(createPinia())
+  app.use(router)
+  app.use(i18n)
+  // Icons and charts load with the first page that shows one
+  registerLazyGlobals(app)
+  app.use(FloatingVue)
 
-initializeFirebase()
-setupPWA()
+  initializeFirebase()
+  setupPWA()
 
-// Initialize GTM only if enterprise module is available
-// Cannot use useEnterpriseFeatures() here — runs before Vue app mounts
-const enterpriseAnalytics = import.meta.glob('./modules/enterprise/utils/analytics.ts')
-if (Object.keys(enterpriseAnalytics).length > 0) {
-  Object.values(enterpriseAnalytics)[0]().then((mod: any) => mod.initGTM?.())
+  // Initialize GTM only if enterprise module is available
+  // Cannot use useEnterpriseFeatures() here — runs before Vue app mounts
+  const enterpriseAnalytics = import.meta.glob('./modules/enterprise/utils/analytics.ts')
+  if (Object.keys(enterpriseAnalytics).length > 0) {
+    Object.values(enterpriseAnalytics)[0]().then((mod: any) => mod.initGTM?.())
+  }
+
+  app.mount('#app')
 }
 
-app.mount('#app')
+start()

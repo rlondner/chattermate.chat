@@ -800,7 +800,7 @@ onMounted(async () => {
                                     :disabled="isUploading"
                                     @click="selectTerminalMark"
                                     :aria-label="t('agents.detail.terminalMark')"
-                                    title="Terminal >"
+                                    :title="t('agents.detail.terminalMark')"
                                 >
                                     <span class="avatar-terminal-thumb">&gt;</span>
                                 </button>

@@ -214,5 +214,9 @@
       "custom": "Fenêtre personnalisée"
     }
   },
-  "everyPageOrExample": "Toutes les pages, ou p. ex. /products/*"
+  "everyPageOrExample": "Toutes les pages, ou p. ex. /products/*",
+  "chatbotLanguages": {
+    "EN": "Anglais",
+    "FR": "Français"
+  }
 }

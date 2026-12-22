@@ -182,7 +182,8 @@
       "looksGood": "C'est bon",
       "startFailed": "Impossible de démarrer une session de test pour cet agent.",
       "connectFailed": "Impossible de se connecter à l'agent. Veuillez réessayer.",
-      "needsAuth": "Cet agent exige un chat authentifié. Testez-le plutôt depuis le widget en ligne."
+      "needsAuth": "Cet agent exige un chat authentifié. Testez-le plutôt depuis le widget en ligne.",
+      "placeholder": "Saisissez un message…"
     },
     "launch": {
       "title": "Mettre en ligne",

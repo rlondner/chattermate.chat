@@ -300,7 +300,7 @@ const formatMessage = (content: string) => sanitizeHtml(marked(content) as strin
             <input
               v-model="input"
               type="text"
-              placeholder="Type a message…"
+              :placeholder="t('aiSetup.onboarding.test.placeholder')"
               :aria-label="t('aiSetup.onboarding.test.messageAria')"
               :disabled="connecting || !!setupError"
             />

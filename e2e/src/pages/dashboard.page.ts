@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 import { step } from '../support/step'
+import { Sidebar } from '../components/sidebar'
 
 /** The signed-in shell around every dashboard screen. */
 export class Dashboard {
@@ -12,8 +13,8 @@ export class Dashboard {
   async logout(): Promise<void> {
     await step('Log out', async () => {
       // The account menu sits at the foot of the sidebar (expanded or rail)
-      await this.page.getByRole('button', { name: /^Account menu/ }).click()
-      await this.page.getByRole('menuitem', { name: 'Log out' }).click()
+      await new Sidebar(this.page).accountMenuButton.click()
+      await this.page.getByRole('menuitem', { name: /^(Log out|Se déconnecter)$/ }).click()
       await expect(this.page).toHaveURL(/\/login/)
     })
   }

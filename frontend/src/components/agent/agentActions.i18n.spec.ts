@@ -36,7 +36,7 @@ vi.mock('@/utils/permissions', () => ({ permissionChecks: { canManageAgents: () 
 import AgentActionsTab from '@/components/agent/actions/AgentActionsTab.vue'
 import AgentJourneysTab from '@/components/agent/journeys/AgentJourneysTab.vue'
 import JourneyEditor from '@/components/agent/journeys/JourneyEditor.vue'
-import { blankJourney, formatDuration, stepProblems } from '@/components/agent/journeys/journeyModel'
+import { blankJourney, conditionKindLabel, formatDuration, operatorLabel, stepProblems } from '@/components/agent/journeys/journeyModel'
 import { parseParameters, policyLabel } from '@/components/agent/actions/actionPolicies'
 
 // User data that looks like message syntax: it must come out exactly as typed.
@@ -145,6 +145,20 @@ describe('journeys', () => {
     await applyLocale('fr')
     expect(stepProblems(step)).toContain("Donnez un titre à l'étape.")
     expect(formatDuration(200)).toBe('3min 20s')
+  })
+
+  it('shows the raw value for a condition kind, operator or status this build does not know', async () => {
+    await applyLocale('fr')
+    expect(conditionKindLabel('url')).not.toBe('url')
+    expect(conditionKindLabel('geo' as never)).toBe('geo')
+    expect(operatorLabel('between')).toBe('between')
+    expect(operatorLabel('eq')).not.toContain('agentActions.')
+
+    journeysService.list.mockResolvedValue([
+      { ...blankJourney(), id: 'j9', agent_id: 'a1', version: 1, created_at: null, updated_at: null, name: 'J', key: 'k', status: 'archived' as never },
+    ])
+    const wrapper = await mountTab()
+    expect(wrapper.find('.pill').text()).toBe('archived')
   })
 
   it('edits a journey whose name contains { | % and keeps it literal', async () => {

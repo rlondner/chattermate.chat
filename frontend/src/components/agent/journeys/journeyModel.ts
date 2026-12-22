@@ -34,8 +34,11 @@ export const CONDITION_KINDS: { value: ConditionKind }[] = [
   { value: 'url' }, { value: 'event' }, { value: 'ctx' }, { value: 'user' }, { value: 'action' },
 ]
 
-export const conditionKindLabel = (kind: ConditionKind): string => t(`agentActions.journeys.kinds.${kind}`)
-export const operatorLabel = (op: string): string => t(`agentActions.journeys.ops.${op}`)
+/** A translated label, or the raw value when the backend sends one this build doesn't know. */
+const labelOr = (path: string, value: string): string => (i18n.global.te(path) ? t(path) : value)
+
+export const conditionKindLabel = (kind: ConditionKind): string => labelOr(`agentActions.journeys.kinds.${kind}`, kind)
+export const operatorLabel = (op: string): string => labelOr(`agentActions.journeys.ops.${op}`, op)
 
 /**
  * Where a condition's value comes from, so the editor can tell the business

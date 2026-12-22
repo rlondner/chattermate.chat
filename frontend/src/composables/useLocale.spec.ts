@@ -116,7 +116,7 @@ describe('locale persistence', () => {
       expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBe('u1')
     })
 
-    it('a stale flag holding another user id is ignored: own language, no PATCH, flag untouched', async () => {
+    it('a stale flag holding another user id is ignored: own language, no PATCH', async () => {
       localStorage.setItem('cm-locale', 'fr')
       localStorage.setItem(LOCALE_PENDING_KEY, 'someone-else')
 
@@ -124,11 +124,78 @@ describe('locale persistence', () => {
 
       expect(i18n.global.locale.value).toBe('en')
       expect(mocks.patch).not.toHaveBeenCalled()
-      expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBe('someone-else')
+      // cm-locale was overwritten with this user's language, so the other
+      // user's flag no longer describes it and is dropped
+      expect(localStorage.getItem('cm-locale')).toBe('en')
+      expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBeNull()
 
       await syncLocaleFromUser(user(null))
       expect(mocks.patch).not.toHaveBeenCalled()
+    })
+
+    it('keeps another user\'s flag while cm-locale is not overwritten (no saved language)', async () => {
+      localStorage.setItem('cm-locale', 'fr')
+      localStorage.setItem(LOCALE_PENDING_KEY, 'someone-else')
+
+      await syncLocaleFromUser(user(null))
+
+      expect(mocks.patch).not.toHaveBeenCalled()
+      expect(localStorage.getItem('cm-locale')).toBe('fr')
       expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBe('someone-else')
+    })
+
+    it('u1 failed save, u2 saves a pick, u1 signs in again: u2\'s locale is never written to u1', async () => {
+      const userOf = (id: string, language: 'EN' | 'FR' | null) => ({ id, language }) as unknown as User
+
+      // u1 picks French while signed in; the save fails
+      userService.setCurrentUser(userOf('u1', 'EN'))
+      mocks.patch.mockRejectedValueOnce(new Error('offline'))
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      await useLocale().choose('fr')
+      expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBe('u1')
+
+      // u2 signs in on the same browser and saves English successfully
+      userService.setCurrentUser(userOf('u2', 'FR'))
+      await syncLocaleFromUser(userOf('u2', 'FR'))
+      await useLocale().choose('en')
+      expect(mocks.patch).toHaveBeenLastCalledWith('/users/me', { language: 'EN' })
+      expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBeNull()
+
+      // u1 signs in again: their stored language applies; nothing is written for them
+      mocks.patch.mockClear()
+      userService.setCurrentUser(userOf('u1', 'EN'))
+      await syncLocaleFromUser(userOf('u1', 'FR'))
+      expect(mocks.patch).not.toHaveBeenCalled()
+      expect(i18n.global.locale.value).toBe('fr')
+      expect(localStorage.getItem('cm-locale')).toBe('fr')
+    })
+
+    it('a successful signed-in choose clears a stale flag that belongs to another user', async () => {
+      localStorage.setItem(LOCALE_PENDING_KEY, 'u-other')
+      userService.setCurrentUser(user(null))
+      await useLocale().choose('fr')
+      expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBeNull()
+    })
+
+    it('own flag but a missing cm-locale: drops the flag and applies the saved language', async () => {
+      localStorage.setItem(LOCALE_PENDING_KEY, 'u1')
+
+      await syncLocaleFromUser(user('FR'))
+
+      expect(mocks.patch).not.toHaveBeenCalled()
+      expect(i18n.global.locale.value).toBe('fr')
+      expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBeNull()
+    })
+
+    it('own flag but an invalid cm-locale: drops the flag and applies the saved language', async () => {
+      localStorage.setItem(LOCALE_PENDING_KEY, 'u1')
+      localStorage.setItem('cm-locale', 'klingon')
+
+      await syncLocaleFromUser(user('FR'))
+
+      expect(mocks.patch).not.toHaveBeenCalled()
+      expect(i18n.global.locale.value).toBe('fr')
+      expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBeNull()
     })
 
     it('a locale load failure while applying the user language is swallowed', async () => {

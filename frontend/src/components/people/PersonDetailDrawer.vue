@@ -293,10 +293,10 @@ onMounted(() => { load(); loadWhatsAppAccounts(); loadCrm() })
         <!-- Lifecycle -->
         <div class="pdd-section-title">{{ t('people.drawer.sectionLifecycle') }}</div>
         <div class="pdd-timeline">
-          <div v-for="(t, i) in person.timeline" :key="i" class="pdd-tl">
-            <span class="pdd-tl-dot" :class="t.stage"></span>
-            <span class="pdd-tl-label">{{ stageLabel(t.stage) }}</span>
-            <span class="pdd-tl-time">{{ fmt(t.at) }}</span>
+          <div v-for="(entry, i) in person.timeline" :key="i" class="pdd-tl">
+            <span class="pdd-tl-dot" :class="entry.stage"></span>
+            <span class="pdd-tl-label">{{ stageLabel(entry.stage) }}</span>
+            <span class="pdd-tl-time">{{ fmt(entry.at) }}</span>
           </div>
         </div>
 

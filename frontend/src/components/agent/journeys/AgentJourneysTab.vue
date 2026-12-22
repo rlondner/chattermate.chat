@@ -30,7 +30,7 @@ import JourneyFunnel from './JourneyFunnel.vue'
 import TemplateGallery from './TemplateGallery.vue'
 import { audienceSummary, startSummary } from './journeyModel'
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const props = defineProps<{ agentId: string }>()
 
 type View = { kind: 'list' } | { kind: 'gallery' } | { kind: 'edit'; journey: Journey | null; stepId?: string } | { kind: 'funnel'; journey: Journey }
@@ -87,7 +87,9 @@ async function confirmDelete() {
   if (journey) await run(() => remove(journey.id), t('agentActions.journeys.tab.deleted', { name: journey.name }))
 }
 
-const statusLabel = (journey: Journey) => t(`agentActions.journeys.tab.status.${journey.status}`)
+// An unknown status from the backend shows as it is, not as a missing-key path
+const statusLabel = (journey: Journey) =>
+  te(`agentActions.journeys.tab.status.${journey.status}`) ? t(`agentActions.journeys.tab.status.${journey.status}`) : journey.status
 </script>
 
 <template>

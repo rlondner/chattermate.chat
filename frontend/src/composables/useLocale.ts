@@ -20,7 +20,7 @@ import { normalizeLocale, toApiLanguage, type Locale } from '@/i18n/locale'
 import { userService } from '@/services/user'
 import type { User } from '@/types/user'
 
-/** Set when a language is picked while signed out; the next sign-in saves it. */
+/** Set when a pick is not yet saved: '1' if signed out, else the signed-in user's id. */
 export const LOCALE_PENDING_KEY = 'cm-locale-pending'
 
 function readStorage(key: string): string | null {
@@ -50,8 +50,32 @@ async function saveLanguage(locale: Locale): Promise<boolean> {
   }
 }
 
-/** Reconciles the UI language with a freshly loaded user. Never throws. */
+/**
+ * Reconciles the UI language with a freshly loaded user. Never throws.
+ *
+ * The pending flag is either '1' (a choice made while signed out) or a user id
+ * (a choice whose save failed while that user was signed in). A flag holding
+ * another user's id is ignored and left alone.
+ */
 export async function syncLocaleFromUser(user: User): Promise<void> {
+  const pending = readStorage(LOCALE_PENDING_KEY)
+
+  if (pending !== null && pending === user.id) {
+    // This user's own pick failed to save: it wins over the stored language.
+    const cached = normalizeLocale(readStorage(LOCALE_STORAGE_KEY))
+    if (!cached) {
+      writeStorage(LOCALE_PENDING_KEY, null)
+      return
+    }
+    try {
+      await applyLocale(cached, { remember: true })
+    } catch (err) {
+      console.error('[i18n] failed to apply the pending language, keeping the current one', err)
+    }
+    if (await saveLanguage(cached)) writeStorage(LOCALE_PENDING_KEY, null)
+    return
+  }
+
   const fromUser = normalizeLocale(user.language)
   if (fromUser) {
     try {
@@ -59,12 +83,13 @@ export async function syncLocaleFromUser(user: User): Promise<void> {
     } catch (err) {
       console.error('[i18n] failed to apply the user language, keeping the current one', err)
     }
-    writeStorage(LOCALE_PENDING_KEY, null)
+    // Only the signed-out flag is cleared here; another user's id flag stays.
+    if (pending === '1') writeStorage(LOCALE_PENDING_KEY, null)
     return
   }
   // No saved language: only an explicit choice made while signed out is saved.
   // A cached or browser-guessed locale alone may belong to someone else.
-  if (readStorage(LOCALE_PENDING_KEY)) {
+  if (pending === '1') {
     const cached = normalizeLocale(readStorage(LOCALE_STORAGE_KEY))
     if (!cached) {
       writeStorage(LOCALE_PENDING_KEY, null)
@@ -79,11 +104,18 @@ export function useLocale(): { locale: Ref<Locale>; choose: (locale: Locale) => 
     try {
       await applyLocale(locale, { remember: true })
     } catch (err) {
+      // Deliberate: if the locale cannot be loaded (e.g. the French chunk
+      // fails), nothing was applied, so nothing is saved and no pending flag
+      // is set. The user stays on the current language and may simply retry.
       console.error('[i18n] failed to load locale, staying on the current language', err)
       return
     }
     if (userService.isAuthenticated()) {
-      await saveLanguage(locale)
+      // A failed save is remembered for this user so the next sync retries it
+      // instead of reverting to the stale stored language.
+      if (!(await saveLanguage(locale))) {
+        writeStorage(LOCALE_PENDING_KEY, userService.getCurrentUser()?.id ?? '1')
+      }
     } else {
       writeStorage(LOCALE_PENDING_KEY, '1')
     }

@@ -69,10 +69,77 @@ describe('locale persistence', () => {
 
       await expect(useLocale().choose('fr')).resolves.toBeUndefined()
       expect(i18n.global.locale.value).toBe('fr')
+      expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBe('u1')
+      expect(localStorage.getItem('cm-locale')).toBe('fr')
+    })
+
+    it('a locale load failure returns early: no save, no pending flag, language unchanged', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      const i18nMod = await import('@/i18n')
+      vi.spyOn(i18nMod, 'applyLocale').mockRejectedValue(new Error('chunk'))
+      userService.setCurrentUser(user(null))
+
+      await expect(useLocale().choose('fr')).resolves.toBeUndefined()
+
+      expect(mocks.patch).not.toHaveBeenCalled()
+      expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBeNull()
+      expect(i18n.global.locale.value).toBe('en')
     })
   })
 
   describe('syncLocaleFromUser', () => {
+    it('failed signed-in save, then reload as the same user: keeps the pick and retries the save', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      userService.setCurrentUser(user('EN'))
+      mocks.patch.mockRejectedValueOnce(new Error('boom'))
+      await useLocale().choose('fr')
+      expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBe('u1')
+
+      // reload: fresh app state, stored language is still the old one
+      await applyLocale('en')
+      localStorage.setItem('cm-locale', 'fr')
+      await syncLocaleFromUser(user('EN'))
+
+      expect(i18n.global.locale.value).toBe('fr')
+      expect(mocks.patch).toHaveBeenLastCalledWith('/users/me', { language: 'FR' })
+      expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBeNull()
+    })
+
+    it('keeps this user\'s flag when the retry fails again', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      localStorage.setItem('cm-locale', 'fr')
+      localStorage.setItem(LOCALE_PENDING_KEY, 'u1')
+      mocks.patch.mockRejectedValue(new Error('boom'))
+
+      await syncLocaleFromUser(user('EN'))
+
+      expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBe('u1')
+    })
+
+    it('a stale flag holding another user id is ignored: own language, no PATCH, flag untouched', async () => {
+      localStorage.setItem('cm-locale', 'fr')
+      localStorage.setItem(LOCALE_PENDING_KEY, 'someone-else')
+
+      await syncLocaleFromUser(user('EN'))
+
+      expect(i18n.global.locale.value).toBe('en')
+      expect(mocks.patch).not.toHaveBeenCalled()
+      expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBe('someone-else')
+
+      await syncLocaleFromUser(user(null))
+      expect(mocks.patch).not.toHaveBeenCalled()
+      expect(localStorage.getItem(LOCALE_PENDING_KEY)).toBe('someone-else')
+    })
+
+    it('a locale load failure while applying the user language is swallowed', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      const i18nMod = await import('@/i18n')
+      vi.spyOn(i18nMod, 'applyLocale').mockRejectedValue(new Error('chunk'))
+
+      await expect(syncLocaleFromUser(user('FR'))).resolves.toBeUndefined()
+      expect(i18n.global.locale.value).toBe('en')
+    })
+
     it('the saved language overrides a cached one and clears the pending flag', async () => {
       localStorage.setItem('cm-locale', 'fr')
       localStorage.setItem(LOCALE_PENDING_KEY, '1')

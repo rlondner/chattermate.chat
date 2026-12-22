@@ -1,0 +1,200 @@
+{
+  "view": {
+    "title": "Agents humains",
+    "subtitle": "Les personnes derrière votre IA — qui prend le relais quand une conversation nécessite un humain.",
+    "searchPlaceholder": "Rechercher un membre…",
+    "invite": "Inviter un agent"
+  },
+  "tabs": {
+    "people": "Membres",
+    "teams": "Équipes",
+    "roles": "Rôles"
+  },
+  "actions": {
+    "create": "Créer",
+    "update": "Mettre à jour"
+  },
+  "toast": {
+    "success": "Succès",
+    "error": "Erreur"
+  },
+  "users": {
+    "loading": "Chargement des membres...",
+    "kpi": {
+      "teamSize": "TAILLE DE L'ÉQUIPE",
+      "onlineNow": "EN LIGNE MAINTENANT",
+      "liveLoad": "CHARGE DES CONVERSATIONS",
+      "waitingHandoff": "TRANSFERTS EN ATTENTE"
+    },
+    "kpiSub": {
+      "mix": "{admins} · {agents}",
+      "admins": "{count} admin | {count} admins",
+      "agents": "{count} agent | {count} agents",
+      "available": "disponibles pour un transfert",
+      "capacityUsed": "{pct} % de la capacité utilisée",
+      "oldestWaiting": "plus ancien en attente depuis {minutes} min"
+    },
+    "table": {
+      "agent": "AGENT",
+      "status": "STATUT",
+      "role": "RÔLE",
+      "teams": "ÉQUIPES",
+      "liveLoad": "CHARGE ACTUELLE",
+      "resolved": "RÉSOLUES"
+    },
+    "label": {
+      "role": "Rôle",
+      "teams": "Équipes",
+      "load": "Charge",
+      "resolved": "Résolues"
+    },
+    "available": "Disponible",
+    "offline": "Hors ligne",
+    "full": "Complet",
+    "more": "Plus",
+    "menu": {
+      "editProfile": "Modifier le profil",
+      "edit": "Modifier",
+      "resetPassword": "Réinitialiser le mot de passe",
+      "delete": "Supprimer"
+    },
+    "empty": "Aucun membre ne correspond à « {query} ».",
+    "modal": {
+      "edit": "Modifier l'utilisateur",
+      "reset": "Réinitialiser le mot de passe",
+      "delete": "Supprimer l'utilisateur",
+      "create": "Créer un utilisateur"
+    },
+    "deleteConfirm": "Voulez-vous vraiment supprimer cet utilisateur ?",
+    "teamLimit": {
+      "title": "Limite d'équipe atteinte",
+      "upgrade": "Passez à un forfait supérieur pour ajouter des membres.",
+      "plan": "Votre forfait inclut {count} membre d'équipe. Passez à un forfait supérieur pour en ajouter. | Votre forfait inclut {count} membres d'équipe. Passez à un forfait supérieur pour en ajouter."
+    },
+    "errors": {
+      "load": "Impossible de charger les utilisateurs - {reason}",
+      "update": "Impossible de mettre à jour l'utilisateur",
+      "delete": "Impossible de supprimer l'utilisateur",
+      "create": "Impossible de créer l'utilisateur"
+    },
+    "toast": {
+      "updated": "Utilisateur mis à jour",
+      "deleted": "Utilisateur supprimé",
+      "created": "Utilisateur créé",
+      "updateFailed": "Impossible de mettre à jour l'utilisateur - {reason}",
+      "deleteFailed": "Impossible de supprimer l'utilisateur - {reason}",
+      "createFailed": "Impossible de créer l'utilisateur - {reason}"
+    }
+  },
+  "userForm": {
+    "fullName": "Nom complet",
+    "email": "E-mail",
+    "role": "Rôle",
+    "selectRole": "Choisir un rôle",
+    "loadingRoles": "Chargement des rôles...",
+    "scopeTitle": "Quelles conversations peut-il voir ?",
+    "allAiChats": "Toutes les conversations de l'IA",
+    "allAiChatsHint": "Les conversations gérées par l'IA que personne n'a prises en charge.",
+    "allOrgChats": "Toutes les conversations de l'organisation",
+    "allOrgChatsHint": "Y compris celles des autres membres — utile pour remplacer un collègue absent.",
+    "password": "Mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "active": "Utilisateur actif",
+    "errors": {
+      "mismatch": "Les mots de passe ne correspondent pas",
+      "weak": "Le mot de passe n'est pas assez robuste",
+      "selectRole": "Veuillez choisir un rôle",
+      "loadRoles": "Impossible de charger les rôles"
+    }
+  },
+  "reset": {
+    "intro": "Définissez un nouveau mot de passe pour {name} ({email}). Cette personne n'est pas prévenue — communiquez-le-lui directement et demandez-lui de le changer après sa connexion.",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmer le nouveau mot de passe",
+    "submit": "Réinitialiser le mot de passe",
+    "submitting": "Réinitialisation..."
+  },
+  "groups": {
+    "loading": "Chargement des équipes...",
+    "online": "{count} en ligne",
+    "noDescription": "Aucune description",
+    "agentCount": "{count} agent | {count} agents",
+    "manage": "Gérer",
+    "editTitle": "Modifier l'équipe",
+    "deleteTitle": "Supprimer l'équipe",
+    "createTitle": "Créer une équipe",
+    "createSub": "Regroupez vos agents par compétence ou par canal",
+    "modal": {
+      "create": "Créer une équipe",
+      "edit": "Modifier l'équipe",
+      "members": "Gérer les membres",
+      "delete": "Supprimer l'équipe"
+    },
+    "deleteConfirm": "Voulez-vous vraiment supprimer « {name} » ?",
+    "cannotUndo": "Cette action est irréversible.",
+    "form": {
+      "name": "Nom",
+      "description": "Description"
+    },
+    "errors": {
+      "load": "Impossible de charger les équipes"
+    },
+    "toast": {
+      "usersLoadFailed": "Impossible de charger les utilisateurs",
+      "created": "Équipe créée",
+      "createFailed": "Impossible de créer l'équipe",
+      "updated": "Équipe mise à jour",
+      "updateFailed": "Impossible de mettre à jour l'équipe",
+      "addFailed": "Impossible d'ajouter le membre",
+      "removeFailed": "Impossible de retirer le membre",
+      "deleted": "Équipe supprimée",
+      "deleteFailed": "Impossible de supprimer l'équipe"
+    }
+  },
+  "roles": {
+    "loading": "Chargement des rôles...",
+    "locked": {
+      "title": "Gestion des rôles",
+      "badge": "Fonctionnalité Premium",
+      "description": "Débloquez la gestion avancée des rôles pour contrôler les permissions, créer des rôles personnalisés et gérer les niveaux d'accès de votre équipe.",
+      "customRoles": "Rôles personnalisés",
+      "customRolesDesc": "Créez et gérez des rôles utilisateur personnalisés",
+      "permissionControl": "Contrôle des permissions",
+      "permissionControlDesc": "Gestion fine des droits d'accès"
+    },
+    "default": "Par défaut",
+    "noDescription": "Aucune description",
+    "permissionsLabel": "PERMISSIONS",
+    "editPermissions": "Modifier les permissions",
+    "cannotEditDefault": "Le rôle par défaut ne peut pas être modifié",
+    "deleteRole": "Supprimer le rôle",
+    "createCustom": "Créer un rôle personnalisé",
+    "createCustomDesc": "Choisissez précisément les permissions d'un groupe d'agents",
+    "modal": {
+      "create": "Créer un rôle",
+      "edit": "Modifier le rôle",
+      "delete": "Supprimer le rôle"
+    },
+    "deleteConfirm": "Voulez-vous vraiment supprimer « {name} » ?",
+    "cannotUndo": "Cette action est irréversible.",
+    "deleting": "Suppression...",
+    "form": {
+      "name": "Nom",
+      "description": "Description",
+      "permissions": "Permissions",
+      "loadingPermissions": "Chargement des permissions..."
+    },
+    "errors": {
+      "load": "Impossible de charger les rôles",
+      "loadPermissions": "Impossible de charger les permissions",
+      "selectPermission": "Veuillez sélectionner au moins une permission"
+    },
+    "toast": {
+      "created": "Rôle créé",
+      "createFailed": "Impossible de créer le rôle",
+      "updated": "Rôle mis à jour",
+      "updateFailed": "Impossible de mettre à jour le rôle",
+      "deleted": "Rôle supprimé"
+    }
+  }
+}

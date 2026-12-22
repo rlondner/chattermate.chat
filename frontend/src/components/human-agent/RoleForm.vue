@@ -15,9 +15,12 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
+import { computed, ref, onMounted, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { Role } from '@/types/user'
 import { listPermissions, type Permission } from '@/services/roles'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   role?: Role | null
@@ -33,7 +36,9 @@ const description = ref('')
 const selectedPermissions = ref<Permission[]>([])
 const permissions = ref<Permission[]>([])
 const loading = ref(false)
-const error = ref('')
+// Stored as a key so a live language switch re-translates the message
+const errorKey = ref<'loadPermissions' | 'selectPermission' | ''>('')
+const error = computed(() => (errorKey.value ? t(`humanAgents.roles.errors.${errorKey.value}`) : ''))
 
 // Watch for role prop changes to update form
 watch(() => props.role, (newRole) => {
@@ -48,7 +53,7 @@ const fetchPermissions = async () => {
     permissions.value = await listPermissions()
   } catch (err) {
     console.error('Failed to load permissions:', err)
-    error.value = 'Failed to load permissions'
+    errorKey.value = 'loadPermissions'
   } finally {
     loading.value = false
   }
@@ -56,7 +61,7 @@ const fetchPermissions = async () => {
 
 const handleSubmit = () => {
   if (!selectedPermissions.value.length) {
-    error.value = 'Please select at least one permission'
+    errorKey.value = 'selectPermission'
     return
   }
 
@@ -72,7 +77,7 @@ const handleSubmit = () => {
     name.value = ''
     description.value = ''
     selectedPermissions.value = []
-    error.value = ''
+    errorKey.value = ''
   }
 }
 
@@ -86,7 +91,7 @@ onMounted(fetchPermissions)
     </div>
 
     <div class="form-group">
-      <label for="name">Name</label>
+      <label for="name">{{ t('humanAgents.roles.form.name') }}</label>
       <input
         id="name"
         v-model="name"
@@ -97,7 +102,7 @@ onMounted(fetchPermissions)
     </div>
 
     <div class="form-group">
-      <label for="description">Description</label>
+      <label for="description">{{ t('humanAgents.roles.form.description') }}</label>
       <textarea
         id="description"
         v-model="description"
@@ -107,8 +112,8 @@ onMounted(fetchPermissions)
     </div>
 
     <div class="form-group">
-      <label>Permissions</label>
-      <div v-if="loading" class="loading">Loading permissions...</div>
+      <label>{{ t('humanAgents.roles.form.permissions') }}</label>
+      <div v-if="loading" class="loading">{{ t('humanAgents.roles.form.loadingPermissions') }}</div>
       <div v-else class="permissions-list">
         <label 
           v-for="permission in permissions" 
@@ -138,10 +143,10 @@ onMounted(fetchPermissions)
 
     <div class="form-actions">
       <button type="button" class="btn btn-secondary" @click="emit('cancel')">
-        Cancel
+        {{ t('common.cancel') }}
       </button>
       <button type="submit" class="btn btn-primary">
-        {{ props.role ? 'Update' : 'Create' }}
+        {{ props.role ? t('humanAgents.actions.update') : t('humanAgents.actions.create') }}
       </button>
     </div>
   </form>

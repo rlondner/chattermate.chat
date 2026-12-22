@@ -15,10 +15,13 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { User } from '@/types/user'
 import { meetsPasswordPolicy, validatePassword, type PasswordStrength } from '@/utils/validators'
 import PasswordStrengthMeter from '@/components/common/PasswordStrengthMeter.vue'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   user: User
@@ -33,7 +36,9 @@ const emit = defineEmits<{
 const password = ref('')
 const confirmPassword = ref('')
 const passwordTouched = ref(false)
-const error = ref('')
+// Stored as a key so a live language switch re-translates the message
+const errorKey = ref<'mismatch' | 'weak' | ''>('')
+const error = computed(() => (errorKey.value ? t(`humanAgents.userForm.errors.${errorKey.value}`) : ''))
 
 const passwordStrength = ref<PasswordStrength>({
   score: 0,
@@ -47,23 +52,20 @@ const passwordStrength = ref<PasswordStrength>({
 const handlePasswordInput = () => {
   passwordTouched.value = passwordTouched.value || password.value.length > 0
   passwordStrength.value = validatePassword(password.value)
-  error.value = ''
+  errorKey.value = ''
 }
 
 const handleConfirmPasswordInput = () => {
-  error.value =
-    confirmPassword.value && password.value !== confirmPassword.value
-      ? 'Passwords do not match'
-      : ''
+  errorKey.value = confirmPassword.value && password.value !== confirmPassword.value ? 'mismatch' : ''
 }
 
 const handleSubmit = () => {
   if (password.value !== confirmPassword.value) {
-    error.value = 'Passwords do not match'
+    errorKey.value = 'mismatch'
     return
   }
   if (!meetsPasswordPolicy(passwordStrength.value)) {
-    error.value = 'Password is not strong enough'
+    errorKey.value = 'weak'
     return
   }
 
@@ -73,18 +75,17 @@ const handleSubmit = () => {
 
 <template>
   <form @submit.prevent="handleSubmit" class="reset-password-form">
-    <p class="intro">
-      Set a new password for <strong>{{ props.user.full_name }}</strong>
-      ({{ props.user.email }}). They aren't notified — share it with them
-      directly and ask them to change it after signing in.
-    </p>
+    <i18n-t keypath="humanAgents.reset.intro" tag="p" class="intro" scope="global">
+      <template #name><strong>{{ props.user.full_name }}</strong></template>
+      <template #email>{{ props.user.email }}</template>
+    </i18n-t>
 
     <div v-if="error" class="error-message">
       {{ error }}
     </div>
 
     <div class="form-group">
-      <label for="newPassword">New Password</label>
+      <label for="newPassword">{{ t('humanAgents.reset.newPassword') }}</label>
       <input
         id="newPassword"
         v-model="password"
@@ -98,7 +99,7 @@ const handleSubmit = () => {
     </div>
 
     <div class="form-group">
-      <label for="confirmNewPassword">Confirm New Password</label>
+      <label for="confirmNewPassword">{{ t('humanAgents.reset.confirmPassword') }}</label>
       <input
         id="confirmNewPassword"
         v-model="confirmPassword"
@@ -106,17 +107,17 @@ const handleSubmit = () => {
         required
         class="form-input"
         autocomplete="new-password"
-        :class="{ error: error.includes('match') }"
+        :class="{ error: errorKey === 'mismatch' }"
         @input="handleConfirmPasswordInput"
       />
     </div>
 
     <div class="form-actions">
       <button type="button" class="btn btn-secondary" @click="emit('cancel')">
-        Cancel
+        {{ t('common.cancel') }}
       </button>
       <button type="submit" class="btn btn-primary" :disabled="props.submitting">
-        {{ props.submitting ? 'Resetting...' : 'Reset Password' }}
+        {{ props.submitting ? t('humanAgents.reset.submitting') : t('humanAgents.reset.submit') }}
       </button>
     </div>
   </form>

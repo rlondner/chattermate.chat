@@ -14,17 +14,22 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import type { User, UserGroup } from '@/types/user'
 import { listGroups, createGroup, updateGroup, deleteGroup, addUserToGroup, removeUserFromGroup } from '@/services/groups'
 import { listUsers } from '@/services/users'
 import { toast } from 'vue-sonner'
+import { i18n } from '@/i18n'
+
+const t = (key: string) => i18n.global.t(key)
 
 export function useGroups() {
   const groups = ref<UserGroup[]>([])
   const users = ref<User[]>([])
   const loading = ref(false)
-  const error = ref('')
+  // A key, translated on read so a live language switch re-translates it
+  const errorKey = ref('')
+  const error = computed(() => (errorKey.value ? t(errorKey.value) : ''))
   const showCreateModal = ref(false)
   const showEditModal = ref(false)
   const showMembersModal = ref(false)
@@ -38,7 +43,7 @@ export function useGroups() {
       groups.value = await listGroups()
     } catch (err) {
       console.error('Failed to load groups:', err)
-      error.value = 'Failed to load groups'
+      errorKey.value = 'humanAgents.groups.errors.load'
     } finally {
       loading.value = false
     }
@@ -50,7 +55,7 @@ export function useGroups() {
       users.value = response
     } catch (err) {
       console.error('Failed to load users:', err)
-      toast.error('Error loading users', {
+      toast.error(t('humanAgents.groups.toast.usersLoadFailed'), {
         duration: 4000,
         closeButton: true
       })
@@ -63,15 +68,15 @@ export function useGroups() {
       const newGroup = await createGroup(groupData)
       groups.value.unshift(newGroup)
       showCreateModal.value = false
-      toast.success('Success', {
-        description: 'Group created successfully',
+      toast.success(t('humanAgents.toast.success'), {
+        description: t('humanAgents.groups.toast.created'),
         duration: 4000,
         closeButton: true
       })
     } catch (err) {
       console.error('Error creating group:', err)
-      toast.error('Error', {
-        description: 'Failed to create group',
+      toast.error(t('humanAgents.toast.error'), {
+        description: t('humanAgents.groups.toast.createFailed'),
         duration: 4000,
         closeButton: true
       })
@@ -96,13 +101,13 @@ export function useGroups() {
         groups.value[index] = updatedGroup
       }
       showEditModal.value = false
-      toast.success('Group updated successfully', {
+      toast.success(t('humanAgents.groups.toast.updated'), {
         duration: 4000,
         closeButton: true
       })
     } catch (err) {
       console.error('Error updating group:', err)
-      toast.error('Failed to update group', {
+      toast.error(t('humanAgents.groups.toast.updateFailed'), {
         duration: 4000,
         closeButton: true
       })
@@ -133,7 +138,7 @@ export function useGroups() {
       await fetchGroups() // Refresh groups to get updated members
     } catch (err) {
       console.error('Error managing members:', err)
-      toast.error(checked ? 'Failed to add member' : 'Failed to remove member')
+      toast.error(t(checked ? 'humanAgents.groups.toast.addFailed' : 'humanAgents.groups.toast.removeFailed'))
     } finally {
       loading.value = false
     }
@@ -152,10 +157,10 @@ export function useGroups() {
       await deleteGroup(selectedGroup.value.id)
       groups.value = groups.value.filter(g => g.id !== selectedGroup.value?.id)
       showDeleteModal.value = false
-      toast.success('Group deleted successfully')
+      toast.success(t('humanAgents.groups.toast.deleted'))
     } catch (err) {
       console.error('Error deleting group:', err)
-      toast.error('Failed to delete group')
+      toast.error(t('humanAgents.groups.toast.deleteFailed'))
     } finally {
       loading.value = false
     }

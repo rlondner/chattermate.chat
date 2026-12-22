@@ -16,12 +16,15 @@ limitations under the License.
 
 <script setup lang="ts">
 import { computed, ref, onMounted, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { ChatScopeFields, Role, User } from '@/types/user'
 import { meetsPasswordPolicy, validatePassword, type PasswordStrength } from '@/utils/validators'
 import { listRoles } from '@/services/roles'
 import { AI_QUEUE_PERMISSION, ALL_CHATS_PERMISSION } from '@/utils/permissionGroups'
 import PasswordStrengthMeter from '@/components/common/PasswordStrengthMeter.vue'
 import { toast } from 'vue-sonner'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   user?: User | null
@@ -39,7 +42,9 @@ const password = ref('')
 const confirmPassword = ref('')
 const showPasswordFields = ref(!props.user)
 const passwordTouched = ref(false)
-const error = ref('')
+// Stored as a key so a live language switch re-translates the message
+const errorKey = ref<'mismatch' | 'weak' | 'selectRole' | ''>('')
+const error = computed(() => (errorKey.value ? t(`humanAgents.userForm.errors.${errorKey.value}`) : ''))
 const roles = ref<Role[]>([])
 const selectedRole = ref(props.user?.role?.id || '')
 const loadingRoles = ref(false)
@@ -90,14 +95,14 @@ const handlePasswordInput = (password: string) => {
     passwordTouched.value = true
   }
   passwordStrength.value = validatePassword(password)
-  error.value = ''
+  errorKey.value = ''
 }
 
 const handleConfirmPasswordInput = () => {
   if (confirmPassword.value && password.value !== confirmPassword.value) {
-    error.value = 'Passwords do not match'
+    errorKey.value = 'mismatch'
   } else {
-    error.value = ''
+    errorKey.value = ''
   }
 }
 
@@ -108,8 +113,8 @@ const fetchRoles = async () => {
     syncScopeFromRole()
   } catch (err) {
     console.error('Error loading roles:', err)
-    toast.error('Error', {
-      description: 'Failed to load roles',
+    toast.error(t('humanAgents.toast.error'), {
+      description: t('humanAgents.userForm.errors.loadRoles'),
       duration: 4000,
       closeButton: true
     })
@@ -123,19 +128,19 @@ onMounted(fetchRoles)
 const handleSubmit = () => {
   if (showPasswordFields.value) {
     if (password.value !== confirmPassword.value) {
-      error.value = 'Passwords do not match'
+      errorKey.value = 'mismatch'
       return
     }
     // The initial password an admin picks clears the same bar as a reset —
     // three surfaces used to disagree on what "strong enough" meant.
     if (!meetsPasswordPolicy(passwordStrength.value)) {
-      error.value = 'Password is not strong enough'
+      errorKey.value = 'weak'
       return
     }
   }
 
   if (!selectedRole.value) {
-    error.value = 'Please select a role'
+    errorKey.value = 'selectRole'
     return
   }
 
@@ -162,7 +167,7 @@ const handleSubmit = () => {
     </div>
 
     <div class="form-group">
-      <label for="fullName">Full Name</label>
+      <label for="fullName">{{ t('humanAgents.userForm.fullName') }}</label>
       <input
         id="fullName"
         v-model="fullName"
@@ -173,7 +178,7 @@ const handleSubmit = () => {
     </div>
 
     <div class="form-group">
-      <label for="email">Email</label>
+      <label for="email">{{ t('humanAgents.userForm.email') }}</label>
       <input
         id="email"
         v-model="email"
@@ -184,7 +189,7 @@ const handleSubmit = () => {
     </div>
 
     <div class="form-group">
-      <label for="role">Role</label>
+      <label for="role">{{ t('humanAgents.userForm.role') }}</label>
       <select 
         id="role"
         v-model="selectedRole"
@@ -192,7 +197,7 @@ const handleSubmit = () => {
         class="form-input"
         :disabled="loadingRoles"
       >
-        <option value="" disabled>Select a role</option>
+        <option value="" disabled>{{ t('humanAgents.userForm.selectRole') }}</option>
         <option 
           v-for="role in roles" 
           :key="role.id" 
@@ -201,30 +206,30 @@ const handleSubmit = () => {
           {{ role.name }}
         </option>
       </select>
-      <span v-if="loadingRoles" class="loading-text">Loading roles...</span>
+      <span v-if="loadingRoles" class="loading-text">{{ t('humanAgents.userForm.loadingRoles') }}</span>
     </div>
 
     <div v-if="scopeApplies" class="form-group">
-      <label>Which chats can they see?</label>
+      <label>{{ t('humanAgents.userForm.scopeTitle') }}</label>
       <label class="checkbox-label">
         <input type="checkbox" v-model="seeAllAiChats" />
         <span>
-          All AI chats
-          <small>Conversations the AI is handling that nobody has picked up.</small>
+          {{ t('humanAgents.userForm.allAiChats') }}
+          <small>{{ t('humanAgents.userForm.allAiChatsHint') }}</small>
         </span>
       </label>
       <label class="checkbox-label">
         <input type="checkbox" v-model="seeAllOrgChats" />
         <span>
-          All chats in the organization
-          <small>Including other people's conversations — useful for covering leave.</small>
+          {{ t('humanAgents.userForm.allOrgChats') }}
+          <small>{{ t('humanAgents.userForm.allOrgChatsHint') }}</small>
         </span>
       </label>
     </div>
 
     <template v-if="showPasswordFields">
       <div class="form-group">
-        <label for="password">Password</label>
+        <label for="password">{{ t('humanAgents.userForm.password') }}</label>
         <input
           id="password"
           v-model="password"
@@ -238,7 +243,7 @@ const handleSubmit = () => {
       </div>
 
       <div class="form-group">
-        <label for="confirmPassword">Confirm Password</label>
+        <label for="confirmPassword">{{ t('humanAgents.userForm.confirmPassword') }}</label>
         <input
           id="confirmPassword"
           v-model="confirmPassword"
@@ -247,7 +252,7 @@ const handleSubmit = () => {
           class="form-input"
           autocomplete="new-password"
           @input="handleConfirmPasswordInput"
-          :class="{ 'error': error && error.includes('match') }"
+          :class="{ 'error': errorKey === 'mismatch' }"
         />
       </div>
     </template>
@@ -258,16 +263,16 @@ const handleSubmit = () => {
           type="checkbox"
           v-model="isActive"
         />
-        Active User
+        {{ t('humanAgents.userForm.active') }}
       </label>
     </div>
 
     <div class="form-actions">
       <button type="button" class="btn btn-secondary" @click="emit('cancel')">
-        Cancel
+        {{ t('common.cancel') }}
       </button>
       <button type="submit" class="btn btn-primary">
-        {{ props.user ? 'Update' : 'Create' }}
+        {{ props.user ? t('humanAgents.actions.update') : t('humanAgents.actions.create') }}
       </button>
     </div>
   </form>

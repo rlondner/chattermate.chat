@@ -1,0 +1,200 @@
+{
+  "view": {
+    "title": "Human Agents",
+    "subtitle": "The people behind your AI — who picks up when a conversation needs a human.",
+    "searchPlaceholder": "Search people…",
+    "invite": "Invite agent"
+  },
+  "tabs": {
+    "people": "People",
+    "teams": "Teams",
+    "roles": "Roles"
+  },
+  "actions": {
+    "create": "Create",
+    "update": "Update"
+  },
+  "toast": {
+    "success": "Success",
+    "error": "Error"
+  },
+  "users": {
+    "loading": "Loading people...",
+    "kpi": {
+      "teamSize": "TEAM SIZE",
+      "onlineNow": "ONLINE NOW",
+      "liveLoad": "LIVE CHAT LOAD",
+      "waitingHandoff": "WAITING HANDOFF"
+    },
+    "kpiSub": {
+      "mix": "{admins} · {agents}",
+      "admins": "{count} admin | {count} admins",
+      "agents": "{count} agent | {count} agents",
+      "available": "available for handoff",
+      "capacityUsed": "{pct}% of capacity used",
+      "oldestWaiting": "oldest waiting {minutes}m"
+    },
+    "table": {
+      "agent": "AGENT",
+      "status": "STATUS",
+      "role": "ROLE",
+      "teams": "TEAMS",
+      "liveLoad": "LIVE LOAD",
+      "resolved": "RESOLVED"
+    },
+    "label": {
+      "role": "Role",
+      "teams": "Teams",
+      "load": "Load",
+      "resolved": "Resolved"
+    },
+    "available": "Available",
+    "offline": "Offline",
+    "full": "Full",
+    "more": "More",
+    "menu": {
+      "editProfile": "Edit Profile",
+      "edit": "Edit",
+      "resetPassword": "Reset Password",
+      "delete": "Delete"
+    },
+    "empty": "No people match “{query}”.",
+    "modal": {
+      "edit": "Edit User",
+      "reset": "Reset Password",
+      "delete": "Delete User",
+      "create": "Create New User"
+    },
+    "deleteConfirm": "Are you sure you want to delete this user?",
+    "teamLimit": {
+      "title": "Team limit reached",
+      "upgrade": "Upgrade your plan to add team members.",
+      "plan": "Your plan includes {count} team member. Upgrade to add more. | Your plan includes {count} team members. Upgrade to add more."
+    },
+    "errors": {
+      "load": "Failed to load users - {reason}",
+      "update": "Failed to update user",
+      "delete": "Failed to delete user",
+      "create": "Failed to create user"
+    },
+    "toast": {
+      "updated": "User updated successfully",
+      "deleted": "User deleted successfully",
+      "created": "User created successfully",
+      "updateFailed": "Failed to update user - {reason}",
+      "deleteFailed": "Failed to delete user - {reason}",
+      "createFailed": "Failed to create user - {reason}"
+    }
+  },
+  "userForm": {
+    "fullName": "Full Name",
+    "email": "Email",
+    "role": "Role",
+    "selectRole": "Select a role",
+    "loadingRoles": "Loading roles...",
+    "scopeTitle": "Which chats can they see?",
+    "allAiChats": "All AI chats",
+    "allAiChatsHint": "Conversations the AI is handling that nobody has picked up.",
+    "allOrgChats": "All chats in the organization",
+    "allOrgChatsHint": "Including other people's conversations — useful for covering leave.",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "active": "Active User",
+    "errors": {
+      "mismatch": "Passwords do not match",
+      "weak": "Password is not strong enough",
+      "selectRole": "Please select a role",
+      "loadRoles": "Failed to load roles"
+    }
+  },
+  "reset": {
+    "intro": "Set a new password for {name} ({email}). They aren't notified — share it with them directly and ask them to change it after signing in.",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm New Password",
+    "submit": "Reset Password",
+    "submitting": "Resetting..."
+  },
+  "groups": {
+    "loading": "Loading groups...",
+    "online": "{count} online",
+    "noDescription": "No description",
+    "agentCount": "{count} agent | {count} agents",
+    "manage": "Manage",
+    "editTitle": "Edit team",
+    "deleteTitle": "Delete team",
+    "createTitle": "Create a team",
+    "createSub": "Group agents by skill or channel",
+    "modal": {
+      "create": "Create Group",
+      "edit": "Edit Group",
+      "members": "Manage Members",
+      "delete": "Delete Group"
+    },
+    "deleteConfirm": "Are you sure you want to delete \"{name}\"?",
+    "cannotUndo": "This action cannot be undone.",
+    "form": {
+      "name": "Name",
+      "description": "Description"
+    },
+    "errors": {
+      "load": "Failed to load groups"
+    },
+    "toast": {
+      "usersLoadFailed": "Error loading users",
+      "created": "Group created successfully",
+      "createFailed": "Failed to create group",
+      "updated": "Group updated successfully",
+      "updateFailed": "Failed to update group",
+      "addFailed": "Failed to add member",
+      "removeFailed": "Failed to remove member",
+      "deleted": "Group deleted successfully",
+      "deleteFailed": "Failed to delete group"
+    }
+  },
+  "roles": {
+    "loading": "Loading roles...",
+    "locked": {
+      "title": "Role Management",
+      "badge": "Premium Feature",
+      "description": "Unlock advanced role management to control user permissions, create custom roles, and manage team access levels.",
+      "customRoles": "Custom Roles",
+      "customRolesDesc": "Create and manage custom user roles",
+      "permissionControl": "Permission Control",
+      "permissionControlDesc": "Fine-grained access control management"
+    },
+    "default": "Default",
+    "noDescription": "No description",
+    "permissionsLabel": "PERMISSIONS",
+    "editPermissions": "Edit permissions",
+    "cannotEditDefault": "Cannot edit default role",
+    "deleteRole": "Delete role",
+    "createCustom": "Create a custom role",
+    "createCustomDesc": "Pick exactly which permissions a group of agents gets",
+    "modal": {
+      "create": "Create Role",
+      "edit": "Edit Role",
+      "delete": "Delete Role"
+    },
+    "deleteConfirm": "Are you sure you want to delete \"{name}\"?",
+    "cannotUndo": "This action cannot be undone.",
+    "deleting": "Deleting...",
+    "form": {
+      "name": "Name",
+      "description": "Description",
+      "permissions": "Permissions",
+      "loadingPermissions": "Loading permissions..."
+    },
+    "errors": {
+      "load": "Failed to load roles",
+      "loadPermissions": "Failed to load permissions",
+      "selectPermission": "Please select at least one permission"
+    },
+    "toast": {
+      "created": "Role created successfully",
+      "createFailed": "Failed to create role",
+      "updated": "Role updated successfully",
+      "updateFailed": "Failed to update role",
+      "deleted": "Role deleted successfully"
+    }
+  }
+}

@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts">
 import { onMounted, ref, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import Modal from '@/components/common/Modal.vue'
 import RoleForm from './RoleForm.vue'
 import type { Role } from '@/types/user'
@@ -23,6 +24,8 @@ import { useRoles } from '@/composables/useRoles'
 import { useSubscriptionStorage } from '@/utils/storage'
 import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
 import { useUpgradePlan } from '@/composables/useUpgradePlan'
+
+const { t } = useI18n()
 
 const { upgradeText: lockUpgradeText } = useUpgradePlan('role')
 
@@ -126,16 +129,15 @@ onMounted(() => {
               <font-awesome-icon icon="fa-solid fa-users-gear" class="locked-icon" />
             </div>
           </div>
-          <h2>Role Management</h2>
+          <h2>{{ t('humanAgents.roles.locked.title') }}</h2>
           <div class="locked-badge">
             <font-awesome-icon icon="fa-solid fa-lock" class="badge-icon" />
-            <span>Premium Feature</span>
+            <span>{{ t('humanAgents.roles.locked.badge') }}</span>
           </div>
         </div>
         
         <p class="locked-description">
-          Unlock advanced role management to control user permissions, 
-          create custom roles, and manage team access levels.
+          {{ t('humanAgents.roles.locked.description') }}
         </p>
         
         <div class="locked-features">
@@ -144,8 +146,8 @@ onMounted(() => {
               <font-awesome-icon icon="fa-solid fa-user-shield" class="feature-icon" />
             </div>
             <div class="feature-content">
-              <span class="feature-title">Custom Roles</span>
-              <span class="feature-desc">Create and manage custom user roles</span>
+              <span class="feature-title">{{ t('humanAgents.roles.locked.customRoles') }}</span>
+              <span class="feature-desc">{{ t('humanAgents.roles.locked.customRolesDesc') }}</span>
             </div>
           </div>
           <div class="feature-item">
@@ -153,8 +155,8 @@ onMounted(() => {
               <font-awesome-icon icon="fa-solid fa-key" class="feature-icon" />
             </div>
             <div class="feature-content">
-              <span class="feature-title">Permission Control</span>
-              <span class="feature-desc">Fine-grained access control management</span>
+              <span class="feature-title">{{ t('humanAgents.roles.locked.permissionControl') }}</span>
+              <span class="feature-desc">{{ t('humanAgents.roles.locked.permissionControlDesc') }}</span>
             </div>
           </div>
         </div>
@@ -175,7 +177,7 @@ onMounted(() => {
         {{ error }}
       </div>
 
-      <div v-if="loading" class="loading">Loading roles...</div>
+      <div v-if="loading" class="loading">{{ t('humanAgents.roles.loading') }}</div>
 
       <div v-else class="roles-grid">
         <div
@@ -185,15 +187,15 @@ onMounted(() => {
         >
           <div class="role-card__header">
             <h3 class="role-card__name">{{ role.name }}</h3>
-            <span v-if="role.is_default" class="role-card__badge">Default</span>
+            <span v-if="role.is_default" class="role-card__badge">{{ t('humanAgents.roles.default') }}</span>
           </div>
 
           <p class="role-card__desc" :class="{ 'is-muted': !role.description }">
-            {{ role.description || 'No description' }}
+            {{ role.description || t('humanAgents.roles.noDescription') }}
           </p>
 
           <template v-if="role.permissions?.length">
-            <div class="role-card__perm-label">PERMISSIONS</div>
+            <div class="role-card__perm-label">{{ t('humanAgents.roles.permissionsLabel') }}</div>
             <div class="role-card__perm-chips">
               <span
                 v-for="permission in role.permissions"
@@ -209,9 +211,9 @@ onMounted(() => {
             class="role-card__edit"
             @click="handleEditRole(role)"
             :disabled="role.is_default"
-            :title="role.is_default ? 'Cannot edit default role' : ''"
+            :title="role.is_default ? t('humanAgents.roles.cannotEditDefault') : ''"
           >
-            Edit permissions
+            {{ t('humanAgents.roles.editPermissions') }}
           </button>
 
           <button
@@ -219,7 +221,7 @@ onMounted(() => {
             class="role-card__delete"
             @click="handleDeleteRole(role)"
           >
-            Delete role
+            {{ t('humanAgents.roles.deleteRole') }}
           </button>
         </div>
 
@@ -230,15 +232,15 @@ onMounted(() => {
               <path d="M12 5v14M5 12h14" />
             </svg>
           </div>
-          <div class="role-card-add__title">Create a custom role</div>
-          <div class="role-card-add__desc">Pick exactly which permissions a group of agents gets</div>
+          <div class="role-card-add__title">{{ t('humanAgents.roles.createCustom') }}</div>
+          <div class="role-card-add__desc">{{ t('humanAgents.roles.createCustomDesc') }}</div>
         </button>
       </div>
 
       <!-- Create/Edit Role Modal -->
       <Modal v-if="showCreateModal || showEditModal"
              @close="showCreateModal ? (showCreateModal = false) : (showEditModal = false)">
-        <template #title>{{ showCreateModal ? 'Create Role' : 'Edit Role' }}</template>
+        <template #title>{{ showCreateModal ? t('humanAgents.roles.modal.create') : t('humanAgents.roles.modal.edit') }}</template>
         <template #content>
           <RoleForm
             :role="selectedRole"
@@ -250,24 +252,24 @@ onMounted(() => {
 
       <!-- Delete Confirmation Modal -->
       <Modal v-if="showDeleteModal" @close="showDeleteModal = false">
-        <template #title>Delete Role</template>
+        <template #title>{{ t('humanAgents.roles.modal.delete') }}</template>
         <template #content>
           <div class="delete-confirmation">
             <div v-if="deleteError" class="error-message">
               {{ deleteError }}
             </div>
-            <p>Are you sure you want to delete "{{ selectedRole?.name }}"?</p>
-            <p class="warning">This action cannot be undone.</p>
+            <p>{{ t('humanAgents.roles.deleteConfirm', { name: selectedRole?.name ?? '' }) }}</p>
+            <p class="warning">{{ t('humanAgents.roles.cannotUndo') }}</p>
             <div class="form-actions">
               <button class="btn btn-secondary" @click="showDeleteModal = false">
-                Cancel
+                {{ t('common.cancel') }}
               </button>
               <button
                 class="btn btn-danger"
                 @click="deleteRoleAndNotify"
                 :disabled="loading"
               >
-                {{ loading ? 'Deleting...' : 'Delete' }}
+                {{ loading ? t('humanAgents.roles.deleting') : t('common.delete') }}
               </button>
             </div>
           </div>

@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import type { ChatScopeFields, User } from '@/types/user'
 import { listUsers, createUser, updateUser, deleteUser, resetUserPassword } from '@/services/users'
 import { toast } from 'vue-sonner'
@@ -24,7 +24,12 @@ import { apiErrorMessage } from '@/i18n/apiErrors'
 export function useUsers() {
   const users = ref<User[]>([])
   const loading = ref(false)
-  const error = ref<string | null>(null)
+  // The failure is kept as a key plus parameters and translated on read,
+  // so a live language switch re-translates a message already on screen.
+  const errorState = ref<{ key: string; params?: Record<string, unknown> } | null>(null)
+  const error = computed<string | null>(() =>
+    errorState.value ? i18n.global.t(errorState.value.key, errorState.value.params ?? {}) : null,
+  )
   const showEditModal = ref(false)
   const showDeleteModal = ref(false)
   const selectedUser = ref<User | null>(null)
@@ -37,8 +42,8 @@ export function useUsers() {
       loading.value = true
       users.value = await listUsers()
     } catch (err: any) {
-      error.value = 'Failed to load users - ' + err.response.data.detail
-      console.error('Error loading users:', err.response.data.detail)
+      errorState.value = { key: 'humanAgents.users.errors.load', params: { reason: apiErrorMessage(err, 'errors.fallback.tryAgain') } }
+      console.error('Error loading users:', err?.response?.data?.detail)
     } finally {
       loading.value = false
     }
@@ -54,7 +59,7 @@ export function useUsers() {
 
     try {
       loading.value = true
-      error.value = null
+      errorState.value = null
       const updatedUser = await updateUser(selectedUser.value.id, userData)
       
       // Update local users list
@@ -65,16 +70,16 @@ export function useUsers() {
       
       showEditModal.value = false
       selectedUser.value = null
-      toast.success('Success', {
-        description: 'User updated successfully',
+      toast.success(i18n.global.t('humanAgents.toast.success'), {
+        description: i18n.global.t('humanAgents.users.toast.updated'),
         duration: 4000,
         closeButton: true
       })
     } catch (err: any) {
-      error.value = 'Failed to update user'
-      console.error('Error updating user:', err.response.data.detail)
-      toast.error('Error', {
-        description: 'Failed to update user - ' + err.response.data.detail,
+      errorState.value = { key: 'humanAgents.users.errors.update' }
+      console.error('Error updating user:', err?.response?.data?.detail)
+      toast.error(i18n.global.t('humanAgents.toast.error'), {
+        description: i18n.global.t('humanAgents.users.toast.updateFailed', { reason: apiErrorMessage(err, 'errors.fallback.tryAgain') }),
         duration: 4000,
         closeButton: true
       })
@@ -93,7 +98,7 @@ export function useUsers() {
 
     try {
       resettingPassword.value = true
-      error.value = null
+      errorState.value = null
       await resetUserPassword(selectedUser.value.id, newPassword)
 
       showResetPasswordModal.value = false
@@ -110,7 +115,7 @@ export function useUsers() {
       // (a documented English exception). Other failures are mapped to the active language.
       const validationMessage = Array.isArray(detail) ? detail[0]?.msg : undefined
       const description = validationMessage ?? (detail ? apiErrorMessage(err, 'errors.fallback.resetPassword') : undefined)
-      error.value = i18n.global.t('auth.adminReset.failed')
+      errorState.value = { key: 'auth.adminReset.failed' }
       // Never the raw axios error: its `config.data` carries the plaintext
       // password, which would land in the browser console on a network failure.
       console.error('Error resetting password:', validationMessage ?? (typeof detail === 'string' ? detail : undefined) ?? err.message)
@@ -136,7 +141,7 @@ export function useUsers() {
 
     try {
       loading.value = true
-      error.value = null
+      errorState.value = null
       await deleteUser(selectedUser.value.id)
       
       // Remove user from local list
@@ -144,16 +149,16 @@ export function useUsers() {
       
       showDeleteModal.value = false
       selectedUser.value = null
-      toast.success('Success', {
-        description: 'User deleted successfully',
+      toast.success(i18n.global.t('humanAgents.toast.success'), {
+        description: i18n.global.t('humanAgents.users.toast.deleted'),
         duration: 4000,
         closeButton: true
       })
     } catch (err: any) {
-      error.value = 'Failed to delete user'
-      console.error('Error deleting user:', err.response.data.detail)
-      toast.error('Error', {
-        description: 'Failed to delete user - ' + err.response.data.detail,
+      errorState.value = { key: 'humanAgents.users.errors.delete' }
+      console.error('Error deleting user:', err?.response?.data?.detail)
+      toast.error(i18n.global.t('humanAgents.toast.error'), {
+        description: i18n.global.t('humanAgents.users.toast.deleteFailed', { reason: apiErrorMessage(err, 'errors.fallback.tryAgain') }),
         duration: 4000,
         closeButton: true
       })
@@ -165,20 +170,20 @@ export function useUsers() {
   const handleCreateUser = async (userData: Partial<User> & ChatScopeFields & { password?: string }) => {
     try {
       loading.value = true
-      error.value = null
+      errorState.value = null
       const newUser = await createUser(userData)
       users.value.unshift(newUser) // Add to start of list
       showCreateModal.value = false
-      toast.success('Success', {
-        description: 'User created successfully',
+      toast.success(i18n.global.t('humanAgents.toast.success'), {
+        description: i18n.global.t('humanAgents.users.toast.created'),
         duration: 4000,
         closeButton: true
       })
     } catch (err: any) {
-      error.value = 'Failed to create user'
-      console.error('Error creating user:', err.response.data.detail)
-      toast.error('Error', {
-        description: 'Failed to create user - ' + err.response.data.detail,
+      errorState.value = { key: 'humanAgents.users.errors.create' }
+      console.error('Error creating user:', err?.response?.data?.detail)
+      toast.error(i18n.global.t('humanAgents.toast.error'), {
+        description: i18n.global.t('humanAgents.users.toast.createFailed', { reason: apiErrorMessage(err, 'errors.fallback.tryAgain') }),
         duration: 4000,
         closeButton: true
       })

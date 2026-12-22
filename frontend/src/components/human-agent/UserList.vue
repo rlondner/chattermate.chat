@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts">
 import { onMounted, ref, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { User } from '@/types/user'
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue'
 import { EllipsisVerticalIcon } from '@heroicons/vue/24/outline'
@@ -31,6 +32,8 @@ import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
 import { getTeamOverview } from '@/services/users'
 import { resolveUploadUrl } from '@/config/api'
 import type { TeamKpis, TeamAgentStats } from '@/services/users'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   searchQuery?: string
@@ -72,8 +75,8 @@ const currentUserCount = computed(() => users.value.filter(user => user.is_activ
 const maxUsers = computed(() => (currentSubscription.value ? subscriptionStorage.getFeatureLimit('max_users') : null))
 const teamLimitText = computed(() =>
   maxUsers.value === null
-    ? 'Upgrade your plan to add team members.'
-    : `Your plan includes ${maxUsers.value} team member${maxUsers.value === 1 ? '' : 's'}. Upgrade to add more.`
+    ? t('humanAgents.users.teamLimit.upgrade')
+    : t('humanAgents.users.teamLimit.plan', { count: maxUsers.value }, maxUsers.value)
 )
 
 // Check if user creation is locked due to limits (only if enterprise module exists)
@@ -233,27 +236,30 @@ const displayKpis = computed(() => {
     const pct = k.total_capacity > 0 ? Math.round((k.active_chats / k.total_capacity) * 100) : 0
     return [
       {
-        label: 'TEAM SIZE',
+        label: t('humanAgents.users.kpi.teamSize'),
         value: String(k.team_size),
-        sub: `${k.admins} admins · ${k.agents} agents`,
+        sub: t('humanAgents.users.kpiSub.mix', {
+          admins: t('humanAgents.users.kpiSub.admins', { count: k.admins }, k.admins),
+          agents: t('humanAgents.users.kpiSub.agents', { count: k.agents }, k.agents),
+        }),
         color: 'var(--c-online)',
       },
       {
-        label: 'ONLINE NOW',
+        label: t('humanAgents.users.kpi.onlineNow'),
         value: String(k.online_now),
-        sub: 'available for handoff',
+        sub: t('humanAgents.users.kpiSub.available'),
         color: 'var(--accent-ink)',
       },
       {
-        label: 'LIVE CHAT LOAD',
+        label: t('humanAgents.users.kpi.liveLoad'),
         value: `${k.active_chats} / ${k.total_capacity}`,
-        sub: `${pct}% of capacity used`,
+        sub: t('humanAgents.users.kpiSub.capacityUsed', { pct }),
         color: 'var(--c-pro)',
       },
       {
-        label: 'WAITING HANDOFF',
+        label: t('humanAgents.users.kpi.waitingHandoff'),
         value: String(k.waiting_handoff),
-        sub: `oldest waiting ${k.oldest_wait_minutes}m`,
+        sub: t('humanAgents.users.kpiSub.oldestWaiting', { minutes: k.oldest_wait_minutes }),
         color: 'var(--c-coral)',
       },
     ]
@@ -351,7 +357,7 @@ onMounted(async () => {
       {{ error }}
     </div>
 
-    <div v-if="loading && rows.length === 0" class="loading">Loading people...</div>
+    <div v-if="loading && rows.length === 0" class="loading">{{ t('humanAgents.users.loading') }}</div>
 
     <template v-else>
       <!-- KPI strip -->
@@ -366,12 +372,12 @@ onMounted(async () => {
       <!-- Agents table -->
       <div class="people-table">
         <div class="table-head rcards-head">
-          <div class="th th-agent">AGENT</div>
-          <div class="th">STATUS</div>
-          <div class="th">ROLE</div>
-          <div class="th">TEAMS</div>
-          <div class="th">LIVE LOAD</div>
-          <div class="th th-center">RESOLVED</div>
+          <div class="th th-agent">{{ t('humanAgents.users.table.agent') }}</div>
+          <div class="th">{{ t('humanAgents.users.table.status') }}</div>
+          <div class="th">{{ t('humanAgents.users.table.role') }}</div>
+          <div class="th">{{ t('humanAgents.users.table.teams') }}</div>
+          <div class="th">{{ t('humanAgents.users.table.liveLoad') }}</div>
+          <div class="th th-center">{{ t('humanAgents.users.table.resolved') }}</div>
           <div class="th"></div>
         </div>
 
@@ -407,13 +413,13 @@ onMounted(async () => {
           <div class="rcards-badge">
             <span class="status-pill" :class="row.is_online ? 'online' : 'offline'">
               <span class="pill-dot"></span>
-              {{ row.is_online ? 'Available' : 'Offline' }}
+              {{ row.is_online ? t('humanAgents.users.available') : t('humanAgents.users.offline') }}
             </span>
           </div>
 
           <!-- ROLE -->
           <div class="rcards-meta">
-            <span class="rcards-label">Role</span>
+            <span class="rcards-label">{{ t('humanAgents.users.label.role') }}</span>
             <span class="role-badge2" :class="{ admin: row.is_admin }">
               {{ row.role || '—' }}
             </span>
@@ -421,16 +427,16 @@ onMounted(async () => {
 
           <!-- TEAMS -->
           <div class="cell-teams rcards-meta">
-            <span class="rcards-label">Teams</span>
+            <span class="rcards-label">{{ t('humanAgents.users.label.teams') }}</span>
             <template v-if="row.groups.length">
-              <span v-for="(t, i) in row.groups" :key="i" class="team-chip">{{ t }}</span>
+              <span v-for="(team, i) in row.groups" :key="i" class="team-chip">{{ team }}</span>
             </template>
             <span v-else class="dash">—</span>
           </div>
 
           <!-- LIVE LOAD -->
           <div class="rcards-meta">
-            <span class="rcards-label">Load</span>
+            <span class="rcards-label">{{ t('humanAgents.users.label.load') }}</span>
             <span v-if="!row.capacity" class="load-dash">—</span>
             <div v-else class="load">
               <div class="pips">
@@ -445,36 +451,36 @@ onMounted(async () => {
                 class="load-label"
                 :style="{ color: row.active_chats >= row.capacity ? 'var(--c-warn)' : 'var(--muted)' }"
               >
-                {{ row.active_chats >= row.capacity ? 'Full' : `${row.active_chats}/${row.capacity}` }}
+                {{ row.active_chats >= row.capacity ? t('humanAgents.users.full') : `${row.active_chats}/${row.capacity}` }}
               </span>
             </div>
           </div>
 
           <!-- RESOLVED -->
           <div class="cell-resolved rcards-meta">
-            <span class="rcards-label">Resolved</span>
+            <span class="rcards-label">{{ t('humanAgents.users.label.resolved') }}</span>
             <span class="rcards-value">{{ row.resolved_chats }}</span>
           </div>
 
           <!-- MENU -->
           <Menu as="div" class="row-menu">
-            <MenuButton class="menu-btn" title="More">
+            <MenuButton class="menu-btn" :title="t('humanAgents.users.more')">
               <EllipsisVerticalIcon class="h-4 w-4" />
             </MenuButton>
             <MenuItems class="menu-items">
               <MenuItem v-slot="{ active }">
                 <button :class="['menu-item', { active }]" @click="onEditRow(row)">
-                  {{ row.id === currentUser?.id ? 'Edit Profile' : 'Edit' }}
+                  {{ row.id === currentUser?.id ? t('humanAgents.users.menu.editProfile') : t('humanAgents.users.menu.edit') }}
                 </button>
               </MenuItem>
               <MenuItem v-if="row.id !== currentUser?.id" v-slot="{ active }">
                 <button :class="['menu-item', { active }]" @click="onResetPasswordRow(row)">
-                  Reset Password
+                  {{ t('humanAgents.users.menu.resetPassword') }}
                 </button>
               </MenuItem>
               <MenuItem v-if="row.id !== currentUser?.id" v-slot="{ active }">
                 <button :class="['menu-item', { active }]" @click="onDeleteRow(row)">
-                  Delete
+                  {{ t('humanAgents.users.menu.delete') }}
                 </button>
               </MenuItem>
             </MenuItems>
@@ -482,14 +488,14 @@ onMounted(async () => {
         </div>
 
         <div v-if="filteredRows.length === 0" class="empty-row">
-          No people match “{{ props.searchQuery }}”.
+          {{ t('humanAgents.users.empty', { query: props.searchQuery ?? '' }) }}
         </div>
       </div>
     </template>
 
     <!-- Edit User Modal -->
     <Modal v-if="showEditModal" persistent @close="showEditModal = false">
-      <template #title>Edit User</template>
+      <template #title>{{ t('humanAgents.users.modal.edit') }}</template>
       <template #content>
         <UserForm 
           :user="selectedUser"
@@ -501,7 +507,7 @@ onMounted(async () => {
 
     <!-- Reset Password Modal -->
     <Modal v-if="showResetPasswordModal && selectedUser" persistent @close="showResetPasswordModal = false">
-      <template #title>Reset Password</template>
+      <template #title>{{ t('humanAgents.users.modal.reset') }}</template>
       <template #content>
         <ResetPasswordForm
           :user="selectedUser"
@@ -514,21 +520,21 @@ onMounted(async () => {
 
     <!-- Delete Confirmation Modal -->
     <Modal v-if="showDeleteModal" @close="showDeleteModal = false">
-      <template #title>Delete User</template>
+      <template #title>{{ t('humanAgents.users.modal.delete') }}</template>
       <template #content>
-        <p>Are you sure you want to delete this user?</p>
+        <p>{{ t('humanAgents.users.deleteConfirm') }}</p>
         <div class="modal-actions">
           <button
             class="btn btn-danger"
             @click="confirmDeleteUserAndNotify"
           >
-            Delete
+            {{ t('common.delete') }}
           </button>
           <button 
             class="btn btn-secondary" 
             @click="showDeleteModal = false"
           >
-            Cancel
+            {{ t('common.cancel') }}
           </button>
         </div>
       </template>
@@ -536,7 +542,7 @@ onMounted(async () => {
 
     <!-- Create User Modal -->
     <Modal v-if="showCreateModal" persistent @close="showCreateModal = false">
-      <template #title>Create New User</template>
+      <template #title>{{ t('humanAgents.users.modal.create') }}</template>
       <template #content>
         <UserForm
           @submit="handleCreateUserAndNotify"
@@ -547,7 +553,7 @@ onMounted(async () => {
 
     <UpgradeModal
       v-if="hasEnterpriseModule && showUpgradeModal"
-      title="Team limit reached"
+      :title="t('humanAgents.users.teamLimit.title')"
       :description="teamLimitText"
       @close="closeUpgradeModal"
       @upgrade="handleUpgrade"

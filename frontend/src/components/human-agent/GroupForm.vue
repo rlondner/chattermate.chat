@@ -16,7 +16,10 @@ limitations under the License.
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { UserGroup } from '@/types/user'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   group?: UserGroup | null
@@ -40,7 +43,7 @@ const handleSubmit = () => {
 <template>
   <form @submit.prevent="handleSubmit" class="group-form">
     <div class="form-group">
-      <label for="name">Name</label>
+      <label for="name">{{ t('humanAgents.groups.form.name') }}</label>
       <input
         id="name"
         v-model="formData.name"
@@ -51,7 +54,7 @@ const handleSubmit = () => {
     </div>
 
     <div class="form-group">
-      <label for="description">Description</label>
+      <label for="description">{{ t('humanAgents.groups.form.description') }}</label>
       <textarea
         id="description"
         v-model="formData.description"
@@ -62,10 +65,10 @@ const handleSubmit = () => {
 
     <div class="form-actions">
       <button type="button" class="btn btn-secondary" @click="emit('cancel')">
-        Cancel
+        {{ t('common.cancel') }}
       </button>
       <button type="submit" class="btn btn-primary">
-        {{ props.group ? 'Update' : 'Create' }}
+        {{ props.group ? t('humanAgents.actions.update') : t('humanAgents.actions.create') }}
       </button>
     </div>
   </form>

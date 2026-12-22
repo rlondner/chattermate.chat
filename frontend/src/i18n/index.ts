@@ -16,6 +16,7 @@ import enAgentCustomization from '@/locales/en/agentCustomization.json'
 import enAgentActions from '@/locales/en/agentActions.json'
 import enAgentTools from '@/locales/en/agentTools.json'
 import enAiSetup from '@/locales/en/aiSetup.json'
+import enHumanAgents from '@/locales/en/humanAgents.json'
 import { normalizeLocale, resolveLocale, type Locale } from './locale'
 import { primevueEn, primevueFr } from './primevue-fr'
 
@@ -43,6 +44,7 @@ const en = {
   agentActions: enAgentActions,
   agentTools: enAgentTools,
   aiSetup: enAiSetup,
+  humanAgents: enHumanAgents,
 }
 type Messages = typeof en
 

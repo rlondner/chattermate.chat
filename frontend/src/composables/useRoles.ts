@@ -15,20 +15,27 @@ limitations under the License.
 */
 
 import { apiErrorMessage } from '@/i18n/apiErrors'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import type { Role } from '@/types/user'
 import { listRoles, createRole, updateRole, deleteRole } from '@/services/roles'
 import { toast } from 'vue-sonner'
+import { i18n } from '@/i18n'
+
+const t = (key: string) => i18n.global.t(key)
 
 export function useRoles() {
   const roles = ref<Role[]>([])
   const loading = ref(false)
-  const error = ref('')
+  // A key, translated on read so a live language switch re-translates it
+  const errorKey = ref('')
+  const error = computed(() => (errorKey.value ? t(errorKey.value) : ''))
   const showCreateModal = ref(false)
   const showEditModal = ref(false)
   const showDeleteModal = ref(false)
   const selectedRole = ref<Role | null>(null)
-  const deleteError = ref('')
+  // The failed delete is kept (not its text) and re-translated on read
+  const deleteFailure = ref<unknown>(null)
+  const deleteError = computed(() => (deleteFailure.value ? apiErrorMessage(deleteFailure.value, 'errors.fallback.deleteRole') : ''))
 
   const openCreateModal = () => {
     selectedRole.value = null
@@ -41,7 +48,7 @@ export function useRoles() {
       roles.value = await listRoles()
     } catch (err) {
       console.error('Failed to load roles:', err)
-      error.value = 'Failed to load roles'
+      errorKey.value = 'humanAgents.roles.errors.load'
     } finally {
       loading.value = false
     }
@@ -54,13 +61,13 @@ export function useRoles() {
       const newRole = await createRole(roleData)
       roles.value.unshift(newRole)
       showCreateModal.value = false
-      toast.success('Role created successfully', {
+      toast.success(t('humanAgents.roles.toast.created'), {
         duration: 4000,
         closeButton: true
       })
     } catch (err) {
       console.error('Error creating role:', err)
-      toast.error('Failed to create role', {
+      toast.error(t('humanAgents.roles.toast.createFailed'), {
         duration: 4000,
         closeButton: true
       })
@@ -86,13 +93,13 @@ export function useRoles() {
         roles.value[index] = updatedRole
       }
       showEditModal.value = false
-      toast.success('Role updated successfully', {
+      toast.success(t('humanAgents.roles.toast.updated'), {
         duration: 4000,
         closeButton: true
       })
     } catch (err) {
       console.error('Error updating role:', err)
-      toast.error('Failed to update role', {
+      toast.error(t('humanAgents.roles.toast.updateFailed'), {
         duration: 4000,
         closeButton: true
       })
@@ -104,7 +111,7 @@ export function useRoles() {
   const handleDeleteRole = (role: Role) => {
     selectedRole.value = role
     showDeleteModal.value = true
-    deleteError.value = ''
+    deleteFailure.value = null
   }
 
   const confirmDeleteRole = async () => {
@@ -112,17 +119,17 @@ export function useRoles() {
 
     try {
       loading.value = true
-      deleteError.value = ''
+      deleteFailure.value = null
       await deleteRole(selectedRole.value.id)
       roles.value = roles.value.filter(r => r.id !== selectedRole.value?.id)
       showDeleteModal.value = false
-      toast.success('Role deleted successfully', {
+      toast.success(t('humanAgents.roles.toast.deleted'), {
         duration: 4000,
         closeButton: true
       })
     } catch (err: any) {
       console.error('Error deleting role:', err)
-      deleteError.value = apiErrorMessage(err, 'errors.fallback.deleteRole')
+      deleteFailure.value = err ?? true
     } finally {
       loading.value = false
     }

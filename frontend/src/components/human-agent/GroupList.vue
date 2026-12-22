@@ -16,10 +16,13 @@ limitations under the License.
 
 <script setup lang="ts">
 import { onMounted, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import Modal from '@/components/common/Modal.vue'
 import GroupForm from './GroupForm.vue'
 import { useGroups } from '@/composables/useGroups'
 import type { User, UserGroup } from '@/types/user'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   searchQuery?: string
@@ -108,7 +111,7 @@ onMounted(fetchGroups)
       {{ error }}
     </div>
 
-    <div v-if="loading" class="loading">Loading groups...</div>
+    <div v-if="loading" class="loading">{{ t('humanAgents.groups.loading') }}</div>
 
     <div v-else class="teams-grid">
       <div v-for="group in filteredGroups" :key="group.id" class="team-card">
@@ -116,12 +119,12 @@ onMounted(fetchGroups)
           <div class="team-name">{{ group.name }}</div>
           <span class="online-badge" :class="{ active: onlineCount(group) > 0 }">
             <span class="online-dot"></span>
-            <span class="online-text">{{ onlineCount(group) }} online</span>
+            <span class="online-text">{{ t('humanAgents.groups.online', { count: onlineCount(group) }) }}</span>
           </span>
         </div>
 
         <p v-if="group.description" class="team-desc">{{ group.description }}</p>
-        <p v-else class="team-desc no-desc">No description</p>
+        <p v-else class="team-desc no-desc">{{ t('humanAgents.groups.noDescription') }}</p>
 
         <div class="card-footer">
           <div class="members">
@@ -137,16 +140,16 @@ onMounted(fetchGroups)
               </div>
             </div>
             <span class="member-count">
-              {{ memberCount(group) }} {{ memberCount(group) === 1 ? 'agent' : 'agents' }}
+              {{ t('humanAgents.groups.agentCount', { count: memberCount(group) }, memberCount(group)) }}
             </span>
           </div>
-          <button class="manage-btn" @click="handleManageMembers(group)">Manage</button>
+          <button class="manage-btn" @click="handleManageMembers(group)">{{ t('humanAgents.groups.manage') }}</button>
         </div>
 
         <!-- Hidden edit/delete affordances preserved on the card via context actions -->
         <div class="card-actions">
-          <button class="card-action" title="Edit team" @click="handleEditGroup(group)">Edit</button>
-          <button class="card-action delete" title="Delete team" @click="handleDeleteGroup(group)">Delete</button>
+          <button class="card-action" :title="t('humanAgents.groups.editTitle')" @click="handleEditGroup(group)">{{ t('common.edit') }}</button>
+          <button class="card-action delete" :title="t('humanAgents.groups.deleteTitle')" @click="handleDeleteGroup(group)">{{ t('common.delete') }}</button>
         </div>
       </div>
 
@@ -158,14 +161,14 @@ onMounted(fetchGroups)
             <path d="M12 5v14M5 12h14" />
           </svg>
         </span>
-        <span class="create-title">Create a team</span>
-        <span class="create-sub">Group agents by skill or channel</span>
+        <span class="create-title">{{ t('humanAgents.groups.createTitle') }}</span>
+        <span class="create-sub">{{ t('humanAgents.groups.createSub') }}</span>
       </button>
     </div>
 
     <!-- Create Group Modal -->
     <Modal v-if="showCreateModal" @close="showCreateModal = false">
-      <template #title>Create Group</template>
+      <template #title>{{ t('humanAgents.groups.modal.create') }}</template>
       <template #content>
         <GroupForm
           @submit="onCreateGroup"
@@ -176,7 +179,7 @@ onMounted(fetchGroups)
 
     <!-- Edit Group Modal -->
     <Modal v-if="showEditModal" @close="showEditModal = false">
-      <template #title>Edit Group</template>
+      <template #title>{{ t('humanAgents.groups.modal.edit') }}</template>
       <template #content>
         <GroupForm
           :group="selectedGroup"
@@ -188,7 +191,7 @@ onMounted(fetchGroups)
 
     <!-- Manage Members Modal -->
     <Modal v-if="showMembersModal" @close="showMembersModal = false">
-      <template #title>Manage Members</template>
+      <template #title>{{ t('humanAgents.groups.modal.members') }}</template>
       <template #content>
         <div class="members-list">
           <div v-for="user in users" :key="user.id" class="member-item">
@@ -211,17 +214,17 @@ onMounted(fetchGroups)
 
     <!-- Delete Confirmation Modal -->
     <Modal v-if="showDeleteModal" @close="showDeleteModal = false">
-      <template #title>Delete Group</template>
+      <template #title>{{ t('humanAgents.groups.modal.delete') }}</template>
       <template #content>
         <div class="delete-confirmation">
-          <p>Are you sure you want to delete "{{ selectedGroup?.name }}"?</p>
-          <p class="warning">This action cannot be undone.</p>
+          <p>{{ t('humanAgents.groups.deleteConfirm', { name: selectedGroup?.name ?? '' }) }}</p>
+          <p class="warning">{{ t('humanAgents.groups.cannotUndo') }}</p>
           <div class="form-actions">
             <button class="btn btn-secondary" @click="showDeleteModal = false">
-              Cancel
+              {{ t('common.cancel') }}
             </button>
             <button class="btn btn-danger" @click="onDeleteConfirm">
-              Delete
+              {{ t('common.delete') }}
             </button>
           </div>
         </div>

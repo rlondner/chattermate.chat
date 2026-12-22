@@ -16,9 +16,12 @@ limitations under the License.
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { User } from '@/types/user'
 import { listGroups } from '@/services/groups'
 import type { UserGroup } from '@/types/user'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   user: User
@@ -49,7 +52,7 @@ onMounted(fetchGroups)
 
 <template>
   <div class="groups-form">
-    <div v-if="loading" class="loading">Loading groups...</div>
+    <div v-if="loading" class="loading">{{ t('humanAgents.groups.loading') }}</div>
     <div v-else class="groups-list">
       <div v-for="group in groups" :key="group.id" class="group-item">
         <label class="checkbox-label">

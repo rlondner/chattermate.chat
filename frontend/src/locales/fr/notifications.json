@@ -26,12 +26,12 @@
     "caughtUp": "Vous êtes à jour",
     "noUnread": "Aucune notification non lue.",
     "none": "Aucune notification.",
-    "deleteLabel": "Supprimer la notification : {title}"
+    "deleteLabel": "Supprimer la notification : {title}"
   },
   "prompt": {
     "label": "Activer les notifications",
     "installTitle": "Installez l’application pour recevoir les notifications",
-    "installBody": "Ajoutez d’abord ChatterMate à votre écran d’accueil : sur iPhone, les notifications push ne fonctionnent que depuis une application installée. Touchez l’icône de partage, puis « Sur l’écran d’accueil ».",
+    "installBody": "Ajoutez d’abord ChatterMate à votre écran d’accueil : sur iPhone, les notifications push ne fonctionnent que depuis une application installée. Touchez l’icône de partage, puis « Sur l’écran d’accueil ».",
     "gotIt": "Compris",
     "title": "Soyez prévenu quand un client a besoin de vous",
     "body": "Nous vous prévenons dès que l’IA vous transfère un chat, pour que personne n’attende.",
@@ -61,12 +61,12 @@
       "body": "Cet appareil ne les reçoit pas encore.",
       "short": "Les notifications ne fonctionnent pas",
       "action": "Réessayer",
-      "brave": "Dans Brave, activez « Utiliser les services Google pour la messagerie push » dans Paramètres → Confidentialité, puis réessayez."
+      "brave": "Dans Brave, activez « Utiliser les services Google pour la messagerie push » dans Paramètres → Confidentialité, puis réessayez."
     }
   },
   "unblock": {
     "title": "Réactiver les notifications",
-    "intro": "Dans {browser} :",
+    "intro": "Dans {browser} :",
     "done": "Terminé",
     "reload": "Recharger la page",
     "reloadIfNeeded": "Rechargez cette page si elles ne s’activent pas d’elles-mêmes.",
@@ -80,7 +80,7 @@
     "firefox": {
       "summary": "Cliquez sur la cloche barrée dans la barre d’adresse pour les débloquer.",
       "bell": "Cliquez sur la cloche barrée dans la barre d’adresse.",
-      "clear": "Cliquez sur × à côté de Envoyer des notifications : Bloqué.",
+      "clear": "Cliquez sur × à côté de Envoyer des notifications : Bloqué.",
       "reload": "Rechargez cette page, puis cliquez sur Activer."
     },
     "safari": {

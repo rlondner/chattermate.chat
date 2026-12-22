@@ -16,7 +16,7 @@
     "remove": "Retirer",
     "upload": "Téléverser un logo",
     "uploadHint": "PNG, WebP ou JPEG, jusqu'à 1 Mo.",
-    "noneNeedsTransparent": "« Aucun » nécessite un PNG ou un WebP transparent.",
+    "noneNeedsTransparent": "« Aucun » nécessite un PNG ou un WebP transparent.",
     "premiumLabel": "{label}, premium",
     "animationUpsell": "{label} est réservée aux offres payantes.",
     "previewRegion": "Aperçu du lanceur",
@@ -64,7 +64,7 @@
   "styles": {
     "CHATBOT": {
       "label": "Classique",
-      "description": "Le style d'origine : clair, neutre et simple."
+      "description": "Le style d'origine : clair, neutre et simple."
     },
     "ASK_ANYTHING": {
       "label": "Ask Anything",
@@ -88,11 +88,11 @@
     },
     "AURORA": {
       "label": "Aurora",
-      "description": "Le nouveau « posez-moi une question » : sombre, avec un avatar en orbe aurore lumineux."
+      "description": "Le nouveau « posez-moi une question » : sombre, avec un avatar en orbe aurore lumineux."
     },
     "SUNRISE": {
       "label": "Sunrise",
-      "description": "Lumineux, chaleureux et aéré : un thème clair avec un doux accent corail."
+      "description": "Lumineux, chaleureux et aéré : un thème clair avec un doux accent corail."
     }
   },
   "modes": {
@@ -110,7 +110,7 @@
     },
     "searchBar": {
       "label": "Barre de recherche",
-      "description": "Une barre « Posez une question » qui ouvre le panneau Ask AI."
+      "description": "Une barre « Posez une question » qui ouvre le panneau Ask AI."
     }
   },
   "sections": {
@@ -130,9 +130,9 @@
   "searchFonts": "Rechercher une police...",
   "fontSystem": "Système",
   "launcherColor": "Couleur du lanceur",
-  "hideLauncher": "Masquer le lanceur : j'utiliserai mon propre bouton",
+  "hideLauncher": "Masquer le lanceur : j'utiliserai mon propre bouton",
   "hideLauncherDesc": "Ouvrez le chat depuis n'importe quel élément avec {attr}, ou appelez {call}.",
-  "placementHint": "Comment le widget s'affiche sur votre site : prévisualisez-le directement dessus. Les options définies dans le snippet d'intégration ont priorité sur celles-ci.",
+  "placementHint": "Comment le widget s'affiche sur votre site : prévisualisez-le directement dessus. Les options définies dans le snippet d'intégration ont priorité sur celles-ci.",
   "needsAskDesign": "Disponible avec le design Ask Anything ou Aurora",
   "needsAskDesignNote": "Nécessite le design Ask Anything ou Aurora.",
   "side": "Côté",
@@ -152,10 +152,10 @@
   "bottomOffset": "Décalage du bas (px)",
   "sideOffset": "Décalage latéral (px)",
   "welcomeHeading": "Message d'accueil et actions rapides",
-  "welcomeSubtext": "Affichés {strong} : une bulle de bienvenue et des boutons d'action en un clic. Les boutons disparaissent après le premier message du visiteur.",
+  "welcomeSubtext": "Affichés {strong} : une bulle de bienvenue et des boutons d'action en un clic. Les boutons disparaissent après le premier message du visiteur.",
   "welcomeSubtextStrong": "dans le chat à son ouverture",
   "welcomeTitle": "Titre d'accueil",
-  "leaveEmptyShow": "Laissez vide pour afficher « {text} ».",
+  "leaveEmptyShow": "Laissez vide pour afficher « {text} ».",
   "welcomeSubtitle": "Sous-titre d'accueil",
   "leaveEmptyNoSubtitle": "Laissez vide pour ne pas afficher de sous-titre.",
   "welcomeMessage": "Message d'accueil",
@@ -192,8 +192,8 @@
   "collectEmail": "Recueillir l'e-mail avant le chat",
   "collectEmailDesc": "Les visiteurs indiquent leur e-mail avant de pouvoir discuter.",
   "showDisclaimer": "Afficher l'avertissement IA",
-  "showDisclaimerDesc": "Affiche « {text} » sous le chat pendant que l'IA répond.",
-  "saved": "Personnalisation enregistrée !",
+  "showDisclaimerDesc": "Affiche « {text} » sous le chat pendant que l'IA répond.",
+  "saved": "Personnalisation enregistrée !",
   "saveFailed": "Échec de l'enregistrement de la personnalisation. Veuillez réessayer.",
   "saving": "Enregistrement...",
   "saveChanges": "Enregistrer les modifications",

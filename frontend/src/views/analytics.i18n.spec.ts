@@ -199,7 +199,7 @@ describe('AnalyticsView i18n', () => {
     expect(w.text()).toContain(WEIRD)
     await w.findAll('.view-details-btn')[0].trigger('click')
     await flushPromises()
-    for (const s of ['Détails du client', 'Pris en charge par :', 'Bot IA', 'Commentaire du client :']) expect(w.text()).toContain(s)
+    for (const s of ['Détails du client', 'Pris en charge par :', 'Bot IA', 'Commentaire du client :']) expect(w.text()).toContain(s)
     expect(w.text()).toContain('Great {x} | 5%')
     expect(w.text()).toContain('05/01/2026') // numeric date, day first in French
   })
@@ -227,7 +227,7 @@ describe('AnalyticsView i18n', () => {
     expect(w.find('.status-text').text()).toBe('clôturée')
     await w.find('.view-details-btn').trigger('click')
     await flushPromises()
-    for (const s of ['Détail du sentiment de la session', 'Global :', 'Aucun contenu']) expect(w.text()).toContain(s)
+    for (const s of ['Détail du sentiment de la session', 'Global :', 'Aucun contenu']) expect(w.text()).toContain(s)
     await applyLocale('en')
     await nextTick()
     expect(w.text()).toContain('Session Sentiment Breakdown')

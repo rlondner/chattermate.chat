@@ -107,7 +107,7 @@ describe('unblock guide', () => {
   it('lists the steps in French', async () => {
     await applyLocale('fr')
     const wrapper = mount(UnblockGuide, { props: { browser: 'chrome' }, global: { stubs: { BaseModal: { template: '<div><slot /><slot name="actions" /></div>' } } } })
-    expect(wrapper.text()).toContain('Dans Chrome :')
+    expect(wrapper.text()).toContain('Dans Chrome :')
     expect(wrapper.text()).toContain('Cliquez sur l’icône à gauche de la barre d’adresse.')
     expect(wrapper.text()).toContain('Recharger la page')
   })

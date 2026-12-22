@@ -95,7 +95,7 @@ describe('auth and setup language', () => {
     expect(wrapper.find('h1').text()).toBe('Bon retour')
     expect(wrapper.text()).toContain('Se connecter avec un mot de passe')
     expect(wrapper.find('h2').text()).toBe('Un support qui apprend tout seul.')
-    expect(wrapper.text()).toContain('Vous n\'avez pas de compte ?')
+    expect(wrapper.text()).toContain('Vous n\'avez pas de compte ?')
 
     await applyLocale('en')
     await flushPromises()

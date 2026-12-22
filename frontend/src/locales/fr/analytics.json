@@ -82,14 +82,14 @@
     "perPage": "{count} par page",
     "detailsTitle": "Détails du client",
     "close": "Fermer",
-    "totalChatsLabel": "Total des conversations :",
-    "averageRating": "Note moyenne :",
-    "lastInteractionLabel": "Dernière interaction :",
+    "totalChatsLabel": "Total des conversations :",
+    "averageRating": "Note moyenne :",
+    "lastInteractionLabel": "Dernière interaction :",
     "historyTitle": "Historique des interactions et commentaires",
     "noHistory": "Aucun commentaire ni historique de notes disponible",
-    "handledBy": "Pris en charge par :",
+    "handledBy": "Pris en charge par :",
     "aiBot": "Bot IA",
-    "feedbackLabel": "Commentaire du client :",
+    "feedbackLabel": "Commentaire du client :",
     "noComment": "Aucun commentaire"
   },
   "sentiment": {
@@ -117,7 +117,7 @@
     "viewDetails": "Voir les détails",
     "detailsTitle": "Détail du sentiment de la session",
     "close": "Fermer",
-    "overall": "Global :",
+    "overall": "Global :",
     "loadingMessages": "Chargement des messages…",
     "noMessages": "Aucun message client analysé dans cette session",
     "noContent": "Aucun contenu"

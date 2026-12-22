@@ -1,6 +1,6 @@
 {
   "noKnowledge": {
-    "message": "Cet agent n'a aucune base de connaissances liée : il ne peut donner que des réponses générales.",
+    "message": "Cet agent n'a aucune base de connaissances liée : il ne peut donner que des réponses générales.",
     "action": "Ajouter des connaissances"
   },
   "upgrade": {
@@ -31,7 +31,7 @@
     "empty": "Tout site peut afficher ce widget."
   },
   "delete": {
-    "title": "Supprimer cet agent ?",
+    "title": "Supprimer cet agent ?",
     "goesHeading": "Ce qui sera supprimé",
     "staysHeading": "Ce qui est conservé",
     "loading": "Chargement",
@@ -103,7 +103,7 @@
       "description": "Guidez vos utilisateurs pas à pas dans votre application et voyez où ils abandonnent.",
       "bullets": {
         "0": "Guides pas à pas",
-        "1": "Actions « faites-le pour moi »",
+        "1": "Actions « faites-le pour moi »",
         "2": "Entonnoir d’abandon"
       }
     },
@@ -174,7 +174,7 @@
     "inboxSnooze": {
       "name": "Mise en attente",
       "title": "Débloquer la mise en attente",
-      "description": "La mise en attente n'est pas incluse dans votre offre : mettez une conversation de côté, elle revient quand le client écrit.",
+      "description": "La mise en attente n'est pas incluse dans votre offre : mettez une conversation de côté, elle revient quand le client écrit.",
       "bullets": {
         "0": "Mise en attente d'une heure, d'un jour ou d'une semaine",
         "1": "Retour anticipé quand le client écrit"
@@ -183,7 +183,7 @@
     "savedReplies": {
       "name": "Réponses enregistrées",
       "title": "Débloquer les réponses enregistrées",
-      "description": "Les réponses enregistrées ne sont pas incluses dans votre offre : répondez aux questions courantes en deux frappes.",
+      "description": "Les réponses enregistrées ne sont pas incluses dans votre offre : répondez aux questions courantes en deux frappes.",
       "bullets": {
         "0": "Tapez / pour insérer une réponse",
         "1": "Insère le nom du client"
@@ -192,7 +192,7 @@
     "inboxViews": {
       "name": "Vues enregistrées",
       "title": "Débloquer les vues enregistrées",
-      "description": "Les vues enregistrées ne sont pas incluses dans votre offre : enregistrez sous un nom les filtres que vous utilisez.",
+      "description": "Les vues enregistrées ne sont pas incluses dans votre offre : enregistrez sous un nom les filtres que vous utilisez.",
       "bullets": {
         "0": "Un clic pour retrouver vos filtres"
       }
@@ -209,7 +209,7 @@
     "inboxAi": {
       "name": "IA dans la boîte de réception",
       "title": "Débloquer l'IA dans la boîte de réception",
-      "description": "L'IA dans la boîte de réception est disponible à partir de l'offre Starter : améliorez une réponse et actualisez le résumé. Chaque réponse compte comme un message IA.",
+      "description": "L'IA dans la boîte de réception est disponible à partir de l'offre Starter : améliorez une réponse et actualisez le résumé. Chaque réponse compte comme un message IA.",
       "bullets": {
         "0": "Améliorer une réponse",
         "1": "Actualiser le résumé"
@@ -218,7 +218,7 @@
     "inboxExport": {
       "name": "Export des conversations",
       "title": "Débloquer l'export",
-      "description": "L'export des conversations est disponible dans les offres payantes : chaque message, au format CSV ou JSON.",
+      "description": "L'export des conversations est disponible dans les offres payantes : chaque message, au format CSV ou JSON.",
       "bullets": {
         "0": "Une ligne par message pour un tableur",
         "1": "Conversations complètes en JSON"
@@ -282,7 +282,7 @@
     "badge": {
       "web": "Web",
       "noKnowledge": "Aucune connaissance",
-      "noKnowledgeTitle": "Cet agent n'a aucune base de connaissances liée : il ne peut donner que des réponses générales",
+      "noKnowledgeTitle": "Cet agent n'a aucune base de connaissances liée : il ne peut donner que des réponses générales",
       "workflow": "Workflow"
     },
     "noDescription": "Aucune description fournie.",
@@ -294,7 +294,7 @@
     "configure": "Configurer",
     "copyWidget": "Copier le widget",
     "copyWidgetTitle": "Copier le code d'intégration du widget",
-    "noMatch": "Aucun agent ne correspond à « {query} »",
+    "noMatch": "Aucun agent ne correspond à « {query} »",
     "empty": {
       "title": "Aucun agent pour le moment",
       "body": "Créez votre premier agent IA pour traiter automatiquement les conversations."
@@ -309,7 +309,7 @@
       "idCopied": "ID de l'agent copié dans le presse-papiers",
       "idCopyFailed": "Échec de la copie de l'ID de l'agent",
       "widgetCreateFailed": "Échec de la création du widget",
-      "widgetCopied": "Code du widget copié dans le presse-papiers !",
+      "widgetCopied": "Code du widget copié dans le presse-papiers !",
       "widgetCopyFailed": "Échec de la copie du code du widget",
       "online": "L'agent est en ligne.",
       "offline": "L'agent est hors ligne. Les chats attendent désormais votre équipe."
@@ -399,7 +399,7 @@
     "title": "Instructions",
     "generate": "Générer avec l'IA",
     "generateTitle": "Générer des instructions avec l'IA",
-    "generatePlaceholder": "Décrivez ce que votre agent doit faire. Par exemple : « Créer un agent de support client qui aide pour les retours et échanges de produits »",
+    "generatePlaceholder": "Décrivez ce que votre agent doit faire. Par exemple : « Créer un agent de support client qui aide pour les retours et échanges de produits »",
     "generating": "Génération...",
     "generateButton": "Générer",
     "instructionsPlaceholder": "Saisissez les instructions de l'agent...",
@@ -456,7 +456,7 @@
     },
     "save": "Enregistrer les modifications",
     "transferTooltip": {
-      "title": "Transfert automatique lorsque :",
+      "title": "Transfert automatique lorsque :",
       "reasons": {
         "0": "Lacunes de connaissances",
         "1": "Besoin d'un contact humain",
@@ -466,17 +466,17 @@
       }
     },
     "ratingTooltip": {
-      "title": "Activez pour :",
       "0": "Demander un retour à la fin du chat",
       "1": "Recueillir des notes de 1 à 5 étoiles",
       "2": "Recueillir des commentaires facultatifs",
-      "3": "Suivre la satisfaction des clients"
+      "3": "Suivre la satisfaction des clients",
+      "title": "Activez pour :"
     },
     "replyButtonsAria": "Boutons de réponse"
   },
   "knowledge": {
     "title": "Sources de connaissances",
-    "subtitle": "Connectez des documents et des pages : ChatterMate les indexe automatiquement pour fonder chaque réponse.",
+    "subtitle": "Connectez des documents et des pages : ChatterMate les indexe automatiquement pour fonder chaque réponse.",
     "add": "+ Ajouter des connaissances",
     "linkExisting": "Lier un existant",
     "previous": "Précédent",
@@ -495,7 +495,7 @@
     "colType": "Type",
     "colStatus": "Statut",
     "colAction": "Action",
-    "empty": "⚠ Aucune source de connaissances pour le moment : ajoutez une URL ou un PDF pour alimenter votre agent.",
+    "empty": "⚠ Aucune source de connaissances pour le moment : ajoutez une URL ou un PDF pour alimenter votre agent.",
     "typePdf": "PDF",
     "typeWeb": "Site web",
     "indexed": "✓ indexée",
@@ -515,7 +515,7 @@
     "link": "Lier",
     "unlink": "Délier",
     "confirmTitle": "Confirmer la suppression",
-    "confirmDelete": "Voulez-vous vraiment supprimer cette source de connaissances ? Cette action est irréversible.",
+    "confirmDelete": "Voulez-vous vraiment supprimer cette source de connaissances ? Cette action est irréversible.",
     "delete": "Supprimer",
     "contentTitle": "Contenu de la connaissance",
     "loadingContent": "Chargement du contenu...",
@@ -532,7 +532,7 @@
     "editSubpageTitle": "Modifier le contenu de la sous-page",
     "editPlaceholder": "Modifiez le contenu de la sous-page...",
     "saving": "Enregistrement...",
-    "confirmDeleteSubpage": "Voulez-vous vraiment supprimer cette sous-page ? Cette action est irréversible.",
+    "confirmDeleteSubpage": "Voulez-vous vraiment supprimer cette sous-page ? Cette action est irréversible.",
     "newSubpageTitle": "Ajouter une nouvelle sous-page",
     "subpageName": "Nom de la sous-page (doit être unique)",
     "subpageNamePlaceholder": "Saisissez un nom de sous-page unique...",
@@ -560,8 +560,8 @@
     "imageTypes": "Seules les images JPEG, PNG et WebP sont autorisées",
     "uploadPhotoFailed": "Impossible d'envoyer la photo",
     "updatePhotoFailed": "Impossible de mettre à jour la photo",
-    "copiedWithToken": "Code du widget avec authentification par jeton copié dans le presse-papiers !",
-    "copiedWidget": "Code du widget copié dans le presse-papiers !",
+    "copiedWithToken": "Code du widget avec authentification par jeton copié dans le presse-papiers !",
+    "copiedWidget": "Code du widget copié dans le presse-papiers !",
     "ratingEnabled": "Demandes d'évaluation activées",
     "ratingDisabled": "Demandes d'évaluation désactivées",
     "ratingFailed": "Impossible de modifier le réglage des évaluations",

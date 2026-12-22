@@ -106,7 +106,7 @@ describe('reading and removal', () => {
     const wrapper = mount(TeachSourceRemove, { props: { name: TRICKY } })
     expect(wrapper.find('button').attributes('aria-label')).toBe(`Retirer ${TRICKY}`)
     await wrapper.find('button').trigger('click')
-    expect(wrapper.find('[role="group"]').attributes('aria-label')).toBe(`Retirer ${TRICKY} ?`)
+    expect(wrapper.find('[role="group"]').attributes('aria-label')).toBe(`Retirer ${TRICKY} ?`)
     expect(wrapper.text()).toContain('Garder')
   })
 })

@@ -47,7 +47,7 @@
   "notifications": {
     "title": "Notifications",
     "subtitle": "Choisissez les événements de chat qui vous envoient une notification push.",
-    "blocked": "Votre navigateur n'est pas encore autorisé à afficher des notifications : aucune des options ci-dessous ne vous parviendra.",
+    "blocked": "Votre navigateur n'est pas encore autorisé à afficher des notifications : aucune des options ci-dessous ne vous parviendra.",
     "enable": "Activer",
     "loading": "Chargement de vos préférences…",
     "autoSaved": "Enregistrement automatique.",

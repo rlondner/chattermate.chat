@@ -149,7 +149,7 @@ describe('FaqView i18n', () => {
     const w = await mountView()
     expect(w.text()).toContain(WEIRD)
     await w.find('.faq-card .icon-btn--delete').trigger('click')
-    expect(w.find('.confirm').text()).toContain(`Supprimer « ${WEIRD} » ? Cette action est irréversible.`)
+    expect(w.find('.confirm').text()).toContain(`Supprimer « ${WEIRD} » ? Cette action est irréversible.`)
   })
 
   it('announces a bulk publish with a French toast that agrees in number', async () => {

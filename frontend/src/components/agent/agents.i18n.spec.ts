@@ -58,7 +58,7 @@ describe('delete agent modal', () => {
     await applyLocale('fr')
     await nextTick()
     expect(wrapper.text()).not.toContain('Delete this agent?')
-    expect(wrapper.text()).toContain('Supprimer cet agent ?')
+    expect(wrapper.text()).toContain('Supprimer cet agent ?')
     expect(wrapper.find('.dam-agent').text()).toContain(TRICKY)
     await applyLocale('en')
     await nextTick()

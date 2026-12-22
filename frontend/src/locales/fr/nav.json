@@ -30,12 +30,12 @@
     "dark": "Sombre",
     "system": "Système",
     "label": "Thème",
-    "action": "Thème : {mode}. Passer à {next}"
+    "action": "Thème : {mode}. Passer à {next}"
   },
   "header": {
     "openMenu": "Ouvrir le menu",
     "breadcrumb": "Fil d'Ariane",
-    "status": "Statut : {status}. {action}",
+    "status": "Statut : {status}. {action}",
     "goOnline": "Passer en ligne",
     "goOffline": "Passer hors ligne",
     "notifications": "Notifications",
@@ -60,7 +60,7 @@
     "pushOff": "Désactivées sur cet appareil"
   },
   "account": {
-    "menu": "Menu du compte : {name}, {status}",
+    "menu": "Menu du compte : {name}, {status}",
     "youreOnline": "Vous êtes en ligne",
     "youreOffline": "Vous êtes hors ligne",
     "logout": "Se déconnecter"

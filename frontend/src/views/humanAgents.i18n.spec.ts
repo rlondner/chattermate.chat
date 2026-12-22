@@ -141,7 +141,7 @@ describe('HumanAgentView i18n', () => {
     await flushPromises()
     await w.find('input').setValue('zz{0}|')
     await flushPromises()
-    expect(w.text()).toContain('Aucun membre ne correspond à « zz{0}| ».')
+    expect(w.text()).toContain('Aucun membre ne correspond à « zz{0}| ».')
   })
 
   it('translates the delete confirmation and the form validation in fr', async () => {

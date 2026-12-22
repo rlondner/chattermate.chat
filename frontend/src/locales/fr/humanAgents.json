@@ -58,14 +58,14 @@
       "resetPassword": "Réinitialiser le mot de passe",
       "delete": "Supprimer"
     },
-    "empty": "Aucun membre ne correspond à « {query} ».",
+    "empty": "Aucun membre ne correspond à « {query} ».",
     "modal": {
       "edit": "Modifier l'utilisateur",
       "reset": "Réinitialiser le mot de passe",
       "delete": "Supprimer l'utilisateur",
       "create": "Créer un utilisateur"
     },
-    "deleteConfirm": "Voulez-vous vraiment supprimer cet utilisateur ?",
+    "deleteConfirm": "Voulez-vous vraiment supprimer cet utilisateur ?",
     "teamLimit": {
       "title": "Limite d'équipe atteinte",
       "upgrade": "Passez à un forfait supérieur pour ajouter des membres.",
@@ -92,7 +92,7 @@
     "role": "Rôle",
     "selectRole": "Choisir un rôle",
     "loadingRoles": "Chargement des rôles...",
-    "scopeTitle": "Quelles conversations peut-il voir ?",
+    "scopeTitle": "Quelles conversations peut-il voir ?",
     "allAiChats": "Toutes les conversations de l'IA",
     "allAiChatsHint": "Les conversations gérées par l'IA que personne n'a prises en charge.",
     "allOrgChats": "Toutes les conversations de l'organisation",
@@ -130,7 +130,7 @@
       "members": "Gérer les membres",
       "delete": "Supprimer l'équipe"
     },
-    "deleteConfirm": "Voulez-vous vraiment supprimer « {name} » ?",
+    "deleteConfirm": "Voulez-vous vraiment supprimer « {name} » ?",
     "cannotUndo": "Cette action est irréversible.",
     "form": {
       "name": "Nom",
@@ -175,7 +175,7 @@
       "edit": "Modifier le rôle",
       "delete": "Supprimer le rôle"
     },
-    "deleteConfirm": "Voulez-vous vraiment supprimer « {name} » ?",
+    "deleteConfirm": "Voulez-vous vraiment supprimer « {name} » ?",
     "cannotUndo": "Cette action est irréversible.",
     "deleting": "Suppression...",
     "form": {

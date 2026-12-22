@@ -15,7 +15,7 @@
     "web": "web"
   },
   "joinAnd": "{head} et {last}",
-  "quoted": "« {text} »",
+  "quoted": "« {text} »",
   "status": {
     "queued": "En attente",
     "crawling": "Exploration",
@@ -25,7 +25,7 @@
   },
   "failed": {
     "couldNotRead": "Nous n’avons pas pu lire {source}.",
-    "generic": "Votre agent n’a encore rien appris sur votre entreprise : ses réponses resteront génériques.",
+    "generic": "Votre agent n’a encore rien appris sur votre entreprise : ses réponses resteront génériques.",
     "dismiss": "Ignorer",
     "addSource": "Coller du texte ou importer un PDF"
   },
@@ -35,17 +35,17 @@
       "many": "Aucun agent ne répond à partir de ces sources pour l’instant, car vous n’avez pas encore d’agent. Votre premier agent répondra à partir de toutes."
     },
     "severalAgents": {
-      "one": "Cette source n’est pas associée à un agent : aucun agent ne répond à partir d’elle. Choisissez lequel :",
-      "many": "{count} sources ne sont pas associées à un agent : aucun agent ne répond à partir d’elles. Choisissez lequel répond pour chacune :"
+      "one": "Cette source n’est pas associée à un agent : aucun agent ne répond à partir d’elle. Choisissez lequel :",
+      "many": "{count} sources ne sont pas associées à un agent : aucun agent ne répond à partir d’elles. Choisissez lequel répond pour chacune :"
     },
     "oneAgent": {
-      "one": "{name} n’est pas associée à un agent : aucun agent ne répond à partir d’elle.",
-      "many": "{names} ne sont pas associées à un agent : aucun agent ne répond à partir d’elles."
+      "one": "{name} n’est pas associée à un agent : aucun agent ne répond à partir d’elle.",
+      "many": "{names} ne sont pas associées à un agent : aucun agent ne répond à partir d’elles."
     },
     "moreNames": "{count} de plus",
     "bareAgent": {
-      "one": "{name} n’a aucune connaissance : il ne peut donner que des réponses générales.",
-      "many": "{names} n’ont aucune connaissance : ils ne peuvent donner que des réponses générales."
+      "one": "{name} n’a aucune connaissance : il ne peut donner que des réponses générales.",
+      "many": "{names} n’ont aucune connaissance : ils ne peuvent donner que des réponses générales."
     },
     "linking": "Association…",
     "linkTo": "Associer à {name}",
@@ -65,8 +65,8 @@
     "connected": "{count} source connectée. | {count} sources connectées.",
     "subpagesPerSource": "Sous-pages par source",
     "upTo": "jusqu’à {max}",
-    "largestOf": "Plus grande source : {name} — {count} / {max} sous-pages",
-    "largest": "Plus grande source : {name} — {count} sous-page | Plus grande source : {name} — {count} sous-pages",
+    "largestOf": "Plus grande source : {name} — {count} / {max} sous-pages",
+    "largest": "Plus grande source : {name} — {count} sous-page | Plus grande source : {name} — {count} sous-pages",
     "none": "Aucune source pour l’instant."
   },
   "limit": {
@@ -77,7 +77,7 @@
     "replace": "Remplacer",
     "inProgress": "Une exploration en cours compte aussi. Attendez qu’elle se termine ou annulez-la.",
     "seePlans": "Voir les offres avec plus de sources",
-    "contact": "Besoin de plus ? Contactez-nous"
+    "contact": "Besoin de plus ? Contactez-nous"
   },
   "link": {
     "title": "Associer des connaissances existantes",
@@ -107,7 +107,7 @@
     "unknown": "inconnue",
     "deletePage": "Supprimer la page",
     "words": "{count} mot | {count} mots",
-    "updated": "Mise à jour : {date}",
+    "updated": "Mise à jour : {date}",
     "usedBy": "Utilisée par",
     "empty": "Cette page n’a pas encore de contenu. Cliquez sur {edit} pour en ajouter."
   },
@@ -126,7 +126,7 @@
     "loadingPages": "Chargement des pages…",
     "wordsShort": "{count} m",
     "noPages": "Aucune page extraite pour l’instant.",
-    "noMatch": "Aucune page ne correspond à « {query} ».",
+    "noMatch": "Aucune page ne correspond à « {query} ».",
     "noSources": "Aucune source de connaissances pour l’instant."
   },
   "add": {
@@ -166,11 +166,11 @@
       },
       "domain": {
         "title": "Tout le domaine",
-        "sub": "Y compris les autres sous-domaines : blog, docs, app."
+        "sub": "Y compris les autres sous-domaines : blog, docs, app."
       }
     },
     "title": "Ajouter une source de connaissances",
-    "subtitle": "Choisissez un type de source : nous l’explorons et l’indexons en arrière-plan.",
+    "subtitle": "Choisissez un type de source : nous l’explorons et l’indexons en arrière-plan.",
     "pageUrl": "URL DE LA PAGE",
     "crawlScope": "PORTÉE DE L’EXPLORATION",
     "scopeHint": "Les pages liées sont découvertes et mises en file d’attente, dans la limite de votre offre.",
@@ -188,14 +188,14 @@
     "noneForNow": "Aucun pour l’instant",
     "noAgentHint": "Aucun agent ne l’utilisera tant que vous ne l’aurez pas associée depuis l’onglet Connaissances d’un agent.",
     "willAnswer": "{name} répondra à partir de cette source.",
-    "footQueued": "Mise en file d’attente pour l’exploration : vous serez averti une fois l’indexation terminée.",
-    "footInstant": "Ajout immédiat : aucune exploration nécessaire.",
+    "footQueued": "Mise en file d’attente pour l’exploration : vous serez averti une fois l’indexation terminée.",
+    "footInstant": "Ajout immédiat : aucune exploration nécessaire.",
     "adding": "Ajout…"
   },
   "explorer": {
     "linkExisting": "Associer une existante",
     "addSource": "Ajouter une source",
-    "noKnowledge": "Cet agent n’utilise aucune connaissance : il ne peut donner que des réponses générales.",
+    "noKnowledge": "Cet agent n’utilise aucune connaissance : il ne peut donner que des réponses générales.",
     "orgSources": "Votre organisation a {count} source qu’il pourrait utiliser. | Votre organisation a {count} sources qu’il pourrait utiliser.",
     "linkKnowledge": "Associer des connaissances",
     "addASource": "Ajouter une source",
@@ -208,33 +208,33 @@
         "title": "Ignorer la source",
         "action": "Ignorer",
         "busy": "Abandon…",
-        "message": "Ignorer la source en échec « {label} » ?"
+        "message": "Ignorer la source en échec « {label} » ?"
       },
       "cancelCrawl": {
         "title": "Annuler l’exploration",
         "action": "Annuler l’exploration",
         "busy": "Annulation…",
-        "message": "Annuler l’exploration en file d’attente de « {label} » ?"
+        "message": "Annuler l’exploration en file d’attente de « {label} » ?"
       },
       "removeFromAgent": {
         "title": "Retirer de l’agent",
         "action": "Retirer",
         "busy": "Retrait…",
-        "message": "Retirer « {label} » de cet agent ? Elle reste dans les connaissances de votre organisation.",
-        "messageLast": "Retirer « {label} » de cet agent ? Elle reste dans les connaissances de votre organisation. Cet agent n’aura plus aucune connaissance et ne pourra donner que des réponses générales."
+        "message": "Retirer « {label} » de cet agent ? Elle reste dans les connaissances de votre organisation.",
+        "messageLast": "Retirer « {label} » de cet agent ? Elle reste dans les connaissances de votre organisation. Cet agent n’aura plus aucune connaissance et ne pourra donner que des réponses générales."
       },
       "deleteSource": {
         "title": "Supprimer la source",
         "action": "Supprimer",
         "busy": "Suppression…",
-        "message": "Supprimer « {label} » et toutes ses pages ? Cette action est irréversible.",
-        "messageBare": "Supprimer « {label} » et toutes ses pages ? Cette action est irréversible. {names} n’aura plus aucune connaissance et ne pourra donner que des réponses générales."
+        "message": "Supprimer « {label} » et toutes ses pages ? Cette action est irréversible.",
+        "messageBare": "Supprimer « {label} » et toutes ses pages ? Cette action est irréversible. {names} n’aura plus aucune connaissance et ne pourra donner que des réponses générales."
       },
       "deletePage": {
         "title": "Supprimer la page",
         "action": "Supprimer",
         "busy": "Suppression…",
-        "message": "Supprimer « {title} » de cette source ? Cette action est irréversible."
+        "message": "Supprimer « {title} » de cette source ? Cette action est irréversible."
       }
     },
     "errors": {
@@ -261,8 +261,8 @@
       "someNotLinkedDetail": "{failed} sur {total} n’ont pas été associées à {agent}. Réessayez.",
       "nowAnswersFrom": "{agent} répond désormais à partir de cette source | {agent} répond désormais à partir de ces sources",
       "queued": "Mise en file d’attente pour l’exploration",
-      "queuedWebsite": "{url} : nous vous avertirons à la fin de l’indexation.",
-      "queuedSitemap": "{url} : découverte des pages à partir du sitemap.",
+      "queuedWebsite": "{url} : nous vous avertirons à la fin de l’indexation.",
+      "queuedSitemap": "{url} : découverte des pages à partir du sitemap.",
       "queuedPdf": "Votre document est en cours d’analyse et d’indexation.",
       "pageAdded": "Page ajoutée",
       "pageAddedDetail": "{title} est maintenant dans votre base de connaissances.",

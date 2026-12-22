@@ -17,6 +17,7 @@ limitations under the License.
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { widgetService } from '@/services/widget'
 import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
 import { allowsHost, buildReturnUrl, parseConnectRequest, returnsToTheSite, takeJustSignedUp } from '@/utils/wordpressConnect'
@@ -35,6 +36,7 @@ interface WidgetWithAgent {
 }
 
 const route = useRoute()
+const { t } = useI18n()
 const request = computed(() => parseConnectRequest(route.query as Record<string, unknown>))
 // Straight from signing up in the plugin's flow, in this tab: then, and only
 // then, the agent is set up without a click (a link alone never does it)
@@ -78,12 +80,12 @@ const hasBeenShown = () => new Promise((resolve) => setTimeout(resolve, Math.max
 const learnsSite = computed(() => hasEnterpriseModule && !!request.value && returnsToTheSite(request.value))
 
 function agentName(widget: WidgetWithAgent): string {
-  return widget.agent?.display_name || widget.agent?.name || 'Unnamed agent'
+  return widget.agent?.display_name || widget.agent?.name || t('wordpress.unnamedAgent')
 }
 
 /** Tells apart two widgets of the same agent, as the agent's Widget tab shows the ID. */
 function widgetLabel(widget: WidgetWithAgent): string {
-  return `Widget ${widget.id.slice(0, 8)}`
+  return t('wordpress.widgetLabel', { id: widget.id.slice(0, 8) })
 }
 
 async function loadWidgets() {
@@ -95,7 +97,7 @@ async function loadWidgets() {
     // No widget yet: name the agent this page would set up, so it says which
     if (!widgets.value.length) existingAgent.value = await agentWithoutWidget()
   } catch {
-    loadError.value = "We couldn't load your agents. Refresh the page to try again."
+    loadError.value = t('wordpress.loadFailed')
     return
   } finally {
     loading.value = false
@@ -139,12 +141,12 @@ async function connect() {
   } catch {
     connecting.value = false
     settingUp.value = false
-    connectError.value = `We couldn't add ${siteHost.value} to this widget's sites. Add it on the agent's Widget tab, or connect without it.`
+    connectError.value = t('wordpress.errors.domain', { host: siteHost.value })
     return
   }
   let connectToken: string | null
   try {
-    if (learnsSite.value) status.value = `Getting it ready to learn ${siteHost.value}…`
+    if (learnsSite.value) status.value = t('wordpress.status.learn', { host: siteHost.value })
     connectToken = await learnToken(selectedId.value)
   } catch (err) {
     connecting.value = false
@@ -152,12 +154,12 @@ async function connect() {
     // Learning is part of connecting, so say what would get past it: a missing
     // permission won't change by trying again
     connectError.value = (err as { response?: { status?: number } })?.response?.status === 403
-      ? `Connecting ${siteHost.value} teaches your AI the site, which needs permission to manage knowledge. Ask an admin to connect it, or to give you that permission.`
-      : `We couldn't set up learning for ${siteHost.value}. Please try again in a moment.`
+      ? t('wordpress.errors.learnForbidden', { host: siteHost.value })
+      : t('wordpress.errors.learn', { host: siteHost.value })
     return
   }
   if (settingUp.value) {
-    status.value = 'Taking you back to WordPress…'
+    status.value = t('wordpress.status.back')
     await hasBeenShown()
   }
   window.location.assign(buildReturnUrl(request.value, { widgetId: selectedId.value, connectToken }))
@@ -172,8 +174,8 @@ async function createAndConnect() {
   settingUp.value = true
   shownSince = Date.now()
   status.value = existingAgent.value
-    ? `Setting up ${existingAgentName.value}, your AI agent…`
-    : `Creating your AI agent, ${newAgentName.value}…`
+    ? t('wordpress.status.settingUpExisting', { name: existingAgentName.value })
+    : t('wordpress.status.creating', { name: newAgentName.value })
   try {
     const widget = await createSiteWidget(
       newAgentName.value,
@@ -192,7 +194,7 @@ async function createAndConnect() {
     selectedId.value = widget.id
   } catch {
     settingUp.value = false
-    connectError.value = "We couldn't create your AI agent. Try again, or create one from the dashboard."
+    connectError.value = t('wordpress.errors.createAgent')
     return
   } finally {
     creating.value = false
@@ -224,15 +226,17 @@ onMounted(() => {
       </div>
 
       <template v-if="!request">
-        <h1 id="connect-title">This link isn't complete</h1>
+        <h1 id="connect-title">{{ t('wordpress.incompleteTitle') }}</h1>
         <p class="connect-lead">
-          Open ChatterMate in your WordPress admin and click <strong>Connect with ChatterMate</strong> again.
+          <i18n-t keypath="wordpress.incomplete" scope="global">
+            <template #button><strong>{{ t('wordpress.incompleteButton') }}</strong></template>
+          </i18n-t>
         </p>
-        <router-link class="connect-button connect-button--secondary" to="/">Go to the dashboard</router-link>
+        <router-link class="connect-button connect-button--secondary" to="/">{{ t('wordpress.goDashboard') }}</router-link>
       </template>
 
       <template v-else>
-        <h1 id="connect-title">Connect {{ request.siteName }}</h1>
+        <h1 id="connect-title">{{ t('wordpress.connectTitle', { site: request.siteName }) }}</h1>
         <p class="connect-site">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
@@ -240,18 +244,18 @@ onMounted(() => {
           {{ siteHost }}
         </p>
 
-        <p v-if="loading" class="connect-muted" role="status">Loading your agents…</p>
+        <p v-if="loading" class="connect-muted" role="status">{{ t('wordpress.loadingAgents') }}</p>
         <p v-else-if="loadError" class="connect-error" role="alert">{{ loadError }}</p>
 
         <template v-else-if="settingUp">
-          <p class="connect-lead">Setting up ChatterMate for {{ siteHost }}. This takes a few seconds.</p>
+          <p class="connect-lead">{{ t('wordpress.settingUp', { host: siteHost }) }}</p>
           <div class="connect-progress" aria-hidden="true"><span></span></div>
           <p class="connect-muted connect-status" role="status">{{ status }}</p>
         </template>
 
         <template v-else-if="!widgets.length">
-          <p v-if="existingAgent" class="connect-lead">Your AI agent isn't on a site yet. One click sets it up here:</p>
-          <p v-else class="connect-lead">You don't have an AI agent yet. One click sets it up:</p>
+          <p v-if="existingAgent" class="connect-lead">{{ t('wordpress.existingLead') }}</p>
+          <p v-else class="connect-lead">{{ t('wordpress.newLead') }}</p>
           <ul class="connect-plan">
             <li>
               <span class="connect-plan__icon" aria-hidden="true">
@@ -259,12 +263,12 @@ onMounted(() => {
               </span>
               <span>
                 <template v-if="existingAgent">
-                  <strong>{{ existingAgentName }}, your AI agent</strong>
-                  <span class="connect-muted">It answers here with the instructions you gave it.</span>
+                  <strong>{{ t('wordpress.existingAgentTitle', { name: existingAgentName }) }}</strong>
+                  <span class="connect-muted">{{ t('wordpress.existingAgentDesc') }}</span>
                 </template>
                 <template v-else>
-                  <strong>An AI agent called {{ newAgentName }}</strong>
-                  <span class="connect-muted">It answers your visitors and hands over to your team.</span>
+                  <strong>{{ t('wordpress.newAgentTitle', { name: newAgentName }) }}</strong>
+                  <span class="connect-muted">{{ t('wordpress.newAgentDesc') }}</span>
                 </template>
               </span>
             </li>
@@ -273,8 +277,8 @@ onMounted(() => {
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>
               </span>
               <span>
-                <strong>The chat on every page of {{ siteHost }}</strong>
-                <span class="connect-muted">Choose where it shows from your WordPress admin.</span>
+                <strong>{{ t('wordpress.chatTitle', { host: siteHost }) }}</strong>
+                <span class="connect-muted">{{ t('wordpress.chatDesc') }}</span>
               </span>
             </li>
           </ul>
@@ -285,23 +289,24 @@ onMounted(() => {
             :store="request.store"
           />
           <p v-if="needsAiProvider" class="connect-error" role="alert">
-            Your agent needs an AI model first.
-            <router-link to="/settings/ai-config">Add your AI provider</router-link>, then come back to this page.
+            <i18n-t keypath="wordpress.needsModel" scope="global">
+              <template #link><router-link to="/settings/ai-config">{{ t('wordpress.addProvider') }}</router-link></template>
+            </i18n-t>
           </p>
           <p v-if="connectError" class="connect-error" role="alert">{{ connectError }}</p>
 
           <div class="connect-actions">
             <button type="button" class="connect-button connect-button--wide" :disabled="busy" @click="createAndConnect">
               <span v-if="busy" class="connect-spinner" aria-hidden="true"></span>
-              {{ busy ? 'Setting up…' : existingAgent ? 'Connect my AI agent' : 'Create my AI agent and connect' }}
+              {{ busy ? t('wordpress.settingUpButton') : existingAgent ? t('wordpress.connectExisting') : t('wordpress.createAndConnect') }}
             </button>
-            <button type="button" class="connect-quiet" :disabled="busy" @click="cancel">Cancel</button>
+            <button type="button" class="connect-quiet" :disabled="busy" @click="cancel">{{ t('wordpress.cancel') }}</button>
           </div>
         </template>
 
         <template v-else>
           <fieldset class="connect-agents">
-            <legend>Choose the AI agent that answers on {{ siteHost }}</legend>
+            <legend>{{ t('wordpress.chooseAgent', { host: siteHost }) }}</legend>
             <label v-for="widget in widgets" :key="widget.id" class="connect-agent">
               <input v-model="selectedId" type="radio" name="widget" :value="widget.id" />
               <span>
@@ -314,8 +319,9 @@ onMounted(() => {
           <label v-if="needsDomain" class="connect-domain">
             <input v-model="addDomain" type="checkbox" />
             <span>
-              Also allow <strong>{{ siteHost }}</strong>. This widget only runs on the sites in its list, so without it the
-              chat won't load there. Tick this only if {{ siteHost }} is your site.
+              <i18n-t keypath="wordpress.domain" scope="global">
+                <template #host><strong>{{ siteHost }}</strong></template>
+              </i18n-t>
             </span>
           </label>
 
@@ -330,9 +336,9 @@ onMounted(() => {
           <div class="connect-actions">
             <button type="button" class="connect-button connect-button--wide" :disabled="connecting || !selectedId" @click="connect">
               <span v-if="connecting" class="connect-spinner" aria-hidden="true"></span>
-              {{ connecting ? 'Connecting…' : 'Connect' }}
+              {{ connecting ? t('wordpress.connecting') : t('wordpress.connect') }}
             </button>
-            <button type="button" class="connect-quiet" :disabled="connecting" @click="cancel">Cancel</button>
+            <button type="button" class="connect-quiet" :disabled="connecting" @click="cancel">{{ t('wordpress.cancel') }}</button>
           </div>
         </template>
 
@@ -340,7 +346,7 @@ onMounted(() => {
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />
           </svg>
-          You'll go back to your WordPress admin at {{ request.returnUrl.host }}.
+          {{ t('wordpress.returnNote', { host: request.returnUrl.host }) }}
         </p>
       </template>
     </section>

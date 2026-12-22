@@ -161,7 +161,8 @@
     "regenerateKey": "Impossible de régénérer la clé API",
     "loadDomains": "Impossible de charger les domaines autorisés.",
     "saveDomains": "Impossible d'enregistrer les domaines autorisés.",
-    "notSentHint": "Vérifiez votre connexion, puis utilisez « Réessayer » sur le message."
+    "notSentHint": "Vérifiez votre connexion, puis utilisez « Réessayer » sur le message.",
+    "resetPassword": "Impossible de réinitialiser le mot de passe"
   },
   "ticket": {
     "failedToLoadTickets": "Impossible de charger les tickets",

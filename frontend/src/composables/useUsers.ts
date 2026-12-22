@@ -18,6 +18,8 @@ import { ref } from 'vue'
 import type { ChatScopeFields, User } from '@/types/user'
 import { listUsers, createUser, updateUser, deleteUser, resetUserPassword } from '@/services/users'
 import { toast } from 'vue-sonner'
+import { i18n } from '@/i18n'
+import { apiErrorMessage } from '@/i18n/apiErrors'
 
 export function useUsers() {
   const users = ref<User[]>([])
@@ -96,21 +98,26 @@ export function useUsers() {
 
       showResetPasswordModal.value = false
       selectedUser.value = null
-      toast.success('Success', {
-        description: 'Password reset successfully',
+      toast.success(i18n.global.t('auth.adminReset.successTitle'), {
+        description: i18n.global.t('auth.adminReset.done'),
         duration: 4000,
         closeButton: true
       })
     } catch (err: any) {
       const detail = err.response?.data?.detail
-      // A rejected password comes back as FastAPI's validation-error array.
-      const description = Array.isArray(detail) ? detail[0]?.msg : detail
-      error.value = 'Failed to reset password'
+      // A rejected password comes back as FastAPI's validation-error array: its first
+      // message names the rule that failed, so it is kept as the backend wrote it
+      // (a documented English exception). Other failures are mapped to the active language.
+      const validationMessage = Array.isArray(detail) ? detail[0]?.msg : undefined
+      const description = validationMessage ?? (detail ? apiErrorMessage(err, 'errors.fallback.resetPassword') : undefined)
+      error.value = i18n.global.t('auth.adminReset.failed')
       // Never the raw axios error: its `config.data` carries the plaintext
       // password, which would land in the browser console on a network failure.
-      console.error('Error resetting password:', description ?? err.message)
-      toast.error('Error', {
-        description: 'Failed to reset password' + (description ? ' - ' + description : ''),
+      console.error('Error resetting password:', validationMessage ?? (typeof detail === 'string' ? detail : undefined) ?? err.message)
+      toast.error(i18n.global.t('auth.adminReset.errorTitle'), {
+        description: description
+          ? i18n.global.t('auth.adminReset.failedWithReason', { reason: description })
+          : i18n.global.t('auth.adminReset.failed'),
         duration: 4000,
         closeButton: true
       })

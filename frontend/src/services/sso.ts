@@ -29,6 +29,7 @@ import { getApiUrl } from '@/config/api'
 import { userService } from './user'
 import { syncLocaleFromUser } from '@/composables/useLocale'
 import { forgetAccessToken } from './sessionClock'
+import { i18n } from '@/i18n'
 import type { User } from '../types/user'
 
 export interface SsoProvider {
@@ -43,22 +44,11 @@ export interface SsoConfig {
   passwordLogin: boolean
 }
 
-/** What the login page says for each `sso_error` the backend redirects with. */
-export const SSO_ERROR_MESSAGES: Record<string, string> = {
-  no_account: "There's no account for that email. Ask your admin to invite you.",
-  email_unverified: 'The provider has not verified that account\'s e-mail address, so it cannot be linked to a team member.',
-  account_inactive: 'Your team account is no longer active. Ask an administrator.',
-  ambiguous_account: 'More than one team account uses that e-mail address. Ask an administrator to fix it.',
-  already_linked: 'Your team account is linked to a different account from this provider. Ask an administrator to unlink it.',
-  wrong_domain: 'This workspace only accepts accounts from its own Google domain.',
-  sign_in_refused: 'Your organization does not allow this sign-in. Ask an administrator.',
-  invalid_state: 'The sign-in took too long or was already used. Please try again.',
-  invalid_token: 'The sign-in could not be verified. Please try again.',
-  provider_error: 'The sign-in was cancelled or the provider refused it. Please try again.',
-}
-
-/** The same, where people can sign up: the login page adds a link to signup. */
-export const SSO_NO_ACCOUNT_SIGNUP_MESSAGE = "There's no account for that email yet."
+/** The `sso_error` codes the backend redirects with; each has an `auth.sso.errors.<code>` message. */
+const SSO_ERROR_CODES = [
+  'no_account', 'email_unverified', 'account_inactive', 'ambiguous_account', 'already_linked',
+  'wrong_domain', 'sign_in_refused', 'invalid_state', 'invalid_token', 'provider_error',
+]
 
 export const ssoService = {
   /** Providers the operator configured (empty means no SSO buttons) and
@@ -100,6 +90,8 @@ export const ssoService = {
   },
 
   errorMessage(code: string | null | undefined): string {
-    return (code && SSO_ERROR_MESSAGES[code]) || 'Single sign-on failed. Please try again.'
+    // Resolved now, so it follows the active locale
+    const known = code !== null && code !== undefined && SSO_ERROR_CODES.includes(code)
+    return i18n.global.t(`auth.sso.errors.${known ? code : 'generic'}`)
   },
 }

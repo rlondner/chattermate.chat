@@ -57,12 +57,12 @@ test.describe('dashboard language', () => {
     await login.language('Français').click()
     await expect(login.language('Français')).toBeChecked()
     await expect(dashboard.documentRoot).toHaveAttribute('lang', 'fr')
-    // The sign-in heading is not translated yet (the auth screens come in a later
-    // slice), so only the switch itself and its persistence are asserted here.
+    await expect(anonymousPage.getByRole('heading', { level: 1, name: 'Bon retour' })).toBeVisible()
     await expect.poll(() => anonymousPage.evaluate(() => localStorage.getItem('cm-locale'))).toBe('fr')
 
     await anonymousPage.reload()
     await expect(login.language('Français')).toBeChecked()
     await expect(dashboard.documentRoot).toHaveAttribute('lang', 'fr')
+    await expect(anonymousPage.getByRole('heading', { level: 1, name: 'Bon retour' })).toBeVisible()
   })
 })

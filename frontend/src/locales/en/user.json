@@ -1,0 +1,71 @@
+{
+  "title": "User Settings",
+  "subtitle": "Manage your personal profile, password and notifications.",
+  "profile": {
+    "title": "Profile",
+    "photoAlt": "Profile",
+    "changePhoto": "Change Photo",
+    "photo": "Profile photo",
+    "photoHint": "JPG, PNG or GIF. Max 5MB.",
+    "upload": "Upload",
+    "uploading": "Uploading...",
+    "fullName": "Full name",
+    "fullNamePlaceholder": "Your full name",
+    "email": "Email",
+    "emailPlaceholder": "Your email",
+    "role": "Role",
+    "defaultRole": "User",
+    "roleNote": "Contact an admin to change your role."
+  },
+  "password": {
+    "title": "Change password",
+    "hint": "Use at least 8 characters with a mix of letters and numbers.",
+    "current": "Current password",
+    "new": "New password",
+    "newPlaceholder": "Enter new password",
+    "confirm": "Confirm new password",
+    "confirmPlaceholder": "Confirm new password"
+  },
+  "saveBar": {
+    "unsaved": "You have unsaved changes",
+    "discard": "Discard",
+    "save": "Save changes",
+    "saving": "Saving..."
+  },
+  "messages": {
+    "notImage": "Please select an image file",
+    "imageTooLarge": "Image must be less than 5MB",
+    "pictureUpdated": "Profile picture updated successfully",
+    "uploadFailed": "Failed to upload profile picture",
+    "noChanges": "No changes to save",
+    "profileUpdated": "Profile updated successfully",
+    "updateFailed": "Failed to update profile",
+    "passwordMismatch": "New passwords do not match",
+    "currentRequired": "Current password is required to set new password",
+    "passwordWeak": "Password is not strong enough"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Choose which chat events send you a push notification.",
+    "blocked": "Your browser isn't allowed to show notifications yet, so nothing below will reach you.",
+    "enable": "Enable",
+    "loading": "Loading your preferences…",
+    "autoSaved": "Saved automatically.",
+    "newChat": {
+      "title": "New chats",
+      "desc": "When a new conversation starts, including ones the AI is handling."
+    },
+    "chatTransfer": {
+      "title": "Chats transferred to my group",
+      "desc": "When an AI agent hands a conversation to a group you belong to."
+    },
+    "chatAssigned": {
+      "title": "Chats assigned to me",
+      "desc": "When a teammate reassigns a conversation to you."
+    },
+    "newMessage": {
+      "title": "New messages in my chats",
+      "desc": "When a customer writes in a chat you hold or one waiting for your group, or reopens a closed chat."
+    }
+  }
+}

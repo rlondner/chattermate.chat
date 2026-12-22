@@ -15,19 +15,22 @@ limitations under the License.
 -->
 
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import type { OrganizationCreate } from '@/types/organization'
 import { createOrganization, getSetupStatus } from '@/services/organization'
 import { userService } from '@/services/user'
 import { validatePassword, validateEmail, validateName, validateOrgName, type PasswordStrength } from '@/utils/validators'
-import { WEBSITE_INVALID_MESSAGE, looksLikeWebsite } from '@/utils/website'
+import { looksLikeWebsite } from '@/utils/website'
 // @ts-ignore
 import { defaultTimezone, timezoneOptions } from '@/utils/timezones'
 import type { BusinessHoursDict } from '@/types/organization'
 
 
 const router = useRouter()
+const { t } = useI18n()
 const loading = ref(false)
 const error = ref('')
 const checkingOrganization = ref(true)
@@ -48,7 +51,7 @@ onMounted(async () => {
         }   
         
     } catch (e) {
-        error.value = e instanceof Error ? e.message : 'Failed to check organization status'
+        error.value = e instanceof Error ? e.message : t('setup.errors.checkStatus')
     } finally {
         checkingOrganization.value = false
     }
@@ -138,27 +141,27 @@ const handleDomainInput = (domain: string) => {
 
 const handleSubmit = async () => {
     if (!isOrgNameValid.value) {
-        error.value = 'Please enter a valid organization name'
+        error.value = t('setup.errors.orgName')
         return
     }
 
     if (!isDomainValid.value) {
-        error.value = WEBSITE_INVALID_MESSAGE
+        error.value = t('setup.websiteInvalid')
         return
     }
 
     if (!isAdminNameValid.value) {
-        error.value = 'Please enter a valid admin name'
+        error.value = t('setup.errors.adminName')
         return
     }
 
     if (!isEmailValid.value) {
-        error.value = 'Please enter a valid email address'
+        error.value = t('setup.errors.email')
         return
     }
 
     if (orgData.value.admin_password !== confirmPassword.value) {
-        error.value = 'Passwords do not match'
+        error.value = t('setup.errors.mismatch')
         return
     }
 
@@ -167,7 +170,7 @@ const handleSubmit = async () => {
         !passwordStrength.value.hasLowerCase || 
         !passwordStrength.value.hasNumber || 
         !passwordStrength.value.hasSpecialChar) {
-        error.value = 'Password must meet all requirements'
+        error.value = t('setup.errors.passwordRequirements')
         return
     }
 
@@ -178,7 +181,10 @@ const handleSubmit = async () => {
         await createOrganization(orgData.value)
         router.push('/ai-agents')
     } catch (e) {
-        error.value = e instanceof Error ? e.message : 'Failed to create organization'
+        // An API failure (a response) is mapped to the active language; anything else keeps its own message
+        error.value = (e as { response?: unknown } | null)?.response || !(e instanceof Error)
+            ? apiErrorMessage(e, 'setup.errors.create')
+            : e.message
     } finally {
         loading.value = false
     }
@@ -190,15 +196,8 @@ watch(selectedTimezone, (newTz) => {
 })
 
 // Add these helper functions
-const days = [
-  { key: 'monday', label: 'Monday' },
-  { key: 'tuesday', label: 'Tuesday' },
-  { key: 'wednesday', label: 'Wednesday' },
-  { key: 'thursday', label: 'Thursday' },
-  { key: 'friday', label: 'Friday' },
-  { key: 'saturday', label: 'Saturday' },
-  { key: 'sunday', label: 'Sunday' }
-] as const
+const dayKeys = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const
+const days = computed(() => dayKeys.map((key) => ({ key, label: t(`setup.days.${key}`) })))
 
 const timeOptions = Array.from({ length: 24 * 4 }, (_, i) => {
   const hour = Math.floor(i / 4)
@@ -212,8 +211,8 @@ const timeOptions = Array.from({ length: 24 * 4 }, (_, i) => {
         <div class="container">
             <!-- Header -->
             <header class="setup-header text-center">
-                <h1 class="gradient-text">Welcome to ChatterMate</h1>
-                <p class="subtitle opacity-80">Let's get your organization set up</p>
+                <h1 class="gradient-text">{{ t('setup.title') }}</h1>
+                <p class="subtitle opacity-80">{{ t('setup.subtitle') }}</p>
             </header>
 
             <!-- Content -->
@@ -221,29 +220,28 @@ const timeOptions = Array.from({ length: 24 * 4 }, (_, i) => {
                 <div class="card">
                     <form @submit.prevent="handleSubmit">
                         <div class="form-group">
-                            <label class="form-label" for="orgName">Organization Name</label>
+                            <label class="form-label" for="orgName">{{ t('setup.orgName') }}</label>
                             <input class="form-input" id="orgName" v-model="orgData.name"
                                 @input="handleOrgNameInput(orgData.name)" type="text" required
                                 :class="{ 'invalid': orgNameTouched && !isOrgNameValid }"
-                                placeholder="Enter your organization name" autocomplete="organization">
+                                :placeholder="t('setup.orgNamePlaceholder')" autocomplete="organization">
                             <p v-if="orgNameTouched && !isOrgNameValid" class="error-hint">
-                                Organization name must be 2-100 characters and can contain letters, numbers, spaces,
-                                hyphens, apostrophes, & and dots
+                                {{ t('setup.orgNameHint') }}
                             </p>
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label" for="domain">Your website</label>
+                            <label class="form-label" for="domain">{{ t('setup.website') }}</label>
                             <input class="form-input" id="domain" v-model="orgData.domain"
                                 @input="handleDomainInput(orgData.domain)" type="text" required
-                                :class="{ 'invalid': domainTouched && !isDomainValid }" placeholder="yourwebsite.com">
+                                :class="{ 'invalid': domainTouched && !isDomainValid }" :placeholder="t('setup.websitePlaceholder')">
                             <p v-if="domainTouched && !isDomainValid" class="error-hint">
-                                {{ WEBSITE_INVALID_MESSAGE }}
+                                {{ t('setup.websiteInvalid') }}
                             </p>
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label" for="timezone">Timezone</label>
+                            <label class="form-label" for="timezone">{{ t('setup.timezone') }}</label>
                             <select 
                                 class="form-input" 
                                 id="timezone" 
@@ -260,12 +258,12 @@ const timeOptions = Array.from({ length: 24 * 4 }, (_, i) => {
                                 </option>
                             </select>
                             <p class="form-hint">
-                                Select your organization's primary timezone
+                                {{ t('setup.timezoneHint') }}
                             </p>
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label">Business Hours</label>
+                            <label class="form-label">{{ t('setup.businessHours') }}</label>
                             <div class="business-hours">
                                 <div v-for="day in days" :key="day.key" class="day-row">
                                     <div class="day-toggle">
@@ -287,7 +285,7 @@ const timeOptions = Array.from({ length: 24 * 4 }, (_, i) => {
                                                 {{ time }}
                                             </option>
                                         </select>
-                                        <span class="time-separator">to</span>
+                                        <span class="time-separator">{{ t('setup.to') }}</span>
                                         <select 
                                             v-model="orgData.business_hours[day.key].end"
                                             :disabled="!orgData.business_hours[day.key].enabled"
@@ -299,37 +297,36 @@ const timeOptions = Array.from({ length: 24 * 4 }, (_, i) => {
                                     </div>
                                 </div>
                             </div>
-                            <p class="form-hint">Set your organization's operating hours for each day</p>
+                            <p class="form-hint">{{ t('setup.businessHoursHint') }}</p>
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label" for="adminName">Admin Name</label>
+                            <label class="form-label" for="adminName">{{ t('setup.adminName') }}</label>
                             <input class="form-input" id="adminName" v-model="orgData.admin_name"
                                 @input="handleAdminNameInput(orgData.admin_name)" type="text" required
                                 :class="{ 'invalid': adminNameTouched && !isAdminNameValid }"
-                                placeholder="Your full name" autocomplete="name">
+                                :placeholder="t('setup.adminNamePlaceholder')" autocomplete="name">
                             <p v-if="adminNameTouched && !isAdminNameValid" class="error-hint">
-                                Name must be 2-100 characters and can contain letters, numbers, spaces, hyphens and
-                                apostrophes
+                                {{ t('setup.adminNameHint') }}
                             </p>
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label" for="adminEmail">Admin Email</label>
+                            <label class="form-label" for="adminEmail">{{ t('setup.adminEmail') }}</label>
                             <input class="form-input" id="adminEmail" v-model="orgData.admin_email"
                                 @input="handleEmailInput(orgData.admin_email)" type="email" required
-                                :class="{ 'invalid': emailTouched && !isEmailValid }" placeholder="admin@yourdomain.com"
+                                :class="{ 'invalid': emailTouched && !isEmailValid }" :placeholder="t('setup.adminEmailPlaceholder')"
                                 autocomplete="email">
                             <p v-if="emailTouched && !isEmailValid" class="error-hint">
-                                Please enter a valid email address
+                                {{ t('setup.errors.email') }}
                             </p>
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label" for="adminPassword">Admin Password</label>
+                            <label class="form-label" for="adminPassword">{{ t('setup.adminPassword') }}</label>
                             <input class="form-input" id="adminPassword" v-model="orgData.admin_password"
                                 @input="handlePasswordInput(orgData.admin_password)" type="password" required
-                                placeholder="Enter a secure password" autocomplete="new-password" minlength="8">
+                                :placeholder="t('setup.adminPasswordPlaceholder')" autocomplete="new-password" minlength="8">
                             <div v-if="passwordTouched" class="password-strength">
                                 <div class="strength-meter">
                                     <div class="strength-bar"
@@ -340,28 +337,28 @@ const timeOptions = Array.from({ length: 24 * 4 }, (_, i) => {
                                 </div>
                                 <ul class="strength-requirements">
                                     <li :class="{ met: passwordStrength.hasMinLength }">
-                                        At least 8 characters
+                                        {{ t('auth.password.minLength') }}
                                     </li>
                                     <li :class="{ met: passwordStrength.hasUpperCase }">
-                                        Contains uppercase letter
+                                        {{ t('auth.password.upper') }}
                                     </li>
                                     <li :class="{ met: passwordStrength.hasLowerCase }">
-                                        Contains lowercase letter
+                                        {{ t('auth.password.lower') }}
                                     </li>
                                     <li :class="{ met: passwordStrength.hasNumber }">
-                                        Contains number
+                                        {{ t('auth.password.number') }}
                                     </li>
                                     <li :class="{ met: passwordStrength.hasSpecialChar }">
-                                        Contains special character (!@#$%^&*)
+                                        {{ t('auth.password.special') }}
                                     </li>
                                 </ul>
                             </div>
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label" for="confirmPassword">Confirm Password</label>
+                            <label class="form-label" for="confirmPassword">{{ t('setup.confirmPassword') }}</label>
                             <input class="form-input" id="confirmPassword" v-model="confirmPassword" type="password"
-                                required placeholder="Confirm your password" autocomplete="new-password">
+                                required :placeholder="t('setup.confirmPasswordPlaceholder')" autocomplete="new-password">
                         </div>
 
                         <div v-if="error" class="error-message" role="alert">
@@ -370,7 +367,7 @@ const timeOptions = Array.from({ length: 24 * 4 }, (_, i) => {
 
                         <div class="form-actions">
                             <button type="submit" class="btn btn-primary" :class="{ loading }" :disabled="loading">
-                                {{ loading ? '' : 'Create Organization' }}
+                                {{ loading ? '' : t('setup.create') }}
                             </button>
                         </div>
                     </form>

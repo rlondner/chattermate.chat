@@ -1,0 +1,43 @@
+{
+  "title": "Bienvenue sur ChatterMate",
+  "subtitle": "Configurons votre organisation",
+  "orgName": "Nom de l'organisation",
+  "orgNamePlaceholder": "Saisissez le nom de votre organisation",
+  "orgNameHint": "Le nom de l'organisation doit contenir de 2 à 100 caractères : lettres, chiffres, espaces, traits d'union, apostrophes, & et points",
+  "website": "Votre site web",
+  "websitePlaceholder": "votresite.com",
+  "websiteInvalid": "Veuillez saisir votre site web, par exemple votresite.com",
+  "timezone": "Fuseau horaire",
+  "timezoneHint": "Sélectionnez le fuseau horaire principal de votre organisation",
+  "businessHours": "Horaires d'ouverture",
+  "to": "à",
+  "businessHoursHint": "Définissez les horaires d'activité de votre organisation pour chaque jour",
+  "adminName": "Nom de l'administrateur",
+  "adminNamePlaceholder": "Votre nom complet",
+  "adminNameHint": "Le nom doit contenir de 2 à 100 caractères : lettres, chiffres, espaces, traits d'union et apostrophes",
+  "adminEmail": "E-mail de l'administrateur",
+  "adminEmailPlaceholder": "admin{'@'}votredomaine.com",
+  "adminPassword": "Mot de passe de l'administrateur",
+  "adminPasswordPlaceholder": "Saisissez un mot de passe sécurisé",
+  "confirmPassword": "Confirmer le mot de passe",
+  "confirmPasswordPlaceholder": "Confirmez votre mot de passe",
+  "create": "Créer l'organisation",
+  "days": {
+    "monday": "Lundi",
+    "tuesday": "Mardi",
+    "wednesday": "Mercredi",
+    "thursday": "Jeudi",
+    "friday": "Vendredi",
+    "saturday": "Samedi",
+    "sunday": "Dimanche"
+  },
+  "errors": {
+    "orgName": "Veuillez saisir un nom d'organisation valide",
+    "adminName": "Veuillez saisir un nom d'administrateur valide",
+    "email": "Veuillez saisir une adresse e-mail valide",
+    "mismatch": "Les mots de passe ne correspondent pas",
+    "passwordRequirements": "Le mot de passe doit respecter toutes les exigences",
+    "checkStatus": "Impossible de vérifier l'état de l'organisation",
+    "create": "Impossible de créer l'organisation"
+  }
+}

@@ -161,7 +161,8 @@
     "regenerateKey": "Failed to regenerate API key",
     "loadDomains": "Couldn’t load the allowed domains.",
     "saveDomains": "Couldn’t save the allowed domains.",
-    "notSentHint": "Check your connection, then use Retry on the message."
+    "notSentHint": "Check your connection, then use Retry on the message.",
+    "resetPassword": "Failed to reset password"
   },
   "ticket": {
     "failedToLoadTickets": "Failed to load tickets",

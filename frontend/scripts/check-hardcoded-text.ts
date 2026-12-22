@@ -12,7 +12,18 @@ import { fileURLToPath } from 'node:url'
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '../src')
 
 /** Files or folders (relative to src/) whose templates must be free of literal text. */
-const CONVERTED_AREAS = ['components/layout', 'layouts']
+const CONVERTED_AREAS = [
+  'components/layout',
+  'layouts',
+  'views/LoginView.vue',
+  'views/SetupView.vue',
+  'views/403.vue',
+  'views/UserSettingsView.vue',
+  'views/ConnectWordPressView.vue',
+  'components/auth',
+  'components/user',
+  'components/common/PasswordStrengthMeter.vue',
+]
 
 /** Words that may stay literal: brand and product names. */
 const ALLOWLIST = [

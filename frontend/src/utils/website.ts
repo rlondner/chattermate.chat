@@ -16,7 +16,7 @@ limitations under the License.
 
 // The server (app/utils/domain_check.py: validate_org_website) has the final
 // say on an organization's website; this is the quick check while typing.
-export const WEBSITE_INVALID_MESSAGE = 'Please enter your website, like yourwebsite.com'
+// The message for a refused one lives in locales (setup.websiteInvalid).
 
 /** The host in what was typed: 'https://WWW.Acme.com/x' -> 'www.acme.com', or '' */
 export const websiteHost = (typed: string): string => {

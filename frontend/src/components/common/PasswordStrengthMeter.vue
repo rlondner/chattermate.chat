@@ -16,12 +16,14 @@ limitations under the License.
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { PasswordStrength } from '@/utils/validators'
 
 const props = defineProps<{
   strength: PasswordStrength
 }>()
 
+const { t } = useI18n()
 const TOTAL_CHECKS = 5
 
 const strengthClass = computed(() => {
@@ -31,11 +33,11 @@ const strengthClass = computed(() => {
 })
 
 const requirements = computed(() => [
-  { label: 'At least 8 characters', met: props.strength.hasMinLength },
-  { label: 'At least one uppercase letter', met: props.strength.hasUpperCase },
-  { label: 'At least one lowercase letter', met: props.strength.hasLowerCase },
-  { label: 'At least one number', met: props.strength.hasNumber },
-  { label: 'At least one special character', met: props.strength.hasSpecialChar },
+  { label: t('auth.password.meter.minLength'), met: props.strength.hasMinLength },
+  { label: t('auth.password.meter.upper'), met: props.strength.hasUpperCase },
+  { label: t('auth.password.meter.lower'), met: props.strength.hasLowerCase },
+  { label: t('auth.password.meter.number'), met: props.strength.hasNumber },
+  { label: t('auth.password.meter.special'), met: props.strength.hasSpecialChar },
 ])
 </script>
 

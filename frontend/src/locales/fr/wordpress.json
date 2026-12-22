@@ -1,0 +1,43 @@
+{
+  "incompleteTitle": "Ce lien est incomplet",
+  "incomplete": "Ouvrez ChatterMate dans votre administration WordPress et cliquez à nouveau sur {button}.",
+  "incompleteButton": "Connecter avec ChatterMate",
+  "goDashboard": "Aller au tableau de bord",
+  "connectTitle": "Connecter {site}",
+  "loadingAgents": "Chargement de vos agents…",
+  "loadFailed": "Impossible de charger vos agents. Actualisez la page pour réessayer.",
+  "settingUp": "Configuration de ChatterMate pour {host}. Cela prend quelques secondes.",
+  "unnamedAgent": "Agent sans nom",
+  "widgetLabel": "Widget {id}",
+  "existingLead": "Votre agent IA n'est pas encore sur un site. Un clic suffit pour le configurer ici :",
+  "newLead": "Vous n'avez pas encore d'agent IA. Un clic suffit pour le configurer :",
+  "existingAgentTitle": "{name}, votre agent IA",
+  "existingAgentDesc": "Il répond ici avec les instructions que vous lui avez données.",
+  "newAgentTitle": "Un agent IA nommé {name}",
+  "newAgentDesc": "Il répond à vos visiteurs et passe la main à votre équipe.",
+  "chatTitle": "Le chat sur chaque page de {host}",
+  "chatDesc": "Choisissez où il s'affiche depuis votre administration WordPress.",
+  "needsModel": "Votre agent a d'abord besoin d'un modèle d'IA. {link}, puis revenez sur cette page.",
+  "addProvider": "Ajoutez votre fournisseur d'IA",
+  "settingUpButton": "Configuration…",
+  "connectExisting": "Connecter mon agent IA",
+  "createAndConnect": "Créer mon agent IA et le connecter",
+  "cancel": "Annuler",
+  "chooseAgent": "Choisissez l'agent IA qui répond sur {host}",
+  "domain": "Autoriser aussi {host}. Ce widget ne fonctionne que sur les sites de sa liste : sans cela, le chat ne se chargera pas ici. Cochez cette case uniquement si {host} est votre site.",
+  "connecting": "Connexion…",
+  "connect": "Connecter",
+  "returnNote": "Vous retournerez dans votre administration WordPress sur {host}.",
+  "status": {
+    "learn": "Préparation de l'apprentissage de {host}…",
+    "back": "Retour vers WordPress…",
+    "settingUpExisting": "Configuration de {name}, votre agent IA…",
+    "creating": "Création de votre agent IA, {name}…"
+  },
+  "errors": {
+    "domain": "Impossible d'ajouter {host} aux sites de ce widget. Ajoutez-le dans l'onglet Widget de l'agent, ou connectez sans l'ajouter.",
+    "learnForbidden": "Connecter {host} permet à votre IA d'apprendre le site, ce qui nécessite l'autorisation de gérer la base de connaissances. Demandez à un administrateur de le connecter, ou de vous accorder cette autorisation.",
+    "learn": "Impossible de configurer l'apprentissage pour {host}. Veuillez réessayer dans un instant.",
+    "createAgent": "Impossible de créer votre agent IA. Réessayez, ou créez-en un depuis le tableau de bord."
+  }
+}

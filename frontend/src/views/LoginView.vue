@@ -17,6 +17,8 @@ limitations under the License.
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { apiErrorMessage } from '@/i18n/apiErrors'
 import { authService } from '@/services/auth'
 import { resolveLandingRoute } from '@/router/landing'
 import { isInternalPath } from '@/utils/validators'
@@ -24,18 +26,14 @@ import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
 import { useForgotPassword } from '@/composables/useForgotPassword'
 import { useSsoSignIn } from '@/composables/useSsoSignIn'
 import { useLoginSignupOffer } from '@/composables/useLoginSignupOffer'
-import { SSO_NO_ACCOUNT_SIGNUP_MESSAGE } from '@/services/sso'
 import InstallPrompt from '@/components/pwa/InstallPrompt.vue'
 import SsoButtons from '@/components/auth/SsoButtons.vue'
 import BrandMark from '@/components/common/BrandMark.vue'
 import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
 import { apiPath } from '@/config/api'
-import type { AxiosError } from 'axios'
-interface ErrorResponse {
-    detail: string
-}
 
 const router = useRouter()
+const { t } = useI18n()
 const { loadModule, hasEnterpriseModule } = useEnterpriseFeatures()
 
 const trackLogin = async (method: string) => {
@@ -225,8 +223,11 @@ const handleLogin = async () => {
         console.log(err)
         // authService.login rethrows the backend's detail as a plain Error, so
         // reading only the axios response showed "Login failed" for everything.
-        const detail = (err as AxiosError<ErrorResponse>).response?.data?.detail
-        error.value = (typeof detail === 'string' && detail) || (err instanceof Error && err.message) || 'Login failed'
+        // (already translated there); a raw axios error is mapped here.
+        const hasResponse = Boolean((err as { response?: unknown } | null)?.response)
+        error.value = hasResponse
+            ? apiErrorMessage(err, 'errors.fallback.loginFailed')
+            : (err instanceof Error && err.message) || t('errors.fallback.loginFailed')
         console.error('Login error:', err)
     } finally {
         isLoading.value = false
@@ -303,11 +304,11 @@ const handleVerifyAndResetPassword = async () => {
                 <div class="auth-locale"><LocaleSwitcher /></div>
 
                 <header class="auth-head">
-                    <h1 class="auth-title">Welcome back</h1>
-                    <p class="auth-sub">Sign in to continue to your dashboard</p>
+                    <h1 class="auth-title">{{ t('auth.login.title') }}</h1>
+                    <p class="auth-sub">{{ t('auth.login.subtitle') }}</p>
                     <p v-if="referred" class="signup-callout">
-                        New to ChatterMate?
-                        <a href="#" @click.prevent="navigateToSignup" class="signup-link">Create a free account</a>
+                        {{ t('auth.login.newToPrompt') }}
+                        <a href="#" @click.prevent="navigateToSignup" class="signup-link">{{ t('auth.login.createFreeAccount') }}</a>
                     </p>
                 </header>
 
@@ -319,13 +320,13 @@ const handleVerifyAndResetPassword = async () => {
                     <div v-else-if="noAccount" class="auth-error" role="alert">
                         <font-awesome-icon :icon="['fas', 'circle-exclamation']" class="auth-error-icon" aria-hidden="true" />
                         <span>
-                            {{ SSO_NO_ACCOUNT_SIGNUP_MESSAGE }}
-                            <a href="#" @click.prevent="navigateToSignup" class="auth-error-link">Sign up</a>
+                            {{ t('auth.login.noAccountYet') }}
+                            <a href="#" @click.prevent="navigateToSignup" class="auth-error-link">{{ t('auth.login.signUp') }}</a>
                         </span>
                     </div>
 
                     <p v-if="ssoCompleting" class="sso-status" role="status">
-                        <span class="status-spinner" aria-hidden="true"></span>Completing sign-in…
+                        <span class="status-spinner" aria-hidden="true"></span>{{ t('auth.login.completing') }}
                     </p>
 
                     <!-- SSO-first: the providers lead, the password stays one click away -->
@@ -333,43 +334,43 @@ const handleVerifyAndResetPassword = async () => {
                         <SsoButtons :providers="ssoProviders" :loading-key="ssoRedirecting" :disabled="busy" layout="stack" @select="startSso" />
                         <button v-if="!passwordFormOpened" type="button" class="password-toggle" :disabled="busy" @click="openPasswordForm">
                             <font-awesome-icon :icon="['fas', 'envelope']" class="password-toggle-icon" aria-hidden="true" />
-                            Sign in with password
+                            {{ t('auth.login.signInWithPassword') }}
                         </button>
                     </template>
 
                     <div v-if="showPasswordForm" class="password-block" :class="{ 'is-revealed': passwordFormOpened }">
-                        <div v-if="ssoFirst" class="auth-divider" aria-hidden="true"><span>or</span></div>
+                        <div v-if="ssoFirst" class="auth-divider" aria-hidden="true"><span>{{ t('auth.login.or') }}</span></div>
                         <form @submit.prevent="handleLogin" class="auth-form">
                             <div class="field">
-                                <label for="email">Email</label>
-                                <input id="email" ref="emailInput" v-model="email" type="email" required placeholder="you@company.com" autocomplete="email" />
+                                <label for="email">{{ t('auth.login.email') }}</label>
+                                <input id="email" ref="emailInput" v-model="email" type="email" required :placeholder="t('auth.login.emailPlaceholder')" autocomplete="email" />
                             </div>
 
                             <div class="field">
                                 <div class="field-row">
-                                    <label for="password">Password</label>
-                                    <a v-if="hasEnterpriseModule" href="#" @click.prevent="openForgotPasswordModal" class="forgot-link">Forgot password?</a>
+                                    <label for="password">{{ t('auth.login.password') }}</label>
+                                    <a v-if="hasEnterpriseModule" href="#" @click.prevent="openForgotPasswordModal" class="forgot-link">{{ t('auth.login.forgotLink') }}</a>
                                 </div>
                                 <input id="password" v-model="password" type="password" required placeholder="••••••••" autocomplete="current-password" />
                             </div>
 
                             <button type="submit" class="auth-submit" :disabled="busy">
-                                <span v-if="isLoading">{{ router.currentRoute.value.query.embedded === 'true' ? 'Connecting…' : 'Signing in…' }}</span>
-                                <span v-else>Sign In</span>
+                                <span v-if="isLoading">{{ router.currentRoute.value.query.embedded === 'true' ? t('auth.login.connecting') : t('auth.login.signingIn') }}</span>
+                                <span v-else>{{ t('auth.login.submit') }}</span>
                             </button>
                         </form>
                     </div>
 
                     <!-- Password-first: the providers follow the form -->
                     <template v-if="ssoAvailable && !ssoFirst">
-                        <div class="auth-divider" aria-hidden="true"><span>or</span></div>
+                        <div class="auth-divider" aria-hidden="true"><span>{{ t('auth.login.or') }}</span></div>
                         <SsoButtons :providers="ssoProviders" :loading-key="ssoRedirecting" :disabled="busy" layout="row" @select="startSso" />
                     </template>
                 </div>
 
                 <p v-if="hasEnterpriseModule && !referred" class="signup-prompt">
-                    Don't have an account?
-                    <a href="#" @click.prevent="navigateToSignup" class="signup-link">Sign up</a>
+                    {{ t('auth.login.noAccountPrompt') }}
+                    <a href="#" @click.prevent="navigateToSignup" class="signup-link">{{ t('auth.login.signUp') }}</a>
                 </p>
 
                 <div class="install-hint-slot">
@@ -395,16 +396,16 @@ const handleVerifyAndResetPassword = async () => {
 
                 <div class="brand-badge">
                     <span class="badge-dot"></span>
-                    open source · MCP-native
+                    {{ t('auth.login.brandBadge') }}
                 </div>
 
-                <h2>Support that <em>learns itself.</em></h2>
-                <p class="brand-lede">Reads your knowledge base, answers in any chat design, hands off to humans, and even answers other AI agents over open MCP.</p>
+                <h2>{{ t('auth.login.headlineLead') }} <em>{{ t('auth.login.headlineEmphasis') }}</em></h2>
+                <p class="brand-lede">{{ t('auth.login.lede') }}</p>
 
                 <ul class="feature-list">
-                    <li><span class="check">✓</span> Auto-learning knowledge base — drop a PDF or URL</li>
-                    <li><span class="check">✓</span> Human handoff with full context</li>
-                    <li><span class="check">✓</span> Self-host or cloud — bring your own models</li>
+                    <li><span class="check">✓</span> {{ t('auth.login.feature1') }}</li>
+                    <li><span class="check">✓</span> {{ t('auth.login.feature2') }}</li>
+                    <li><span class="check">✓</span> {{ t('auth.login.feature3') }}</li>
                 </ul>
             </div>
         </div>
@@ -413,24 +414,24 @@ const handleVerifyAndResetPassword = async () => {
         <div v-if="hasEnterpriseModule && showForgotPasswordModal" class="modal-overlay">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2>{{ forgotPasswordStep === 1 ? 'Reset Password' : 'Verify & Reset' }}</h2>
-                    <button class="close-btn" @click="closeForgotPasswordModal" aria-label="Close">×</button>
+                    <h2>{{ forgotPasswordStep === 1 ? t('auth.forgot.titleRequest') : t('auth.forgot.titleVerify') }}</h2>
+                    <button class="close-btn" @click="closeForgotPasswordModal" :aria-label="t('common.close')">×</button>
                 </div>
 
                 <div class="modal-body">
                     <!-- Step 1: Request OTP -->
                     <div v-if="forgotPasswordStep === 1" class="forgot-password-step">
-                        <p class="step-description">Enter your email address and we'll send you a verification code to reset your password.</p>
+                        <p class="step-description">{{ t('auth.forgot.step1Description') }}</p>
                         
                         <div class="form-group">
-                            <label for="forgot-email">Email Address</label>
+                            <label for="forgot-email">{{ t('auth.forgot.emailLabel') }}</label>
                             <div class="input-wrapper">
                                 <input 
                                     id="forgot-email" 
                                     v-model="forgotPasswordEmail" 
                                     type="email" 
                                     required 
-                                    placeholder="Enter your email"
+                                    :placeholder="t('auth.forgot.emailPlaceholder')"
                                     :disabled="isForgotPasswordLoading"
                                 />
                             </div>
@@ -449,23 +450,23 @@ const handleVerifyAndResetPassword = async () => {
                             @click="handleRequestPasswordReset"
                             :disabled="isForgotPasswordLoading || !forgotPasswordEmail"
                         >
-                            {{ isForgotPasswordLoading ? 'Sending...' : 'Send Verification Code' }}
+                            {{ isForgotPasswordLoading ? t('auth.forgot.sending') : t('auth.forgot.send') }}
                         </button>
                     </div>
 
                     <!-- Step 2: Verify OTP and Reset Password -->
                     <div v-if="forgotPasswordStep === 2" class="forgot-password-step">
-                        <p class="step-description">Enter the verification code sent to your email and your new password.</p>
+                        <p class="step-description">{{ t('auth.forgot.step2Description') }}</p>
                         
                         <div class="form-group">
-                            <label for="forgot-otp">Verification Code</label>
+                            <label for="forgot-otp">{{ t('auth.forgot.codeLabel') }}</label>
                             <div class="input-wrapper">
                                 <input 
                                     id="forgot-otp" 
                                     v-model="forgotPasswordOtp" 
                                     type="text" 
                                     required 
-                                    placeholder="Enter 6-digit code"
+                                    :placeholder="t('auth.forgot.codePlaceholder')"
                                     maxlength="6"
                                     :disabled="isForgotPasswordLoading"
                                 />
@@ -473,38 +474,38 @@ const handleVerifyAndResetPassword = async () => {
                         </div>
 
                         <div class="form-group">
-                            <label for="new-password">New Password</label>
+                            <label for="new-password">{{ t('auth.forgot.newPassword') }}</label>
                             <div class="input-wrapper">
                                 <input 
                                     id="new-password" 
                                     v-model="newPassword" 
                                     type="password" 
                                     required 
-                                    placeholder="Enter new password"
+                                    :placeholder="t('auth.forgot.newPasswordPlaceholder')"
                                     :disabled="isForgotPasswordLoading"
                                 />
                             </div>
                             <div class="password-requirements">
-                                <p class="requirements-title">Password must include:</p>
+                                <p class="requirements-title">{{ t('auth.password.requirementsTitle') }}</p>
                                 <ul>
-                                    <li :class="{ valid: passwordValidation.hasMinLength }">At least 8 characters</li>
-                                    <li :class="{ valid: passwordValidation.hasUpperCase }">Contains an uppercase letter</li>
-                                    <li :class="{ valid: passwordValidation.hasLowerCase }">Contains a lowercase letter</li>
-                                    <li :class="{ valid: passwordValidation.hasNumber }">Contains a number</li>
-                                    <li :class="{ valid: passwordValidation.hasSpecialChar }">Contains a special character (!@#$%^&*)</li>
+                                    <li :class="{ valid: passwordValidation.hasMinLength }">{{ t('auth.password.minLength') }}</li>
+                                    <li :class="{ valid: passwordValidation.hasUpperCase }">{{ t('auth.password.upper') }}</li>
+                                    <li :class="{ valid: passwordValidation.hasLowerCase }">{{ t('auth.password.lower') }}</li>
+                                    <li :class="{ valid: passwordValidation.hasNumber }">{{ t('auth.password.number') }}</li>
+                                    <li :class="{ valid: passwordValidation.hasSpecialChar }">{{ t('auth.password.special') }}</li>
                                 </ul>
                             </div>
                         </div>
 
                         <div class="form-group">
-                            <label for="confirm-password">Confirm Password</label>
+                            <label for="confirm-password">{{ t('auth.forgot.confirmPassword') }}</label>
                             <div class="input-wrapper">
                                 <input 
                                     id="confirm-password" 
                                     v-model="confirmPassword" 
                                     type="password" 
                                     required 
-                                    placeholder="Confirm new password"
+                                    :placeholder="t('auth.forgot.confirmPasswordPlaceholder')"
                                     :disabled="isForgotPasswordLoading"
                                 />
                             </div>
@@ -524,14 +525,14 @@ const handleVerifyAndResetPassword = async () => {
                                 @click="goBackToEmailStep"
                                 :disabled="isForgotPasswordLoading"
                             >
-                                Back
+                                {{ t('common.back') }}
                             </button>
                             <button 
                                 class="modal-submit-btn" 
                                 @click="handleVerifyAndResetPassword"
                                 :disabled="isForgotPasswordLoading || !forgotPasswordOtp || !newPassword || !confirmPassword"
                             >
-                                {{ isForgotPasswordLoading ? 'Resetting...' : 'Reset Password' }}
+                                {{ isForgotPasswordLoading ? t('auth.forgot.resetting') : t('auth.forgot.reset') }}
                             </button>
                         </div>
                     </div>

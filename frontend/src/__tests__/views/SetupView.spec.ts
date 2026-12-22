@@ -16,6 +16,7 @@ limitations under the License.
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, VueWrapper } from '@vue/test-utils'
+import { i18n } from '@/i18n'
 import { createRouter, createWebHistory } from 'vue-router'
 import { createPinia, setActivePinia } from 'pinia'
 import SetupView from '../../views/SetupView.vue'
@@ -80,7 +81,7 @@ describe('SetupView', () => {
 
     wrapper = mount(SetupView, {
       global: {
-        plugins: [router]
+        plugins: [router, i18n]
       }
     })
 
@@ -104,7 +105,7 @@ describe('SetupView', () => {
     // Remount component
     wrapper = mount(SetupView, {
       global: {
-        plugins: [router]
+        plugins: [router, i18n]
       }
     })
     

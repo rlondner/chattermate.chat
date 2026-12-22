@@ -16,6 +16,7 @@ limitations under the License.
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
+import { i18n } from '@/i18n'
 import type { Role, User } from '@/types/user'
 
 const listRoles = vi.fn()
@@ -56,7 +57,7 @@ const OWNER_ROLE = {
 } as unknown as Role
 
 const mountForm = async (user?: User | null) => {
-  const wrapper = mount(UserForm, { props: { user } })
+  const wrapper = mount(UserForm, { props: { user }, global: { plugins: [i18n] } })
   await flushPromises()
   return wrapper
 }

@@ -15,6 +15,7 @@ limitations under the License.
 */
 
 import { apiErrorMessage } from '@/i18n/apiErrors'
+import { i18n } from '@/i18n'
 import { ref, watch } from 'vue'
 import api from '@/services/api'
 import { validatePassword } from '@/utils/validators'
@@ -33,6 +34,9 @@ interface ErrorResponse {
 }
 
 export function useForgotPassword() {
+  // Resolved at call time so messages follow the active locale
+  const t = (key: string, params?: Record<string, unknown>, plural?: number): string =>
+    plural === undefined ? i18n.global.t(key, params ?? {}) : i18n.global.t(key, params ?? {}, plural)
   const isLoading = ref(false)
   const error = ref('')
   const success = ref('')
@@ -57,30 +61,17 @@ export function useForgotPassword() {
   })
 
   /**
-   * Parse validation errors from backend response
+   * Text for the backend's `detail` (string or validation array), in the active
+   * locale. Known details are translated by apiErrorMessage; matching further down
+   * still looks at the raw backend detail, never at this translated text.
    */
-  const parseValidationErrors = (detail: string | ValidationError[]): string => {
-    if (typeof detail === 'string') {
-      return detail
-    }
-    
+  const detailText = (detail: string | ValidationError[]): string => {
     if (Array.isArray(detail) && detail.length > 0) {
-      // Get the first validation error and return a user-friendly message
-      const firstError = detail[0]
-      
-      // Handle email validation errors specifically
-      if (firstError.loc.includes('email')) {
-        if (firstError.msg.includes('not a valid email address')) {
-          return firstError.ctx?.reason || 'Please enter a valid email address'
-        }
-        return 'Please enter a valid email address'
-      }
-      
-      // Return the error message for other validation errors
-      return firstError.msg
+      // Email problems get a specific message; any other validation error a generic one
+      if (detail[0].loc?.includes('email')) return t('auth.forgot.invalidEmail')
     }
-    
-    return 'Invalid input provided'
+    if (!detail || (Array.isArray(detail) && detail.length === 0)) return t('auth.forgot.invalidInput')
+    return apiErrorMessage({ response: { data: { detail } } }, 'auth.forgot.invalidInput')
   }
 
   /**
@@ -92,11 +83,11 @@ export function useForgotPassword() {
       error.value = ''
       success.value = ''
 
-      const response = await api.post('/enterprise/signup/forgot-password/request', {
+      await api.post('/enterprise/signup/forgot-password/request', {
         email: email.value
       })
 
-      success.value = response.data.message || 'Verification code sent to your email'
+      success.value = t('auth.forgot.codeSent')
       currentStep.value = 2
       return true
     } catch (err) {
@@ -104,7 +95,7 @@ export function useForgotPassword() {
       const detail = axiosError.response?.data?.detail
       
       if (detail) {
-        error.value = parseValidationErrors(detail)
+        error.value = detailText(detail)
       } else {
         error.value = apiErrorMessage(err, 'errors.fallback.sendCode')
       }
@@ -127,49 +118,47 @@ export function useForgotPassword() {
 
       // Validate passwords match
       if (newPassword.value !== confirmPassword.value) {
-        error.value = 'Passwords do not match'
+        error.value = t('auth.forgot.mismatch')
         return false
       }
 
       // Validate password strength using shared validator
       passwordValidation.value = validatePassword(newPassword.value)
       if (passwordValidation.value.score < 5) {
-        error.value = 'Password must be at least 8 characters and include uppercase, lowercase, number, and special character'
+        error.value = t('auth.forgot.weakPassword')
         return false
       }
 
-      const response = await api.post('/enterprise/signup/forgot-password/verify', {
+      await api.post('/enterprise/signup/forgot-password/verify', {
         email: email.value,
         otp: otp.value,
         new_password: newPassword.value
       })
 
-      success.value = response.data.message || 'Password reset successful'
+      success.value = t('auth.forgot.resetDone')
       return true
     } catch (err) {
       const axiosError = err as AxiosError<ErrorResponse>
       const detail = axiosError.response?.data?.detail
       
-      let errorMessage: string
-      if (detail) {
-        errorMessage = parseValidationErrors(detail)
-      } else {
-        errorMessage = 'Failed to reset password'
-      }
-      
-      // Directly show backend-provided remaining attempts message when present
-      if (errorMessage.includes('Invalid code') && errorMessage.includes('attempt')) {
-        error.value = errorMessage
+      // The backend's own wording decides what happened, so classify on the raw
+      // detail (always English); only what is shown is translated.
+      const raw = typeof detail === 'string' ? detail : ''
+
+      // Wrong code with attempts left: show how many
+      if (raw.includes('Invalid code') && raw.includes('attempt')) {
+        const left = Number(/(\d+)/.exec(raw)?.[1])
+        error.value = left > 0 ? t('auth.forgot.invalidCodeAttempts', { count: left }, left) : t('auth.forgot.invalidCode')
         return false
       }
 
-      // Map terminal states to the exact UX and reset to step 1
+      // Terminal states: say so and go back to step 1
       if (
-        errorMessage.includes('Maximum attempts reached') ||
-        errorMessage.includes('No active OTP found') ||
-        errorMessage.includes('OTP has expired')
+        raw.includes('Maximum attempts reached') ||
+        raw.includes('No active OTP found') ||
+        raw.includes('OTP has expired')
       ) {
-        error.value = 'Maximum no of OTP attempts reached, please retry forgot password'
+        error.value = t('auth.forgot.tooManyAttempts')
         setTimeout(() => {
           goBackToEmailStep()
         }, 1500)
@@ -177,7 +166,7 @@ export function useForgotPassword() {
       }
 
       // Fallback
-      error.value = errorMessage
+      error.value = detail ? detailText(detail) : t('errors.fallback.resetPassword')
       console.error('Password reset verification error:', err)
       return false
     } finally {

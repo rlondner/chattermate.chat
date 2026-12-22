@@ -16,6 +16,7 @@ limitations under the License.
 
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, VueWrapper, flushPromises } from '@vue/test-utils'
+import { i18n } from '@/i18n'
 import { createRouter, createWebHistory } from 'vue-router'
 import { createPinia, setActivePinia } from 'pinia'
 import ForbiddenView from '../../views/403.vue'
@@ -52,7 +53,7 @@ describe('403 View', () => {
     // Mount component with proper stubs and mocks
     wrapper = mount(ForbiddenView, {
       global: {
-        plugins: [router],
+        plugins: [router, i18n],
         stubs: {
           RouterLink: {
             template: '<a :href="to" class="router-link"><slot /></a>',

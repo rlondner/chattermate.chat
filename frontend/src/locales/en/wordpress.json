@@ -1,0 +1,43 @@
+{
+  "incompleteTitle": "This link isn't complete",
+  "goDashboard": "Go to the dashboard",
+  "connectTitle": "Connect {site}",
+  "loadingAgents": "Loading your agents…",
+  "loadFailed": "We couldn't load your agents. Refresh the page to try again.",
+  "settingUp": "Setting up ChatterMate for {host}. This takes a few seconds.",
+  "unnamedAgent": "Unnamed agent",
+  "widgetLabel": "Widget {id}",
+  "existingLead": "Your AI agent isn't on a site yet. One click sets it up here:",
+  "newLead": "You don't have an AI agent yet. One click sets it up:",
+  "existingAgentTitle": "{name}, your AI agent",
+  "existingAgentDesc": "It answers here with the instructions you gave it.",
+  "newAgentTitle": "An AI agent called {name}",
+  "newAgentDesc": "It answers your visitors and hands over to your team.",
+  "chatTitle": "The chat on every page of {host}",
+  "chatDesc": "Choose where it shows from your WordPress admin.",
+  "settingUpButton": "Setting up…",
+  "connectExisting": "Connect my AI agent",
+  "createAndConnect": "Create my AI agent and connect",
+  "cancel": "Cancel",
+  "chooseAgent": "Choose the AI agent that answers on {host}",
+  "connecting": "Connecting…",
+  "connect": "Connect",
+  "returnNote": "You'll go back to your WordPress admin at {host}.",
+  "status": {
+    "learn": "Getting it ready to learn {host}…",
+    "back": "Taking you back to WordPress…",
+    "settingUpExisting": "Setting up {name}, your AI agent…",
+    "creating": "Creating your AI agent, {name}…"
+  },
+  "errors": {
+    "domain": "We couldn't add {host} to this widget's sites. Add it on the agent's Widget tab, or connect without it.",
+    "learnForbidden": "Connecting {host} teaches your AI the site, which needs permission to manage knowledge. Ask an admin to connect it, or to give you that permission.",
+    "learn": "We couldn't set up learning for {host}. Please try again in a moment.",
+    "createAgent": "We couldn't create your AI agent. Try again, or create one from the dashboard."
+  },
+  "incomplete": "Open ChatterMate in your WordPress admin and click {button} again.",
+  "incompleteButton": "Connect with ChatterMate",
+  "needsModel": "Your agent needs an AI model first. {link}, then come back to this page.",
+  "addProvider": "Add your AI provider",
+  "domain": "Also allow {host}. This widget only runs on the sites in its list, so without it the chat won't load there. Tick this only if {host} is your site."
+}

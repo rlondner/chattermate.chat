@@ -16,6 +16,7 @@ limitations under the License.
 
 <script setup lang="ts">
 import { ref, onMounted, inject, computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useAuth } from '@/composables/useAuth'
 import { userService } from '@/services/user'
 import { meetsPasswordPolicy, validatePassword, type PasswordStrength } from '@/utils/validators'
@@ -29,6 +30,7 @@ import { useNotifications } from '@/composables/useNotifications'
 import type { NotificationSettings } from '@/services/notification'
 import { useEnterpriseFeatures } from '@/composables/useEnterpriseFeatures'
 
+const { t } = useI18n()
 const { user } = useAuth()
 
 const {
@@ -43,28 +45,13 @@ const { hasPermission: hasPushPermission, enableNotifications } = useNotificatio
 const { enterpriseComponent, moduleImports } = useEnterpriseFeatures()
 const UserEmailSettings = enterpriseComponent(moduleImports.userEmailSettings)
 
-// One row per toggle so the markup stays a single loop.
-const NOTIFICATION_TOGGLES: { key: keyof NotificationSettings; title: string; desc: string }[] = [
-  {
-    key: 'notify_new_chat',
-    title: 'New chats',
-    desc: 'When a new conversation starts, including ones the AI is handling.'
-  },
-  {
-    key: 'notify_chat_transfer',
-    title: 'Chats transferred to my group',
-    desc: 'When an AI agent hands a conversation to a group you belong to.'
-  },
-  {
-    key: 'notify_chat_assigned',
-    title: 'Chats assigned to me',
-    desc: 'When a teammate reassigns a conversation to you.'
-  },
-  {
-    key: 'notify_new_message',
-    title: 'New messages in my chats',
-    desc: 'When a customer writes in a chat you hold or one waiting for your group, or reopens a closed chat.'
-  }
+// One row per toggle so the markup stays a single loop; the text is resolved
+// per render so it follows the active language.
+const NOTIFICATION_TOGGLES: { key: keyof NotificationSettings; text: string }[] = [
+  { key: 'notify_new_chat', text: 'newChat' },
+  { key: 'notify_chat_transfer', text: 'chatTransfer' },
+  { key: 'notify_chat_assigned', text: 'chatAssigned' },
+  { key: 'notify_new_message', text: 'newMessage' }
 ]
 
 const profilePicFile = ref<File | null>(null)
@@ -157,12 +144,12 @@ const handleFileSelect = (event: Event) => {
   
   const file = input.files[0]
   if (!file.type.startsWith('image/')) {
-    error.value = 'Please select an image file'
+    error.value = t('user.messages.notImage')
     return
   }
   
   if (file.size > 5 * 1024 * 1024) {
-    error.value = 'Image must be less than 5MB'
+    error.value = t('user.messages.imageTooLarge')
     return
   }
   
@@ -199,7 +186,7 @@ const uploadProfilePic = async () => {
     formData.append('file', profilePicFile.value)
     
     await userService.uploadProfilePic(formData)
-    message.value = 'Profile picture updated successfully'
+    message.value = t('user.messages.pictureUpdated')
     
     // Update the current user data with new profile pic and force refresh
     if (user.value) {
@@ -218,7 +205,7 @@ const uploadProfilePic = async () => {
 
     
   } catch (err: any) {
-    error.value = err.message || 'Failed to upload profile picture'
+    error.value = err.message || t('user.messages.uploadFailed')
   } finally {
     loading.value = false
   }
@@ -226,7 +213,7 @@ const uploadProfilePic = async () => {
 
 const updateProfile = async () => {
   if (!hasChanges.value) {
-    message.value = 'No changes to save'
+    message.value = t('user.messages.noChanges')
     return
   }
 
@@ -248,26 +235,26 @@ const updateProfile = async () => {
     
     if (formData.value.new_password) {
       if (formData.value.new_password !== formData.value.confirm_password) {
-        throw new Error('New passwords do not match')
+        throw new Error(t('user.messages.passwordMismatch'))
       }
       if (!formData.value.current_password) {
-        throw new Error('Current password is required to set new password')
+        throw new Error(t('user.messages.currentRequired'))
       }
       if (!meetsPasswordPolicy(passwordStrength.value)) {
-        throw new Error('Password is not strong enough')
+        throw new Error(t('user.messages.passwordWeak'))
       }
       updateData.password = formData.value.new_password
       updateData.current_password = formData.value.current_password
     }
 
     if (Object.keys(updateData).length === 0) {
-      message.value = 'No changes to save'
+      message.value = t('user.messages.noChanges')
       return
     }
 
     await userService.updateProfile(updateData)
     user.value = userService.getCurrentUser()
-    message.value = 'Profile updated successfully'
+    message.value = t('user.messages.profileUpdated')
     
     // Clear password fields
     formData.value.current_password = ''
@@ -275,7 +262,7 @@ const updateProfile = async () => {
     formData.value.confirm_password = ''
     
   } catch (err: any) {
-    error.value = err.message || 'Failed to update profile'
+    error.value = err.message || t('user.messages.updateFailed')
   } finally {
     loading.value = false
   }
@@ -299,28 +286,28 @@ const handleProfilePicClick = () => {
 <template>
   <div class="settings-page">
     <div class="settings-head">
-      <h1>User Settings</h1>
-      <p>Manage your personal profile, password and notifications.</p>
+      <h1>{{ t('user.title') }}</h1>
+      <p>{{ t('user.subtitle') }}</p>
     </div>
 
     <form @submit.prevent="updateProfile" class="settings-form">
       <!-- Profile card -->
       <div class="settings-card">
-        <h3 class="card-title">Profile</h3>
+        <h3 class="card-title">{{ t('user.profile.title') }}</h3>
 
         <div class="profile-row">
           <div class="profile-pic-wrapper" @click="handleProfilePicClick">
             <img
               v-if="profilePicPreview || user?.profile_pic"
               :src="userAvatarSrc"
-              alt="Profile"
+              :alt="t('user.profile.photoAlt')"
               class="profile-pic"
               @error="myAvatar.onError"
             />
             <span v-else class="avatar-initial">{{ avatarInitial }}</span>
             <div class="profile-pic-overlay">
               <font-awesome-icon icon="fa-solid fa-camera" />
-              <span>Change Photo</span>
+              <span>{{ t('user.profile.changePhoto') }}</span>
             </div>
           </div>
           <input
@@ -331,8 +318,8 @@ const handleProfilePicClick = () => {
             ref="fileInput"
           >
           <div class="profile-pic-meta">
-            <div class="profile-pic-title">Profile photo</div>
-            <div class="profile-pic-hint">JPG, PNG or GIF. Max 5MB.</div>
+            <div class="profile-pic-title">{{ t('user.profile.photo') }}</div>
+            <div class="profile-pic-hint">{{ t('user.profile.photoHint') }}</div>
           </div>
           <div class="profile-pic-actions">
             <button
@@ -341,26 +328,26 @@ const handleProfilePicClick = () => {
               @click="handleProfilePicClick"
               :disabled="loading"
             >
-              {{ loading ? 'Uploading...' : 'Upload' }}
+              {{ loading ? t('user.profile.uploading') : t('user.profile.upload') }}
             </button>
           </div>
         </div>
 
         <div class="field-grid">
           <div class="form-group">
-            <label>Full name</label>
+            <label>{{ t('user.profile.fullName') }}</label>
             <input
               type="text"
               v-model="formData.full_name"
-              placeholder="Your full name"
+              :placeholder="t('user.profile.fullNamePlaceholder')"
             >
           </div>
           <div class="form-group">
-            <label>Email</label>
+            <label>{{ t('user.profile.email') }}</label>
             <input
               type="email"
               v-model="formData.email"
-              placeholder="Your email"
+              :placeholder="t('user.profile.emailPlaceholder')"
               class="input-mono"
               disabled
             >
@@ -368,19 +355,19 @@ const handleProfilePicClick = () => {
         </div>
 
         <div class="role-row">
-          <span class="role-label">Role</span>
-          <span class="role-badge">{{ user?.role?.name || 'User' }}</span>
-          <span class="role-note">Contact an admin to change your role.</span>
+          <span class="role-label">{{ t('user.profile.role') }}</span>
+          <span class="role-badge">{{ user?.role?.name || t('user.profile.defaultRole') }}</span>
+          <span class="role-note">{{ t('user.profile.roleNote') }}</span>
         </div>
       </div>
 
       <!-- Change password card -->
       <div class="settings-card">
-        <h3 class="card-title">Change password</h3>
-        <p class="card-subtitle">Use at least 8 characters with a mix of letters and numbers.</p>
+        <h3 class="card-title">{{ t('user.password.title') }}</h3>
+        <p class="card-subtitle">{{ t('user.password.hint') }}</p>
 
         <div class="form-group">
-          <label>Current password</label>
+          <label>{{ t('user.password.current') }}</label>
           <input
             type="password"
             v-model="formData.current_password"
@@ -390,21 +377,21 @@ const handleProfilePicClick = () => {
 
         <div class="field-grid">
           <div class="form-group">
-            <label>New password</label>
+            <label>{{ t('user.password.new') }}</label>
             <input
               type="password"
               v-model="formData.new_password"
               @input="handlePasswordInput(formData.new_password)"
-              placeholder="Enter new password"
+              :placeholder="t('user.password.newPlaceholder')"
               minlength="8"
             >
           </div>
           <div class="form-group">
-            <label>Confirm new password</label>
+            <label>{{ t('user.password.confirm') }}</label>
             <input
               type="password"
               v-model="formData.confirm_password"
-              placeholder="Confirm new password"
+              :placeholder="t('user.password.confirmPlaceholder')"
             >
           </div>
         </div>
@@ -419,11 +406,11 @@ const handleProfilePicClick = () => {
 
       <!-- Sticky save bar -->
       <div v-if="hasChanges" class="save-bar">
-        <span class="save-bar-text">You have unsaved changes</span>
+        <span class="save-bar-text">{{ t('user.saveBar.unsaved') }}</span>
         <div class="save-bar-actions">
-          <button type="button" class="discard-button" @click="discardChanges">Discard</button>
+          <button type="button" class="discard-button" @click="discardChanges">{{ t('user.saveBar.discard') }}</button>
           <button type="submit" class="submit-button" :disabled="loading">
-            {{ loading ? 'Saving...' : 'Save changes' }}
+            {{ loading ? t('user.saveBar.saving') : t('user.saveBar.save') }}
           </button>
         </div>
       </div>
@@ -435,24 +422,24 @@ const handleProfilePicClick = () => {
 
     <!-- Notifications: saved on toggle, so deliberately outside the profile form -->
     <div class="settings-card notifications-card">
-      <h3 class="card-title">Notifications</h3>
-      <p class="card-subtitle">Choose which chat events send you a push notification.</p>
+      <h3 class="card-title">{{ t('user.notifications.title') }}</h3>
+      <p class="card-subtitle">{{ t('user.notifications.subtitle') }}</p>
 
       <div v-if="!hasPushPermission" class="permission-notice">
         <font-awesome-icon icon="fa-solid fa-bell-slash" class="permission-icon" />
         <span class="permission-text">
-          Your browser isn't allowed to show notifications yet, so nothing below will reach you.
+          {{ t('user.notifications.blocked') }}
         </span>
-        <button type="button" class="upload-button" @click="enableNotifications">Enable</button>
+        <button type="button" class="upload-button" @click="enableNotifications">{{ t('user.notifications.enable') }}</button>
       </div>
 
-      <div v-if="notificationsLoading" class="notification-hint">Loading your preferences…</div>
+      <div v-if="notificationsLoading" class="notification-hint">{{ t('user.notifications.loading') }}</div>
 
       <template v-else-if="notificationSettings">
         <div v-for="toggle in NOTIFICATION_TOGGLES" :key="toggle.key" class="notification-row">
           <div class="notification-meta">
-            <div class="notification-title">{{ toggle.title }}</div>
-            <div class="notification-desc">{{ toggle.desc }}</div>
+            <div class="notification-title">{{ t(`user.notifications.${toggle.text}.title`) }}</div>
+            <div class="notification-desc">{{ t(`user.notifications.${toggle.text}.desc`) }}</div>
           </div>
           <label class="switch">
             <input
@@ -464,7 +451,7 @@ const handleProfilePicClick = () => {
             <span class="slider" :class="{ enabled: notificationSettings[toggle.key] }"></span>
           </label>
         </div>
-        <div class="notification-hint">Saved automatically.</div>
+        <div class="notification-hint">{{ t('user.notifications.autoSaved') }}</div>
       </template>
     </div>
 

@@ -1,0 +1,43 @@
+{
+  "title": "Welcome to ChatterMate",
+  "subtitle": "Let's get your organization set up",
+  "orgName": "Organization Name",
+  "orgNamePlaceholder": "Enter your organization name",
+  "orgNameHint": "Organization name must be 2-100 characters and can contain letters, numbers, spaces, hyphens, apostrophes, & and dots",
+  "website": "Your website",
+  "websitePlaceholder": "yourwebsite.com",
+  "websiteInvalid": "Please enter your website, like yourwebsite.com",
+  "timezone": "Timezone",
+  "timezoneHint": "Select your organization's primary timezone",
+  "businessHours": "Business Hours",
+  "to": "to",
+  "businessHoursHint": "Set your organization's operating hours for each day",
+  "adminName": "Admin Name",
+  "adminNamePlaceholder": "Your full name",
+  "adminNameHint": "Name must be 2-100 characters and can contain letters, numbers, spaces, hyphens and apostrophes",
+  "adminEmail": "Admin Email",
+  "adminEmailPlaceholder": "admin{'@'}yourdomain.com",
+  "adminPassword": "Admin Password",
+  "adminPasswordPlaceholder": "Enter a secure password",
+  "confirmPassword": "Confirm Password",
+  "confirmPasswordPlaceholder": "Confirm your password",
+  "create": "Create Organization",
+  "days": {
+    "monday": "Monday",
+    "tuesday": "Tuesday",
+    "wednesday": "Wednesday",
+    "thursday": "Thursday",
+    "friday": "Friday",
+    "saturday": "Saturday",
+    "sunday": "Sunday"
+  },
+  "errors": {
+    "orgName": "Please enter a valid organization name",
+    "adminName": "Please enter a valid admin name",
+    "email": "Please enter a valid email address",
+    "mismatch": "Passwords do not match",
+    "passwordRequirements": "Password must meet all requirements",
+    "checkStatus": "Failed to check organization status",
+    "create": "Failed to create organization"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "title": "Paramètres utilisateur",
+  "subtitle": "Gérez votre profil personnel, votre mot de passe et vos notifications.",
+  "profile": {
+    "title": "Profil",
+    "photoAlt": "Profil",
+    "changePhoto": "Changer la photo",
+    "photo": "Photo de profil",
+    "photoHint": "JPG, PNG ou GIF. 5 Mo maximum.",
+    "upload": "Téléverser",
+    "uploading": "Téléversement...",
+    "fullName": "Nom complet",
+    "fullNamePlaceholder": "Votre nom complet",
+    "email": "E-mail",
+    "emailPlaceholder": "Votre e-mail",
+    "role": "Rôle",
+    "defaultRole": "Utilisateur",
+    "roleNote": "Contactez un administrateur pour modifier votre rôle."
+  },
+  "password": {
+    "title": "Changer le mot de passe",
+    "hint": "Utilisez au moins 8 caractères mêlant lettres et chiffres.",
+    "current": "Mot de passe actuel",
+    "new": "Nouveau mot de passe",
+    "newPlaceholder": "Saisissez le nouveau mot de passe",
+    "confirm": "Confirmer le nouveau mot de passe",
+    "confirmPlaceholder": "Confirmez le nouveau mot de passe"
+  },
+  "saveBar": {
+    "unsaved": "Vous avez des modifications non enregistrées",
+    "discard": "Abandonner",
+    "save": "Enregistrer les modifications",
+    "saving": "Enregistrement..."
+  },
+  "messages": {
+    "notImage": "Veuillez sélectionner un fichier image",
+    "imageTooLarge": "L'image doit faire moins de 5 Mo",
+    "pictureUpdated": "Photo de profil mise à jour",
+    "uploadFailed": "Impossible de téléverser la photo de profil",
+    "noChanges": "Aucune modification à enregistrer",
+    "profileUpdated": "Profil mis à jour",
+    "updateFailed": "Impossible de mettre à jour le profil",
+    "passwordMismatch": "Les nouveaux mots de passe ne correspondent pas",
+    "currentRequired": "Le mot de passe actuel est requis pour définir un nouveau mot de passe",
+    "passwordWeak": "Le mot de passe n'est pas assez robuste"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Choisissez les événements de chat qui vous envoient une notification push.",
+    "blocked": "Votre navigateur n'est pas encore autorisé à afficher des notifications : aucune des options ci-dessous ne vous parviendra.",
+    "enable": "Activer",
+    "loading": "Chargement de vos préférences…",
+    "autoSaved": "Enregistrement automatique.",
+    "newChat": {
+      "title": "Nouveaux chats",
+      "desc": "Quand une nouvelle conversation démarre, y compris celles gérées par l'IA."
+    },
+    "chatTransfer": {
+      "title": "Chats transférés à mon groupe",
+      "desc": "Quand un agent IA confie une conversation à un groupe dont vous faites partie."
+    },
+    "chatAssigned": {
+      "title": "Chats qui me sont assignés",
+      "desc": "Quand un collègue vous réassigne une conversation."
+    },
+    "newMessage": {
+      "title": "Nouveaux messages dans mes chats",
+      "desc": "Quand un client écrit dans un chat que vous gérez ou qui attend votre groupe, ou rouvre un chat fermé."
+    }
+  }
+}

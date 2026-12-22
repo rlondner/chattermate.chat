@@ -23,7 +23,10 @@ limitations under the License.
                    shortened to the provider name, the accessible name is not.
 -->
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import type { SsoProvider } from '@/services/sso'
+
+const { t } = useI18n()
 
 withDefaults(defineProps<{
   providers: SsoProvider[]
@@ -45,7 +48,7 @@ const emit = defineEmits<{ select: [provider: SsoProvider] }>()
     class="sso-buttons"
     :class="[`sso-buttons--${layout}`, { 'sso-buttons--single': providers.length === 1 }]"
     role="group"
-    aria-label="Single sign-on"
+    :aria-label="t('auth.sso.group')"
   >
     <button
       v-for="provider in providers"
@@ -75,10 +78,10 @@ const emit = defineEmits<{ select: [provider: SsoProvider] }>()
       <font-awesome-icon v-else :icon="['fas', 'right-to-bracket']" class="sso-logo" aria-hidden="true" />
 
       <span v-if="loadingKey === provider.key" class="sso-label">
-        <span>Redirecting</span><span class="sso-long"> to {{ provider.label }}</span><span>…</span>
+        <span>{{ t('auth.sso.redirecting') }}</span><span class="sso-long">{{ t('auth.sso.redirectingTo', { provider: provider.label }) }}</span><span>…</span>
       </span>
       <span v-else class="sso-label">
-        <span class="sso-long">Continue with </span><span>{{ provider.label }}</span>
+        <span class="sso-long">{{ t('auth.sso.continueWith') }}</span><span>{{ provider.label }}</span>
       </span>
     </button>
   </div>

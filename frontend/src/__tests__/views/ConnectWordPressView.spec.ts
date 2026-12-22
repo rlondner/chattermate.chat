@@ -16,6 +16,7 @@ limitations under the License.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { i18n } from '@/i18n'
 
 const query: Record<string, unknown> = {}
 vi.mock('vue-router', () => ({ useRoute: () => ({ query }) }))
@@ -67,7 +68,7 @@ const WIDGETS = [
 const assign = vi.fn()
 
 function mountView() {
-  return mount(ConnectWordPressView, { global: { stubs: { 'router-link': { template: '<a><slot /></a>' } } } })
+  return mount(ConnectWordPressView, { global: { plugins: [i18n], stubs: { 'router-link': { template: '<a><slot /></a>' } } } })
 }
 
 function returned(): URL {

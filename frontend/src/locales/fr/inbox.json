@@ -341,7 +341,6 @@
     "createJira": "Créer un ticket Jira",
     "sendTemplate": "Envoyer un modèle WhatsApp",
     "refresh": "Actualiser la conversation",
-    "jiraCreated": "Ticket Jira créé : {key}",
     "messages": "Messages",
     "closeTitle": "Fermer cette conversation ?",
     "closeText": "{name} est informé(e) que la conversation est terminée.",

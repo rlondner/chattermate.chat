@@ -303,7 +303,8 @@ const onTemplateSent = () => {
 }
 
 const onJiraCreated = (ticketKey: string) => {
-  newMessage.value = t('inbox.thread.jiraCreated', { key: ticketKey })
+  // Deliberately NOT translated: this prefill is customer-bound reply text, so it must not follow the agent's UI language.
+  newMessage.value = `Jira ticket created: ${ticketKey}`
   showJiraModal.value = false
 }
 

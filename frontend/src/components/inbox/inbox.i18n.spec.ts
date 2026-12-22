@@ -59,13 +59,15 @@ vi.mock('@/services/chat', async () => {
 vi.mock('@/services/socket', () => ({
   socketService: { connect: vi.fn(), emit: vi.fn(), on: vi.fn(), off: vi.fn(), onReconnect: vi.fn(), offReconnect: vi.fn() },
 }))
-vi.mock('@/services/user', () => ({ userService: { getUserId: () => 'me' } }))
+vi.mock('@/services/user', () => ({ userService: { getUserId: () => 'me', getCurrentUser: () => ({ id: 'me', role: { permissions: [] } }) } }))
 vi.mock('@/services/users', () => ({ listTeammates: vi.fn().mockResolvedValue([]) }))
 vi.mock('@/services/agent', () => ({ agentService: { getAgentRoster: vi.fn().mockResolvedValue([]) } }))
 vi.mock('@/services/channels', () => ({ default: { listActiveWhatsAppAccounts: vi.fn().mockResolvedValue([]) } }))
 
 import InboxShell from '@/components/inbox/InboxShell.vue'
 import ThreadBanner from '@/components/inbox/ThreadBanner.vue'
+import ThreadPane from '@/components/inbox/ThreadPane.vue'
+import JiraTicketModal from '@/components/jira/JiraTicketModal.vue'
 import ThreadComposer from '@/components/inbox/ThreadComposer.vue'
 import MessageStatusTicks from '@/components/conversations/MessageStatusTicks.vue'
 import { elapsedLabel, waitDuration } from '@/components/inbox/inboxTime'
@@ -229,5 +231,24 @@ describe('message catalogues', () => {
         expect(() => i18n.global.t(key, { n: 2, count: 2 }, 2), key).not.toThrow()
       }
     }
+  })
+})
+
+describe('customer-bound text never follows the UI language', () => {
+  it('pre-fills the reply box with the fixed English Jira line while the UI is French', async () => {
+    await applyLocale('fr')
+    const detail = { ...conversation('s1', 'Maya'), messages: [], created_at: '', group_id: null } as unknown as ChatDetail
+    const wrapper = mount(ThreadPane, {
+      attachTo: document.body,
+      props: { chat: detail, detailsOpen: false, teammates: [], now: NOW, showBack: false },
+      global: { stubs: { JiraTicketModal: true, TicketCreateModal: true, WhatsAppTemplatePicker: true } },
+    })
+    await flushPromises()
+    ;(wrapper.vm as unknown as { showJiraModal: boolean }).showJiraModal = true
+    await flushPromises()
+    wrapper.findComponent(JiraTicketModal).vm.$emit('ticket-created', 'PROJ-42')
+    await flushPromises()
+    expect((wrapper.vm as unknown as { newMessage: string }).newMessage).toBe('Jira ticket created: PROJ-42')
+    wrapper.unmount()
   })
 })
